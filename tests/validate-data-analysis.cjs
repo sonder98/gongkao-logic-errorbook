@@ -1587,3 +1587,17 @@ for(const token of ['1181位','1107位','61～70岁','71～80岁','81岁及以�
 assert.ok(phoneExample09.subitems[0].description.includes('大于−7%'));
 assert.ok(phoneExample09.subitems[0].formula.includes('1107-1181')&&phoneExample09.subitems[0].formula.includes('6}{12'));
 assert.ok(DA.rich(phoneExample09.subitems[0].formula).includes('data-da-tex'));
+
+ // 第9课9.3：部分量的两期差，严格按两种假设及用户原公式组织。
+ assert.deepEqual(lesson09.contentSections.map(s=>s.title),['9.1 两期比重差','9.2 比重与增长率','9.3 部分量的两期差']);
+ const partialDifference09=lesson09.contentSections[2];
+ assert.equal(partialDifference09.id,'share-special-two-period-partial-difference');
+ assert.deepEqual(partialDifference09.items.map(i=>i.title),['公式一：先假设比重不变','公式二：先假设整体不变']);
+ assert.ok(partialDifference09.items[0].formula.includes('基期比重')&&partialDifference09.items[0].formula.includes('现期整体'));
+ assert.ok(partialDifference09.items[1].formula.includes('整体基期')&&partialDifference09.items[1].formula.includes('现期比重'));
+ assert.deepEqual(partialDifference09.items[0].subitems.map(i=>i.title),['第一步：假设比重不变','第二步：实际比重发生变化']);
+ assert.deepEqual(partialDifference09.items[1].subitems.map(i=>i.title),['第一步：假设整体不变','第二步：实际整体发生变化']);
+ for(const item of partialDifference09.items){
+   assert.ok(DA.rich(item.formula).includes('data-da-tex'));
+   for(const step of item.subitems) assert.ok(DA.rich(step.formula).includes('data-da-tex'));
+ }
