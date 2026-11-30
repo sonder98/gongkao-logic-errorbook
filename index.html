@@ -104,6 +104,7 @@
 .kb-footer-note{font-size:12px;color:var(--sub);margin-top:11px}
 .kb-practice-link{border:1px solid #b6ddd7;background:#f2faf8;color:#156e65;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:750}
 .kb-practice-link:hover{background:#e1f6f0}
+.kb-practice-link.is-primary{font-weight:850;background:#e6f4ef;border-color:#83c4b5;color:#0e655d}.kb-question-resources .kb-secondary-label{margin-left:5px}
 .kb-question-resources{display:flex;align-items:center;gap:7px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:13px;margin:16px 0 13px;font-size:12px}
 .kb-question-resources>span{color:var(--sub);font-weight:750;margin-right:3px}
 .kb-load-state{text-align:center;padding:55px 15px;color:var(--sub)}
@@ -671,7 +672,12 @@ function expandKnowledgeSectionForTopic(id){
  const section=knowledgeSectionForTopic(id);
  if(section)knowledgeExpanded=new Set([section.id]);
 }
-function linkedTopics(questionId){return knowledgeTopics.filter(topic=>(topic.questionIds||[]).includes(questionId))}
+function linkedTopics(questionId){
+ const question=QUESTIONS.find(item=>item.id===questionId);
+ const linked=knowledgeTopics.filter(topic=>(topic.questionIds||[]).includes(questionId));
+ const primary=linked.find(topic=>topic.id===question?.primaryTopicId);
+ return primary?[primary,...linked.filter(topic=>topic.id!==primary.id)]:linked;
+}
 function structuredKnowledgeSearchParts(group){
  return [group.title,group.description,group.itemsTitle,group.tip?.title,
   ...(group.tip?.points||[]).flatMap(p=>[p.label,p.description]),
@@ -1454,7 +1460,12 @@ const analysisContent=hasPersonalAnalysis?
  '<div class="personal-analysis-label">我的解析 · 已替换题库默认解析</div><div class="personal-analysis-body">'+safe(r.analysisOverride)+'</div>':
  originalAnalysisContent;
 const qRelated=linkedTopics(q.id);
-const qKnowledge=qRelated.length?'<div class="kb-question-resources"><span>关联知识</span>'+qRelated.map(topic=>'<button type="button" class="kb-practice-link" data-open-topic="'+safe(topic.id)+'">'+safe(topic.title)+'</button>').join('')+'</div>':'';
+ const qPrimary=knowledgeTopic(q.primaryTopicId);
+ const qSecondary=qRelated.filter(topic=>topic.id!==q.primaryTopicId);
+ const qKnowledge=qPrimary
+  ?'<div class="kb-question-resources"><span>主知识点</span><button type="button" class="kb-practice-link is-primary" data-open-topic="'+safe(qPrimary.id)+'">'+safe(qPrimary.title)+'</button>'+
+   (qSecondary.length?'<span class="kb-secondary-label">相关知识</span>'+qSecondary.map(topic=>'<button type="button" class="kb-practice-link" data-open-topic="'+safe(topic.id)+'">'+safe(topic.title)+'</button>').join(''):'')+'</div>'
+  :qRelated.length?'<div class="kb-question-resources"><span>关联知识</span>'+qRelated.map(topic=>'<button type="button" class="kb-practice-link" data-open-topic="'+safe(topic.id)+'">'+safe(topic.title)+'</button>').join('')+'</div>':'';
 
 $('card').innerHTML=`${dataStart}<div class="scratch-zone" id="scratchZone"><div class="qtop"><span class="tag">${safe(q.category)}</span><span class="tag negative">${safe(q.type)}</span>${q.important===true?'<span class="tag important">★ 重点题</span>':''}<span class="subtle" aria-label="当前分类题目序号">${position}</span>${dataMode?'<button class="exam-material-jump" type="button" id="examJumpMaterial">↑ 查看资料</button>':''}</div>
 ${dataMode?'':`<h2 class="title">${safe(q.title)}</h2>`}<div class="practice-accuracy" aria-label="本题练习统计"><span>练习 <strong>${accuracyHistory.attempts}</strong> 次</span><span>答对 <strong>${accuracyHistory.correct}</strong> 次</span><span>正确率 <strong>${accuracyHistory.rate===null?'—':accuracyHistory.rate+'%'}</strong></span></div>${qKnowledge}${dataMode?'':`<p class="label">原始题干</p><div class="stem">${safe(q.stem)}</div>`}<p class="ask">${safe(q.ask)}</p>
