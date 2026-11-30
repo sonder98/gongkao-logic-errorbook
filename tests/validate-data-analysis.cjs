@@ -1616,3 +1616,18 @@ assert.ok(populationExample09.subitems[1].formula.includes('134091\\times0.2\\%'
 assert.ok(populationExample09.subitems[1].formula.includes('268.2+58.6=326.8'));
 for(const method of populationExample09.subitems) assert.ok(DA.rich(method.formula).includes('data-da-tex'));
 assert.ok(Math.abs((134735*.091-134091*.089)-326.786)<1e-9,'精算结果约327万人');
+
+// 第9课9.3配套例题：G省国有博物馆数量同比增加量。
+const museumExample09=partialDifference09.items[3];
+assert.equal(museumExample09.title,'配套例题：G省国有博物馆数量同比增加量');
+assert.deepEqual(museumExample09.table.headers,['年份','博物馆总数（家）','国有博物馆占比']);
+assert.deepEqual(museumExample09.table.rows,[["2016年","275","73.1%"],["2017年","302","73.2%"],["2018年","313","72.5%"],["2019年","335","71.0%"],["2020年","352","70.2%"],["2021年","367","67.3%"],["2022年","377","66.8%"],["2023年","385","66.8%"]]);
+assert.equal(museumExample09.workedExamples.length,1);
+for(const token of ['2017～2023年间','A. 2017年','B. 2018年','C. 2019年','D. 2020年']) assert.ok(museumExample09.workedExamples[0].description.includes(token));
+assert.deepEqual(museumExample09.subitems.map(x=>x.title),['方法一：假设比重不变，再补上比重变化']);
+assert.ok(museumExample09.subitems[0].formula.includes('302-275')&&museumExample09.subitems[0].formula.includes('73.2\\%-73.1\\%'));
+assert.ok(museumExample09.subitems[0].formula.includes('313-302')&&museumExample09.subitems[0].formula.includes('335-313')&&museumExample09.subitems[0].formula.includes('352-335'));
+assert.ok(museumExample09.subitems[0].description.includes('其余年份的比重变化均带来扣减'));
+assert.ok(DA.rich(museumExample09.subitems[0].formula).includes('data-da-tex'));
+const museumDeltas=[(302-275)*.731+302*(.732-.731),(313-302)*.732+313*(.725-.732),(335-313)*.725+335*(.710-.725),(352-335)*.710+352*(.702-.710)];
+assert.ok(museumDeltas[0]>Math.max(...museumDeltas.slice(1)),'2017年国有博物馆数量同比增量最大');
