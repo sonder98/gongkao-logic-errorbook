@@ -473,7 +473,6 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  color:#304B3B;
 }
 .knowledge-shell .kb-summary::after{display:none}
-.knowledge-shell .kb-summary::before{color:#536D59}
 .knowledge-shell .kb-structured-head{background:var(--exam-paper)}
 /* The always-accessible original brush control, with a subdued floating lift. */
 #practiceView .scratch-fab{
