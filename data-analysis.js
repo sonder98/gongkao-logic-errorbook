@@ -1,7 +1,6 @@
 /* 资料分析专属渲染/校验。与旧逻辑题的稳定 ID 和云端记录隔离。 */
 (function(root){
   'use strict';
-  const collapsed=new Set();
   // Material-only view preference. Full content is always available and never altered in JSON.
   const tableView=new Map();
   const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -134,12 +133,9 @@
   }
   function materialHtml(material){
     if(!material)return '<div class="da-material-missing">材料暂缺，请检查题目的 materialId。</div>';
-    const closed=collapsed.has(material.id);
-    return '<section class="da-material"><header class="da-material-header">'+
-      '<button type="button" data-da-toggle="'+esc(material.id)+'" aria-expanded="'+(!closed)+'">'+(closed?'展开材料':'收起材料')+'</button></header>'+
-      (closed?'':'<div class="da-material-body">'+(material.blocks||[]).map(block=>renderBlock(block,material.id)).join('')+'</div>')+'</section>';
+    return '<section class="da-material"><div class="da-material-body">'+
+      (material.blocks||[]).map(block=>renderBlock(block,material.id)).join('')+'</div></section>';
   }
-  function toggleMaterial(id){if(collapsed.has(id))collapsed.delete(id);else collapsed.add(id);}
   function explanationHtml(q){
     const a=q.analysis||{};
     const sections=[['考点识别',a.identify],['数据定位',a.locate],[a.formulaTitle||'公式与计算',a.formula],[a.quickTitle||'考场速解',a.quick],['易错点',a.trap]];
@@ -194,5 +190,5 @@
     }
     return true;
   }
-  root.DataAnalysis={rich,renderMath,materialHtml,toggleMaterial,setTableView,explanationHtml,validate};
+  root.DataAnalysis={rich,renderMath,materialHtml,setTableView,explanationHtml,validate};
 })(globalThis);

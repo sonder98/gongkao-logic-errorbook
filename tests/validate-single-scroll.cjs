@@ -111,3 +111,9 @@ assert.ok(checkedTables>0,'No ordinary source tables checked');
 console.log('Full-row / full-column verification for',checkedTables,'regular source tables: OK');
 
 console.log('Single-scroll layout & complete data table grouping: OK');
+for(const material of materials){
+ const html=da.materialHtml(material);
+ assert.match(html,/^<section class="da-material"><div class="da-material-body">/);
+ assert.doesNotMatch(html,/data-da-toggle|da-material-header|收起材料|展开材料/);
+}
+assert.ok(!index.includes('DataAnalysis.toggleMaterial'));

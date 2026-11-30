@@ -844,6 +844,8 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
 }
 @media(prefers-reduced-motion:reduce){.knowledge-directory-sheet,.knowledge-directory-backdrop{transition:none!important}}
 
-/* Minimal data-analysis material toolbar; no generated heading. */
-#practiceView #card .da-material-header{justify-content:flex-end;padding:0 0 8px;margin:0 0 8px;border-bottom:0}
+/* Materials are always expanded; align the first source block with the card inset. */
+#practiceView #card .da-material-body > :first-child{margin-top:0}
+#practiceView #card .da-material-body > .da-table-panes:first-child > .da-table-view-tabs{padding-top:0}
+#practiceView #card .da-material-body > .da-table-panes:first-child > .da-table-pane:first-child > .da-figure{margin-top:0}
 #practiceView #card .da-question-column .ask{margin-top:16px}

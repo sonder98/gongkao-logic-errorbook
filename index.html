@@ -1467,8 +1467,6 @@ ${q.image?`${q.image?`<button class="outline" id="toggleImage">查看 / 隐藏�
 if(dataMode){
  const body=$('card').querySelector('.da-material-body');
  if(body)body.scrollTop=previousMaterialScroll;
- const toggle=$('card').querySelector('[data-da-toggle]');
- if(toggle)toggle.onclick=()=>{DataAnalysis.toggleMaterial(q.materialId);render()};
  $('card').querySelectorAll('[data-da-group]').forEach(button=>button.onclick=()=>{
    const y=button.getBoundingClientRect().top;
    DataAnalysis.setTableView(q.materialId,button.dataset.daGroup);
