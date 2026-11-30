@@ -8,7 +8,8 @@ body{overflow-x:hidden}
  overflow:visible;overscroll-behavior:auto;scrollbar-width:none;
  border:0;border-right:1px solid var(--line);padding:10px 16px 20px 0;
 }
-#practiceView>aside::-webkit-scrollbar{display:none}
+#practiceView>aside::-webkit-scrollbar{width:5px}
+#practiceView>aside::-webkit-scrollbar-thumb{background:#c8d6c9;border-radius:4px}
 #practiceView>main{min-width:0}
 #practiceView>main .stats{margin:0 0 24px;background:transparent;border:0;padding:0;gap:22px;box-shadow:none}
 #practiceView>main .stats>div{padding:10px 16px;background:#fafbf8;border:1px solid #e6ebe2;border-radius:5px}
@@ -20,17 +21,29 @@ body{overflow-x:hidden}
 .exam-practice-side{display:grid;gap:0;margin:19px 0 14px}
 .exam-side-heading{display:grid;gap:11px;padding:0 0 15px;margin:0 0 10px;border-bottom:1px solid #e2e9de}
 .exam-side-heading>span{font-size:13px;color:#334c39;font-weight:850}
-.exam-side-selector{width:100%;padding:10px 12px;border:1px solid #d3e0d3;border-radius:5px;background:#fffefa;color:#355741;font-size:13px;font-weight:800;text-align:left}
-.exam-related-heading{font-size:12px;color:#738478;margin:14px 0 8px}
-.exam-related-list{display:grid;gap:5px}
+.exam-related-list{display:grid;gap:4px;min-width:0}
+.exam-directory-search{margin:0 0 10px;min-width:0}
+.exam-directory-search .question-search{width:100%;height:36px;margin:0;font-size:12px}
+.exam-category-group{min-width:0}
+.exam-category-toggle{display:flex;align-items:center;gap:7px;text-align:left;width:100%;min-height:42px;padding:8px 7px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--exam-forest);font-size:13px;font-weight:700;line-height:1.45}
+.exam-category-toggle[aria-expanded="true"]{background:#e8efe9;border-color:#cfddd0}
+.exam-category-toggle.current:not([aria-expanded="true"]){color:#224632;font-weight:800}
+.exam-category-chevron{font-size:20px;line-height:1;flex:none;transform:rotate(0);transition:transform 140ms ease}
+.exam-category-toggle[aria-expanded="true"] .exam-category-chevron{transform:rotate(90deg)}
+.exam-category-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.exam-category-count{flex:none;color:#697d6d;font-size:11px;font-variant-numeric:tabular-nums}
+.exam-category-questions{display:grid;gap:3px;margin:5px 0 7px 10px;padding-left:7px;border-left:1px solid #d7e2d5;min-width:0}
+.exam-category-questions[hidden]{display:none!important}
+.exam-category-questions .exam-related-title{flex:1;min-width:0}
+.exam-category-questions .nav-pin,.exam-category-questions .nav-status{flex:none;font-size:12px}
+.exam-directory-empty{color:var(--exam-muted);font-size:13px;padding:12px 6px}
+@media(hover:hover) and (pointer:fine){.exam-category-toggle:hover{background:#edf2eb}}
+@media(prefers-reduced-motion:reduce){.exam-category-chevron{transition:none}}
 .exam-related-entry{display:flex;align-items:flex-start;gap:10px;width:100%;padding:11px 8px;border:1px solid transparent;border-radius:5px;text-align:left;background:transparent;color:#506655;line-height:1.6}
 .exam-related-entry:hover{background:#f2f6ef}
 .exam-related-entry.active{background:#eaf1e9;border-color:#d6e4d8;box-shadow:inset 3px 0 0 #376448;color:#224632}
 .exam-related-number{font:700 12px/1.8 Georgia,serif;color:#779680;flex:none}
 .exam-related-title{font-size:13px;font-weight:700;overflow-wrap:anywhere}
-.exam-open-library{display:block;width:100%;text-align:left;padding:13px 12px;border:1px solid #bdd1c0;border-radius:5px;background:#fffefa;color:#2f5b43;font-weight:850;font-size:13px;margin:18px 0 0}
-.exam-open-library:hover{background:#eef4ea}
-.exam-side-hint{font-size:12px;line-height:1.8;color:#697f6d;margin:12px 0}
 #practiceView #card:has(.da-layout){min-height:0;padding:0;border:0;background:transparent;box-shadow:none;border-radius:0}
 #practiceView #card .da-layout{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1fr);gap:22px;align-items:start}
 #practiceView #card .da-material-column,#practiceView #card .da-question-column{
@@ -594,12 +607,8 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  }
  #practiceView>aside .exam-practice-side{margin:6px 0 10px}
  #practiceView>aside .exam-side-heading{gap:5px;padding-bottom:8px}
- #practiceView>aside .exam-side-selector{font-size:12px;padding:8px}
  #practiceView>aside .exam-related-entry{padding:7px 5px;gap:6px}
- #practiceView>aside .exam-related-heading{font-size:11px}
  #practiceView>aside .exam-related-title{font-size:12px;line-height:1.45}
- #practiceView>aside .exam-open-library{padding:10px;font-size:12px;margin-top:10px}
- #practiceView>aside .exam-side-hint{display:none}
  #practiceView .exam-mobile-library{display:none}
  #practiceView #card:not(:has(.da-layout)){
   padding:18px 20px;
@@ -849,3 +858,15 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
 #practiceView #card .da-material-body > .da-table-panes:first-child > .da-table-view-tabs{padding-top:0}
 #practiceView #card .da-material-body > .da-table-panes:first-child > .da-table-pane:first-child > .da-figure{margin-top:0}
 #practiceView #card .da-question-column .ask{margin-top:16px}
+
+/* Full category directory on tablet and desktop; only the phone keeps the modal bank. */
+@media(min-width:768px){
+ #practiceView>aside{display:block;position:sticky;top:88px;align-self:start;max-height:calc(100dvh - 100px);overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#c8d6c9 transparent;min-width:0}
+ #practiceView .exam-mobile-library{display:none}
+ #practiceView .exam-side-heading{padding:0 0 9px;margin:0 0 9px}
+ #practiceView .exam-related-entry{min-height:40px;padding:7px 6px;align-items:center;gap:5px}
+}
+@media(min-width:768px) and (max-width:800px){
+ #practiceView.shell{grid-template-columns:170px minmax(0,1fr);gap:14px}
+ #practiceView>aside{padding:6px 10px 12px 0;border-right:1px solid var(--exam-border)}
+}

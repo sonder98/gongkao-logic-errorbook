@@ -3,6 +3,10 @@
 (function(root){
  'use strict';
  let ready=false,drawerOpen=false,lastFocused=null;
+ const wideMedia=root.matchMedia('(min-width:768px)');
+ const directoryStates=new Map();
+ let directoryData=null,wideMode=null;
+ const isWide=()=>wideMedia.matches;
  const $=id=>document.getElementById(id);
  function node(tag,className,text){
   const el=document.createElement(tag);
@@ -59,16 +63,13 @@
   moduleAside.id='examPracticeSide';
   const heading=node('div','exam-side-heading');
   heading.append(node('span','','题库导航'));
-  const selector=node('button','exam-side-selector');
-  selector.type='button';selector.id='examSideCategory';
-  heading.append(selector);
-  const relatedHead=node('div','exam-related-heading');
-  relatedHead.id='examRelatedHeading';
+  const desktopSearch=node('div','exam-directory-search');
+  desktopSearch.id='examDirectorySearch';
   const relatedList=node('div','exam-related-list');
   relatedList.id='examRelatedList';
-  const openBtn=node('button','exam-open-library','☷ 浏览完整题库 ↗');
-  openBtn.type='button';openBtn.id='examOpenLibrary';
-  moduleAside.append(heading,relatedHead,relatedList,openBtn);
+  relatedList.setAttribute('role','group');
+  relatedList.setAttribute('aria-label','题库分类');
+  moduleAside.append(heading,desktopSearch,relatedList);
   aside.append(moduleAside);
   main.prepend(mobileButton,introBox);
   // Other controls remain available without filling the left reading sidebar.
@@ -85,12 +86,12 @@
   // panel outside the sidebar: include it in the same expandable settings.
   const auth=$('authPanel');
   if(auth&&auth.parentElement!==box)box.append(auth);
-  // Practice sidebar contains only the course switcher and small related list.
+  // Practice sidebar contains the course switcher and category directory.
   settings.append(summary,box);
   main.append(settings);
   drawerBackdrop.onclick=closeLibrary;
   closeBtn.onclick=closeLibrary;
-  [openBtn,selector,mobileButton].forEach(btn=>btn.onclick=openLibrary);
+  mobileButton.onclick=openLibrary;
   list.addEventListener('click',event=>{
    if(event.target.closest('[data-id]'))closeLibrary();
   });
@@ -107,10 +108,31 @@
    }
   });
   ready=true;
+  syncCatalogMode();
+  wideMedia.addEventListener('change',()=>{
+   syncCatalogMode();
+   if(!$('practiceView').hidden&&typeof root.render==='function')root.render();
+  });
+ }
+ function syncCatalogMode(){
+  const wide=isWide();
+  if(wideMode===wide)return;
+  wideMode=wide;
+  const search=$('questionSearch');
+  const label=document.querySelector('label[for="questionSearch"]');
+  if(wide){
+   closeLibrary();
+   if(label)$('examDirectorySearch').append(label);
+   $('examDirectorySearch').append(search);
+  }else{
+   const region=$('examLibraryDrawer').querySelector('.exam-library-search');
+   if(label)region.prepend(label);
+   region.insertBefore(search,$('filters'));
+  }
  }
  function openLibrary(){
   if(!ready)init();
-  if(!ready||drawerOpen)return;
+  if(!ready||drawerOpen||isWide())return;
   drawerOpen=true;
   lastFocused=document.activeElement;
   $('examLibraryDrawer').hidden=false;
@@ -138,46 +160,94 @@
   $('knowledgeView').inert=false;
   if(lastFocused?.isConnected)lastFocused.focus({preventScroll:true});
  }
+ function renderDirectory(){
+  if(!directoryData)return;
+  const {question,filtered,all,module}=directoryData;
+  const list=$('examRelatedList');
+  const sidebar=$('practiceView').querySelector('aside');
+  const oldScroll=sidebar.scrollTop;
+  const groups=new Map();
+  // Same category/order as the existing full catalog; no inferred classifications.
+  for(const q of filtered){
+   if(!groups.has(q.category))groups.set(q.category,[]);
+   groups.get(q.category).push(q);
+  }
+  const currentCategory=question?.category;
+  let state=directoryStates.get(module);
+  const activeChanged=!state||state.active!==question?.id;
+  if(!state||activeChanged){
+   state={active:question?.id,expanded:currentCategory??null};
+   directoryStates.set(module,state);
+  }else if(state.expanded!==null&&!groups.has(state.expanded)){
+   state.expanded=currentCategory??null;
+  }
+  list.replaceChildren();
+  if(!groups.size){
+   list.append(node('div','exam-directory-empty',all.length?'未找到匹配的题目':'暂无题目'));
+   return;
+  }
+  const sources=new Map(Array.from($('questionList').querySelectorAll('[data-id]'),el=>[el.dataset.id,el]));
+  let groupIndex=0;
+  for(const [category,questions] of groups){
+   const expanded=state.expanded===category;
+   const group=node('section','exam-category-group');
+   const toggle=node('button','exam-category-toggle'+(currentCategory===category?' current':''));
+   toggle.type='button';
+   toggle.dataset.category=category;
+   toggle.setAttribute('aria-expanded',String(expanded));
+   const panelId='examCategoryPanel-'+module+'-'+groupIndex++;
+   toggle.setAttribute('aria-controls',panelId);
+   toggle.append(node('span','exam-category-chevron','›'),node('span','exam-category-name',category),node('span','exam-category-count',String(questions.length)));
+   toggle.onclick=()=>{
+    state.expanded=state.expanded===category?null:category;
+    renderDirectory();
+    const next=Array.from(list.querySelectorAll('.exam-category-toggle')).find(el=>el.dataset.category===category);
+    next?.focus({preventScroll:true});
+   };
+   const panel=node('div','exam-category-questions');
+   panel.id=panelId;
+   panel.hidden=!expanded;
+   if(expanded)for(const q of questions){
+    const source=sources.get(q.id);
+    const button=node('button','exam-related-entry'+(q.id===question?.id?' active':''));
+    button.type='button';button.dataset.questionId=q.id;
+    const number=String(all.indexOf(q)+1).padStart(2,'0');
+    if(module!=='data')button.append(node('span','exam-related-number',number));
+    button.append(node('span','exam-related-title',module==='data'?'第'+number+'题':q.title));
+    if(source){
+     button.setAttribute('aria-label',source.getAttribute('aria-label'));
+     for(const mark of source.querySelectorAll('.nav-pin,.nav-status'))button.append(mark.cloneNode(true));
+    }
+    button.setAttribute('aria-current',q.id===question?.id?'true':'false');
+    button.onclick=()=>{
+     if(q.id!==question?.id&&typeof root.navigatePracticeQuestion==='function')root.navigatePracticeQuestion(q.id,'directory');
+    };
+    panel.append(button);
+   }
+   group.append(toggle,panel);
+   list.append(group);
+  }
+  sidebar.scrollTop=oldScroll;
+  // Keep the restored or newly navigated question visible without scrolling the reading pane.
+  if(activeChanged&&isWide()&&!$('practiceView').hidden){
+   const selected=list.querySelector('.exam-related-entry.active');
+   if(selected){
+    const a=sidebar.getBoundingClientRect(),b=selected.getBoundingClientRect();
+    if(b.top<a.top)sidebar.scrollTop+=b.top-a.top-4;
+    else if(b.bottom>a.bottom)sidebar.scrollTop+=b.bottom-a.bottom+4;
+   }
+  }
+ }
  function onRender(question,filtered,all,module,answerState){
   if(!ready)init();
   if(!ready)return;
   const names={argument:'论证逻辑',formal:'形式逻辑',data:'资料分析'};
-  const name=names[module]||'专题练习';
-  $('examPageTitle').textContent=name+' / 专题练习';
-  if(!question){
-   $('examRelatedList').textContent='当前筛选暂无题目。';
-   $('examSideCategory').textContent='全部分类';
-   $('examRelatedHeading').textContent='';
-   return;
-  }
-  const set=all.filter(q=>module==='data'?q.materialId===question.materialId:q.category===question.category);
-  const related=set.length>=2?set:all.filter(q=>q.category===question.category).slice(0,4);
-  const selected=related.length?related:all.slice(Math.max(0,all.indexOf(question)-1),all.indexOf(question)+2);
-  $('examSideCategory').textContent=question.category+' · '+all.filter(q=>q.category===question.category).length+'题  ⌄';
-  $('examRelatedHeading').hidden=module==='data';
-  $('examRelatedHeading').textContent=module==='data'?'':'同类知识练习 · '+selected.length+' 道题';
-  const list=$('examRelatedList');
-  list.textContent='';
-  for(const q of selected.slice(0,5)){
-   const button=node('button','exam-related-entry'+(q.id===question.id?' active':''));
-   button.type='button';button.dataset.questionId=q.id;
-   const num=node('span','exam-related-number',String(all.indexOf(q)+1).padStart(2,'0'));
-   const label=node('span','exam-related-title',module==='data'?'第'+String(all.indexOf(q)+1).padStart(2,'0')+'题':q.title);
-   if(module!=='data')button.append(num);
-   button.append(label);
-   button.setAttribute('aria-current',q.id===question.id?'true':'false');
-   button.onclick=()=>{
-    if(q.id===question.id)return;
-    closeLibrary();
-    if(typeof root.navigatePracticeQuestion==='function')root.navigatePracticeQuestion(q.id);
-    else{root.active=q.id;root.render();root.updateViewHash();}
-   };
-   list.append(button);
-  }
-  const at=all.indexOf(question)+1;
+  $('examPageTitle').textContent=(names[module]||'专题练习')+' / 专题练习';
   $('examPageIntro').dataset.module=module;
-  const cap=$('examPageIntro').querySelector('.exam-page-caption');
-  cap.textContent=module==='data'?'':at+' / '+all.length+' · 按知识类别连续练习';
+  const at=question?all.indexOf(question)+1:0;
+  $('examPageIntro').querySelector('.exam-page-caption').textContent=module==='data'||!question?'':at+' / '+all.length+' · 按知识类别连续练习';
+  directoryData={question,filtered,all,module};
+  renderDirectory();
  }
  function jumpToMaterial(){
   const target=$('card')?.querySelector('.da-material');
@@ -186,5 +256,5 @@
    root.scrollTo({top:Math.max(0,root.scrollY+target.getBoundingClientRect().top-stickyHeight-12),behavior:'smooth'});
   }
  }
- root.ExamLayout={init,onRender,openLibrary,closeLibrary,isDrawerOpen:()=>drawerOpen,jumpToMaterial,isInitialized:()=>ready};
+ root.ExamLayout={init,onRender,openLibrary,closeLibrary,isDrawerOpen:()=>drawerOpen,jumpToMaterial,isInitialized:()=>ready,isWide};
 })(window);

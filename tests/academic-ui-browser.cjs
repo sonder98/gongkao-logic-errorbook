@@ -132,7 +132,8 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   await page.locator('#academicPracticeMode').click();
   await page.locator('.choice').first().waitFor({state:'visible'});
   assert.equal(await page.locator('#practiceView>aside .site-tabs').count(),1);
-  assert.equal(await page.locator('#examOpenLibrary').isVisible(),true);
+  assert.equal(await page.locator('#examOpenLibrary').count(),0);
+  assert.equal(await page.locator('#examRelatedList .exam-category-toggle').first().isVisible(),true);
   const scrollModes=await page.evaluate(()=>{
     const style=sel=>getComputedStyle(document.querySelector(sel));
     return {
@@ -142,29 +143,22 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
       drawerClosed:document.querySelector('#examLibraryDrawer').hidden,
     };
   });
-  assert.notEqual(scrollModes.aside,'auto','No constant sidebar scroll');
+  assert.equal(scrollModes.aside,'auto','Complete sidebar directory has one bounded scroll');
   assert.equal(scrollModes.material,'visible','Material should use page scrolling');
   if(scrollModes.table!=='none')assert.equal(scrollModes.table,'visible','Material tables must not scroll horizontally');
   assert.equal(scrollModes.drawerClosed,true,'Full catalog is closed by default');
-  await page.locator('#examOpenLibrary').click();
-  assert.equal(await page.locator('#examLibraryDrawer').isVisible(),true);
-  assert.equal(await page.evaluate(()=>document.body.classList.contains('exam-drawer-open')),true);
-  assert.ok(await page.locator('#questionList .nav-item').count()>=20,'Complete module question list should be available');
+  // Search is retained in the wide sidebar, using the original filter handler.
   await page.locator('#questionSearch').fill('2019年四个一线城市通勤高峰拥堵程度排序');
-  assert.equal(await page.locator('#questionList .nav-item').count(),1);
-  await page.locator('#questionList .nav-item').click();
+  assert.equal(await page.locator('#examRelatedList .exam-related-entry').count(),1);
+  await page.locator('#examRelatedList .exam-related-entry').click();
   assert.equal(await page.locator('#examLibraryDrawer').isVisible(),false);
-  assert.equal(await page.evaluate(()=>document.body.classList.contains('exam-drawer-open')),false);
   assert.equal(await page.evaluate(()=>active),'data-2019-tier-one-city-congestion-ranking-from-2020');
-  assert.equal(await page.locator('#card .ask').innerText(),await page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ask),'Render the selected question’s original ask verbatim');
+  assert.equal(await page.locator('#card .ask').innerText(),await page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ask));
   assert.equal(await page.locator('#card .title,#card .stem,#card .da-overline,#card .da-material-header,#card [data-da-toggle]').count(),0);
   assert.match(await page.locator('#examRelatedList .exam-related-title').first().innerText(),/^第\d+题$/);
   assert.equal(await page.locator('#card .da-table-scroll').first().evaluate(el=>getComputedStyle(el).overflowX),'visible');
-  await page.locator('#examOpenLibrary').click();
   await page.locator('#questionSearch').fill('');
-  await page.keyboard.press('Escape');
-  assert.equal(await page.locator('#examLibraryDrawer').isVisible(),false);
-  assert.equal(await page.locator('#examRelatedList .exam-related-entry').count(),2,'Exactly two related questions under the same material');
+  assert.equal(await page.locator('#examRelatedList .exam-related-entry').count(),await page.evaluate(()=>QUESTIONS.filter(q=>q.category===QUESTIONS.find(q=>q.id===active).category).length));
   assert.equal(await page.locator('.da-table-view-btn').count(),3,'Two metric tabs plus full data');
   assert.equal(await page.locator('.da-table-pane').count(),1,'Default shows one coherent group');
   assert.equal(await page.locator('.da-table-pane tbody tr').count(),19);
@@ -198,26 +192,42 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   }
   await page.locator('#tabDataPractice').click();
 
-  // All subjects use the same on-demand full-library drawer, not a 5th
-  // persistent scrollbar in the reading column.
-  for(const moduleTab of ['#tabPractice','#tabFormalPractice','#tabDataPractice']){
-   await page.locator(moduleTab).click();
-   await page.locator('#examOpenLibrary').click();
-   await page.locator('#questionList .nav-item').first().waitFor({state:'visible'});
-   const catalog=await page.locator('#examLibraryDrawer').evaluate(drawer=>{
-    const list=drawer.querySelector('#questionList');
-    const pane=drawer.querySelector('.exam-drawer-content');
-    return {count:list.querySelectorAll('.nav-item').length,
-      listOverflow:getComputedStyle(list).overflowY,
-      paneHeight:pane.clientHeight,
-      drawerScrollable:pane.scrollHeight>pane.clientHeight};
-   });
-   assert.ok(catalog.count>15,'Full subject bank is accessible in '+moduleTab);
-   assert.equal(catalog.listOverflow,'visible','No nested catalog scroll in the drawer');
-   assert.ok(catalog.paneHeight>=300,'Drawer retains a useful browsing height');
-   assert.equal(catalog.drawerScrollable,true,'The drawer is the only temporary scroll region');
-   await page.locator('#examDrawerClose').click();
+  // All categories match the existing question bank. Only one group may be open;
+  // expanding a group must not switch questions, reset the answer, or renumber.
+  for(const width of [1500,1024,768]){
+   await page.setViewportSize({width,height:950});
+   for(const moduleTab of ['#tabPractice','#tabFormalPractice','#tabDataPractice']){
+    await page.locator(moduleTab).click();
+    const directory=page.locator('#examRelatedList');
+    const toggles=directory.locator('.exam-category-toggle');
+    const original=await page.evaluate(()=>({active,groups:[...new Set(QUESTIONS.map(q=>q.category))].map(c=>({category:c,ids:QUESTIONS.filter(q=>q.category===c).map(q=>q.id)}))}));
+    assert.deepEqual(await toggles.evaluateAll(els=>els.map(el=>el.dataset.category)),original.groups.map(g=>g.category));
+    assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
+    assert.equal(await page.locator('#examMobileLibrary').isVisible(),false);
+    assert.equal(await page.locator('#examLibraryDrawer').isVisible(),false);
+    for(const group of original.groups){
+     const i=original.groups.findIndex(g=>g.category===group.category);
+     const exact=toggles.nth(i);
+     if(await exact.getAttribute('aria-expanded')!=='true')await exact.click();
+     assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
+     assert.deepEqual(await directory.locator('.exam-related-entry').evaluateAll(els=>els.map(el=>el.dataset.questionId)),group.ids,'Complete category, no five-question cap');
+     assert.equal(await page.evaluate(()=>active),original.active,'Expanding category does not navigate');
+     if(moduleTab==='#tabDataPractice')assert.deepEqual(await directory.locator('.exam-related-title').allTextContents(),await page.evaluate(ids=>ids.map(id=>'第'+String(QUESTIONS.findIndex(q=>q.id===id)+1).padStart(2,'0')+'题'),group.ids));
+    }
+    const targetId=original.groups.at(-1).ids.at(-1);
+    await directory.locator('.exam-related-entry').last().click();
+    assert.equal(await page.evaluate(()=>active),targetId,'Last question in category is navigable');
+    assert.equal(await directory.locator('.exam-related-entry.active').getAttribute('data-question-id'),targetId);
+    assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
+    // Same category toggle can collapse and expand without changing current visit.
+    await directory.locator('[aria-expanded="true"]').click();
+    assert.equal(await directory.locator('[aria-expanded="true"]').count(),0);
+    assert.equal(await page.evaluate(()=>active),targetId);
+    await toggles.last().click();
+    assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
+   }
   }
+  await page.setViewportSize({width:1500,height:950});
   await page.locator('#tabDataPractice').click();
 
   assert.equal(await page.locator('#academicPracticeMode').getAttribute('aria-pressed'),'true');
@@ -225,6 +235,8 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.equal(await page.locator('.result').count(),1,'Explanation still opens');
   await page.locator('#show').click();
   assert.equal(await page.locator('.result').count(),0,'Explanation still closes');
+  await page.locator('#questionSearch').fill(await page.evaluate(()=>practiceQuestionLabel(QUESTIONS[0])));
+  await page.locator('#questionSearch').fill('');
   await page.setViewportSize({width:390,height:844});
   const mobileType=await practiceSizes();
   assert.ok(mobileType.title===null&&mobileType.stem===null&&mobileType.option>=16
@@ -248,6 +260,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
 
   assert.equal(await page.locator('#examLibraryDrawer').isVisible(),false,
     'Full bank stays closed in normal mobile reading mode');
+  assert.equal(await page.locator('#examLibraryDrawer #questionSearch').count(),1,'Phone search returns to original drawer');
   const navFont=await page.locator('#questionList .nav-title').first()
     .evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
   assert.ok(navFont>=14,'Mobile question catalog title must remain readable');
