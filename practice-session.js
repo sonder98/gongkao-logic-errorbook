@@ -5,6 +5,11 @@
  'use strict';
  let current=null;
  const count=value=>Number.isSafeInteger(value)&&value>=0?value:0;
+ const cleanSubmittedAt=value=>{
+  if(typeof value!=='string'||!value.trim())return null;
+  const time=Date.parse(value);
+  return Number.isFinite(time)?new Date(time).toISOString():null;
+ };
  const totals=record=>{
   const attempts=count(record?.practiceAttempts);
   const correct=Math.min(attempts,count(record?.practiceCorrect));
@@ -32,6 +37,7 @@
   const visit=view(id);
   if(!visit.selected||visit.submitted)return {accepted:false,counted:false};
   visit.submitted=true;
+  record.lastSubmittedAt=new Date().toISOString();
   visit.correct=visit.selected===answer;
   visit.expanded=true;
   // An answer revealed before submission cannot count toward blind-practice accuracy.
@@ -46,7 +52,22 @@
  function cleanLegacy(record){
   const copy={...(record||{})};
   for(const key of ['selected','submitted','revealed','attempts'])delete copy[key];
+  const submittedAt=cleanSubmittedAt(copy.lastSubmittedAt);
+  if(submittedAt)copy.lastSubmittedAt=submittedAt;
+  else delete copy.lastSubmittedAt;
   return copy;
+ }
+ // Find the latest accepted submission within the supplied module question list.
+ // Equal timestamps resolve to the later question in catalog order.
+ function latestSubmittedQuestion(all,progress){
+  let latest=null,latestTime=-Infinity;
+  for(const q of all||[]){
+   const submittedAt=cleanSubmittedAt(progress?.[q.id]?.lastSubmittedAt);
+   if(!submittedAt)continue;
+   const time=Date.parse(submittedAt);
+   if(time>=latestTime){latest={id:q.id,submittedAt};latestTime=time;}
+  }
+  return latest;
  }
  // Display numbers derive from the unfiltered source order within each category.
  function categoryNumber(all,q){
@@ -73,7 +94,7 @@
   const index=ordered.findIndex(item=>item.id===id);
   return index<0?null:{number:index+1,total:ordered.length};
  }
- const api={view,leave,restart,select,toggleAnalysis,submit,totals,cleanLegacy,categoryNumber,categoryTotal,catalogOrder,catalogPosition,sequence};
+ const api={view,leave,restart,select,toggleAnalysis,submit,totals,cleanLegacy,latestSubmittedQuestion,categoryNumber,categoryTotal,catalogOrder,catalogPosition,sequence};
  root.ExamPractice=api;
  if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
