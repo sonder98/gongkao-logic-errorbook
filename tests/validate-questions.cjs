@@ -85,6 +85,19 @@ for(const [id,answer,topicId] of [["unknown-cockroach-extermination-allergens-en
 }
 assert.ok(q.filter(item=>typeof item.rule==='string'&&item.rule.trim()).length<q.length/2,'do not write new rules for every argument question');
 assert.ok(!Object.hasOwn(q.find(item=>item.id==='unknown-cloud-flight-recorder-reliability'),'rule'),'question-specific argument analysis should stay in explanation');
+const tomato=q.find(item=>item.id==='unknown-tomato-supermarket-sales-drop-retail-channel');
+assert.ok(tomato&&tomato.answer==='C'&&tomato.primaryTopicId==='match-target','tomato supermarket contradiction explanation missing or misclassified');
+assert.equal(tomato.category,'常见陷阱与力度-结论指向：对象、指标与程度');
+assert.equal(tomato.type,'矛盾解释');
+assert.equal(tomato.options.length,4);
+assert.equal(tomato.image,'');
+assert.ok(tomato.reason.includes('购买西红柿的习惯')&&tomato.reason.includes('大部分超市不再销售'),'tomato explanation must distinguish buying habit from supermarket sales');
+assert.ok(tomato.trap.includes('供货渠道不唯一')&&tomato.trap.includes('时间不匹配')&&tomato.trap.includes('程度不明确'),'retain all three D-option weaknesses');
+assert.ok(tomato.trap.includes('家门口的菜摊')&&tomato.trap.includes('渠道转移'),'retain B as a plausible channel-shift explanation while comparing strength');
+const matchTarget=topicById.get('match-target');
+const effectOverview=topicById.get('effect-overview');
+assert.ok(matchTarget.questionIds.includes(tomato.id),'tomato question must link to its primary object/indicator topic');
+assert.ok(effectOverview.questionIds.includes(tomato.id),'tomato contradiction explanation must link to the explanation overview');
 assert.ok(Object.hasOwn(q.find(item=>item.id==='unknown-first-exercise-muscle-response-sex-long-term-adaptation'),'rule'),'representative transferable principle retained');
 for(const [id,answer,topicId] of [
  ['unknown-j-city-theatre-monthly-share-ticket-audience','B','match-target'],
@@ -171,7 +184,7 @@ assert.ok(vegetarian.trap.includes('相关性直接推出因果关系'),'共同�
 const commonCauseTopic=topicById.get('direction-confounding');
 assert.ok(commonCauseTopic.questionIds.includes(vegetarian.id),'共同原因知识点须反向关联素食与智商题');
 assert.ok(commonCauseTopic.patterns.some(pattern=>pattern.includes('C→A')&&pattern.includes('C→B')&&pattern.includes('共现或相关关系')),'共同原因知识点须明确因果证据要求');
-assert.equal(q.length,71,'argument catalog count');
+assert.equal(q.length,72,'argument catalog count');
 const formal=JSON.parse(fs.readFileSync(path.join(root,'formal-questions.json'),'utf8'));
 assert.ok(Array.isArray(formal),'形式逻辑题库应是数组');
 const allIds=new Set(q.map(item=>item.id));
