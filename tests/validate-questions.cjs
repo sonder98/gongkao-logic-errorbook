@@ -31,13 +31,15 @@ for(const item of q){
  assert.ok((primaryTopic.questionIds||[]).includes(item.id),item.id+' 主知识点缺少反向题目关联');
  for(const key of ['questionNumber','displayNumber','sequenceNumber'])assert.ok(!Object.hasOwn(item,key),item.id+' 不得保存静态题号');
 }
-// Classification-based numbering must stay dynamic and derive from source order.
+// Classification-based numbering stays local; practice navigation spans the full visible catalog.
+const ordered=practice.catalogOrder(q);
 for(const item of q){
  const peers=q.filter(candidate=>candidate.category===item.category);
  assert.equal(practice.categoryNumber(q,item),peers.findIndex(candidate=>candidate.id===item.id)+1,item.id+' 分类内编号不正确');
  assert.equal(practice.categoryTotal(q,item),peers.length,item.id+' 分类题数不正确');
- const sequence=practice.sequence(q,item.id);
- assert.ok(sequence.every(candidate=>candidate.category===item.category),item.id+' 切题序列不得跨分类');
+ const sequence=practice.sequence(ordered,item.id);
+ assert.deepEqual(sequence.map(candidate=>candidate.id),ordered.map(candidate=>candidate.id),
+  item.id+' 连续练习序列应覆盖当前模块全部可见分类');
 }
 const filteredQuestions=q.filter((item,index)=>index%2===0);
 for(const item of filteredQuestions){
