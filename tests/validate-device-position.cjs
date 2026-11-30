@@ -33,11 +33,11 @@ assert.equal(pc.bookmark('data','knowledge').reading,null,
  'Switching to another lesson must not reuse the preceding scroll anchor');
 assert.equal(pc.updateReading('data','data-topic-course-07-fraction-mix',
  {sectionId:'old',offset:999}),false,'Stale asynchronous scroll must not overwrite new lesson');
-const reloaded=create({storage:desktop});
-assert.equal(reloaded.last().id,'data-topic-course-06-flatten-growth',
+const moduleReloaded=create({storage:desktop});
+assert.equal(moduleReloaded.last().id,'data-topic-course-06-flatten-growth',
  'Reload hydrates the saved last page');
-assert.equal(reloaded.bookmark('formal','practice').id,'formal-q08');
-assert.equal(reloaded.bookmark('data','practice').id,'data-q19');
+assert.equal(moduleReloaded.bookmark('formal','practice').id,'formal-q08');
+assert.equal(moduleReloaded.bookmark('data','practice').id,'data-q19');
 pc.remember('argument','practice','argument-q24');
 assert.equal(pc.bookmark('formal','practice').id,'formal-q08');
 assert.equal(pc.bookmark('data','practice').id,'data-q19');
