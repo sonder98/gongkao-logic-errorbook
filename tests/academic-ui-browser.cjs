@@ -138,15 +138,38 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     const style=sel=>getComputedStyle(document.querySelector(sel));
     return {
       aside:style('#practiceView>aside').overflowY,
+      directory:style('#practiceView>aside>.exam-practice-side').overflowY,
+      tabsFlex:style('#practiceView>aside>.site-tabs').flexShrink,
       material:style('#card .da-material-body').overflowY,
       table:document.querySelector('#card .da-table-scroll')?style('#card .da-table-scroll').overflowX:'none',
       drawerClosed:document.querySelector('#examLibraryDrawer').hidden,
     };
   });
-  assert.equal(scrollModes.aside,'auto','Complete sidebar directory has one bounded scroll');
+  assert.equal(scrollModes.aside,'hidden','Sidebar shell itself must not scroll');
+  assert.equal(scrollModes.directory,'auto','Only the question directory should scroll');
+  assert.equal(scrollModes.tabsFlex,'0','Module switcher must not shrink with the scrollable directory');
+  const railScroll=await page.evaluate(()=>{
+   const aside=document.querySelector('#practiceView>aside');
+   const tabs=aside.querySelector('.site-tabs');
+   const pane=aside.querySelector('.exam-practice-side');
+   const before=tabs.getBoundingClientRect().top;
+   pane.scrollTop=pane.scrollHeight;
+   return {before,after:tabs.getBoundingClientRect().top,paneTop:pane.scrollTop,
+     paneMax:pane.scrollHeight-pane.clientHeight,asideScroll:aside.scrollTop,
+     tabCount:tabs.querySelectorAll('.module-group').length};
+  });
+  assert.equal(railScroll.tabCount,3,'All three module switches remain in the fixed upper region');
+  assert.ok(railScroll.paneMax>0&&railScroll.paneTop>0,'Question directory has its own scroll range');
+  assert.equal(railScroll.asideScroll,0,'Scrolling the directory must not scroll the sidebar shell');
+  assert.ok(Math.abs(railScroll.before-railScroll.after)<1,'Study Library and module switches stay stationary while the directory scrolls');
   assert.equal(scrollModes.material,'visible','Material should use page scrolling');
   if(scrollModes.table!=='none')assert.equal(scrollModes.table,'visible','Material tables must not scroll horizontally');
   assert.equal(scrollModes.drawerClosed,true,'Full catalog is closed by default');
+  await page.locator('#tabFormalPractice').click();
+  assert.equal(await page.locator('#practiceView>aside>.site-tabs .module-group').count(),3);
+  const tabsAfterSwitch=await page.locator('#practiceView>aside>.site-tabs').boundingBox();
+  assert.ok(Math.abs(tabsAfterSwitch.y-railScroll.before)<1,'Module switching must not move the fixed upper region');
+  await page.locator('#tabDataPractice').click();
   // Search is retained in the wide sidebar, using the original filter handler.
   await page.locator('#questionSearch').fill('2019年四个一线城市通勤高峰拥堵程度排序');
   assert.equal(await page.locator('#examRelatedList .exam-related-entry').count(),1);
