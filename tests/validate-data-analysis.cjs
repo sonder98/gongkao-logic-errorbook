@@ -907,7 +907,7 @@ assert.equal(distance.analysis.formulaTitle,'步骤一 · 除法放缩（先算�
 assert.equal(distance.analysis.quickTitle,'步骤二 · 看选项，确定量级');
 assert.ok(distance.analysis.formula.includes('168\\times7=1176'));
 assert.ok(distance.analysis.quick.includes('\\frac{1768}{15}'));
-assert.ok(distance.analysis.trap.includes('连续两步'));
+assert.ok(distance.analysis.trap.includes('1176只表示有效数字')&&distance.analysis.trap.includes('判断数量级'));
 const distanceMaterial=materials.find(m=>m.id==='data-material-2018-q-transport-passenger-distance');
 assert.equal(distanceMaterial.blocks[0].type,'table');
 assert.equal(distanceMaterial.blocks[0].rows.length,11);
@@ -1042,7 +1042,7 @@ assert.ok(ruralIncomeQuestion.analysis.quick.includes('1190\\times7\\%'));
 assert.ok(ruralIncomeQuestion.analysis.quick.includes('83.3'));
 assert.ok(ruralIncomeQuestion.analysis.quick.includes('1106.7'));
 assert.ok(ruralIncomeQuestion.analysis.trap.includes('乘法放缩')&&ruralIncomeQuestion.analysis.trap.includes('误差修正'));
-assert.ok(ruralIncomeQuestion.analysis.trap.includes('不能直接写为77'),'纠正乘法笔误');
+assert.ok(ruralIncomeQuestion.analysis.trap.includes('1190×7%=83.3'),'两步修正的数值保持准确');
 assert.ok(Math.abs(17131*0.069/1.069-1105.87)<0.3,'正确选项A的增长量约1106');
 assert.ok(Math.abs(1190-1190*0.07-1106.7)<1e-9,'延后修正计算应为1106.7');
 assert.match(DA.explanationHtml(ruralIncomeQuestion),/步骤一 · 乘法放缩/);
