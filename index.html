@@ -201,7 +201,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <button class="outline" id="exportBackup" type="button">导出 JSON 备份</button>
 <label class="switch" style="display:block;margin-top:8px">导入 JSON 备份 <input id="importBackup" type="file" accept=".json,application/json" style="max-width:100%;margin-top:6px"></label>
 <button class="outline" id="reset" type="button">清空本模块答题记录</button></aside>
-<main><div class="stats" id="stats"></div><article class="maincard" id="card"></article><div class="bottom-help">快捷键：<span class="key">A</span>—<span class="key">E</span> 选项，<span class="key">Enter</span> 提交，<span class="key">←</span> / <span class="key">→</span> 切题。原题图片可按需展开。移动端：左滑下一题、右滑上一题。</div></main><button type="button" class="scratch-launch scratch-fab" id="openScratch" aria-expanded="false" aria-controls="scratchOverlay" aria-label="打开透明草稿，在当前题目上书写" hidden>✎ 草稿</button></div>
+<main><div class="stats" id="stats"></div><article class="maincard" id="card"></article><div class="bottom-help">快捷键：<span class="key">A</span>—<span class="key">E</span> 选项，<span class="key">Enter</span> 提交，<span class="key">←</span> / <span class="key">→</span> 切题。移动端：左滑下一题、右滑上一题。</div></main><button type="button" class="scratch-launch scratch-fab" id="openScratch" aria-expanded="false" aria-controls="scratchOverlay" aria-label="打开透明草稿，在当前题目上书写" hidden>✎ 草稿</button></div>
 <div class="scratch-overlay" id="scratchOverlay" hidden>
  <canvas class="scratch-canvas" id="scratchCanvas" aria-label="透明书写草稿层"></canvas>
  <div class="scratch-toolbar" role="group" aria-label="手写草稿操作">
@@ -220,7 +220,7 @@ button,a{-webkit-tap-highlight-color:transparent}
  </aside>
  <main>
   <article class="maincard" id="knowledgeCard" aria-live="polite"><div class="kb-load-state">正在加载知识笔记…</div></article>
-  <div class="bottom-help">知识和真题可以双向跳转。笔记保留核心规则、常见陷阱与配套练习，后续学习会持续更新。</div>
+  
  </main>
  <aside class="academic-reading-rail" id="academicReadingRail" aria-label="本节阅读导航"></aside>
 </div>
@@ -840,15 +840,12 @@ function renderAcademicReadingRail(topic,position){
  rail.append(links);
  const meta=document.createElement('div');
  meta.className='academic-rail-label';
- meta.textContent='READING POSITION / 目录进度';
+ meta.textContent='当前位置';
  rail.append(meta);
  const stats=document.createElement('div');
  stats.className='academic-reading-stats';
  const total=knowledgeTopics.length;
- const percent=total?Math.round((position+1)/total*100):0;
- stats.innerHTML='<div class="academic-reading-stats-head"><span>当前知识点</span><strong>'+ (position+1)+' / '+total+'</strong></div>'+
-  '<div class="academic-progress-track"><span class="academic-progress-fill" style="width:'+percent+'%"></span></div>'+
-  '<div class="academic-reading-small">当前所处章节位置，不代表已掌握程度</div>';
+ stats.innerHTML='<div class="academic-reading-stats-head"><span>知识点位置</span><strong>'+(position+1)+' / '+total+'</strong></div>';
  rail.append(stats);
  if(root.querySelector('.kb-related-link')){
   const related=document.createElement('button');
@@ -858,10 +855,6 @@ function renderAcademicReadingRail(topic,position){
   related.onclick=()=>root.querySelector('.kb-footer')?.scrollIntoView({behavior:'smooth',block:'start'});
   rail.append(related);
  }
- const foot=document.createElement('p');
- foot.className='academic-rail-foot';
- foot.textContent='以章节组织理解，以练习校验方法。';
- rail.append(foot);
 }
 function renderKnowledge(directoryOnly=false){
  if(!KNOWLEDGE){
@@ -937,7 +930,7 @@ function renderKnowledge(directoryOnly=false){
  const topic=knowledgeTopic(selectedTopic);
  if(!topic){
   const emptySection=currentModule==='formal'&&!searching&&KNOWLEDGE.sections.find(s=>!s.topics.length&&knowledgeExpanded.has(s.id));
-  $('knowledgeCard').innerHTML='<div class="kb-load-state">'+(emptySection?safe(emptySection.title)+'：本章尚未开始整理，后续学习时逐步补充。':'没有符合条件的知识点，请调整搜索词。')+'</div>';
+  $('knowledgeCard').innerHTML='<div class="kb-load-state">'+(emptySection?'暂无内容':'没有符合条件的知识点，请调整搜索词。')+'</div>';
   lastRenderedKnowledgeId=null;
   return;
  }
@@ -960,11 +953,12 @@ function renderKnowledge(directoryOnly=false){
  const related=(topic.questionIds||[]).map(id=>QUESTIONS.find(q=>q.id===id)).filter(Boolean);
  const relatedHtml=related.length?'<section class="kb-footer"><div class="kb-breadcrumb">配套真题 · '+related.length+' 道</div><div class="kb-related-list">'+
    related.map(q=>'<button type="button" class="kb-related-link" data-open-question="'+safe(q.id)+'"><span>'+safe(q.title)+'</span><span class="kb-related-sub" aria-hidden="true">→</span></button>').join('')+
-   '</div><div class="kb-footer-note">点击题目可直接进入错题练习；答题区也能返回关联知识点。</div></section>':'<section class="kb-footer"><div class="kb-footer-note">这个知识点暂时没有收录的配套真题，后续会持续补充。</div></section>';
+   '</div></section>':'';
  const moduleLatin=currentModule==='data'?'DATA ANALYSIS':currentModule==='formal'?'FORMAL LOGIC':'ARGUMENTATIVE LOGIC';
+ const summaryHtml=topic.summary==='暂无内容'?'<div class="kb-load-state">暂无内容</div>':'<p class="kb-summary">'+(currentModule==='data'?DataAnalysis.rich(topic.summary):safe(topic.summary))+'</p>';
  $('knowledgeCard').innerHTML='<div class="kb-breadcrumb">'+safe(group.chapter)+' / '+safe(group.title)+'</div>'+
   '<div class="academic-eyebrow">'+moduleLatin+' / ACADEMIC NOTES</div>'+
-  '<h2 class="kb-heading">'+safe(topic.title)+'</h2>'+mindmapHtml+'<p class="kb-summary">'+(currentModule==='data'?DataAnalysis.rich(topic.summary):safe(topic.summary))+'</p>'+
+  '<h2 class="kb-heading">'+safe(topic.title)+'</h2>'+mindmapHtml+summaryHtml+
   (topic.contentSections?.length?structuredKnowledgeHtml(topic):
    sectionHtml('快速识别',topic.recognize)+sectionHtml('结构与核心规则',topic.patterns)+
    knowledgeTablesHtml(topic.tables)+methods+sectionHtml('常见陷阱',topic.pitfalls)+examples)+
@@ -1409,7 +1403,7 @@ list.innerHTML=f.length?f.map((q,i)=>{
  const statusName=r.review?'待复习':practiced?'已练习':'未练习';
  const pin=q.important===true?'<span class="nav-pin" aria-hidden="true">★</span>':'';
  return `<button type="button" class="nav-item ${active===q.id?'active':''}" data-id="${safe(q.id)}" title="${safe(q.title)}" aria-current="${active===q.id?'true':'false'}" aria-label="${safe(q.title+'，'+(q.important===true?'重点题，':'')+statusName)}"><span class="nav-index">${String(i+1).padStart(2,'0')}</span><span class="nav-title">${safe(q.title)}</span>${pin}<span class="nav-status ${statusClass}" aria-hidden="true">${status}</span></button>`;
-}).join(''):'<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'资料分析题库尚未收录真题，请先浏览知识体系；后续从真题材料逐步入库。':'当前模块暂无题目。'):'未找到匹配的题目，请调整搜索或筛选条件')+'</div>';
+}).join(''):'<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无题目。'):'未找到匹配的题目，请调整搜索或筛选条件')+'</div>';
 list.scrollTop=oldScroll;
 list.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{if(active!==b.dataset.id)ExamPractice.leave();active=b.dataset.id;render();if(currentView==='practice')updateViewHash()});
 if(activeChanged){
@@ -1429,7 +1423,7 @@ const totals=QUESTIONS.reduce((sum,q)=>{
 const need=QUESTIONS.filter(q=>record(q.id).review||record(q.id).wrong).length;
 const accuracy=totals.attempts?Math.round(totals.correct/totals.attempts*100)+'%':'—';
 $('stats').innerHTML=`<div><div class="num">${practiced}<small> / ${QUESTIONS.length}</small></div><small>已练题数</small></div><div><div class="num">${accuracy}</div><small>累计正确率</small></div><div><div class="num">${need}</div><small>待复习</small></div>`;
-if(!f.length){$('card').innerHTML='<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'资料分析模块已准备就绪，等待录入第一组真实材料与题目。':'当前模块暂无练习题。'):'没有符合条件的题目，请调整搜索词或筛选条件。')+'</div>';ExamLayout.onRender(null,f,QUESTIONS,currentModule);return}
+if(!f.length){$('card').innerHTML='<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无练习题。'):'没有符合条件的题目，请调整搜索词或筛选条件。')+'</div>';ExamLayout.onRender(null,f,QUESTIONS,currentModule);return}
 const q=f.find(q=>q.id===active),r=record(q.id),ix=f.findIndex(q=>q.id===active);
 const visit=ExamPractice.view(q.id);
 const accuracyHistory=ExamPractice.totals(r);
