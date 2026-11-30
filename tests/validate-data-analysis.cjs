@@ -47,7 +47,7 @@ assert.deepEqual(courseTopics.map(t=>t.title),[
  // 第9课9.1：两期比重差。只收录用户已讲的公式、推导、三步计算与艺术表演团体配套例题。
  const lesson09=courseTopics.find(t=>t.id==='data-topic-course-09-share-special');
  assert.ok(lesson09&&Array.isArray(lesson09.contentSections),'第9课知识节点须采用结构化正文');
- assert.deepEqual(lesson09.contentSections.map(s=>s.title),['9.1 两期比重差','9.2 比重与增长率'],'保留9.1并新增9.2');
+ assert.deepEqual(lesson09.contentSections.map(s=>s.title),['9.1 两期比重差','9.2 比重与增长率','9.3 部分量的两期差'],'第9课保留9.1、9.2并新增9.3');
  const shareGrowth09=lesson09.contentSections[1];
  assert.equal(shareGrowth09.id,'share-special-growth-rate');
  assert.equal(shareGrowth09.description,'乘积增长率在比重问题中的应用。');
