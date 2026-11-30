@@ -108,6 +108,39 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
   assert.match(await tally(page),/练习 2 次.*答对 1 次.*正确率 50%/,
     'Subjects must retain independent, synced counters');
   assert.equal(await page.locator('#card .result').count(),0);
+  const resume=await page.evaluate(()=>{
+   const ordered=ExamPractice.catalogOrder(QUESTIONS);
+   const target=ordered.find((q,index)=>q.id!==active&&index+1!==ExamPractice.categoryNumber(QUESTIONS,q))||ordered.at(-1);
+   const position=ExamPractice.catalogPosition(QUESTIONS,target.id);
+   devicePosition.remember('argument','practice',target.id);
+   active=ordered[0].id;ExamPractice.leave();render();
+   return {id:target.id,number:position.number,categoryNumber:ExamPractice.categoryNumber(QUESTIONS,target)};
+  });
+  assert.notEqual(resume.number,resume.categoryNumber,
+   'The resume link must use the module-wide sequence rather than category-local numbering');
+  const resumeButton=page.locator('#resumeLastPractice');
+  assert.equal(await resumeButton.innerText(),
+   '上次刷到第 '+resume.number+' 题 · 直接跳转 ↗');
+  assert.equal(await resumeButton.getAttribute('aria-label'),
+   '论证逻辑：上次刷到第'+resume.number+'题，直接跳转');
+  await resumeButton.click();
+  await page.waitForFunction(id=>active===id,resume.id);
+  assert.equal(await page.evaluate(()=>devicePosition.bookmark('argument','practice').id),resume.id,
+   'The resume action opens the saved stable question ID');
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>{active=QUESTIONS[0].id;ExamPractice.leave();render()});
+  const mobileResume=await page.locator('#resumeLastPractice').evaluate(button=>({
+   text:button.innerText,statsHeight:document.querySelector('#stats').getBoundingClientRect().height,
+   right:button.getBoundingClientRect().right,statsRight:document.querySelector('#stats').getBoundingClientRect().right,
+   scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth
+  }));
+  assert.match(mobileResume.text,/上次刷到第 .* 题/);
+  assert.ok(mobileResume.statsHeight>=42&&mobileResume.statsHeight<100,
+   'Mobile stats may grow to fit the resume action without taking over the page');
+  assert.ok(mobileResume.right<=mobileResume.statsRight+1,'Mobile resume link stays inside the stats strip');
+  assert.ok(mobileResume.scrollWidth<=mobileResume.clientWidth+1,'Resume action causes no mobile horizontal overflow');
+  await page.locator('#resumeLastPractice').click();
+  await page.waitForFunction(id=>active===id,resume.id);
   assert.deepEqual(errors,[],'JavaScript errors while switching and submitting');
   console.log('Repeated practice Chrome regression passed: fresh visits, no legacy counts, 3 subjects, notes, reload');
  }finally{await context.close();await browser.close();}

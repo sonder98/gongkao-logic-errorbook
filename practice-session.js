@@ -68,7 +68,12 @@
   const q=filtered.find(item=>item.id===active);
   return q?filtered:[];
  }
- const api={view,leave,restart,select,toggleAnalysis,submit,totals,cleanLegacy,categoryNumber,categoryTotal,catalogOrder,sequence};
+ function catalogPosition(all,id){
+  const ordered=catalogOrder(all);
+  const index=ordered.findIndex(item=>item.id===id);
+  return index<0?null:{number:index+1,total:ordered.length};
+ }
+ const api={view,leave,restart,select,toggleAnalysis,submit,totals,cleanLegacy,categoryNumber,categoryTotal,catalogOrder,catalogPosition,sequence};
  root.ExamPractice=api;
  if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

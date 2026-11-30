@@ -708,6 +708,24 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  #practiceView>main .stats>div{gap:3px;padding-inline:3px!important}
  #practiceView>main .stats>div>small{font-size:9px}
 }
+/* Per-module practice resume action lives beside the practiced-question count. */
+#practiceView>main .stats-practice-stat{min-width:0;gap:7px}
+#practiceView>main .stats-practice-meta{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap}
+#practiceView>main .stats-resume{display:inline-flex;align-items:center;gap:3px;padding:0;border:0;background:transparent;color:var(--exam-forest);font:700 10px/1.3 var(--academic-sans);white-space:nowrap;cursor:pointer}
+#practiceView>main .stats-resume:hover{color:var(--academic-green-dark);text-decoration:underline}
+#practiceView>main .stats-resume .resume-full{display:inline}
+#practiceView>main .stats-resume .resume-compact{display:none}
+@media(max-width:1100px){
+ #practiceView>main .stats-resume .resume-full{display:none}
+ #practiceView>main .stats-resume .resume-compact{display:inline}
+}
+@media(max-width:767px){
+ #practiceView>main .stats{height:auto;min-height:42px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:5px 6px}
+ #practiceView>main .stats>div{flex:1 1 calc(50% - 4px);min-width:0}
+ #practiceView>main .stats>.stats-practice-stat{flex:1 1 100%;justify-content:flex-start;gap:8px;padding:3px 8px!important;border-left:0}
+ #practiceView>main .stats-practice-meta{gap:5px}
+ #practiceView>main .stats-resume{font-size:10px}
+}
 /* Avoid sticky hover on Pencil/touch; reserve hover for actual mouse devices. */
 @media(hover:hover) and (pointer:fine){
  #practiceView #card .choice:hover:not(:disabled){

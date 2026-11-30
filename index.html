@@ -1065,6 +1065,7 @@ function rememberDevicePage(){
  if(!devicePositionReady)return;
  const id=currentView==='knowledge'?selectedTopic:active;
  if(id)devicePosition.remember(currentModule,currentView,id);
+ if(currentView==='practice')renderPracticeResumeAction();
 }
 function flushDeviceReading(){
  if(positionScrollTimer!==null){clearTimeout(positionScrollTimer);positionScrollTimer=null}
@@ -1208,6 +1209,7 @@ function openPractice(id){
  category='全部';wrongOnly=false;importantOnly=false;searchTerm='';
  $('questionSearch').value='';
  switchView('practice',true,false);
+ rememberDevicePage();
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function restoreHashView(){
@@ -1361,6 +1363,27 @@ function filtered(){
 function practiceQuestionNumber(q){return String(ExamPractice.categoryNumber(QUESTIONS,q)).padStart(2,'0')}
 function practiceQuestionLabel(q){return q.category+' · 第'+practiceQuestionNumber(q)+'题'+(currentModule==='data'?'':' · '+q.title)}
 function practiceSequence(){return ExamPractice.sequence(filtered(),active)}
+function practiceResumeBookmark(){
+ const bookmark=devicePosition.bookmark(currentModule,'practice');
+ const position=ExamPractice.catalogPosition(QUESTIONS,bookmark?.id);
+ return position?{id:bookmark.id,...position}:null;
+}
+function renderPracticeResumeAction(){
+ const host=$('practiceResume');
+ if(!host)return;
+ const bookmark=practiceResumeBookmark();
+ if(!bookmark){host.innerHTML='';return;}
+ const moduleName=currentModule==='formal'?'形式逻辑':currentModule==='data'?'资料分析':'论证逻辑';
+ host.innerHTML='<button type="button" class="stats-resume" id="resumeLastPractice" aria-label="'+moduleName+'：上次刷到第'+bookmark.number+'题，直接跳转" title="直接跳转到上次刷到的题目">'+
+  '<span class="resume-full">上次刷到第 '+bookmark.number+' 题 · 直接跳转</span>'+
+  '<span class="resume-compact">上次刷到第 '+bookmark.number+' 题</span><span aria-hidden="true">↗</span></button>';
+ $('resumeLastPractice').onclick=()=>{
+  const latest=practiceResumeBookmark();
+  if(!latest)return;
+  if(active!==latest.id)ExamPractice.leave();
+  openPractice(latest.id);
+ };
+}
 function safe(s){return String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 // Mobile practice pagination lands on the question card, not the page header.
 function navigatePracticeQuestion(id,source='button'){
@@ -1432,7 +1455,8 @@ const totals=QUESTIONS.reduce((sum,q)=>{
 },{attempts:0,correct:0});
 const need=QUESTIONS.filter(q=>record(q.id).review||record(q.id).wrong).length;
 const accuracy=totals.attempts?Math.round(totals.correct/totals.attempts*100)+'%':'—';
-$('stats').innerHTML=`<div><div class="num">${practiced}<small> / ${QUESTIONS.length}</small></div><small>已练题数</small></div><div><div class="num">${accuracy}</div><small>累计正确率</small></div><div><div class="num">${need}</div><small>待复习</small></div>`;
+$('stats').innerHTML=`<div class="stats-practice-stat"><div class="num">${practiced}<small> / ${QUESTIONS.length}</small></div><div class="stats-practice-meta"><small>已练题数</small><span id="practiceResume"></span></div></div><div><div class="num">${accuracy}</div><small>累计正确率</small></div><div><div class="num">${need}</div><small>待复习</small></div>`;
+renderPracticeResumeAction();
 if(!f.length){$('card').innerHTML='<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无练习题。'):'没有符合条件的题目，请调整搜索词或筛选条件。')+'</div>';if(currentView==='practice')ExamScratch.unmount();ExamLayout.onRender(null,f,QUESTIONS,currentModule);return}
 const q=f.find(q=>q.id===active),r=record(q.id),sequence=ExamPractice.sequence(f,active),ix=sequence.findIndex(q=>q.id===active);
  const position=ExamPractice.categoryNumber(QUESTIONS,q)+' / '+ExamPractice.categoryTotal(QUESTIONS,q);
