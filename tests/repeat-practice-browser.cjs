@@ -125,8 +125,17 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
    '论证逻辑：上次刷到第'+resume.number+'题，直接跳转');
   await resumeButton.click();
   await page.waitForFunction(id=>active===id,resume.id);
+  await page.waitForFunction(()=>document.querySelector('#card').classList.contains('resume-target-pulse'));
+  assert.equal(await page.locator('#resumeLastPractice').getAttribute('title'),
+   '已定位到第 '+resume.number+' 题');
   assert.equal(await page.evaluate(()=>devicePosition.bookmark('argument','practice').id),resume.id,
    'The resume action opens the saved stable question ID');
+  await page.evaluate(()=>document.querySelector('#card').classList.remove('resume-target-pulse'));
+  await page.locator('#resumeLastPractice').click();
+  await page.waitForFunction(()=>document.querySelector('#card').classList.contains('resume-target-pulse'));
+  assert.equal(await page.locator('#resumeLastPractice').getAttribute('title'),
+   '当前已在第 '+resume.number+' 题，已定位',
+   'Clicking the resume action for the already-open question still gives visible feedback');
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>{active=QUESTIONS[0].id;ExamPractice.leave();render()});
   const mobileResume=await page.locator('#resumeLastPractice').evaluate(button=>({
