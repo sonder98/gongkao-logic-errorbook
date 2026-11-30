@@ -443,7 +443,7 @@ assert.ok(mindmapSvg.startsWith('<svg ')&&mindmapSvg.includes('</svg>'),'思维�
 for(const heading of ['基期比','基期比较','增量比较','基期和差','先除后补','先补后除','做题'])
  assert.ok(mindmapSvg.includes(heading),'导图缺少主干或方法：'+heading);
 assert.ok(htmlSource.includes('class="kb-lesson-mindmap"'),'课程标题下应该显示导图');
-assert.ok(htmlSource.includes("+'</h2>'+mindmapHtml+'<p class=\"kb-summary\""),'导图必须放在第6课标题和既有简介之间');
+assert.ok(htmlSource.includes("+'</h2>'+mindmapHtml+summaryHtml"),'导图必须放在第6课标题和既有简介之间');
 assert.ok(dataStyleSource.includes('.kb-lesson-mindmap{'),'导图需要响应式缩放');
 assert.ok(!mindmapSvg.includes('<script'),'SVG必须保持静态不包含脚本');
 
@@ -793,7 +793,7 @@ assert.ok(fractionExample.formula.includes('\\frac{270}{123}'),'保留270/123心
 assert.ok(fractionExample.formula.includes('\\text{分母}+2')&&fractionExample.formula.includes('\\text{分子}+5'),'保留先凑分母、分子补偿顺序');
 assert.ok(fractionExample.formula.includes('\\frac{275}{125}')&&fractionExample.formula.includes('275\\times8'),'保留百化分乘8步骤');
 assert.ok(fractionExample.formula.includes('=2200')&&fractionExample.formula.includes('22000'),'保留有效数字与恢复量级的连续两步');
-assert.ok(fractionExample.note.includes('22046.86'),'验证实际量级');
+assert.ok(!fractionExample.note,'删除学生正文中的重复心算纠错旁白');
 assert.ok(Math.abs(27007.4/1.225-22046.857142857)<0.01,'真实除法值不符');
 const conversionRows=JSON.stringify(fraction.rows);
 for(const item of ['0.333','0.125','0.111','0.09','0.aaa','0.667','0.286']) {
@@ -814,7 +814,7 @@ assert.ok(newExample.formula.includes('561.4+15'),'需保留用户的现期向�
 assert.ok(newExample.formula.includes('576\\times\\frac49'),'须保留576乘4/9的百化分计算');
 assert.ok(newExample.formula.includes('=256'),'576×4/9正确结果是256');
 assert.ok(!newExample.formula.includes('2534')&&!newExample.formula.includes('2559'),'不得保留错误乘积与补偿');
-assert.ok(newExample.note.includes('257.12')&&newExample.note.includes('偏小1%'),'须说明真实值和不应自动加1%');
+assert.ok(!newExample.note,'删除学生正文中的旧笔误与额外精度辩护');
 assert.deepEqual(scaling.questionIds,['data-2022-g-legal-aid-average-q1','data-2018-q-passenger-average-distance','data-2017-jiangsu-neighbors-unaware-count','data-2015-2016-micro-service-quarterly-average','data-2018-export-cross-border-b2c-growth-rate','data-2020-poverty-alleviated-counties-rural-income-base'],'第3课应关联六道正式题');
 assert.ok(division.items.some(item=>item.title==='精度与量级判断'&&item.example.includes('连续两个步骤')),'应保留有效数字、量级判断连续两步');
 assert.equal(materials.length,31,'新增两道课后习题材料后共三十一份真实材料');
@@ -907,7 +907,7 @@ assert.equal(distance.analysis.formulaTitle,'步骤一 · 除法放缩（先算�
 assert.equal(distance.analysis.quickTitle,'步骤二 · 看选项，确定量级');
 assert.ok(distance.analysis.formula.includes('168\\times7=1176'));
 assert.ok(distance.analysis.quick.includes('\\frac{1768}{15}'));
-assert.ok(distance.analysis.trap.includes('连续两步'));
+assert.ok(distance.analysis.trap.includes('1176只表示有效数字')&&distance.analysis.trap.includes('判断数量级'));
 const distanceMaterial=materials.find(m=>m.id==='data-material-2018-q-transport-passenger-distance');
 assert.equal(distanceMaterial.blocks[0].type,'table');
 assert.equal(distanceMaterial.blocks[0].rows.length,11);
@@ -1042,7 +1042,7 @@ assert.ok(ruralIncomeQuestion.analysis.quick.includes('1190\\times7\\%'));
 assert.ok(ruralIncomeQuestion.analysis.quick.includes('83.3'));
 assert.ok(ruralIncomeQuestion.analysis.quick.includes('1106.7'));
 assert.ok(ruralIncomeQuestion.analysis.trap.includes('乘法放缩')&&ruralIncomeQuestion.analysis.trap.includes('误差修正'));
-assert.ok(ruralIncomeQuestion.analysis.trap.includes('不能直接写为77'),'纠正乘法笔误');
+assert.ok(ruralIncomeQuestion.analysis.trap.includes('1190×7%=83.3'),'两步修正的数值保持准确');
 assert.ok(Math.abs(17131*0.069/1.069-1105.87)<0.3,'正确选项A的增长量约1106');
 assert.ok(Math.abs(1190-1190*0.07-1106.7)<1e-9,'延后修正计算应为1106.7');
 assert.match(DA.explanationHtml(ruralIncomeQuestion),/步骤一 · 乘法放缩/);

@@ -473,7 +473,6 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  color:#304B3B;
 }
 .knowledge-shell .kb-summary::after{display:none}
-.knowledge-shell .kb-summary::before{color:#536D59}
 .knowledge-shell .kb-structured-head{background:var(--exam-paper)}
 /* The always-accessible original brush control, with a subdued floating lift. */
 #practiceView .scratch-fab{
@@ -804,7 +803,7 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
 }
 @media (any-pointer:coarse){
  #knowledgeView #knowledgeCard :is(
-  .kb-heading,.kb-summary,.kb-breadcrumb,.academic-eyebrow,
+  .kb-heading,.kb-summary,.kb-load-state,.kb-breadcrumb,.academic-eyebrow,
   .kb-structured-intro,.kb-structured-subtopic-intro,.kb-structured-desc,
   p,li,h3,h4,h5
  ){

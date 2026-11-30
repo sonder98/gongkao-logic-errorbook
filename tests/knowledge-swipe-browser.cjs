@@ -12,7 +12,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
  const idle=()=>page.waitForFunction(()=>!document.getElementById('knowledgeCard')
   ?.classList.contains('exam-swipe-moving'),null,{timeout:4000});
  const changed=before=>page.waitForFunction(old=>selectedTopic!==old,before,{timeout:4000});
- const gesture=({selector='#knowledgeCard .kb-summary',dx,dy=0,multi=false})=>page.evaluate(args=>{
+ const gesture=({selector='#knowledgeCard .kb-summary, #knowledgeCard .kb-load-state',dx,dy=0,multi=false})=>page.evaluate(args=>{
   const element=document.querySelector(args.selector);
   if(!element)throw Error('Knowledge swipe target missing: '+args.selector);
   const t=(id,x,y)=>new Touch({identifier:id,target:element,clientX:x,clientY:y,

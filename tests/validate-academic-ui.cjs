@@ -50,4 +50,39 @@ for(const [pathName,key] of [['questions.json','id'],['formal-questions.json','i
  const val=JSON.parse(read(pathName));
  assert.ok(Array.isArray(val)||(val&&Array.isArray(val[key])),pathName+' unchanged format');
 }
+// Keep reader-facing pages free of development notes, placeholders and disclaimers.
+const layout=read('single-scroll.js');
+const dataBook=JSON.parse(read('data-knowledge.json'));
+const dataTopics=dataBook.sections.flatMap(section=>section.topics);
+const dataQuestions=JSON.parse(read('data-questions.json'));
+const argumentQuestions=JSON.parse(read('questions.json'));
+const materials=JSON.parse(read('data-materials.json'));
+for(const copy of ['当前所处章节位置，不代表已掌握程度','以章节组织理解，以练习校验方法。',
+ '知识和真题可以双向跳转。','点击题目可直接进入错题练习；','这个知识点暂时没有收录的配套真题',
+ '本章尚未开始整理，后续学习时逐步补充。','资料分析模块已准备就绪，等待录入',
+ '一根主滚动条 · 资料与题目同页阅读','目录不再独立滚动。','浏览器主滚动',
+ '搜索、筛选并选择任意题目；打开题目后自动返回阅读页面。']){
+ assert.ok(!html.includes(copy)&&!layout.includes(copy),'编辑旁白重新出现在界面：'+copy);
+}
+assert.ok(!css.includes('CORE PRINCIPLE · 核心要义'),'摘要卡不应添加重复标签');
+assert.ok(!html.includes('academic-progress-track'),'知识点位置不应冒充学习完成率');
+assert.ok(html.includes("meta.textContent='当前位置'"),'阅读导航应明确当前位置');
+assert.ok(html.includes("topic.summary==='暂无内容'"),'空课程不应渲染绿色摘要卡');
+for(const id of ['data-topic-course-02-data-analysis','data-topic-course-10-annual-change',
+ 'data-topic-course-11-growth-contribution','data-topic-course-12-inclusion-exclusion',
+ 'data-topic-course-13-assumption-substitution']){
+ const topic=dataTopics.find(t=>t.id===id);
+ assert.equal(topic?.summary,'暂无内容','课程保留，编辑占位说明移除：'+id);
+}
+assert.ok(!read('data-knowledge.json').includes('不能写成2534'),'不在教材展示历史笔误');
+assert.ok(!read('data-questions.json').includes('按照用户的判断顺序'),'题解不展示内部编辑口吻');
+assert.ok(!read('questions.json').includes('题库保留B作为待核对'),'争议题不展示维护记录');
+const disputed=argumentQuestions.find(q=>q.id==='unknown-ecigarette-smoking-intention-relative-probability-disputed');
+assert.ok(disputed.reason.includes('B/C答案争议')&&disputed.reason.includes('参考答案为C'),
+ '争议事实和原参考答案须保留');
+for(const material of materials)for(const block of material.blocks||[]){
+ if(block.caption)assert.ok(!/（(?:按原题|按原图|根据原图)/u.test(block.caption),
+  '资料图表标题不应含录入过程备注');
+}
+assert.equal(dataQuestions.length,32,'精简文案不得删题');
 console.log('Academic UI structure, lesson hierarchy, PWA cache and existing controls: OK');

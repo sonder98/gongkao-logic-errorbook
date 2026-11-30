@@ -31,12 +31,12 @@
   const head=node('div','exam-drawer-head');
   const top=node('div','exam-drawer-top');
   const intro=node('div');
-  intro.append(node('div','exam-overline','STUDY LIBRARY / 完整题库'),node('h2','exam-drawer-title','完整题库'));
+  intro.append(node('h2','exam-drawer-title','完整题库'));
   const closeBtn=node('button','exam-drawer-close','✕');
   closeBtn.id='examDrawerClose';
   closeBtn.type='button';closeBtn.setAttribute('aria-label','关闭题库');
   top.append(intro,closeBtn);
-  head.append(top,node('p','exam-drawer-desc','搜索、筛选并选择任意题目；打开题目后自动返回阅读页面。'));
+  head.append(top);
   const content=node('div','exam-drawer-content');
   const searchRegion=node('div','exam-library-search');
   if(searchLabel)searchRegion.append(searchLabel);
@@ -51,7 +51,7 @@
   const brow=node('div','exam-overline','QUESTION PRACTICE / 专题练习');
   const title=node('h2','exam-page-title');
   title.id='examPageTitle';
-  const subt=node('p','exam-page-caption','一根主滚动条 · 资料与题目同页阅读');
+  const subt=node('p','exam-page-caption','');
   introBox.append(brow,title,subt);
   const mobileButton=node('button','exam-mobile-library','☷ 浏览完整题库');
   mobileButton.type='button';mobileButton.id='examMobileLibrary';
@@ -68,8 +68,7 @@
   relatedList.id='examRelatedList';
   const openBtn=node('button','exam-open-library','☷ 浏览完整题库 ↗');
   openBtn.type='button';openBtn.id='examOpenLibrary';
-  const hint=node('p','exam-side-hint','目录不再独立滚动。全部题目、搜索及分类筛选均在完整题库中。');
-  moduleAside.append(heading,relatedHead,relatedList,openBtn,hint);
+  moduleAside.append(heading,relatedHead,relatedList,openBtn);
   aside.append(moduleAside);
   main.prepend(mobileButton,introBox);
   // Other controls remain available without filling the left reading sidebar.
@@ -170,7 +169,7 @@
   const at=all.indexOf(question)+1;
   $('examPageIntro').dataset.module=module;
   const cap=$('examPageIntro').querySelector('.exam-page-caption');
-  cap.textContent=at+' / '+all.length+' · '+(module==='data'?'按共用材料连续阅读':'按知识类别连续练习')+' · 浏览器主滚动';
+  cap.textContent=at+' / '+all.length+' · '+(module==='data'?'按共用材料连续阅读':'按知识类别连续练习');
  }
  function jumpToMaterial(){
   const target=$('card')?.querySelector('.da-material');
