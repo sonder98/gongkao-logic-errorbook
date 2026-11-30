@@ -1,3 +1,5 @@
+> **2026-11-30 新增矛盾解释题：西红柿销量下降与超市渠道。** 题目 `unknown-tomato-supermarket-sales-drop-retail-channel`，答案C，主分类「常见陷阱与力度-结论指向：对象、指标与程度」，关联「由果推因-由果推因：基本识别」。核心区分消费者继续购买西红柿的习惯与生鲜超市渠道销量；B提供渠道转移解释但力度较弱。D项保留三处不足：供货渠道不唯一、减产影响的时间传导未说明、减产程度不明确。
+
 > **2026-11-30 新增重点题：素食与智商的共同原因辨析。** 题目 `unknown-vegetarianism-intelligence-common-cause`，答案A，主分类「相关性推因果-共同原因」，`important: true`。A项同时存在对象错位（素食 vs. 光顾素食餐馆）和因果证据不足：共同原因C须有依据支持 `C→A`、`C→B`，仅有共现或相关不能成立。该判定已同步补入 `knowledge.json` 的 `direction-confounding`。
 
 > **2026-11-30 上次提交跨设备恢复：** 每次被接受的提交写入题目个人进度 `lastSubmittedAt`（UTC ISO），通过现有 `question_progress.data` JSONB 和 Supabase 同步；各模块独立取本模块最新时间的题目，按模块完整目录序号显示。并发合并/访客登录恢复均取较晚时间；未登录时仅本机保存。旧浏览书签不回填提交时间，无需 SQL 表结构迁移。PWA v32。
