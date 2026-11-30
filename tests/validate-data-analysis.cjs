@@ -51,7 +51,7 @@ assert.deepEqual(courseTopics.map(t=>t.title),[
  assert.deepEqual(lesson09.questionIds,[],'教材例题不写成正式习题');
  const twoPeriod=lesson09.contentSections[0];
  assert.deepEqual(twoPeriod.items.map(i=>i.title),[
-  '核心公式','公式推导','考场三步走','配套例题：平均每场演出创造收入的同比变化'
+  '核心公式','公式推导','考场三步走','配套例题：平均每场演出创造收入的同比变化','配套例题：新疆棉花产量占全国比重的同比变化'
  ],'公式、推导、三步走、配套例题保持顺序');
  assert.ok(twoPeriod.items[0].formula.includes('r_1-r_2')&&twoPeriod.items[0].formula.includes('1+r_1'),'两期比重差正确公式');
  assert.ok(twoPeriod.items[1].formula.includes('r_{')&&twoPeriod.items[1].formula.includes('1+r_2'),'推导从平均数增长率出发');
@@ -82,7 +82,45 @@ assert.deepEqual(courseTopics.map(t=>t.title),[
   ...examplePart.subitems.map(s=>s.formula)
  ])
   assert.ok(DA.rich(formula).includes('data-da-tex'),'第9课公式需能正确交给数学渲染器');
- const preciseShowDiff=(86.63*10000/225.61)*(-.317+.24)/(1-.317);
+ // 第9课9.1第二道教材例题：新疆棉花占比变化，紧接原演出收入例题。
+const cottonItem09=twoPeriod.items[4];
+assert.equal(cottonItem09.title,'配套例题：新疆棉花产量占全国比重的同比变化');
+assert.equal(cottonItem09.workedExamples.length,1,'棉花作为教材例题，不加入正式题库');
+const cottonPrompt09=cottonItem09.workedExamples[0];
+for(const token of ['2019年','588.9万吨','减少21.3万吨','500.2万吨','减少10.8万吨',
+ 'A. 上升了不到5个百分点','B. 上升了5个百分点以上',
+ 'C. 下降了不到5个百分点','D. 下降了5个百分点以上']){
+ assert.ok(cottonPrompt09.description.includes(token),'棉花例题原始统计数据和选项：'+token);
+}
+assert.deepEqual(cottonItem09.subitems.map(s=>s.title),[
+ '方法一：直接比较两期比重（除法放缩）',
+ '方法二：小增速下，直接估算两期比重差'
+],'按用户的两种方法和顺序入库');
+const cottonDirect09=cottonItem09.subitems[0];
+const cottonFormula09=cottonItem09.subitems[1];
+assert.ok(cottonDirect09.formula.includes('500}{589'),'现期比重500/589放缩');
+assert.ok(cottonDirect09.formula.includes('511}{610'),'基期比重511/610放缩');
+assert.ok(cottonDirect09.formula.includes('选A'),'方法一答案A');
+assert.ok(cottonFormula09.formula.includes('21}{600'),'全国棉花增速估算21/600');
+assert.ok(cottonFormula09.formula.includes('-3.5'),'21/600是3.5%，修正笔误');
+assert.ok(cottonFormula09.formula.includes('10}{510'),'新疆棉花增速估算10/510');
+assert.ok(cottonFormula09.formula.includes('1.5'),'估算增速差1.5个百分点');
+assert.ok(cottonFormula09.formula.includes('500}{590'),'现期比重估算500/590');
+assert.ok(cottonFormula09.formula.includes('98'),'最后除以1+r1为约98%');
+assert.ok(cottonFormula09.formula.includes('1.3'),'结果粗估1.3个百分点');
+assert.ok(cottonPrompt09.note.includes('增长率较大')&&cottonPrompt09.note.includes('误差'),'保留小增速可大胆估算的讲解');
+assert.ok(cottonFormula09.formula.includes('选A'),'方法二答案A');
+assert.ok(DA.rich(cottonDirect09.formula).includes('data-da-tex'),'方法一LaTeX渲染');
+assert.ok(DA.rich(cottonFormula09.formula).includes('data-da-tex'),'方法二LaTeX渲染');
+const cottonCurrent=500.2/588.9;
+const cottonBase=(500.2+10.8)/(588.9+21.3);
+const cottonDifferencePP=100*(cottonCurrent-cottonBase);
+assert.ok(cottonDifferencePP>1&&cottonDifferencePP<1.5,'独立精算比重差约1.195个百分点');
+assert.ok(cottonDirect09.formula.includes('上升')&&cottonFormula09.formula.includes('上升'),'两种方法比重均上升');
+assert.equal(cottonItem09.subitems.length,2,'仅两种解法');
+assert.ok(twoPeriod.subtopics.some(t=>t.id==='share-special-average-difference'),'原两期平均数差仍存在');
+
+const preciseShowDiff=(86.63*10000/225.61)*(-.317+.24)/(1-.317);
  const roughShowDiff=-86630/225;
  assert.ok(preciseShowDiff< -400&&preciseShowDiff> -450,'独立核算实际变动约-433元');
  assert.ok(roughShowDiff< -380&&roughShowDiff> -390,'遵从用户速算约-385元');
