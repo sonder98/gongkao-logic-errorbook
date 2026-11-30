@@ -234,9 +234,8 @@ header.academic-topbar{height:calc(74px + env(safe-area-inset-top,0px));min-heig
  #practiceView .question-list{max-height:155px}
  .maincard,.knowledge-shell .maincard{padding:29px 24px;min-height:0}
  .kb-heading,.title{font-size:30px}
- .kb-summary{font-size:13px;line-height:2;padding:45px 20px 18px 23px}
- .kb-summary::before{left:23px}
- .kb-structured-head h3{font-size:23px}
+ .kb-summary{font-size:13px;line-height:2;padding:20px 20px 18px 23px}
+  .kb-structured-head h3{font-size:23px}
  .kb-structured-head{top:calc(65px + env(safe-area-inset-top,0px))}
  .kb-structured-jump{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
  .kb-structured-jump button{min-height:96px;padding:36px 9px 12px;font-size:13px}
