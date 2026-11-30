@@ -137,6 +137,13 @@ button,a{-webkit-tap-highlight-color:transparent}
  .site-tab,.btn,.auth-panel button{min-height:44px}
  .nav-item{min-height:44px}
 }
+.practice-actions{align-items:flex-start;gap:10px}
+.practice-action-controls{display:flex;align-items:center;gap:8px;flex:1 1 0;flex-wrap:wrap;min-width:0}
+.practice-inline-nav{display:flex;align-items:center;gap:6px;margin-left:auto;flex:0 0 auto;white-space:nowrap}
+.practice-inline-nav .btn{min-height:44px;padding:10px 12px}
+.practice-inline-nav .pill{flex:none}
+@media(max-width:800px){.practice-action-controls{gap:8px}.practice-inline-nav{gap:7px}.practice-inline-nav .btn{padding:10px 12px}}
+@media(max-width:600px){.practice-action-controls{flex:1 1 100%}}
 </style><link rel="stylesheet" href="data-analysis.css"><link rel="stylesheet" href="academic-theme.css"><link rel="stylesheet" href="single-scroll.css"></head><body>
 <header class="academic-topbar">
  <div class="academic-brand" aria-label="Exam 学习系统">
@@ -1454,13 +1461,16 @@ ${dataMode?'':`<h2 class="title">${safe(q.title)}</h2>`}<div class="practice-acc
 ${dataMode&&q.optionImage?`<figure class="da-option-image"><img src="${safe(q.optionImage)}" alt="${safe(q.optionImageAlt||'原题图形选项')}" decoding="async" loading="eager"></figure>`:''}
 <div class="choices">${q.options.map((opt,i)=>{let l=letters[i],cls=visit.selected===l?'chosen':'';if(visit.submitted&&l===q.answer)cls+=' correct';if(visit.submitted&&visit.selected===l&&l!==q.answer)cls+=' incorrect';return `<button type="button" class="choice ${cls}" data-answer="${l}" ${visit.submitted?'disabled':''}><span class="letter">${l}</span><span>${safe(opt)}</span></button>`}).join('')}</div>
 </div>
- <div class="actions row"><button id="submit" class="btn primary" ${(!visit.selected||visit.submitted)?'disabled':''}>提交答案</button><button id="show" class="btn" type="button" aria-expanded="${analysisExpanded}">${analysisExpanded?'收起解析':'查看解析'}</button><label class="switch muted"><input type="checkbox" id="review" ${r.review?'checked':''}> 加入待复习</label></div>
+ <div class="actions row practice-actions">
+   <div class="practice-action-controls"><button id="submit" class="btn primary" ${(!visit.selected||visit.submitted)?'disabled':''}>提交答案</button><button id="show" class="btn" type="button" aria-expanded="${analysisExpanded}">${analysisExpanded?'收起解析':'查看解析'}</button><label class="switch muted"><input type="checkbox" id="review" ${r.review?'checked':''}> 加入待复习</label></div>
+   <nav class="practice-inline-nav" aria-label="练习题目导航"><button id="prev" class="btn" ${ix===0?'disabled':''}>← 上一题</button><span class="pill" aria-label="当前分类题号">${position}</span><button id="next" class="btn" ${ix===sequence.length-1?'disabled':''}>下一题 →</button></nav>
+  </div>
  ${analysisExpanded?`<section class="result ${visit.submitted?(visit.correct?'good':'bad'):''}"><h3>${visit.submitted&&visit.correct?'✓ 答对了':visit.submitted?'✕ 答错了 · 正确答案 '+q.answer:'解析 · 正确答案 '+q.answer}</h3>${analysisContent}<div class="result-analysis-actions"><button type="button" class="btn" id="replaceAnalysis" ${!noteText(q.id,r).trim()||r._syncConflict?'disabled':''}>笔记替换解析</button>${hasPersonalAnalysis?'<button type="button" class="btn" id="restoreAnalysis">恢复原解析</button>':''}<button id="retry" class="btn" type="button">重做本题</button></div></section>`:''}
  ${r._syncConflict?`<section class="sync-conflict"><h3>这道题在另一台设备也被修改过</h3><p>为了避免静默覆盖，请选择保留当前本机版本，或采用云端版本。</p><div class="actions"><button id="keepLocal" class="btn primary">保留本机并覆盖云端</button><button id="useCloud" class="btn">采用云端版本</button></div></section>`:''}
  <p class="label">个人复盘笔记</p><textarea id="note" class="note" maxlength="20000" placeholder="记录：我当时为什么会选错？下次怎么避免？">${safe(noteText(q.id,r))}</textarea>
  <div class="note-toolbar"><span id="noteStatus" class="muted note-status" role="status" aria-live="polite"></span><button type="button" id="saveNote" class="btn primary">${user?'保存并同步':'保存笔记'}</button></div>
 ${q.image?`${q.image?`<button class="outline" id="toggleImage">查看 / 隐藏原题截图</button><img class="shot" id="shot" alt="题目原始截图">`:``}`:``}
-<div class="footer-nav"><button id="prev" class="btn" ${ix===0?'disabled':''}>← 上一题</button><span class="pill">${position}</span><button id="next" class="btn" ${ix===sequence.length-1?'disabled':''}>下一题 →</button></div>${dataEnd}`;
+${dataEnd}`;
 if(dataMode){
  const body=$('card').querySelector('.da-material-body');
  if(body)body.scrollTop=previousMaterialScroll;

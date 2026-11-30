@@ -47,6 +47,13 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   const expectedNext=boundary.to;
   const first=await id();
   assert.equal(first,boundary.from);
+  const actionLayout=await page.evaluate(()=>{
+   const row=document.querySelector('.practice-actions').getBoundingClientRect();
+   const nav=document.querySelector('.practice-inline-nav').getBoundingClientRect();
+   return {rowRight:row.right,navRight:nav.right,navTop:nav.top};
+  });
+  assert.ok(actionLayout.navRight>=actionLayout.rowRight-2,
+   'Mobile previous/next controls remain right-aligned in the answer action area');
   await gesture({dx:-125,dy:8,selector:'#card .choice .letter'});
   const duringSwipe=await page.locator('#card').evaluate(el=>({active:el.classList.contains('exam-swipe-moving'),transform:el.style.transform}));
   assert.ok(duringSwipe.active&&duringSwipe.transform.includes('translate3d'),'Answer-card swipe gives immediate visual feedback');
