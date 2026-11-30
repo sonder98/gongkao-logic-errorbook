@@ -357,7 +357,7 @@ function markDirty(id){
 function hasMeaningfulProgress(r){
  if(!r)return false;
  return ExamPractice.totals(r).attempts>0||!!r.wrong||!!r.review||
-  !!r.note||!!r.analysisOverride;
+  !!r.note||!!r.analysisOverride||!!ExamPractice.cleanLegacy(r).lastSubmittedAt;
 }
 function save(){
  if(state[active])state[active]=ExamPractice.cleanLegacy(state[active]);
@@ -1065,7 +1065,6 @@ function rememberDevicePage(){
  if(!devicePositionReady)return;
  const id=currentView==='knowledge'?selectedTopic:active;
  if(id)devicePosition.remember(currentModule,currentView,id);
- if(currentView==='practice')renderPracticeResumeAction();
 }
 function flushDeviceReading(){
  if(positionScrollTimer!==null){clearTimeout(positionScrollTimer);positionScrollTimer=null}
@@ -1363,20 +1362,20 @@ function filtered(){
 function practiceQuestionNumber(q){return String(ExamPractice.categoryNumber(QUESTIONS,q)).padStart(2,'0')}
 function practiceQuestionLabel(q){return q.category+' · 第'+practiceQuestionNumber(q)+'题'+(currentModule==='data'?'':' · '+q.title)}
 function practiceSequence(){return ExamPractice.sequence(filtered(),active)}
-function practiceResumeBookmark(){
- const bookmark=devicePosition.bookmark(currentModule,'practice');
+function latestSubmittedPractice(){
+ const bookmark=ExamPractice.latestSubmittedQuestion(QUESTIONS,state);
  const position=ExamPractice.catalogPosition(QUESTIONS,bookmark?.id);
- return position?{id:bookmark.id,...position}:null;
+ return position?{id:bookmark.id,submittedAt:bookmark.submittedAt,...position}:null;
 }
 function renderPracticeResumeAction(){
  const host=$('practiceResume');
  if(!host)return;
- const bookmark=practiceResumeBookmark();
+ const bookmark=latestSubmittedPractice();
  if(!bookmark){host.innerHTML='';return;}
  const moduleName=currentModule==='formal'?'形式逻辑':currentModule==='data'?'资料分析':'论证逻辑';
- host.innerHTML='<button type="button" class="stats-resume" id="resumeLastPractice" data-resume-question="'+safe(bookmark.id)+'" aria-label="'+moduleName+'：上次刷到第'+bookmark.number+'题，直接跳转" title="直接跳转到上次刷到的题目">'+
-  '<span class="resume-full">上次刷到第 '+bookmark.number+' 题 · 直接跳转</span>'+
-  '<span class="resume-compact">上次刷到第 '+bookmark.number+' 题</span> <span aria-hidden="true">→</span></button>';
+ host.innerHTML='<button type="button" class="stats-resume" id="resumeLastPractice" data-resume-question="'+safe(bookmark.id)+'" aria-label="'+moduleName+'：上次提交第'+bookmark.number+'题，直接跳转" title="直接跳转到上次提交的题目">'+
+  '<span class="resume-full">上次提交第 '+bookmark.number+' 题 · 直接跳转</span>'+
+  '<span class="resume-compact">上次提交第 '+bookmark.number+' 题</span> <span aria-hidden="true">→</span></button>';
  }
  // Delegate from the persistent statistics container: the button itself is
  // recreated on every render, so its click behavior must not depend on a
@@ -1598,7 +1597,10 @@ $('next').onclick=()=>{if(ix<sequence.length-1)navigatePracticeQuestion(sequence
 function submit(q,r){
  const outcome=ExamPractice.submit(q.id,q.answer,r);
  if(!outcome.accepted)return;
- if(outcome.counted){r.wrong=!outcome.correct;save();}
+ if(outcome.counted)r.wrong=!outcome.correct;
+ // The last-submitted bookmark is progress metadata, not an accuracy attempt.
+ // Save every accepted submit, including a submit after the explanation was revealed.
+ save();
  render();
 }
 $('questionSearch').oninput=e=>{searchTerm=e.target.value;render();if(currentView==='practice')updateViewHash()};
@@ -1613,8 +1615,8 @@ function downloadBackup(label=''){
  a.href=url;a.download='公考错题记录备份'+suffix+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 function normalizeImportedRecord(item){
- const totals=ExamPractice.totals(item);
- return {
+ const totals=ExamPractice.totals(item),clean=ExamPractice.cleanLegacy(item);
+ const result={
   wrong:!!item.wrong,
   review:!!item.review,
   note:typeof item.note==='string'?item.note.slice(0,20000):'',
@@ -1622,6 +1624,8 @@ function normalizeImportedRecord(item){
   practiceAttempts:totals.attempts,
   practiceCorrect:totals.correct
  };
+ if(clean.lastSubmittedAt)result.lastSubmittedAt=clean.lastSubmittedAt;
+ return result;
 }
 $('academicKnowledgeMode').onclick=()=>switchView('knowledge');
 $('academicPracticeMode').onclick=()=>switchView('practice');

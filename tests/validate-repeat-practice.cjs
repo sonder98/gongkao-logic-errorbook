@@ -12,10 +12,14 @@ study.select('q1','A');
 assert.equal(study.view('q1').selected,'A');
 const first=study.submit('q1','E',saved);
 assert.deepEqual(first,{accepted:true,counted:true,correct:false});
+assert.ok(Number.isFinite(Date.parse(saved.lastSubmittedAt)),
+ 'Every accepted submit records a UTC timestamp');
+const firstSubmittedAt=saved.lastSubmittedAt;
 assert.deepEqual(study.totals(saved),{attempts:1,correct:0,rate:0});
 assert.equal(study.view('q1').expanded,true,'Feedback stays during current visit');
 assert.equal(study.view('q1').submitted,true);
 assert.equal(study.submit('q1','E',saved).accepted,false,'Double submit is ignored');
+assert.equal(saved.lastSubmittedAt,firstSubmittedAt,'Rejected duplicate submits do not move the bookmark');
 assert.equal(study.totals(saved).attempts,1);
 study.toggleAnalysis('q1');
 assert.equal(study.view('q1').expanded,false);
@@ -29,6 +33,8 @@ assert.deepEqual(study.totals(saved),{attempts:1,correct:0,rate:0},
  'Leaving a page does not reset cumulative performance');
 study.select('q1','E');
 assert.equal(study.submit('q1','E',saved).correct,true);
+assert.ok(Date.parse(saved.lastSubmittedAt)>=Date.parse(firstSubmittedAt),
+ 'A later accepted submit advances the question timestamp');
 assert.deepEqual(study.totals(saved),{attempts:2,correct:1,rate:50});
 study.restart('q1');
 assert.equal(study.view('q1').selected,'');
@@ -39,9 +45,12 @@ study.toggleAnalysis('q1');
 assert.equal(study.view('q1').revealed,true);
 study.toggleAnalysis('q1');
 study.select('q1','E');
+const beforeSpoiledSubmit=saved.lastSubmittedAt;
 const spoiled=study.submit('q1','E',saved);
 assert.deepEqual(spoiled,{accepted:true,counted:false,correct:true},
  'Previewing the explanation first cannot inflate independent-practice accuracy');
+assert.ok(Date.parse(saved.lastSubmittedAt)>=Date.parse(beforeSpoiledSubmit),
+ 'An accepted submit after preview still updates the resume timestamp');
 assert.deepEqual(study.totals(saved),{attempts:2,correct:1,rate:50});
 study.leave();
 assert.equal(study.view('q1').expanded,false,'New session or page refresh starts concealed');
@@ -53,6 +62,9 @@ assert.equal(clean.note,'保留原复盘');
 assert.equal(clean.analysisOverride,'保留个人解析');
 assert.equal(clean.review,true);
 assert.equal(clean.wrong,true);
+assert.equal(clean.lastSubmittedAt,saved.lastSubmittedAt,'Cloud/backup cleaning preserves the last-submit timestamp');
+assert.equal(Object.hasOwn(study.cleanLegacy({...saved,lastSubmittedAt:'not-a-date'}),'lastSubmittedAt'),false,
+ 'Invalid submit timestamps are discarded');
 assert.deepEqual(study.totals(clean),{attempts:2,correct:1,rate:50});
 const weird=study.totals({practiceAttempts:5,practiceCorrect:99});
 assert.deepEqual(weird,{attempts:5,correct:5,rate:100},'Corrupt totals cannot exceed attempts');
@@ -85,14 +97,26 @@ assert.deepEqual(study.catalogPosition(ordered,'a2'),{number:2,total:5});
 assert.deepEqual(study.catalogPosition(ordered,'b1'),{number:4,total:5},
  'Resume numbering uses the whole module catalog, not the category-local question number');
 assert.equal(study.catalogPosition(ordered,'missing'),null,'Unknown saved question IDs have no resume position');
+const submittedProgress={
+ a1:{lastSubmittedAt:'2026-11-30T10:00:00.000Z'},
+ b1:{lastSubmittedAt:'2026-11-30T10:00:03.000Z'},
+ a2:{lastSubmittedAt:'not-a-date'}
+};
+assert.deepEqual(study.latestSubmittedQuestion(bank,submittedProgress),
+ {id:'b1',submittedAt:'2026-11-30T10:00:03.000Z'},
+ 'The latest submitted question is selected by timestamp, independent of catalog position');
+assert.equal(study.latestSubmittedQuestion([{id:'formal-q1'}],submittedProgress),null,
+ 'A different module only considers its own question list');
 const next={id:'a4',category:'A'};
 assert.equal(study.categoryNumber([...bank,next],next),4);
 assert.equal(study.categoryNumber([...bank,next],bank[3]),2);
 assert.ok(html.includes('const questions=practiceSequence()'));
 assert.ok(html.includes('navigatePracticeQuestion(sequence[ix+1].id)'));
 assert.ok(html.includes('id="practiceResume"'));
-assert.ok(html.includes('devicePosition.bookmark(currentModule,\'practice\')'));
+assert.ok(html.includes('ExamPractice.latestSubmittedQuestion(QUESTIONS,state)'));
 assert.ok(html.includes('ExamPractice.catalogPosition(QUESTIONS,bookmark?.id)'));
+assert.ok(html.includes('上次提交第 '));
+assert.ok(!html.includes('上次刷到第 '));
 assert.ok(html.includes("event.target.closest('[data-resume-question]')"));
 assert.ok(html.includes("card.classList.add('resume-target-pulse')"));
 assert.ok(html.includes('rememberDevicePage();'));
