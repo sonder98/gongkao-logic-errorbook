@@ -148,15 +148,17 @@
   const related=set.length>=2?set:all.filter(q=>q.category===question.category).slice(0,4);
   const selected=related.length?related:all.slice(Math.max(0,all.indexOf(question)-1),all.indexOf(question)+2);
   $('examSideCategory').textContent=question.category+' · '+all.filter(q=>q.category===question.category).length+'题  ⌄';
-  $('examRelatedHeading').textContent=module==='data'?'当前共用资料 · '+selected.length+' 道题':'同类知识练习 · '+selected.length+' 道题';
+  $('examRelatedHeading').hidden=module==='data';
+  $('examRelatedHeading').textContent=module==='data'?'':'同类知识练习 · '+selected.length+' 道题';
   const list=$('examRelatedList');
   list.textContent='';
   for(const q of selected.slice(0,5)){
    const button=node('button','exam-related-entry'+(q.id===question.id?' active':''));
    button.type='button';button.dataset.questionId=q.id;
    const num=node('span','exam-related-number',String(all.indexOf(q)+1).padStart(2,'0'));
-   const label=node('span','exam-related-title',q.title);
-   button.append(num,label);
+   const label=node('span','exam-related-title',module==='data'?'第'+String(all.indexOf(q)+1).padStart(2,'0')+'题':q.title);
+   if(module!=='data')button.append(num);
+   button.append(label);
    button.setAttribute('aria-current',q.id===question.id?'true':'false');
    button.onclick=()=>{
     if(q.id===question.id)return;
@@ -169,7 +171,7 @@
   const at=all.indexOf(question)+1;
   $('examPageIntro').dataset.module=module;
   const cap=$('examPageIntro').querySelector('.exam-page-caption');
-  cap.textContent=at+' / '+all.length+' · '+(module==='data'?'按共用材料连续阅读':'按知识类别连续练习');
+  cap.textContent=module==='data'?'':at+' / '+all.length+' · 按知识类别连续练习';
  }
  function jumpToMaterial(){
   const target=$('card')?.querySelector('.da-material');

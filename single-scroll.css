@@ -843,3 +843,7 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  #knowledgeSheetContent .kb-nav-item.current{background:#e5ede4;color:#2C4C3E}
 }
 @media(prefers-reduced-motion:reduce){.knowledge-directory-sheet,.knowledge-directory-backdrop{transition:none!important}}
+
+/* Minimal data-analysis material toolbar; no generated heading. */
+#practiceView #card .da-material-header{justify-content:flex-end;padding:0 0 8px;margin:0 0 8px;border-bottom:0}
+#practiceView #card .da-question-column .ask{margin-top:16px}

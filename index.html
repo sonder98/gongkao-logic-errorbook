@@ -955,7 +955,7 @@ function renderKnowledge(directoryOnly=false){
  const mindmapHtml=(currentModule==='data'&&topic.mindmapImage)?'<figure class="kb-lesson-mindmap"><a href="'+safe(topic.mindmapImage)+'" target="_blank" rel="noopener noreferrer" aria-label="查看第6课拉平增长率思维导图大图"><img src="'+safe(topic.mindmapImage)+'" alt="第6课拉平增长率思维导图：基期比、基期比较、增量比较、基期和差四大知识分支及公式、计算方法" width="1440" height="1120" decoding="async" loading="eager"></a></figure>':'';
  const related=(topic.questionIds||[]).map(id=>QUESTIONS.find(q=>q.id===id)).filter(Boolean);
  const relatedHtml=related.length?'<section class="kb-footer"><div class="kb-breadcrumb">配套真题 · '+related.length+' 道</div><div class="kb-related-list">'+
-   related.map(q=>'<button type="button" class="kb-related-link" data-open-question="'+safe(q.id)+'"><span>'+safe(q.title)+'</span><span class="kb-related-sub" aria-hidden="true">→</span></button>').join('')+
+   related.map(q=>'<button type="button" class="kb-related-link" data-open-question="'+safe(q.id)+'"><span>'+safe(practiceQuestionLabel(q))+'</span><span class="kb-related-sub" aria-hidden="true">→</span></button>').join('')+
    '</div></section>':'';
  const moduleLatin=currentModule==='data'?'DATA ANALYSIS':currentModule==='formal'?'FORMAL LOGIC':'ARGUMENTATIVE LOGIC';
  const summaryHtml=topic.summary==='暂无内容'?'<div class="kb-load-state">暂无内容</div>':'<p class="kb-summary">'+(currentModule==='data'?DataAnalysis.rich(topic.summary):safe(topic.summary))+'</p>';
@@ -1353,9 +1353,10 @@ function filtered(){
   (category==='全部'||q.category===category)&&
   (!wrongOnly||record(q.id).wrong||record(q.id).review)&&
   (!importantOnly||q.important===true)&&
-  (!needle||[q.title,q.stem,q.ask,q.category,q.type].some(value=>String(value||'').toLocaleLowerCase().includes(needle)))
+  (!needle||[practiceQuestionLabel(q),q.title,q.stem,q.ask,q.category,q.type].some(value=>String(value||'').toLocaleLowerCase().includes(needle)))
  );
 }
+function practiceQuestionLabel(q){return currentModule==='data'?'第'+String(QUESTIONS.findIndex(x=>x.id===q.id)+1).padStart(2,'0')+'题':q.title;}
 function safe(s){return String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 // Mobile practice pagination lands on the question card, not the page header.
 function navigatePracticeQuestion(id,source='button'){
@@ -1406,7 +1407,7 @@ list.innerHTML=f.length?f.map((q,i)=>{
  const statusClass=r.review?'review':practiced?'practiced':'';
  const statusName=r.review?'待复习':practiced?'已练习':'未练习';
  const pin=q.important===true?'<span class="nav-pin" aria-hidden="true">★</span>':'';
- return `<button type="button" class="nav-item ${active===q.id?'active':''}" data-id="${safe(q.id)}" title="${safe(q.title)}" aria-current="${active===q.id?'true':'false'}" aria-label="${safe(q.title+'，'+(q.important===true?'重点题，':'')+statusName)}"><span class="nav-index">${String(i+1).padStart(2,'0')}</span><span class="nav-title">${safe(q.title)}</span>${pin}<span class="nav-status ${statusClass}" aria-hidden="true">${status}</span></button>`;
+ return `<button type="button" class="nav-item ${active===q.id?'active':''}" data-id="${safe(q.id)}" title="${safe(practiceQuestionLabel(q))}" aria-current="${active===q.id?'true':'false'}" aria-label="${safe(practiceQuestionLabel(q)+'，'+(q.important===true?'重点题，':'')+statusName)}">${currentModule==='data'?'':`<span class="nav-index">${String(i+1).padStart(2,'0')}</span>`}<span class="nav-title">${safe(practiceQuestionLabel(q))}</span>${pin}<span class="nav-status ${statusClass}" aria-hidden="true">${status}</span></button>`;
 }).join(''):'<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无题目。'):'未找到匹配的题目，请调整搜索或筛选条件')+'</div>';
 list.scrollTop=oldScroll;
 list.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{if(active!==b.dataset.id)ExamPractice.leave();active=b.dataset.id;render();if(currentView==='practice')updateViewHash()});
@@ -1452,14 +1453,14 @@ const qRelated=linkedTopics(q.id);
 const qKnowledge=qRelated.length?'<div class="kb-question-resources"><span>关联知识</span>'+qRelated.map(topic=>'<button type="button" class="kb-practice-link" data-open-topic="'+safe(topic.id)+'">'+safe(topic.title)+'</button>').join('')+'</div>':'';
 
 $('card').innerHTML=`${dataStart}<div class="scratch-zone" id="scratchZone"><div class="qtop"><span class="tag">${safe(q.category)}</span><span class="tag negative">${safe(q.type)}</span>${q.important===true?'<span class="tag important">★ 重点题</span>':''}<span class="subtle" aria-label="当前题目序号">${ix+1} / ${f.length}</span>${dataMode?'<button class="exam-material-jump" type="button" id="examJumpMaterial">↓ 查看资料</button>':''}</div>
-<h2 class="title">${safe(q.title)}</h2><div class="practice-accuracy" aria-label="本题练习统计"><span>练习 <strong>${accuracyHistory.attempts}</strong> 次</span><span>答对 <strong>${accuracyHistory.correct}</strong> 次</span><span>正确率 <strong>${accuracyHistory.rate===null?'—':accuracyHistory.rate+'%'}</strong></span></div>${qKnowledge}<p class="label">${dataMode?'题目补充信息':'原始题干'}</p><div class="stem">${dataMode?DataAnalysis.rich(q.stem):safe(q.stem)}</div><p class="ask">${safe(q.ask)}</p>
+${dataMode?'':`<h2 class="title">${safe(q.title)}</h2>`}<div class="practice-accuracy" aria-label="本题练习统计"><span>练习 <strong>${accuracyHistory.attempts}</strong> 次</span><span>答对 <strong>${accuracyHistory.correct}</strong> 次</span><span>正确率 <strong>${accuracyHistory.rate===null?'—':accuracyHistory.rate+'%'}</strong></span></div>${qKnowledge}${dataMode?'':`<p class="label">原始题干</p><div class="stem">${safe(q.stem)}</div>`}<p class="ask">${safe(q.ask)}</p>
 ${dataMode&&q.optionImage?`<figure class="da-option-image"><img src="${safe(q.optionImage)}" alt="${safe(q.optionImageAlt||'原题图形选项')}" decoding="async" loading="eager"></figure>`:''}
 <div class="choices">${q.options.map((opt,i)=>{let l=letters[i],cls=visit.selected===l?'chosen':'';if(visit.submitted&&l===q.answer)cls+=' correct';if(visit.submitted&&visit.selected===l&&l!==q.answer)cls+=' incorrect';return `<button type="button" class="choice ${cls}" data-answer="${l}" ${visit.submitted?'disabled':''}><span class="letter">${l}</span><span>${safe(opt)}</span></button>`}).join('')}</div>
 </div>
  <div class="actions row"><button id="submit" class="btn primary" ${(!visit.selected||visit.submitted)?'disabled':''}>提交答案</button><button id="show" class="btn" type="button" aria-expanded="${analysisExpanded}">${analysisExpanded?'收起解析':'查看解析'}</button><label class="switch muted"><input type="checkbox" id="review" ${r.review?'checked':''}> 加入待复习</label></div>
  ${analysisExpanded?`<section class="result ${visit.submitted?(visit.correct?'good':'bad'):''}"><h3>${visit.submitted&&visit.correct?'✓ 答对了':visit.submitted?'✕ 答错了 · 正确答案 '+q.answer:'解析 · 正确答案 '+q.answer}</h3>${analysisContent}<div class="result-analysis-actions"><button type="button" class="btn" id="replaceAnalysis" ${!noteText(q.id,r).trim()||r._syncConflict?'disabled':''}>笔记替换解析</button>${hasPersonalAnalysis?'<button type="button" class="btn" id="restoreAnalysis">恢复原解析</button>':''}<button id="retry" class="btn" type="button">重做本题</button></div></section>`:''}
  ${r._syncConflict?`<section class="sync-conflict"><h3>这道题在另一台设备也被修改过</h3><p>为了避免静默覆盖，请选择保留当前本机版本，或采用云端版本。</p><div class="actions"><button id="keepLocal" class="btn primary">保留本机并覆盖云端</button><button id="useCloud" class="btn">采用云端版本</button></div></section>`:''}
- <p class="label">个人复盘笔记 <span class="muted">（编辑时仅在本机暂存草稿）</span></p><textarea id="note" class="note" maxlength="20000" placeholder="记录：我当时为什么会选错？下次怎么避免？">${safe(noteText(q.id,r))}</textarea>
+ <p class="label">个人复盘笔记</p><textarea id="note" class="note" maxlength="20000" placeholder="记录：我当时为什么会选错？下次怎么避免？">${safe(noteText(q.id,r))}</textarea>
  <div class="note-toolbar"><span id="noteStatus" class="muted note-status" role="status" aria-live="polite"></span><button type="button" id="saveNote" class="btn primary">${user?'保存并同步':'保存笔记'}</button></div>
 ${q.image?`${q.image?`<button class="outline" id="toggleImage">查看 / 隐藏原题截图</button><img class="shot" id="shot" alt="题目原始截图">`:``}`:``}
 <div class="footer-nav"><button id="prev" class="btn" ${ix===0?'disabled':''}>← 上一题</button><span class="pill">${ix+1} / ${f.length}</span><button id="next" class="btn" ${ix===f.length-1?'disabled':''}>下一题 →</button></div>${dataEnd}`;

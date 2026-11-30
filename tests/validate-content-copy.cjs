@@ -88,3 +88,11 @@ assert.ok(!html.includes('academic-progress-track'),'Lesson position must not ma
 assert.ok(!css.includes('CORE PRINCIPLE · 核心要义'),'No redundant decorative heading');
 assert.ok(checked>300,'Expected to inspect real student-facing copy');
 console.log('Content copy policy and agent entrypoints OK:',checked,'student-facing text fields');
+
+// Data practice must not expose generated headings or duplicate material summaries.
+const daSource=read('data-analysis.js');
+for(const term of ['共用资料','题目补充信息','当前共用资料','编辑时仅在本机暂存草稿'])assert.ok(!html.includes(term)&&!layout.includes(term)&&!daSource.includes(term),term+' must not be rendered');
+assert.ok(html.includes('practiceQuestionLabel(q)'));
+assert.ok(!daSource.includes('esc(material.title)'));
+assert.ok(!daSource.includes('!q.title||!q.stem'));
+assert.ok(json('data-questions.json').every(q=>!('stem' in q)),'Do not add redundant stem metadata');

@@ -155,7 +155,9 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   await page.locator('#questionList .nav-item').click();
   assert.equal(await page.locator('#examLibraryDrawer').isVisible(),false);
   assert.equal(await page.evaluate(()=>document.body.classList.contains('exam-drawer-open')),false);
-  assert.match(await page.locator('#card .title').innerText(),/2019年四个一线城市通勤高峰拥堵程度排序/);
+  assert.match(await page.locator('#card .ask').innerText(),/2019年通勤高峰最拥堵|2019年通勤高峰拥堵程度/);
+  assert.equal(await page.locator('#card .title,#card .stem,#card .da-overline,#card .da-material-header h3').count(),0);
+  assert.match(await page.locator('#examRelatedList .exam-related-title').first().innerText(),/^第\d+题$/);
   assert.equal(await page.locator('#card .da-table-scroll').first().evaluate(el=>getComputedStyle(el).overflowX),'visible');
   await page.locator('#examOpenLibrary').click();
   await page.locator('#questionSearch').fill('');
@@ -177,14 +179,15 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
 
   // Verify *computed* typographic hierarchy for each subject in desktop mode.
   const practiceSizes=async()=>page.locator('#card').evaluate(card=>{
-    const size=selector=>parseFloat(getComputedStyle(card.querySelector(selector)).fontSize);
-    const weight=selector=>parseFloat(getComputedStyle(card.querySelector(selector)).fontWeight);
+    const size=selector=>card.querySelector(selector)?parseFloat(getComputedStyle(card.querySelector(selector)).fontSize):null;
+    const weight=selector=>card.querySelector(selector)?parseFloat(getComputedStyle(card.querySelector(selector)).fontWeight):null;
     return {title:size('.title'),stem:size('.stem'),ask:size('.ask'),
       option:size('.choice'),titleWeight:weight('.title'),optionWeight:weight('.choice')};
   });
   for(const subject of ['#tabPractice','#tabFormalPractice','#tabDataPractice']){
     await page.locator(subject).click();
     const m=await practiceSizes();
+    if(subject==='#tabDataPractice'){assert.equal(m.title,null);assert.equal(m.stem,null);assert.ok(m.ask>=18&&m.option>=16);continue;}
     assert.ok(m.title<=16,'Generated title should be small metadata: '+JSON.stringify(m));
     assert.ok(m.stem>=18,'Stem must be comfortable to read: '+JSON.stringify(m));
     assert.ok(m.option>=16&&m.stem>m.option,'Stem must be larger than options: '+JSON.stringify(m));
@@ -223,8 +226,8 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.equal(await page.locator('.result').count(),0,'Explanation still closes');
   await page.setViewportSize({width:390,height:844});
   const mobileType=await practiceSizes();
-  assert.ok(mobileType.title<=15&&mobileType.stem>=17&&mobileType.option>=16
-    &&mobileType.stem>mobileType.option&&mobileType.ask>=mobileType.stem,
+  assert.ok(mobileType.title===null&&mobileType.stem===null&&mobileType.option>=16
+    &&mobileType.ask>=17,
     'Phone type hierarchy should also emphasize the actual stem: '+JSON.stringify(mobileType));
   await page.waitForFunction(()=>document.querySelector('.site-tabs')?.parentElement===document.body);
   assert.equal(await page.locator('#practiceView #authPanel').count(),1);

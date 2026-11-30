@@ -112,7 +112,7 @@
     return '<div class="da-table-panes">'+tabs+show.map(i=>{
       const group=chunks[i];
       return '<div class="da-table-pane">'+
-        (chunks.length>1?'<div class="da-table-pane-title"><span>'+esc(names[i])+'</span><small>全部 '+block.rows.length+' 行 · '+group.length+' 列</small></div>':'')+
+        (chunks.length>1?'<div class="da-table-pane-title"><span>'+esc(names[i])+'</span></div>':'')+
         '<figure class="da-figure"><div class="da-table-scroll"><table><thead><tr>'+
         group.map(n=>renderCell(block.columns[n],'th')).join('')+'</tr></thead><tbody>'+
         block.rows.map(row=>'<tr>'+group.map(n=>renderCell(row[n],'td')).join('')+'</tr>').join('')+
@@ -135,8 +135,7 @@
   function materialHtml(material){
     if(!material)return '<div class="da-material-missing">材料暂缺，请检查题目的 materialId。</div>';
     const closed=collapsed.has(material.id);
-    return '<section class="da-material"><header class="da-material-header"><div><span class="da-overline">共用资料</span><h3>'+esc(material.title)+'</h3>'+
-      '</div>'+
+    return '<section class="da-material"><header class="da-material-header">'+
       '<button type="button" data-da-toggle="'+esc(material.id)+'" aria-expanded="'+(!closed)+'">'+(closed?'展开材料':'收起材料')+'</button></header>'+
       (closed?'':'<div class="da-material-body">'+(material.blocks||[]).map(block=>renderBlock(block,material.id)).join('')+'</div>')+'</section>';
   }
@@ -154,7 +153,7 @@
     const seenM=new Set(),seenQ=new Set(externalQuestionIds),seenT=new Set(externalTopicIds);
     const imagePath=/^assets\/data-analysis\/(?!.*(?:^|\/)\.\.\/)[\w\-./]+\.(?:webp|png|jpe?g)$/i;
     for(const m of materials){
-      if(!m||!/^data-material-[\w-]+$/.test(m.id)||seenM.has(m.id)||!m.title||!Array.isArray(m.blocks))throw Error('材料 ID、标题或 blocks 不合法');
+      if(!m||!/^data-material-[\w-]+$/.test(m.id)||seenM.has(m.id)||!Array.isArray(m.blocks))throw Error('材料 ID、标题或 blocks 不合法');
       seenM.add(m.id);
       for(const b of m.blocks){
         if(b.type==='paragraph'){if(typeof b.text!=='string')throw Error('文字材料错误：'+m.id);}
@@ -174,7 +173,7 @@
       }
     }
     for(const q of questions){
-      if(!q||!/^data-[\w-]+$/.test(q.id)||seenQ.has(q.id)||!seenM.has(q.materialId)||!q.title||!q.stem||
+      if(!q||!/^data-[\w-]+$/.test(q.id)||seenQ.has(q.id)||!seenM.has(q.materialId)||
         !q.category||!q.ask||!Array.isArray(q.options)||q.options.length<2||q.options.length>5||
         !q.options.every(opt=>typeof opt==='string'&&opt.trim())||
         !'ABCDE'.slice(0,q.options.length).includes(q.answer)||
