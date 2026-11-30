@@ -221,6 +221,19 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
    await page.setViewportSize({width,height:950});
    for(const moduleTab of ['#tabPractice','#tabFormalPractice','#tabDataPractice']){
     await page.locator(moduleTab).click();
+    const actionRow=page.locator('.practice-actions');
+    assert.equal(await actionRow.locator('#submit').count(),1,'Submit stays in the left action group');
+    assert.equal(await actionRow.locator('#prev').count(),1,'Previous navigation is in the answer action row');
+    assert.equal(await actionRow.locator('#next').count(),1,'Next navigation is in the answer action row');
+    const actionLayout=await page.evaluate(()=>{
+     const row=document.querySelector('.practice-actions').getBoundingClientRect();
+     const submit=document.querySelector('#submit').getBoundingClientRect();
+     const nav=document.querySelector('.practice-inline-nav').getBoundingClientRect();
+     return {rowRight:row.right,navRight:nav.right,submitTop:submit.top,navTop:nav.top};
+    });
+    assert.ok(actionLayout.navRight>=actionLayout.rowRight-2,'Previous/next controls stay flush to the right edge of the answer action row');
+    if(width>=1024)assert.ok(Math.abs(actionLayout.submitTop-actionLayout.navTop)<2,
+     'Desktop/iPad-width navigation shares the submit-answer line');
     const directory=page.locator('#examRelatedList');
     const toggles=directory.locator('.exam-category-toggle');
     const original=await page.evaluate(()=>({active,groups:[...new Set(QUESTIONS.map(q=>q.category))].map(c=>({category:c,ids:QUESTIONS.filter(q=>q.category===c).map(q=>q.id)}))}));
