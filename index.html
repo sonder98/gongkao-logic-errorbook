@@ -1376,7 +1376,7 @@ function renderPracticeResumeAction(){
  const moduleName=currentModule==='formal'?'形式逻辑':currentModule==='data'?'资料分析':'论证逻辑';
  host.innerHTML='<button type="button" class="stats-resume" id="resumeLastPractice" aria-label="'+moduleName+'：上次刷到第'+bookmark.number+'题，直接跳转" title="直接跳转到上次刷到的题目">'+
   '<span class="resume-full">上次刷到第 '+bookmark.number+' 题 · 直接跳转</span>'+
-  '<span class="resume-compact">上次刷到第 '+bookmark.number+' 题</span><span aria-hidden="true">↗</span></button>';
+  '<span class="resume-compact">上次刷到第 '+bookmark.number+' 题</span> <span aria-hidden="true">→</span></button>';
  $('resumeLastPractice').onclick=()=>{
   const latest=practiceResumeBookmark();
   if(!latest)return;
