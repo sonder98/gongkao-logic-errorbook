@@ -88,6 +88,32 @@ assert.deepEqual(courseTopics.map(t=>t.title),[
  assert.ok(roughShowDiff< -380&&roughShowDiff> -390,'遵从用户速算约-385元');
  assert.ok(preciseShowDiff<0&&preciseShowDiff> -1000,'最终应选A');
  
+// 9.1 子知识点「两期平均数差」：不提前创建9.2。
+const averageDifference09=twoPeriod.subtopics?.find(s=>s.id==='share-special-average-difference');
+assert.ok(averageDifference09,'两期平均数差作为9.1下独立子知识点');
+assert.equal(averageDifference09.title,'两期平均数差');
+assert.deepEqual(averageDifference09.items.map(i=>i.title),[
+ '一、为什么两类题的计算侧重点不同',
+ '二、两类题目的计算顺序',
+ '三、利用平均数增长率直接求平均数差'
+],'计算侧重点、顺序及平均数增长率求增量均保留');
+assert.ok(averageDifference09.description.includes('取值范围没有限制'),'平均数现期值取值范围较大');
+const averageContrast09=averageDifference09.items[0];
+assert.ok(averageContrast09.description.includes('选项两正两负'),'保留讲义对比选项风格');
+assert.ok(averageContrast09.description.includes('首位和量级'),'平均数现期值的首位与量级优先');
+assert.deepEqual(averageContrast09.table.headers,['比较角度','两期比重差','两期平均数差']);
+assert.equal(averageContrast09.table.rows.length,3,'对比现期值、选项和计算侧重');
+const averageOrder09=averageDifference09.items[1];
+assert.ok(averageOrder09.description.includes('先大概估算现期平均数的量级'),'平均数差先粗估现期量级');
+assert.equal(averageOrder09.subitems.length,2,'保持两种题型不同计算顺序');
+assert.ok(averageOrder09.subitems[0].description.includes('先计算分子与分母增速差'),'比重差仍是先算增速差');
+assert.ok(averageOrder09.subitems[1].description.includes('先粗估现期平均数'),'平均数差先看现期平均数');
+const averageDifferenceMethod09=averageDifference09.items[2];
+assert.ok(averageDifferenceMethod09.formula.includes('r_1-r_2')&&averageDifferenceMethod09.formula.includes('1+r_2'),'平均数增长率公式不变');
+assert.ok(averageDifferenceMethod09.formula.includes('基期平均数')&&averageDifferenceMethod09.formula.includes('现期平均数'),'通过平均数增长率转为增长量');
+assert.ok(DA.rich(averageDifferenceMethod09.formula).includes('data-da-tex'),'两期平均数差的LaTeX公式需正常渲染');
+assert.ok(!averageDifference09.items.some(i=>i.workedExamples),'不自创未讲授的例题');
+
 const lesson08=courseTopics.find(t=>t.id==='data-topic-course-08-fraction-compare');
 assert.ok(lesson08&&Array.isArray(lesson08.contentSections),'第8课必须启用结构化知识体系');
 assert.deepEqual(lesson08.contentSections.map(s=>s.title),[
