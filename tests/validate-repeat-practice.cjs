@@ -81,9 +81,18 @@ assert.deepEqual(study.sequence(ordered.filter(q=>q.id!=='b2'),'a3').map(q=>q.id
 assert.deepEqual(study.sequence(ordered.filter(q=>q.category==='B'),'b1').map(q=>q.id),['b1','b2'],
  'An explicitly selected category filter remains respected');
 assert.equal(study.categoryNumber(bank,bank[4]),3);
+assert.deepEqual(study.catalogPosition(ordered,'a2'),{number:2,total:5});
+assert.deepEqual(study.catalogPosition(ordered,'b1'),{number:4,total:5},
+ 'Resume numbering uses the whole module catalog, not the category-local question number');
+assert.equal(study.catalogPosition(ordered,'missing'),null,'Unknown saved question IDs have no resume position');
 const next={id:'a4',category:'A'};
 assert.equal(study.categoryNumber([...bank,next],next),4);
 assert.equal(study.categoryNumber([...bank,next],bank[3]),2);
 assert.ok(html.includes('const questions=practiceSequence()'));
 assert.ok(html.includes('navigatePracticeQuestion(sequence[ix+1].id)'));
+assert.ok(html.includes('id="practiceResume"'));
+assert.ok(html.includes('devicePosition.bookmark(currentModule,\'practice\')'));
+assert.ok(html.includes('ExamPractice.catalogPosition(QUESTIONS,bookmark?.id)'));
+assert.ok(html.includes('openPractice(latest.id)'));
+assert.ok(html.includes('rememberDevicePage();'));
 console.log('Category-local numbering, continuous cross-category navigation, filtering and append: OK');

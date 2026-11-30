@@ -9,6 +9,8 @@ const desktop=new MemoryStorage(),ipad=new MemoryStorage();
 const pc=create({storage:desktop}),pad=create({storage:ipad});
 assert.equal(pc.last(),null,'Brand-new browser has no bookmark');
 assert.equal(pad.last(),null,'Another device is initially independent');
+assert.equal(pc.remember('formal','practice','formal-q08'),true);
+assert.equal(pc.remember('data','practice','data-q19'),true);
 assert.equal(pc.remember('data','knowledge','data-topic-course-07-fraction-mix'),true);
 assert.equal(pc.updateReading('data','data-topic-course-07-fraction-mix',
  {sectionId:'fraction-mix-flexible-recognition',offset:113}),true);
@@ -19,6 +21,10 @@ assert.equal(pad.remember('argument','practice','argument-q47'),true);
 pc.remember('argument','practice','argument-q12');
 assert.deepEqual(pc.last(),{module:'argument',view:'practice',id:'argument-q12'});
 assert.equal(pc.bookmark('data','knowledge').reading.sectionId,'fraction-mix-flexible-recognition');
+assert.equal(pc.bookmark('formal','practice').id,'formal-q08',
+ 'Formal Logic keeps its own last-practiced question');
+assert.equal(pc.bookmark('data','practice').id,'data-q19',
+ 'Data Analysis keeps its own last-practiced question');
 pc.remember('data','knowledge','data-topic-course-07-fraction-mix');
 assert.equal(pc.bookmark('data','knowledge').reading.offset,113,
  'Returning to same lesson preserves scroll anchor');
@@ -27,8 +33,14 @@ assert.equal(pc.bookmark('data','knowledge').reading,null,
  'Switching to another lesson must not reuse the preceding scroll anchor');
 assert.equal(pc.updateReading('data','data-topic-course-07-fraction-mix',
  {sectionId:'old',offset:999}),false,'Stale asynchronous scroll must not overwrite new lesson');
-assert.equal(create({storage:desktop}).last().id,'data-topic-course-06-flatten-growth',
+const moduleReloaded=create({storage:desktop});
+assert.equal(moduleReloaded.last().id,'data-topic-course-06-flatten-growth',
  'Reload hydrates the saved last page');
+assert.equal(moduleReloaded.bookmark('formal','practice').id,'formal-q08');
+assert.equal(moduleReloaded.bookmark('data','practice').id,'data-q19');
+pc.remember('argument','practice','argument-q24');
+assert.equal(pc.bookmark('formal','practice').id,'formal-q08');
+assert.equal(pc.bookmark('data','practice').id,'data-q19');
 assert.equal(create({storage:ipad}).bookmark('argument','practice').id,'argument-q47');
 
 assert.deepEqual(pc.readingFor('data','data-topic-course-07-fraction-mix')?.reading,
