@@ -47,7 +47,7 @@ assert.deepEqual(courseTopics.map(t=>t.title),[
  // 第9课9.1：两期比重差。只收录用户已讲的公式、推导、三步计算与艺术表演团体配套例题。
  const lesson09=courseTopics.find(t=>t.id==='data-topic-course-09-share-special');
  assert.ok(lesson09&&Array.isArray(lesson09.contentSections),'第9课知识节点须采用结构化正文');
- assert.deepEqual(lesson09.contentSections.map(s=>s.title),['9.1 两期比重差','9.2 比重与增长率','9.3 部分量的两期差'],'第9课保留9.1、9.2并新增9.3');
+ assert.deepEqual(lesson09.contentSections.map(s=>s.title),['9.1 两期比重差','9.2 比重与增长率','9.3 部分量的两期差','9.4 比重转化'],'第9课包含9.1至9.4');
  const shareGrowth09=lesson09.contentSections[1];
  assert.equal(shareGrowth09.id,'share-special-growth-rate');
  assert.equal(shareGrowth09.description,'乘积增长率在比重问题中的应用。');
@@ -1589,7 +1589,7 @@ assert.ok(phoneExample09.subitems[0].formula.includes('1107-1181')&&phoneExample
 assert.ok(DA.rich(phoneExample09.subitems[0].formula).includes('data-da-tex'));
 
  // 第9课9.3：部分量的两期差，严格按两种假设及用户原公式组织。
- assert.deepEqual(lesson09.contentSections.map(s=>s.title),['9.1 两期比重差','9.2 比重与增长率','9.3 部分量的两期差']);
+ assert.deepEqual(lesson09.contentSections.map(s=>s.title),['9.1 两期比重差','9.2 比重与增长率','9.3 部分量的两期差','9.4 比重转化']);
  const partialDifference09=lesson09.contentSections[2];
  assert.equal(partialDifference09.id,'share-special-two-period-partial-difference');
  assert.deepEqual(partialDifference09.items.slice(0,2).map(i=>i.title),['公式一：先假设比重不变','公式二：先假设整体不变']);
