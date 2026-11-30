@@ -51,10 +51,10 @@ assert.deepEqual(courseTopics.map(t=>t.title),[
  assert.deepEqual(lesson09.questionIds,[],'教材例题不写成正式习题');
  const twoPeriod=lesson09.contentSections[0];
  assert.deepEqual(twoPeriod.items.map(i=>i.title),[
-  '核心公式','公式推导','考场三步走','配套例题：平均每场演出创造收入的同比变化','配套例题：新疆棉花产量占全国比重的同比变化','配套例题：平均电影票价的同比变化'
+  '核心公式','公式推导','考场三步走','配套例题：平均每场演出创造收入的同比变化','配套例题：新疆棉花产量占全国比重的同比变化'
  ],'公式、推导、三步走、配套例题保持顺序');
  // 第9课第三道教材例题：电影票价同比变化。
- const cinema09=twoPeriod.items[5];
+ const cinema09=twoPeriod.subtopics.find(s=>s.id==='share-special-average-difference').items[3];
  assert.equal(cinema09.title,'配套例题：平均电影票价的同比变化');
  assert.deepEqual(cinema09.table.headers,["指标","2012年","2013年","2014年","2015年","2016年"]);
  assert.deepEqual(cinema09.table.rows,[["总票房（亿元）","170.7","217.7","296.4","440.7","457.1"],["城市院线票房（亿元）","166.3","215.3","295.1","438.6","455.0"],["观影人次（亿）","4.7","6.2","8.3","12.6","13.7"],["影院数（家）","3026","3849","4340","6148","7730"],["影院银幕数（块）","13118","18195","23592","31627","41179"]]);
@@ -148,8 +148,9 @@ assert.equal(averageDifference09.title,'两期平均数差');
 assert.deepEqual(averageDifference09.items.map(i=>i.title),[
  '一、为什么两类题的计算侧重点不同',
  '二、两类题目的计算顺序',
- '三、利用平均数增长率直接求平均数差'
-],'计算侧重点、顺序及平均数增长率求增量均保留');
+ '三、利用平均数增长率直接求平均数差',
+ '配套例题：平均电影票价的同比变化'
+],'计算侧重点、顺序、平均数增长率求增量及配套例题均保留');
 assert.ok(averageDifference09.description.includes('取值范围没有限制'),'平均数现期值取值范围较大');
 const averageContrast09=averageDifference09.items[0];
 assert.ok(averageContrast09.description.includes('选项两正两负'),'保留讲义对比选项风格');
@@ -165,7 +166,7 @@ const averageDifferenceMethod09=averageDifference09.items[2];
 assert.ok(averageDifferenceMethod09.formula.includes('r_1-r_2')&&averageDifferenceMethod09.formula.includes('1+r_2'),'平均数增长率公式不变');
 assert.ok(averageDifferenceMethod09.formula.includes('基期平均数')&&averageDifferenceMethod09.formula.includes('现期平均数'),'通过平均数增长率转为增长量');
 assert.ok(DA.rich(averageDifferenceMethod09.formula).includes('data-da-tex'),'两期平均数差的LaTeX公式需正常渲染');
-assert.ok(!averageDifference09.items.some(i=>i.workedExamples),'不自创未讲授的例题');
+assert.deepEqual(averageDifference09.items.filter(i=>i.workedExamples).map(i=>i.title),['配套例题：平均电影票价的同比变化'],'仅保留用户指定的平均数差例题');
 
 const lesson08=courseTopics.find(t=>t.id==='data-topic-course-08-fraction-compare');
 assert.ok(lesson08&&Array.isArray(lesson08.contentSections),'第8课必须启用结构化知识体系');
