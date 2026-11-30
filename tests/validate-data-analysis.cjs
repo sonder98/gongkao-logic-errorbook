@@ -47,7 +47,12 @@ assert.deepEqual(courseTopics.map(t=>t.title),[
  // 第9课9.1：两期比重差。只收录用户已讲的公式、推导、三步计算与艺术表演团体配套例题。
  const lesson09=courseTopics.find(t=>t.id==='data-topic-course-09-share-special');
  assert.ok(lesson09&&Array.isArray(lesson09.contentSections),'第9课知识节点须采用结构化正文');
- assert.deepEqual(lesson09.contentSections.map(s=>s.title),['9.1 两期比重差'],'只录入已讲授的9.1');
+ assert.deepEqual(lesson09.contentSections.map(s=>s.title),['9.1 两期比重差','9.2 比重与增长率'],'保留9.1并新增9.2');
+ const shareGrowth09=lesson09.contentSections[1];
+ assert.equal(shareGrowth09.id,'share-special-growth-rate');
+ assert.equal(shareGrowth09.description,'乘积增长率在比重问题中的应用。');
+ assert.deepEqual(shareGrowth09.items,[{"title":"部分与整体、比重的关系","formula":"\\[\\text{部分}=\\text{整体}\\times\\text{比重}\\]"},{"title":"乘积增长率","formula":"\\[r_{\\text{部分}}=r_{\\text{整体}}+r_{\\text{比重}}+r_{\\text{整体}}\\times r_{\\text{比重}}\\]"}]);
+ for(const item of shareGrowth09.items) assert.ok(DA.rich(item.formula).includes('data-da-tex'));
  assert.deepEqual(lesson09.questionIds,[],'教材例题不写成正式习题');
  const twoPeriod=lesson09.contentSections[0];
  assert.deepEqual(twoPeriod.items.map(i=>i.title),[
@@ -141,7 +146,7 @@ const preciseShowDiff=(86.63*10000/225.61)*(-.317+.24)/(1-.317);
  assert.ok(roughShowDiff< -380&&roughShowDiff> -390,'遵从用户速算约-385元');
  assert.ok(preciseShowDiff<0&&preciseShowDiff> -1000,'最终应选A');
  
-// 9.1 子知识点「两期平均数差」：不提前创建9.2。
+// 9.1 子知识点「两期平均数差」保持原归属。
 const averageDifference09=twoPeriod.subtopics?.find(s=>s.id==='share-special-average-difference');
 assert.ok(averageDifference09,'两期平均数差作为9.1下独立子知识点');
 assert.equal(averageDifference09.title,'两期平均数差');
