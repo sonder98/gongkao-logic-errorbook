@@ -1575,3 +1575,15 @@ assert.deepEqual(lesson07.questionIds,["data-2019-telecom-revenue-increase-under
 
 console.log('Data analysis OK:',materials.length,'materials,',questions.length,'questions,',
   book.sections.reduce((sum,s)=>sum+s.topics.length,0),'knowledge topics; rendering fixture validated');
+
+// 9.2 smartphone sample: total respondents × feature share.
+
+const phoneExample09=shareGrowth09.items[3];
+assert.equal(phoneExample09.title,'配套例题：60岁以上老年人智能手机功能使用情况');
+assert.deepEqual(phoneExample09.table.headers,['功能','2021年','2022年']);
+assert.deepEqual(phoneExample09.table.rows,[["电话短信","83.9","88.4"],["社交聊天","83.9","82.7"],["线上支付","35.7","78.5"],["新闻资讯","68.8","74.7"],["网购","68.9","71.2"],["出行","62.6","64.0"],["挂号就医","55.4","63.4"],["照相修图","41.9","50.7"],["视听娱乐","39.3","38.2"],["投资理财","22.3","21.3"],["游戏","16.1","18.1"],["其他","2.8","3.5"]]);
+assert.equal(phoneExample09.workedExamples.length,1);
+for(const token of ['1181位','1107位','61～70岁','71～80岁','81岁及以上','A. 41.7%','B. 50%','C. 58.3%','D. 75%']) assert.ok(phoneExample09.workedExamples[0].description.includes(token));
+assert.ok(phoneExample09.subitems[0].description.includes('大于−7%'));
+assert.ok(phoneExample09.subitems[0].formula.includes('1107-1181')&&phoneExample09.subitems[0].formula.includes('6}{12'));
+assert.ok(DA.rich(phoneExample09.subitems[0].formula).includes('data-da-tex'));
