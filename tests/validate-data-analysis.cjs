@@ -51,7 +51,16 @@ assert.deepEqual(courseTopics.map(t=>t.title),[
  const shareGrowth09=lesson09.contentSections[1];
  assert.equal(shareGrowth09.id,'share-special-growth-rate');
  assert.equal(shareGrowth09.description,'乘积增长率在比重问题中的应用。');
- assert.deepEqual(shareGrowth09.items,[{"title":"部分与整体、比重的关系","formula":"\\[\\text{部分}=\\text{整体}\\times\\text{比重}\\]"},{"title":"乘积增长率","formula":"\\[r_{\\text{部分}}=r_{\\text{整体}}+r_{\\text{比重}}+r_{\\text{整体}}\\times r_{\\text{比重}}\\]"}]);
+ assert.deepEqual(shareGrowth09.items.slice(0,2),[{"title":"部分与整体、比重的关系","formula":"\\[\\text{部分}=\\text{整体}\\times\\text{比重}\\]"},{"title":"乘积增长率","formula":"\\[r_{\\text{部分}}=r_{\\text{整体}}+r_{\\text{比重}}+r_{\\text{整体}}\\times r_{\\text{比重}}\\]"}]);
+ const industryExample09=shareGrowth09.items[2];
+ assert.equal(industryExample09.title,'配套例题：产业数字化规模同比增长');
+ assert.deepEqual(industryExample09.table.headers,['年份','数字产业化占比','产业数字化占比']);
+ assert.deepEqual(industryExample09.table.rows,[["2015年","25.70%","74.30%"],["2016年","23.00%","77.00%"],["2017年","22.60%","77.40%"],["2018年","20.50%","79.50%"],["2019年","19.80%","80.20%"],["2020年","19.10%","80.90%"]]);
+ assert.equal(industryExample09.workedExamples.length,1);
+ for(const token of ['39.2万亿元','9.7%','38.6%','2.4个百分点','A. 9.2%','B. 9.8%','C. 10%','D. 10.7%'])
+   assert.ok(industryExample09.workedExamples[0].description.includes(token));
+ assert.ok(industryExample09.subitems[0].formula.includes('80.9\\%-80.2\\%')&&industryExample09.subitems[0].formula.includes('10.7\\%'));
+ assert.ok(DA.rich(industryExample09.subitems[0].formula).includes('data-da-tex'));
  for(const item of shareGrowth09.items) assert.ok(DA.rich(item.formula).includes('data-da-tex'));
  assert.deepEqual(lesson09.questionIds,[],'教材例题不写成正式习题');
  const twoPeriod=lesson09.contentSections[0];
