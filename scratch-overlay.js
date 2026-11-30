@@ -114,7 +114,8 @@
  function updateLauncher(m){
   const isOpen=m.open;
   m.launch.setAttribute('aria-expanded',String(isOpen));
-  m.launch.setAttribute('aria-label',isOpen?'完成草稿并关闭书写层':'打开透明草稿，在当前题目上书写');
+  m.launch.setAttribute('aria-label',isOpen?'完成草稿并关闭书写层':
+   '打开透明草稿，在当前'+(m.kind==='knowledge'?'知识点':'题目')+'上书写');
   m.launch.textContent=isOpen?'✓ 完成':'✎ 草稿';
   m.launch.classList.toggle('is-active',isOpen);
  }
@@ -150,20 +151,31 @@
   mounted.overlay.hidden=true;
   mounted.overlay.classList.remove('is-scrolling');
   mounted.zone.classList.remove('scratch-active');
+  mounted.launch.hidden=true;
+  if(mounted.handlers){
+   for(const [type,handler] of Object.entries(mounted.handlers))
+    mounted.canvas.removeEventListener(type,handler);
+  }
   if(mounted.observer)mounted.observer.disconnect();
   if(mounted.raf)cancelAnimationFrame(mounted.raf);
   mounted=null;
  }
- function mount(questionId,account){
+ function mount(itemId,account,options={}){
   dispose();
-  const zone=document.getElementById('scratchZone');
-  if(!zone)return;
-  const key=String(account||'guest')+':'+String(questionId);
+  if(!itemId){openKey=null;return}
+  const kind=options.kind==='knowledge'?'knowledge':'practice';
+  const zone=document.getElementById(kind==='knowledge'?'knowledgeCard':'scratchZone');
+  const launch=document.getElementById(kind==='knowledge'?'openKnowledgeScratch':'openScratch');
+  if(!zone||!launch){openKey=null;return}
+  // Keep all existing practice keys unchanged; knowledge ink is scoped to
+  // account + module + stable topic ID and never enters question backups.
+  const item=kind==='knowledge'?'knowledge:'+String(options.module||'argument')+':'+String(itemId):String(itemId);
+  const key=String(account||'guest')+':'+item;
   if(openKey!==key)openKey=null;
   const m={
-   key,zone,overlay:document.getElementById('scratchOverlay'),
+   key,kind,zone,overlay:document.getElementById('scratchOverlay'),
    canvas:document.getElementById('scratchCanvas'),
-   launch:document.getElementById('openScratch'),
+   launch,
    close:document.getElementById('scratchDone'),
    clear:document.getElementById('scratchClear'),
    undo:document.getElementById('scratchUndo'),
@@ -183,7 +195,7 @@
   m.clear.onclick=()=>{
    finish(m);
    if(!m.strokes.length)return;
-   if(!confirm('清空当前题目的所有手写草稿吗？'))return;
+   if(!confirm('清空当前'+(m.kind==='knowledge'?'知识点':'题目')+'的所有手写草稿吗？'))return;
    m.strokes=[];save(m);m.undo.disabled=true;resize(m);
   };
   m.mode.onclick=()=>{
@@ -198,12 +210,15 @@
    if(!m.scrolling&&e.cancelable)e.preventDefault();
    if(m.scrolling)requestAnimationFrame(()=>resize(m));
   };
-  m.canvas.addEventListener('pointerdown',e=>start(m,e));
-  m.canvas.addEventListener('pointermove',e=>move(m,e));
-  m.canvas.addEventListener('pointerup',e=>{if(e.pointerId===m.pointerId){finish(m);resize(m)}});
-  m.canvas.addEventListener('pointercancel',e=>{if(e.pointerId===m.pointerId){finish(m);resize(m)}});
-  m.canvas.addEventListener('lostpointercapture',e=>{if(e.pointerId===m.pointerId){finish(m);resize(m)}});
-  m.canvas.addEventListener('contextmenu',e=>e.preventDefault());
+  m.handlers={
+   pointerdown:e=>start(m,e),
+   pointermove:e=>move(m,e),
+   pointerup:e=>{if(e.pointerId===m.pointerId){finish(m);resize(m)}},
+   pointercancel:e=>{if(e.pointerId===m.pointerId){finish(m);resize(m)}},
+   lostpointercapture:e=>{if(e.pointerId===m.pointerId){finish(m);resize(m)}},
+   contextmenu:e=>e.preventDefault()
+  };
+  for(const [type,handler] of Object.entries(m.handlers))m.canvas.addEventListener(type,handler);
   if(openKey===key)open(m);
  }
  if(typeof global.addEventListener==='function'){
@@ -220,5 +235,7 @@
    if(mounted?.key===key){mounted.strokes=[];mounted.undo.disabled=true;resize(mounted)}
   }
  }
- global.ExamScratch={mount,clearQuestions,close:()=>{if(mounted?.open)close(mounted)},isDrawing:()=>!!mounted&&mounted.pointerId!==null,isOpen:()=>!!mounted?.open};
+ global.ExamScratch={mount,clearQuestions,unmount:()=>{dispose();openKey=null},
+  close:()=>{if(mounted?.open)close(mounted)},
+  isDrawing:()=>!!mounted&&mounted.pointerId!==null,isOpen:()=>!!mounted?.open};
 })(window);
