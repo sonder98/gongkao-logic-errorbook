@@ -212,13 +212,29 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
      assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
      assert.deepEqual(await directory.locator('.exam-related-entry').evaluateAll(els=>els.map(el=>el.dataset.questionId)),group.ids,'Complete category, no five-question cap');
      assert.equal(await page.evaluate(()=>active),original.active,'Expanding category does not navigate');
-     if(moduleTab==='#tabDataPractice')assert.deepEqual(await directory.locator('.exam-related-title').allTextContents(),await page.evaluate(ids=>ids.map(id=>'第'+String(QUESTIONS.findIndex(q=>q.id===id)+1).padStart(2,'0')+'题'),group.ids));
+     const numbers=group.ids.map((_,i)=>String(i+1).padStart(2,'0'));
+     if(moduleTab==='#tabDataPractice')assert.deepEqual(await directory.locator('.exam-related-title').allTextContents(),numbers.map(n=>'第'+n+'题'));
+     else assert.deepEqual(await directory.locator('.exam-related-number').allTextContents(),numbers);
     }
     const targetId=original.groups.at(-1).ids.at(-1);
     await directory.locator('.exam-related-entry').last().click();
     assert.equal(await page.evaluate(()=>active),targetId,'Last question in category is navigable');
     assert.equal(await directory.locator('.exam-related-entry.active').getAttribute('data-question-id'),targetId);
     assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
+    assert.equal(await page.locator('#next').isDisabled(),true,'Category end must not move into another category');
+    const groupIds=original.groups.at(-1).ids;
+    if(groupIds.length>1){
+     await page.locator('#prev').click();
+     assert.equal(await page.evaluate(()=>active),groupIds.at(-2));
+     await page.locator('#next').click();
+     assert.equal(await page.evaluate(()=>active),targetId);
+     await page.keyboard.press('ArrowLeft');
+     assert.equal(await page.evaluate(()=>active),groupIds.at(-2));
+     await page.keyboard.press('ArrowRight');
+     assert.equal(await page.evaluate(()=>active),targetId);
+     await page.keyboard.press('ArrowRight');
+     assert.equal(await page.evaluate(()=>active),targetId,'Keyboard does not cross category');
+    }
     // Same category toggle can collapse and expand without changing current visit.
     await directory.locator('[aria-expanded="true"]').click();
     assert.equal(await directory.locator('[aria-expanded="true"]').count(),0);
@@ -235,7 +251,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.equal(await page.locator('.result').count(),1,'Explanation still opens');
   await page.locator('#show').click();
   assert.equal(await page.locator('.result').count(),0,'Explanation still closes');
-  await page.locator('#questionSearch').fill(await page.evaluate(()=>practiceQuestionLabel(QUESTIONS[0])));
+  await page.evaluate(()=>openPractice(QUESTIONS[0].id));
   await page.locator('#questionSearch').fill('');
   await page.setViewportSize({width:390,height:844});
   const mobileType=await practiceSizes();
@@ -261,10 +277,14 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.equal(await page.locator('#examLibraryDrawer').isVisible(),false,
     'Full bank stays closed in normal mobile reading mode');
   assert.equal(await page.locator('#examLibraryDrawer #questionSearch').count(),1,'Phone search returns to original drawer');
+  assert.equal(await page.locator('#questionList .exam-mobile-category-heading').count(),await page.evaluate(()=>new Set(QUESTIONS.map(q=>q.category)).size));
+  assert.equal(await page.locator('#questionList .nav-item.active .nav-title').innerText(),'第01题');
   const navFont=await page.locator('#questionList .nav-title').first()
     .evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
   assert.ok(navFont>=14,'Mobile question catalog title must remain readable');
+  const nextInCategory=await page.evaluate(()=>QUESTIONS.filter(q=>q.category===QUESTIONS.find(x=>x.id===active).category)[1].id);
   await page.locator('#next').click();
+  assert.equal(await page.evaluate(()=>active),nextInCategory);
   await page.waitForFunction(()=>{
    const top=document.getElementById('card').getBoundingClientRect().top;
    const header=document.querySelector('header.academic-topbar').getBoundingClientRect().height;

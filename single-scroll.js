@@ -211,7 +211,7 @@
     const source=sources.get(q.id);
     const button=node('button','exam-related-entry'+(q.id===question?.id?' active':''));
     button.type='button';button.dataset.questionId=q.id;
-    const number=String(all.indexOf(q)+1).padStart(2,'0');
+    const number=String(root.ExamPractice.categoryNumber(all,q)).padStart(2,'0');
     if(module!=='data')button.append(node('span','exam-related-number',number));
     button.append(node('span','exam-related-title',module==='data'?'第'+number+'题':q.title));
     if(source){
@@ -244,8 +244,8 @@
   const names={argument:'论证逻辑',formal:'形式逻辑',data:'资料分析'};
   $('examPageTitle').textContent=(names[module]||'专题练习')+' / 专题练习';
   $('examPageIntro').dataset.module=module;
-  const at=question?all.indexOf(question)+1:0;
-  $('examPageIntro').querySelector('.exam-page-caption').textContent=module==='data'||!question?'':at+' / '+all.length+' · 按知识类别连续练习';
+  const at=root.ExamPractice.categoryNumber(all,question);
+  $('examPageIntro').querySelector('.exam-page-caption').textContent=module==='data'||!question?'':at+' / '+root.ExamPractice.categoryTotal(all,question)+' · 按知识类别连续练习';
   directoryData={question,filtered,all,module};
   renderDirectory();
  }
