@@ -73,12 +73,17 @@ assert.deepEqual(study.catalogOrder(bank).map(q=>q.id),['a1','a2','a3','b1','b2'
 assert.equal(study.categoryNumber(bank,bank[2]),2);
 assert.equal(study.categoryNumber(bank,bank[3]),2);
 assert.equal(study.categoryTotal(bank,bank[0]),3);
-assert.deepEqual(study.sequence(bank,'a2').map(q=>q.id),['a1','a2','a3']);
-assert.deepEqual(study.sequence([bank[0],bank[1],bank[4]],'a3').map(q=>q.id),['a1','a3']);
+const ordered=study.catalogOrder(bank);
+assert.deepEqual(study.sequence(ordered,'a2').map(q=>q.id),['a1','a2','a3','b1','b2'],
+ 'Practice continues from the end of category A into category B');
+assert.deepEqual(study.sequence(ordered.filter(q=>q.id!=='b2'),'a3').map(q=>q.id),['a1','a2','a3','b1'],
+ 'Search/review filters define the visible continuous sequence');
+assert.deepEqual(study.sequence(ordered.filter(q=>q.category==='B'),'b1').map(q=>q.id),['b1','b2'],
+ 'An explicitly selected category filter remains respected');
 assert.equal(study.categoryNumber(bank,bank[4]),3);
 const next={id:'a4',category:'A'};
 assert.equal(study.categoryNumber([...bank,next],next),4);
 assert.equal(study.categoryNumber([...bank,next],bank[3]),2);
 assert.ok(html.includes('const questions=practiceSequence()'));
 assert.ok(html.includes('navigatePracticeQuestion(sequence[ix+1].id)'));
-console.log('Category-local numbering, filtering, append and navigation: OK');
+console.log('Category-local numbering, continuous cross-category navigation, filtering and append: OK');

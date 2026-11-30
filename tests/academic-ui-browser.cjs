@@ -239,25 +239,42 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
      if(moduleTab==='#tabDataPractice')assert.deepEqual(await directory.locator('.exam-related-title').allTextContents(),numbers.map(n=>'第'+n+'题'));
      else assert.deepEqual(await directory.locator('.exam-related-number').allTextContents(),numbers);
     }
+    assert.ok(original.groups.length>1,'Each study module should expose multiple categories for boundary testing');
+    const firstGroup=original.groups[0],secondGroup=original.groups[1];
+    const firstBoundary=firstGroup.ids.at(-1),nextCategoryFirst=secondGroup.ids[0];
+    await toggles.nth(0).click();
+    await directory.locator('.exam-category-group').first().locator('.exam-related-entry').last().click();
+    assert.equal(await page.evaluate(()=>active),firstBoundary,'Last question in the first category is selected');
+    assert.equal(await page.locator('#next').isDisabled(),false,'Next remains available at a category boundary');
+    await page.locator('#next').click();
+    assert.equal(await page.evaluate(()=>active),nextCategoryFirst,'Next advances to the first question in the next category');
+    assert.equal(await directory.locator('.exam-category-toggle[aria-expanded="true"]').getAttribute('data-category'),secondGroup.category,
+     'Directory follows the category entered by continuous navigation');
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await page.evaluate(()=>active),firstBoundary,'Keyboard previous crosses back over the category boundary');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.evaluate(()=>active),nextCategoryFirst,'Keyboard next crosses into the next category');
     const targetId=original.groups.at(-1).ids.at(-1);
-    await directory.locator('.exam-related-entry').last().click();
-    assert.equal(await page.evaluate(()=>active),targetId,'Last question in category is navigable');
+    const lastGroup=directory.locator('.exam-category-group').last();
+    const lastToggle=lastGroup.locator('.exam-category-toggle');
+    if(await lastToggle.getAttribute('aria-expanded')!=='true')await lastToggle.click();
+    await lastGroup.locator('.exam-related-entry').last().click();
+    assert.equal(await page.evaluate(()=>active),targetId,'Last question in the module is navigable');
     assert.equal(await directory.locator('.exam-related-entry.active').getAttribute('data-question-id'),targetId);
     assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
-    assert.equal(await page.locator('#next').isDisabled(),true,'Category end must not move into another category');
-    const groupIds=original.groups.at(-1).ids;
-    if(groupIds.length>1){
-     await page.locator('#prev').click();
-     assert.equal(await page.evaluate(()=>active),groupIds.at(-2));
-     await page.locator('#next').click();
-     assert.equal(await page.evaluate(()=>active),targetId);
-     await page.keyboard.press('ArrowLeft');
-     assert.equal(await page.evaluate(()=>active),groupIds.at(-2));
-     await page.keyboard.press('ArrowRight');
-     assert.equal(await page.evaluate(()=>active),targetId);
-     await page.keyboard.press('ArrowRight');
-     assert.equal(await page.evaluate(()=>active),targetId,'Keyboard does not cross category');
-    }
+    assert.equal(await page.locator('#next').isDisabled(),true,'Only the final visible question in the module disables next');
+    const orderedIds=original.groups.flatMap(group=>group.ids);
+    assert.ok(orderedIds.length>1);
+    await page.locator('#prev').click();
+    assert.equal(await page.evaluate(()=>active),orderedIds.at(-2));
+    await page.locator('#next').click();
+    assert.equal(await page.evaluate(()=>active),targetId);
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await page.evaluate(()=>active),orderedIds.at(-2));
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.evaluate(()=>active),targetId);
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.evaluate(()=>active),targetId,'Keyboard stops only at the end of the module-visible sequence');
     // Same category toggle can collapse and expand without changing current visit.
     await directory.locator('[aria-expanded="true"]').click();
     assert.equal(await directory.locator('[aria-expanded="true"]').count(),0);

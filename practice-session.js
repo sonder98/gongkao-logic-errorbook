@@ -62,9 +62,11 @@
   }
   return Array.from(groups.values()).flat();
  }
+ // Category controls grouping and local numbering, not the practice boundary.
+ // Navigate through the complete visible catalog order; active filters still apply.
  function sequence(filtered,active){
   const q=filtered.find(item=>item.id===active);
-  return q?filtered.filter(item=>item.category===q.category):[];
+  return q?filtered:[];
  }
  const api={view,leave,restart,select,toggleAnalysis,submit,totals,cleanLegacy,categoryNumber,categoryTotal,catalogOrder,sequence};
  root.ExamPractice=api;
