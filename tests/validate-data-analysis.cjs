@@ -1637,7 +1637,7 @@ assert.ok(museumDeltas[0]>Math.max(...museumDeltas.slice(1)),'2017年国有博�
 const ratioConversion09=lesson09.contentSections[3];
 assert.equal(ratioConversion09.id,'share-special-ratio-conversion');
 assert.equal(ratioConversion09.title,'9.4 比重转化');
-assert.equal(ratioConversion09.description,'相同总量内，两个部分的比重之比，等于两个部分量之比。');
+assert.equal(ratioConversion09.description,undefined,'9.4标题外不显示重复总述');
 assert.equal(ratioConversion09.items.length,2);
 assert.equal(ratioConversion09.items[0].title,'分母不变时');
 assert.ok(ratioConversion09.items[0].description.includes('分母不变时，分子越大，分式越大'));

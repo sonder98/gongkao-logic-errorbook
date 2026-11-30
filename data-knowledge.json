@@ -1950,7 +1950,6 @@
             {
               "id": "share-special-ratio-conversion",
               "title": "9.4 比重转化",
-              "description": "相同总量内，两个部分的比重之比，等于两个部分量之比。",
               "items": [
                 {
                   "title": "分母不变时",
