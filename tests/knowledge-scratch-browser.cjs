@@ -1,0 +1,144 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
+
+(async()=>{
+ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true});
+ try{
+  for(const device of [
+   {name:'iPad',viewport:{width:1024,height:768}},
+   {name:'phone',viewport:{width:390,height:844}}
+  ]){
+   const context=await browser.newContext({
+    viewport:device.viewport,isMobile:true,hasTouch:true,serviceWorkers:'block'
+   });
+   const page=await context.newPage(),errors=[];
+   page.on('pageerror',error=>errors.push(error.message));
+   const readInk=async()=>page.evaluate(()=>Object.fromEntries(
+    Object.keys(localStorage).filter(k=>k.startsWith('exam_scratch_v1:'))
+     .map(k=>[k,JSON.parse(localStorage.getItem(k)||'[]')])
+   ));
+   const pen=async(pointerType,pointerId)=>page.evaluate(({pointerType,pointerId})=>{
+    const canvas=document.getElementById('scratchCanvas'),rect=canvas.getBoundingClientRect();
+    const send=(name,x,y)=>canvas.dispatchEvent(new PointerEvent(name,{
+     bubbles:true,cancelable:true,pointerType,pointerId,isPrimary:true,
+     button:0,clientX:rect.x+x,clientY:rect.y+y
+    }));
+    send('pointerdown',Math.min(150,rect.width-50),190);
+    send('pointermove',Math.min(190,rect.width-15),235);
+    send('pointerup',Math.min(190,rect.width-15),235);
+   },{pointerType,pointerId});
+   try{
+    await page.goto(target,{waitUntil:'domcontentloaded',timeout:30000});
+    await page.waitForFunction(()=>typeof devicePositionReady!=='undefined'&&devicePositionReady);
+    await page.evaluate(()=>{
+     activateModule('data');
+     openKnowledge('data-topic-course-07-fraction-mix');
+    });
+    await page.locator('#knowledgeCard .kb-heading').waitFor({state:'visible'});
+    assert.equal(await page.locator('#openKnowledgeScratch').isVisible(),true,
+     device.name+': knowledge has a floating Pencil entry');
+    assert.equal(await page.locator('#openScratch').isVisible(),false);
+    assert.equal(await page.locator('#scratchOverlay').isVisible(),false);
+    const lessonKey='exam_scratch_v1:guest:knowledge:data:data-topic-course-07-fraction-mix';
+    await page.locator('#openKnowledgeScratch').click();
+    assert.equal(await page.locator('#scratchOverlay').isVisible(),true);
+    const geometry=await page.locator('#scratchCanvas').evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     return {x:r.x,y:r.y,width:r.width,height:r.height,vw:innerWidth,vh:innerHeight};
+    });
+    assert.ok(Math.abs(geometry.x)<1&&Math.abs(geometry.y)<1&&
+     Math.abs(geometry.width-geometry.vw)<2&&Math.abs(geometry.height-geometry.vh)<2,
+     device.name+': full-screen shield '+JSON.stringify(geometry));
+    assert.equal(await page.evaluate(()=>document.elementFromPoint(15,25)?.id),'scratchCanvas',
+     device.name+': Pencil shield covers app header and navigation');
+    await pen('touch',301);
+    assert.equal((await readInk())[lessonKey],undefined,'Finger must not draw on knowledge');
+    await pen('pen',302);
+    let ink=await readInk();
+    assert.equal(ink[lessonKey].length,1,'Pencil stroke stored per lesson');
+    assert.equal(ink[lessonKey][0].origin.length,4,'Lesson stroke anchored to document');
+    assert.equal(await page.locator('#scratchUndo').isEnabled(),true);
+    await page.evaluate(()=>renderKnowledge());
+    assert.equal(await page.locator('#scratchOverlay').isVisible(),true,
+     'Same-lesson rerender keeps writing open');
+    ink=await readInk();
+    assert.equal(ink[lessonKey].length,1,'Rerender keeps ink');
+
+    await page.locator('#scratchMode').click();
+    assert.equal(await page.locator('#scratchOverlay').evaluate(el=>el.classList.contains('is-scrolling')),true);
+    const before=await page.evaluate(()=>scrollY);
+    await page.mouse.move(device.viewport.width/2,device.viewport.height-100);
+    await page.mouse.wheel(0,360);
+    await page.waitForTimeout(180);
+    assert.ok(await page.evaluate(()=>scrollY)>=before,'Reading scroll remains usable');
+    await page.locator('#scratchMode').click();
+    await page.locator('#scratchUndo').click();
+    assert.equal((await readInk())[lessonKey],undefined,'Undo removes the last lesson stroke');
+    await pen('pen',303);
+    assert.equal((await readInk())[lessonKey].length,1);
+    await page.locator('#openKnowledgeScratch').click();
+    assert.equal(await page.locator('#scratchOverlay').isVisible(),false);
+    await page.locator('#openKnowledgeScratch').click();
+    assert.equal(await page.locator('#scratchUndo').isEnabled(),true,'Reopen restores saved ink');
+    await page.locator('#scratchDone').click();
+
+    // Moving between topics must close the shield, and preserve each topic's ink.
+    await page.evaluate(()=>openKnowledge('data-topic-course-05-growth-decomposition'));
+    assert.equal(await page.locator('#scratchOverlay').isVisible(),false);
+    await page.locator('#openKnowledgeScratch').click();
+    assert.equal(await page.locator('#scratchUndo').isEnabled(),false,'Other lesson has no ink');
+    await pen('pen',304);
+    const secondKey='exam_scratch_v1:guest:knowledge:data:data-topic-course-05-growth-decomposition';
+    assert.equal((await readInk())[secondKey].length,1);
+    await page.evaluate(()=>openKnowledge('data-topic-course-07-fraction-mix'));
+    assert.equal(await page.locator('#scratchOverlay').isVisible(),false);
+    await page.locator('#openKnowledgeScratch').click();
+    assert.equal(await page.locator('#scratchUndo').isEnabled(),true,'Return to lesson restores ink');
+    await page.locator('#scratchDone').click();
+
+    // All three knowledge modules expose the same controls and independent keys.
+    for(const module of ['formal','argument']){
+     await page.evaluate(module=>{activateModule(module);switchView('knowledge')},module);
+     assert.equal(await page.locator('#openKnowledgeScratch').isVisible(),true,
+      module+' knowledge entry is available');
+     await page.locator('#openKnowledgeScratch').click();
+     assert.equal(await page.locator('#scratchOverlay').isVisible(),true);
+     assert.equal(await page.locator('#scratchUndo').isEnabled(),false,
+      module+' lesson has independent ink');
+     await page.locator('#scratchClear').click();
+     await page.locator('#scratchDone').click();
+    }
+    await page.evaluate(()=>switchView('practice'));
+    assert.equal(await page.locator('#scratchOverlay').isVisible(),false,
+     'Leaving knowledge closes drawing shield');
+    assert.equal(await page.locator('#openKnowledgeScratch').isVisible(),false);
+    assert.equal(await page.locator('#openScratch').isVisible(),true,
+     'Original practice Pencil entry remains available');
+    await page.locator('#openScratch').click();
+    await pen('pen',305);
+    const practiceId=await page.evaluate(()=>active);
+    assert.equal((await readInk())['exam_scratch_v1:guest:'+practiceId].length,1,
+     'Practice retains original storage format');
+    assert.equal((await readInk())[lessonKey].length,1,'Practice never overwrites knowledge ink');
+    await page.locator('#scratchDone').click();
+
+    if(device.name==='phone'){
+     await page.evaluate(()=>{activateModule('data');switchView('knowledge')});
+     const directory=page.locator('#knowledgeDirectoryFab');
+     const scratch=page.locator('#openKnowledgeScratch');
+     assert.ok(await directory.isVisible());
+     const [d,s]=await Promise.all([directory.boundingBox(),scratch.boundingBox()]);
+     assert.ok(d.x+d.width<=s.x-7,'Phone directory and Pencil buttons do not overlap');
+     await directory.click();
+     assert.equal(await page.locator('#knowledgeDirectorySheet').isVisible(),true);
+     await page.locator('#knowledgeDirectoryClose').click();
+     await page.waitForTimeout(260);
+     assert.equal(await page.locator('#knowledgeDirectorySheet').isVisible(),false);
+    }
+    assert.deepEqual(errors,[],device.name+' has no JavaScript errors');
+   }finally{await context.close()}
+  }
+  console.log('Knowledge Pencil: iPad + phone, 3 subjects, full-screen shield, ink isolation, scroll, undo, practice and directory OK');
+ }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});
