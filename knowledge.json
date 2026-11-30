@@ -112,7 +112,8 @@
             "fruit",
             "unknown-mosquito-blood-type-bite-ranking",
             "unknown-dog-anxiety-magnesium-causal-reversal",
-            "unknown-night-owl-diabetes-risk-association-genetic-direction"
+            "unknown-night-owl-diabetes-risk-association-genetic-direction",
+            "unknown-vegetarianism-intelligence-common-cause"
           ],
           "recognize": [
             "论据只有相关性、同现比例、某群体比另一群体结果更多，结论却说“导致、影响、使风险增大”。"
@@ -772,7 +773,8 @@
           "patterns": [
             "【共同来源】C→A且C→B，A和B因而表现为相关。",
             "【本次解释】C必须与实际研究对象有关，并能解释观察到的相关或组间差异。",
-            "【辨析边界】基线差异、共享环境是常见混杂线索，不必全部严格称为一个共同原因。"
+            "【辨析边界】基线差异、共享环境是常见混杂线索，不必全部严格称为一个共同原因。",
+            "【因果证据】若以C解释A、B的相关，必须有依据支持C分别导致A、B（C→A、C→B）；仅有共现或相关关系不足以认定C是共同原因。"
           ],
           "strengthen": [
             "在可比条件下控制或排除关键共同因素后，原因果解释更可信。"
@@ -781,12 +783,14 @@
             "有证据表明实际存在的C影响A、B或解释了本次需要解释的差异。"
           ],
           "pitfalls": [
-            "泛泛说“C也影响健康”，没有说明与本次A、B的关系，不能直接形成有效共同原因。"
+            "泛泛说“C也影响健康”，没有说明与本次A、B的关系，不能直接形成有效共同原因。",
+            "只说明C与A、B同时出现或相关，没有建立C→A和C→B两条因果关系，不能直接作为共同原因解释。"
           ],
           "questionIds": [
             "fruit",
             "unknown-norway-hyperemesis-maternal-genes-family-environment",
-            "unknown-theanine-drink-sleep-study-antidepressant-confounding"
+            "unknown-theanine-drink-sleep-study-antidepressant-confounding",
+            "unknown-vegetarianism-intelligence-common-cause"
           ],
           "recognize": [
             "A、B在群体或地区之间呈相关，但两者可能同时受饮食、环境、原有健康状况等变量影响。"
