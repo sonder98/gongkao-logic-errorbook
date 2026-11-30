@@ -25,7 +25,7 @@ for(const [file,reference] of required){
 }
 const policy=read(guide);
 for(const key of ['所有 Agent','知识点位置','暂无内容','暂无题目','真正的易错点',
- '答案争议','用户','人工审读','validate-content-copy.cjs']){
+ '争议真实存在','用户','人工审读','validate-content-copy.cjs']){
  assert.ok(policy.includes(key),'Copy policy is missing required rule: '+key);
 }
 
