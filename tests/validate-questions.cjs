@@ -93,7 +93,7 @@ assert.equal(tomato.options.length,4);
 assert.equal(tomato.image,'');
 assert.ok(tomato.reason.includes('购买西红柿的习惯')&&tomato.reason.includes('大部分超市不再销售'),'tomato explanation must distinguish buying habit from supermarket sales');
 assert.ok(tomato.trap.includes('供货渠道不唯一')&&tomato.trap.includes('时间不匹配')&&tomato.trap.includes('程度不明确'),'retain all three D-option weaknesses');
-assert.ok(tomato.trap.includes('家门口的菜摊')&&tomato.trap.includes('渠道转移'),'retain B as a plausible channel-shift explanation while comparing strength');
+assert.ok(tomato.trap.includes('家门口的菜摊')&&tomato.trap.includes('购买渠道发生变化'),'retain B as a plausible channel-shift explanation while comparing strength');
 const matchTarget=topicById.get('match-target');
 const effectOverview=topicById.get('effect-overview');
 assert.ok(matchTarget.questionIds.includes(tomato.id),'tomato question must link to its primary object/indicator topic');
