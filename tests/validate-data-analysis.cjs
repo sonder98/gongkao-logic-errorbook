@@ -1631,3 +1631,16 @@ assert.ok(museumExample09.subitems[0].description.includes('其余年份的比�
 assert.ok(DA.rich(museumExample09.subitems[0].formula).includes('data-da-tex'));
 const museumDeltas=[(302-275)*.731+302*(.732-.731),(313-302)*.732+313*(.725-.732),(335-313)*.725+335*(.710-.725),(352-335)*.710+352*(.702-.710)];
 assert.ok(museumDeltas[0]>Math.max(...museumDeltas.slice(1)),'2017年国有博物馆数量同比增量最大');
+
+
+// 第9课9.4：相同总量内的比重转化，严格按用户给出的关系整理。
+const ratioConversion09=lesson09.contentSections[3];
+assert.equal(ratioConversion09.id,'share-special-ratio-conversion');
+assert.equal(ratioConversion09.title,'9.4 比重转化');
+assert.equal(ratioConversion09.description,'相同总量内，两个部分的比重之比，等于两个部分量之比。');
+assert.equal(ratioConversion09.items.length,1);
+assert.equal(ratioConversion09.items[0].title,'相同总量内的比重关系');
+assert.ok(ratioConversion09.items[0].description.includes('分母不变，分子越大，分式越大'));
+assert.ok(ratioConversion09.items[0].description.includes('C相对于A的倍数'));
+assert.ok(ratioConversion09.items[0].formula.includes('A\\%}{C\\%')&&ratioConversion09.items[0].formula.includes('C\\%}='));
+assert.ok(DA.rich(ratioConversion09.items[0].formula).includes('data-da-tex'),'9.4比重转化公式可渲染');
