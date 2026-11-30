@@ -51,8 +51,23 @@ assert.deepEqual(courseTopics.map(t=>t.title),[
  assert.deepEqual(lesson09.questionIds,[],'教材例题不写成正式习题');
  const twoPeriod=lesson09.contentSections[0];
  assert.deepEqual(twoPeriod.items.map(i=>i.title),[
-  '核心公式','公式推导','考场三步走','配套例题：平均每场演出创造收入的同比变化','配套例题：新疆棉花产量占全国比重的同比变化'
+  '核心公式','公式推导','考场三步走','配套例题：平均每场演出创造收入的同比变化','配套例题：新疆棉花产量占全国比重的同比变化','配套例题：平均电影票价的同比变化'
  ],'公式、推导、三步走、配套例题保持顺序');
+ // 第9课第三道教材例题：电影票价同比变化。
+ const cinema09=twoPeriod.items[5];
+ assert.equal(cinema09.title,'配套例题：平均电影票价的同比变化');
+ assert.deepEqual(cinema09.table.headers,["指标","2012年","2013年","2014年","2015年","2016年"]);
+ assert.deepEqual(cinema09.table.rows,[["总票房（亿元）","170.7","217.7","296.4","440.7","457.1"],["城市院线票房（亿元）","166.3","215.3","295.1","438.6","455.0"],["观影人次（亿）","4.7","6.2","8.3","12.6","13.7"],["影院数（家）","3026","3849","4340","6148","7730"],["影院银幕数（块）","13118","18195","23592","31627","41179"]]);
+ assert.equal(cinema09.workedExamples.length,1);
+ for(const token of ['A. 提高了2.9元','B. 提高了1.6元','C. 降低了1.6元','D. 降低了2.9元'])
+   assert.ok(cinema09.workedExamples[0].description.includes(token));
+ assert.deepEqual(cinema09.subitems.map(s=>s.title),["第一步：直接列出两期平均数差","第二步：除法放缩，统一分母","第三步：同分母相减，百化分"]);
+ assert.ok(cinema09.subitems[1].formula.includes('417}{12.6'));
+ assert.ok(cinema09.subitems[2].formula.includes('23}{12.6')&&cinema09.subitems[2].formula.includes('1.84')&&cinema09.subitems[2].formula.includes('选C'));
+ for(const step of cinema09.subitems) assert.ok(DA.rich(step.formula).includes('data-da-tex'));
+ const cinemaExact09=457.1/13.7-440.7/12.6;
+ assert.ok(Math.abs(cinemaExact09+1.6)<Math.abs(cinemaExact09+2.9));
+
  assert.ok(twoPeriod.items[0].formula.includes('r_1-r_2')&&twoPeriod.items[0].formula.includes('1+r_1'),'两期比重差正确公式');
  assert.ok(twoPeriod.items[1].formula.includes('r_{')&&twoPeriod.items[1].formula.includes('1+r_2'),'推导从平均数增长率出发');
  const threeSteps=twoPeriod.items[2].subitems;
