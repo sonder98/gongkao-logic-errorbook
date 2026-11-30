@@ -14,6 +14,7 @@ jobs:
           node-version: '22'
       - name: Validate logic and data analysis
         run: |
+          node tests/validate-content-copy.cjs
           node tests/validate-questions.cjs
           node tests/validate-knowledge.cjs
           node tests/validate-data-analysis.cjs

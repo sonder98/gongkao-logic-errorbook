@@ -13,7 +13,7 @@
 
 **网站入口：** <https://sonder98.github.io/gongkao-logic-errorbook/>（默认进入错题练习；点击顶部「知识体系」阅读笔记）。
 
-**新 AI / 新对话请从 [AI_HANDOFF.md](AI_HANDOFF.md) 开始**，再读 [STUDY_FRAMEWORK.md](STUDY_FRAMEWORK.md)、[AGENTS.md](AGENTS.md)。旧知识库仅历史归档。
+**所有 Agent 开始任务前必须先读 [AGENTS.md](AGENTS.md) 和 [用户可见文案写作规范](docs/CONTENT_WRITING_RULES.md)**；接续历史工作再读 [AI_HANDOFF.md](AI_HANDOFF.md)、[STUDY_FRAMEWORK.md](STUDY_FRAMEWORK.md)。旧知识库仅历史归档。
 
 一个可通过 GitHub Pages 或本地 HTTP 服务使用、支持 Supabase 登录同步的错题本。目前论证逻辑收录 63 道题、形式逻辑收录 30 道题，包含完整题干、选项和解析；旧题保留已有原图，新题不再保存截图。
 
@@ -181,6 +181,7 @@
 - [AI_HANDOFF.md](AI_HANDOFF.md)：完整接力总入口，说明职责、工作流、稳定约束、当前学习框架与数据兼容。
 - [STUDY_FRAMEWORK.md](STUDY_FRAMEWORK.md)：公考逻辑判断的现行教学理论和边界，不因过往纠错记录产生歧义。
 - [AGENTS.md](AGENTS.md)：代码代理规则与最小修改集。
+- [docs/CONTENT_WRITING_RULES.md](docs/CONTENT_WRITING_RULES.md)：所有 Agent 强制执行的页面文案、知识正文、题解与资料标题写作标准。
 - `LOGIC_KNOWLEDGE_BASE.md`：**历史讨论归档，可能含过时建议**，不再作为正式规范。
 
 ## 知识体系与错题练习
