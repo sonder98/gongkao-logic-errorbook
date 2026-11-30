@@ -319,7 +319,7 @@ node tests/smoke.cjs        # 需要 Playwright 与浏览器环境
 - 网站同时作为 iOS Safari 可添加到主屏幕的 PWA 使用；实现文件为 `manifest.webmanifest`、`sw.js`、`icons/` 与 `docs/PWA_IOS.md`。
 - **题库与知识库的真源、格式和更新方式不变**：仍由各模块 Agent 直接维护原有 JSON 文件并提交 GitHub。PWA 不引入新的题库后台、构建步骤、数据转换或录入流程。
 - 页面已有的 JSON `fetch(..., { cache: 'no-cache' })` 必须保持；Service Worker 对同源页面、资源和 JSON 采用 network-first，联网优先取 GitHub Pages 最新版本，只有请求失败时才使用最近一次成功缓存。严禁将 JSON 改为 cache-first / stale-while-revalidate。
-- 新增一级静态资源时，同步检查是否应加入 `sw.js` 的 `SHELL_FILES`；新增数据 JSON 时加入 `DATA_FILES`。不要为了普通题库内容更新而改 Service Worker。
+- 新增一级静态资源时，同步检查是否应加入 `sw.js` 的 `SHELL_FILES`；新增数据 JSON 时加入 `DATA_FILES`。修改现有静态资源且需要让已安装 PWA 立即重新预缓存时，递增 `CACHE_VERSION`；不要为了普通题库内容更新而改 Service Worker。
 - 不改题目 ID、知识点 ID、JSON schema、Supabase 表结构、登录/云同步及本地进度逻辑来实现 PWA。
 - PWA 检查：`node tests/validate-pwa.cjs`；完整安装与离线验收见 `docs/PWA_IOS.md` 和 `TESTING.md`。
 
