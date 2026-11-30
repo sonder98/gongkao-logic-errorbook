@@ -9,7 +9,10 @@ const topicById=new Map(knowledge.sections.flatMap(section=>section.topics.map(t
 const practice=require('../practice-session.js');
 assert.ok(!ui.includes('safe(q.exam)')&&!ui.includes('safe(q.year)'),'Question chrome must not display exam provenance');
 assert.ok(!ui.includes("q.title+' · '+q.exam"),'Navigation must not show exam year/province source');
-assert.ok(ui.includes('.qtop .tag:first-child{white-space:normal;max-width:100%;overflow-wrap:anywhere;line-height:1.45}'),'long hierarchical category labels must wrap on narrow screens');
+assert.ok(!ui.includes('safe(q.category)</span>')&&!ui.includes('safe(q.type)</span>'),'Question header must not show generated category/type tags');
+assert.ok(!ui.includes('主知识点')&&!ui.includes('相关知识')&&!ui.includes('kb-question-resources')&&!ui.includes('linkedTopics('),'Question card must not show generated knowledge summaries or links');
+assert.ok(ui.includes('new Set(QUESTIONS.map(q=>q.category))'),'Question categories must remain available to catalog filters');
+assert.ok(ui.includes('ExamPractice.categoryNumber(QUESTIONS,q)'),'Category-based question numbering must remain active');
 const legacy=["2008-yumi","2022-dingcan","fruit","2025-fish","medical","2024-hebei-diet-cognition","2025-guangdong-sanzhiyifu-adhd-intervention","unknown-peach-bagging-small-fruit"];
 assert.ok(Array.isArray(q)&&q.length>=legacy.length,'历史题目不得减少');
 assert.deepEqual(q.slice(0,legacy.length).map(x=>x.id),legacy,'历史题目ID及顺序不可更改');
