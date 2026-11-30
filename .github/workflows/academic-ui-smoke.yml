@@ -16,6 +16,7 @@ on:
       - 'scratch-overlay.js'
       - 'scratch-overlay.css'
       - 'tests/fullscreen-scratch-browser.cjs'
+      - 'tests/knowledge-scratch-browser.cjs'
       - 'swipe-navigation.js'
       - 'tests/mobile-gestures-browser.cjs'
       - 'tests/knowledge-swipe-browser.cjs'
@@ -49,3 +50,4 @@ jobs:
           TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/knowledge-sheet-browser.cjs
           TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/device-resume-browser.cjs
           TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/fullscreen-scratch-browser.cjs
+          TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/knowledge-scratch-browser.cjs
