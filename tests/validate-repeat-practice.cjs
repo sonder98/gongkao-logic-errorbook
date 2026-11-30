@@ -66,3 +66,19 @@ assert.ok(!html.includes("r.attempts++"),'Old attempts counter must not be updat
 assert.ok(!html.includes("r.submitted?(r.selected"),'Last answer must not be rendered as spoiler');
 assert.ok(html.includes('practiceAttempts:totals.attempts'));
 console.log('Repeat-practice session, no legacy migration, correct rate and preserved notes: OK');
+
+// Non-contiguous source categories, stable numbers under filtering, appended items.
+const bank=[{id:'a1',category:'A'},{id:'b1',category:'B'},{id:'a2',category:'A'},{id:'b2',category:'B'},{id:'a3',category:'A'}];
+assert.deepEqual(study.catalogOrder(bank).map(q=>q.id),['a1','a2','a3','b1','b2']);
+assert.equal(study.categoryNumber(bank,bank[2]),2);
+assert.equal(study.categoryNumber(bank,bank[3]),2);
+assert.equal(study.categoryTotal(bank,bank[0]),3);
+assert.deepEqual(study.sequence(bank,'a2').map(q=>q.id),['a1','a2','a3']);
+assert.deepEqual(study.sequence([bank[0],bank[1],bank[4]],'a3').map(q=>q.id),['a1','a3']);
+assert.equal(study.categoryNumber(bank,bank[4]),3);
+const next={id:'a4',category:'A'};
+assert.equal(study.categoryNumber([...bank,next],next),4);
+assert.equal(study.categoryNumber([...bank,next],bank[3]),2);
+assert.ok(html.includes('const questions=practiceSequence()'));
+assert.ok(html.includes('navigatePracticeQuestion(sequence[ix+1].id)'));
+console.log('Category-local numbering, filtering, append and navigation: OK');

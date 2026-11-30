@@ -13,6 +13,7 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
  try{
   await page.goto(target,{waitUntil:'domcontentloaded',timeout:30000});
   await ready(page);
+  await page.evaluate(()=>openPractice(QUESTIONS.find(q=>QUESTIONS.filter(x=>x.category===q.category).length>1).id));
   // Older stored records must not leak their last answer or attempt count.
   const originalId=await page.evaluate(()=>{
    const id=active;

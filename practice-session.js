@@ -48,7 +48,25 @@
   for(const key of ['selected','submitted','revealed','attempts'])delete copy[key];
   return copy;
  }
- const api={view,leave,restart,select,toggleAnalysis,submit,totals,cleanLegacy};
+ // Display numbers derive from the unfiltered source order within each category.
+ function categoryNumber(all,q){
+  if(!q)return 0;
+  return all.filter(item=>item.category===q.category).findIndex(item=>item.id===q.id)+1;
+ }
+ function categoryTotal(all,q){return q?all.filter(item=>item.category===q.category).length:0}
+ function catalogOrder(all){
+  const groups=new Map();
+  for(const q of all){
+   if(!groups.has(q.category))groups.set(q.category,[]);
+   groups.get(q.category).push(q);
+  }
+  return Array.from(groups.values()).flat();
+ }
+ function sequence(filtered,active){
+  const q=filtered.find(item=>item.id===active);
+  return q?filtered.filter(item=>item.category===q.category):[];
+ }
+ const api={view,leave,restart,select,toggleAnalysis,submit,totals,cleanLegacy,categoryNumber,categoryTotal,catalogOrder,sequence};
  root.ExamPractice=api;
  if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
