@@ -118,9 +118,15 @@
   document.body.classList.add('exam-drawer-open');
   $('practiceView').inert=true;
   $('knowledgeView').inert=true;
-  $('examDrawerClose').focus();
+  $('examDrawerClose').focus({preventScroll:true});
   const current=$('questionList')?.querySelector('.nav-item.active');
-  if(current)requestAnimationFrame(()=>current.scrollIntoView({block:'nearest'}));
+  if(current)requestAnimationFrame(()=>{
+   if(!drawerOpen||!current.isConnected)return;
+   const pane=$('examLibraryDrawer').querySelector('.exam-drawer-content');
+   const bounds=pane.getBoundingClientRect(),item=current.getBoundingClientRect();
+   if(item.top<bounds.top)pane.scrollTop+=item.top-bounds.top;
+   else if(item.bottom>bounds.bottom)pane.scrollTop+=item.bottom-bounds.bottom;
+  });
  }
  function closeLibrary(){
   if(!drawerOpen)return;
@@ -175,7 +181,10 @@
  }
  function jumpToMaterial(){
   const target=$('card')?.querySelector('.da-material');
-  if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+  if(target){
+   const stickyHeight=document.querySelector('header.academic-topbar')?.getBoundingClientRect().height||0;
+   root.scrollTo({top:Math.max(0,root.scrollY+target.getBoundingClientRect().top-stickyHeight-12),behavior:'smooth'});
+  }
  }
  root.ExamLayout={init,onRender,openLibrary,closeLibrary,isDrawerOpen:()=>drawerOpen,jumpToMaterial,isInitialized:()=>ready};
 })(window);

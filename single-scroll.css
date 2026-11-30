@@ -79,13 +79,13 @@ body{overflow-x:hidden}
 body.exam-drawer-open{overflow:hidden!important}
 .exam-drawer-backdrop{position:fixed;inset:0;background:rgba(29,47,34,.25);z-index:89}
 .exam-drawer-backdrop[hidden],.exam-library-drawer[hidden]{display:none!important}
-.exam-library-drawer{position:fixed;right:0;top:0;bottom:0;width:min(490px,100vw);background:#fffefa;z-index:90;box-shadow:-15px 0 60px rgba(24,40,30,.18);display:flex;flex-direction:column;overflow:hidden}
-.exam-drawer-head{flex:none;padding:26px 30px 15px;border-bottom:1px solid #e4e9e2}
-.exam-drawer-top{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
+.exam-library-drawer{--exam-drawer-safe-top:env(safe-area-inset-top,0px);position:fixed;right:0;top:0;bottom:0;width:min(490px,100vw);background:#fffefa;z-index:90;box-shadow:-15px 0 60px rgba(24,40,30,.18);display:flex;flex-direction:column;overflow:hidden}
+.exam-drawer-head{flex:none;padding:calc(26px + var(--exam-drawer-safe-top)) max(30px,env(safe-area-inset-right,0px)) 15px max(30px,env(safe-area-inset-left,0px));border-bottom:1px solid #e4e9e2}
+.exam-drawer-top{display:flex;align-items:center;justify-content:space-between;gap:15px}
 .exam-drawer-title{font:750 27px var(--academic-serif);margin:5px 0;color:#2c4836}
 .exam-drawer-desc{font-size:13px;color:#697b6b;line-height:1.8;margin:8px 0 0}
-.exam-drawer-close{border:1px solid #d9e3db;background:#fffefa;border-radius:5px;color:#456149;font-size:17px;font-weight:750;width:36px;height:36px}
-.exam-drawer-content{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px 28px 30px}
+.exam-drawer-close{border:1px solid #d9e3db;background:#fffefa;border-radius:5px;color:#456149;font-size:20px;font-weight:750;flex:none;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;line-height:1}
+.exam-drawer-content{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px max(28px,env(safe-area-inset-right,0px)) calc(30px + env(safe-area-inset-bottom,0px)) max(28px,env(safe-area-inset-left,0px))}
 .exam-library-search{position:relative}
 .exam-drawer-content .nav-heading{display:flex;padding:9px 0;margin:0}
 .exam-drawer-content .question-search{height:44px;margin:0 0 12px}
@@ -112,7 +112,7 @@ body.exam-drawer-open{overflow:hidden!important}
 }
 @media(max-width:800px){
  #practiceView.shell{padding:12px 11px 42px}
- #practiceView #card .da-layout{display:flex;flex-direction:column-reverse;gap:16px}
+ #practiceView #card .da-layout{display:flex;flex-direction:column;gap:16px}
  #practiceView #card .da-material-column,#practiceView #card .da-question-column{width:100%;padding:20px 18px}
  #practiceView #card .da-material-body{max-height:none!important}
  #practiceView #card .title{font-size:27px}
@@ -124,8 +124,8 @@ body.exam-drawer-open{overflow:hidden!important}
  #practiceView #card .da-figure table td{font-size:12px}
  #practiceView #card .da-figure th,#practiceView #card .da-figure td{padding:8px 5px}
  #practiceView .exam-material-jump{display:inline-flex;border:1px solid #c5d9c5;background:#f2f7ef;color:#2b5640;padding:5px 9px;border-radius:4px;font-size:12px;font-weight:750}
- .exam-drawer-head{padding:21px 19px 14px}
- .exam-drawer-content{padding:16px 17px 30px}
+ .exam-drawer-head{padding:calc(12px + var(--exam-drawer-safe-top)) max(17px,env(safe-area-inset-right,0px)) 12px max(17px,env(safe-area-inset-left,0px))}
+ .exam-drawer-content{padding:16px max(17px,env(safe-area-inset-right,0px)) calc(30px + env(safe-area-inset-bottom,0px)) max(17px,env(safe-area-inset-left,0px))}
 }
 @media(max-width:440px){
  #practiceView #card .da-material-column,#practiceView #card .da-question-column{padding:17px 13px}

@@ -240,7 +240,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
       questionTop:zones[1].getBoundingClientRect().top};
   });
   assert.equal(elements.overflow,'visible');
-  assert.ok(elements.questionTop<elements.materialTop,'On phones question comes before full material');
+  assert.ok(elements.materialTop<elements.questionTop,'On phones full material comes before question');
   await page.locator('#examMobileLibrary').click();
   assert.equal(await page.locator('#examLibraryDrawer').isVisible(),true);
   await page.locator('#examDrawerClose').click();
