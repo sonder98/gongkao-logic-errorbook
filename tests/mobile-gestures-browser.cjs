@@ -33,21 +33,32 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     'Test must emulate a coarse-touch mobile device');
   assert.match(await page.locator('meta[name=viewport]').getAttribute('content'),/maximum-scale=1/);
   assert.equal(await page.locator('#card .scratch-zone').evaluate(el=>getComputedStyle(el).touchAction),'pan-y');
-  await page.evaluate(()=>{const q=QUESTIONS.find(item=>QUESTIONS.filter(x=>x.category===item.category).length>=2);openPractice(q.id)});
-  const expectedNext=await page.evaluate(()=>practiceSequence()[1].id);
+  const boundary=await page.evaluate(()=>{
+   const ordered=ExamPractice.catalogOrder(QUESTIONS);
+   for(let i=0;i<ordered.length-1;i++){
+    const current=ordered[i],next=ordered[i+1];
+    const currentCategorySize=ordered.filter(q=>q.category===current.category).length;
+    if(current.category!==next.category&&currentCategorySize>=2)return {from:current.id,to:next.id};
+   }
+   return null;
+  });
+  assert.ok(boundary,'A category boundary with at least two questions must exist for swipe testing');
+  await page.evaluate(id=>openPractice(id),boundary.from);
+  const expectedNext=boundary.to;
   const first=await id();
+  assert.equal(first,boundary.from);
   await gesture({dx:-125,dy:8,selector:'#card .choice .letter'});
   const duringSwipe=await page.locator('#card').evaluate(el=>({active:el.classList.contains('exam-swipe-moving'),transform:el.style.transform}));
   assert.ok(duringSwipe.active&&duringSwipe.transform.includes('translate3d'),'Answer-card swipe gives immediate visual feedback');
   await waitForSwitch(first);
   await waitForIdle();
-  assert.equal(await id(),expectedNext,'Left swipe advances within current category');
+  assert.equal(await id(),expectedNext,'Left swipe advances across the category boundary into the next knowledge point');
   assert.equal(await page.locator('#card .choice.chosen').count(),0,'Answer swipe cannot select a choice');
   const second=await id();
   await gesture({dx:92,dy:5,selector:'#card .choice span:last-child'});
   await waitForSwitch(second);
   await waitForIdle();
-  assert.equal(await id(),first,'Right swipe from option text must go back to previous question');
+  assert.equal(await id(),first,'Right swipe returns across the category boundary to the previous question');
   await page.locator('#card .choice').first().click();
   assert.equal(await page.locator('#card .choice.chosen').count(),1,'Normal answer tap still selects an option');
   await page.locator('#submit').click();
