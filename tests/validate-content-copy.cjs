@@ -24,7 +24,7 @@ for(const [file,reference] of required){
  assert.ok(text.includes('AGENTS.md')||file==='AGENTS.md',file+' must point to root agent rules');
 }
 const policy=read(guide);
-for(const key of ['所有 Agent','知识点位置','暂无内容','暂无题目','真实的易错点',
+for(const key of ['所有 Agent','知识点位置','暂无内容','暂无题目','真正的易错点',
  '答案争议','用户','人工审读','validate-content-copy.cjs']){
  assert.ok(policy.includes(key),'Copy policy is missing required rule: '+key);
 }
