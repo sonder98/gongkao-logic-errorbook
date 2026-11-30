@@ -15,6 +15,7 @@ class Element {
   };
  }
  addEventListener(type,fn){this.handlers.set(type,fn)}
+ removeEventListener(type,fn){if(this.handlers.get(type)===fn)this.handlers.delete(type)}
  emit(type,event){const listener=this.handlers.get(type);assert.ok(listener,'Handler '+type);listener(event)}
  setAttribute(k,v){this.attrs[k]=v}
  getAttribute(k){return this.attrs[k]}
@@ -29,7 +30,7 @@ class Element {
 const storage=new Map(),raf=new Map();
 let nodes=new Map(),nextRaf=0,confirmAnswer=false;
 function fresh(){
- nodes=new Map(['scratchZone','scratchOverlay','scratchCanvas','openScratch',
+ nodes=new Map(['scratchZone','knowledgeCard','scratchOverlay','scratchCanvas','openScratch','openKnowledgeScratch',
   'scratchDone','scratchClear','scratchUndo','scratchMode'].map(id=>[id,new Element(id)]));
  return Object.fromEntries(nodes);
 }
@@ -102,6 +103,53 @@ elements=fresh();scratch.mount('q1','other-account');
 elements.openScratch.onclick();assert.equal(elements.scratchUndo.disabled,true,'Different account isolated');
 scratch.clearQuestions(['q1'],'guest');assert.equal(storage.has(key),false);
 
+// Knowledge and practice share one full-screen canvas, but never share ink.
+const topic='data-topic-course-07-fraction-mix';
+const knowledgeKey='exam_scratch_v1:guest:knowledge:data:'+topic;
+elements=fresh();
+scratch.mount(topic,'guest',{kind:'knowledge',module:'data'});
+assert.equal(elements.openKnowledgeScratch.hidden,false,'Knowledge launcher is available');
+assert.equal(elements.openScratch.hidden,true,'Practice launcher is not active in knowledge');
+elements.openKnowledgeScratch.onclick();
+assert.equal(scratch.isOpen(),true);
+assert.equal(elements.openKnowledgeScratch.textContent,'✓ 完成');
+assert.equal(elements.openKnowledgeScratch.getAttribute('aria-label'),'完成草稿并关闭书写层');
+draw('touch',22);assert.equal(storage.has(knowledgeKey),false,'Finger never draws on lessons');
+draw('pen',23);assert.equal(JSON.parse(storage.get(knowledgeKey)).length,1);
+assert.equal(JSON.parse(storage.get(knowledgeKey))[0].origin.length,4);
+assert.equal(elements.scratchCanvas.handlers.size,6,'Canvas has one set of pointer listeners');
+
+// Rerendering the same lesson keeps the open overlay and existing strokes.
+scratch.mount(topic,'guest',{kind:'knowledge',module:'data'});
+assert.equal(scratch.isOpen(),true,'Same lesson remount retains writing mode');
+assert.equal(elements.scratchCanvas.handlers.size,6,'Remount does not accumulate handlers');
+assert.equal(elements.scratchUndo.disabled,false,'Saved lesson ink is loaded');
+
+// Switching lesson, module or account must not leak handwriting.
+scratch.mount('next-topic','guest',{kind:'knowledge',module:'data'});
+assert.equal(scratch.isOpen(),false,'Different lesson closes the shield');
+elements.openKnowledgeScratch.onclick();
+assert.equal(elements.scratchUndo.disabled,true,'Other lesson starts with empty ink');
+scratch.mount(topic,'guest',{kind:'knowledge',module:'formal'});
+elements.openKnowledgeScratch.onclick();
+assert.equal(elements.scratchUndo.disabled,true,'Other subject has independent ink');
+scratch.mount(topic,'other-account',{kind:'knowledge',module:'data'});
+elements.openKnowledgeScratch.onclick();
+assert.equal(elements.scratchUndo.disabled,true,'Other account has independent ink');
+scratch.mount(topic,'guest',{kind:'knowledge',module:'data'});
+elements.openKnowledgeScratch.onclick();
+assert.equal(elements.scratchUndo.disabled,false,'Returning to lesson restores local strokes');
+assert.equal(elements.openKnowledgeScratch.getAttribute('aria-label'),'完成草稿并关闭书写层');
+elements.scratchMode.onclick();
+assert.equal(elements.scratchOverlay.classList.contains('is-scrolling'),true);
+elements.scratchMode.onclick();
+elements.scratchClear.onclick();
+assert.equal(storage.has(knowledgeKey),false,'Clear only removes current knowledge ink');
+scratch.unmount();
+assert.equal(scratch.isOpen(),false);
+assert.equal(elements.openKnowledgeScratch.hidden,true);
+assert.equal(elements.scratchCanvas.handlers.size,0,'Unmount detaches canvas listeners');
+
 const index=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const overlayStart=index.indexOf('id="scratchOverlay"');
 const mountStart=index.indexOf('id="openScratch"');
@@ -111,6 +159,8 @@ assert.ok(overlayStart>mountStart&&overlayStart<knowledgeStart,
 assert.equal((index.match(/id="scratchOverlay"/g)||[]).length,1);
 const stylesheet=fs.readFileSync(require('node:path').join(__dirname,'../scratch-overlay.css'),'utf8');
 assert.ok(stylesheet.includes('#scratchOverlay{\n position:fixed'));
-assert.ok(stylesheet.includes('#practiceView .scratch-fab.is-active{z-index:120}'));
-console.log('Full-screen Pencil scratch: original stored drawings, document anchors, module cleanup and shield OK');
+assert.ok(stylesheet.includes(':is(#practiceView,#knowledgeView) .scratch-fab.is-active{z-index:120}'));
+assert.ok(index.includes('id="openKnowledgeScratch"'));
+assert.ok(index.includes("ExamScratch.mount(topic.id,user?.id||'guest',{kind:'knowledge',module:currentModule})"));
+console.log('Full-screen Pencil scratch: practice + per-lesson ink, account isolation, no handler leaks and shield OK');
 

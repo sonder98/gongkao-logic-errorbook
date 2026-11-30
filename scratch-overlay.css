@@ -16,7 +16,7 @@
 
 /* Fixed Apple Pencil entry: anchored to the viewport, not the question header.
    It remains available at any scroll depth and doubles as a close control. */
-#practiceView .scratch-fab{
+:is(#practiceView,#knowledgeView) .scratch-fab{
  position:fixed;
  bottom:calc(24px + env(safe-area-inset-bottom,0px));
  right:calc(24px + env(safe-area-inset-right,0px));
@@ -31,15 +31,15 @@
  touch-action:manipulation;
  -webkit-tap-highlight-color:transparent;
 }
-#practiceView .scratch-fab[hidden],
-#practiceView[hidden] .scratch-fab{display:none!important}
-#practiceView .scratch-fab.is-active{
+:is(#practiceView,#knowledgeView) .scratch-fab[hidden],
+:is(#practiceView,#knowledgeView)[hidden] .scratch-fab{display:none!important}
+:is(#practiceView,#knowledgeView) .scratch-fab.is-active{
  background:#fffefa;color:#275741;border-color:#83a88d;
  box-shadow:0 7px 24px rgba(25,54,38,.17);
 }
-#practiceView .scratch-fab:focus-visible{outline:3px solid #9ac6a9;outline-offset:3px}
+:is(#practiceView,#knowledgeView) .scratch-fab:focus-visible{outline:3px solid #9ac6a9;outline-offset:3px}
 @media(max-width:800px){
- #practiceView .scratch-fab{
+ :is(#practiceView,#knowledgeView) .scratch-fab{
   right:calc(16px + env(safe-area-inset-right,0px));
   bottom:calc(18px + env(safe-area-inset-bottom,0px));
   min-height:46px;min-width:84px;padding:10px 13px;
@@ -84,7 +84,7 @@
  margin:0;
  z-index:3;
 }
-#practiceView .scratch-fab.is-active{z-index:120}
+:is(#practiceView,#knowledgeView) .scratch-fab.is-active{z-index:120}
 @media(max-width:800px){
  #scratchOverlay .scratch-toolbar{
   top:calc(73px + env(safe-area-inset-top,0px));

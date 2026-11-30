@@ -223,6 +223,7 @@ button,a{-webkit-tap-highlight-color:transparent}
   
  </main>
  <aside class="academic-reading-rail" id="academicReadingRail" aria-label="本节阅读导航"></aside>
+ <button type="button" class="scratch-launch scratch-fab" id="openKnowledgeScratch" aria-expanded="false" aria-controls="scratchOverlay" aria-label="打开透明草稿，在当前知识点上书写" hidden>✎ 草稿</button>
 </div>
 <button type="button" id="knowledgeDirectoryFab" class="knowledge-directory-fab" aria-label="打开知识目录" aria-controls="knowledgeDirectorySheet" aria-expanded="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h2m-2 6h2m-2 6h2M10 6h10M10 12h10M10 18h10"/></svg></button>
 <div id="knowledgeDirectoryBackdrop" class="knowledge-directory-backdrop" hidden></div>
@@ -862,6 +863,7 @@ function renderKnowledge(directoryOnly=false){
   $('knowledgeNav').textContent='知识目录加载中…';
   $('knowledgeCard').innerHTML='<div class="kb-load-state">当前模块的知识体系加载中…</div>';
   lastRenderedKnowledgeId=null;
+  if(currentView==='knowledge')ExamScratch.unmount();
   return;
  }
  const searching=Boolean(knowledgeQuery.trim());
@@ -932,6 +934,7 @@ function renderKnowledge(directoryOnly=false){
   const emptySection=currentModule==='formal'&&!searching&&KNOWLEDGE.sections.find(s=>!s.topics.length&&knowledgeExpanded.has(s.id));
   $('knowledgeCard').innerHTML='<div class="kb-load-state">'+(emptySection?'暂无内容':'没有符合条件的知识点，请调整搜索词。')+'</div>';
   lastRenderedKnowledgeId=null;
+  if(currentView==='knowledge')ExamScratch.unmount();
   return;
  }
  const group=KNOWLEDGE.sections.find(section=>section.topics.some(item=>item.id===topic.id));
@@ -981,6 +984,7 @@ function renderKnowledge(directoryOnly=false){
  }
  renderAcademicReadingRail(topic,topicIndex);
  lastRenderedKnowledgeId=topic.id;
+ if(currentView==='knowledge')ExamScratch.mount(topic.id,user?.id||'guest',{kind:'knowledge',module:currentModule});
 }
 function activateModule(next){
  if(next===currentModule)return;
@@ -1423,7 +1427,7 @@ const totals=QUESTIONS.reduce((sum,q)=>{
 const need=QUESTIONS.filter(q=>record(q.id).review||record(q.id).wrong).length;
 const accuracy=totals.attempts?Math.round(totals.correct/totals.attempts*100)+'%':'—';
 $('stats').innerHTML=`<div><div class="num">${practiced}<small> / ${QUESTIONS.length}</small></div><small>已练题数</small></div><div><div class="num">${accuracy}</div><small>累计正确率</small></div><div><div class="num">${need}</div><small>待复习</small></div>`;
-if(!f.length){$('card').innerHTML='<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无练习题。'):'没有符合条件的题目，请调整搜索词或筛选条件。')+'</div>';ExamLayout.onRender(null,f,QUESTIONS,currentModule);return}
+if(!f.length){$('card').innerHTML='<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无练习题。'):'没有符合条件的题目，请调整搜索词或筛选条件。')+'</div>';if(currentView==='practice')ExamScratch.unmount();ExamLayout.onRender(null,f,QUESTIONS,currentModule);return}
 const q=f.find(q=>q.id===active),r=record(q.id),ix=f.findIndex(q=>q.id===active);
 const visit=ExamPractice.view(q.id);
 const accuracyHistory=ExamPractice.totals(r);

@@ -475,7 +475,7 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
 .knowledge-shell .kb-summary::after{display:none}
 .knowledge-shell .kb-structured-head{background:var(--exam-paper)}
 /* The always-accessible original brush control, with a subdued floating lift. */
-#practiceView .scratch-fab{
+:is(#practiceView,#knowledgeView) .scratch-fab{
  background:var(--exam-forest)!important;
  color:#FFF!important;
  border:1px solid #274538!important;
@@ -483,7 +483,7 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  box-shadow:0 4px 14px rgba(44,76,62,.22);
  transition:background var(--exam-ease),box-shadow var(--exam-ease),transform var(--exam-ease);
 }
-#practiceView .scratch-fab.is-active{
+:is(#practiceView,#knowledgeView) .scratch-fab.is-active{
  color:var(--exam-forest)!important;
  background:var(--exam-paper)!important;
  border-color:#95AE99!important;
@@ -687,7 +687,7 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  button:where(.btn,.academic-mode,.site-tab,.choice,.exam-mobile-library,.scratch-fab){
   min-height:44px;
  }
- #practiceView .scratch-fab{
+ :is(#practiceView,#knowledgeView) .scratch-fab{
   right:calc(16px + env(safe-area-inset-right,0px));
   bottom:calc(18px + env(safe-area-inset-bottom,0px));
   min-height:48px;
@@ -710,7 +710,7 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  .shell>aside .site-tabs .module-group:has(.site-tab[aria-selected="true"]):hover{
   background:#DFEADF;
  }
- #practiceView .scratch-fab:hover{background:#365B49}
+ :is(#practiceView,#knowledgeView) .scratch-fab:hover{background:#365B49}
 }
 @media(hover:none),(pointer:coarse){
  #practiceView #card .choice:hover:not(:disabled){
@@ -728,7 +728,7 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
 }
 /* Respect system accessibility: no motion where user requested less. */
 @media(prefers-reduced-motion:reduce){
- #practiceView .scratch-fab,button{transition:none!important}
+ :is(#practiceView,#knowledgeView) .scratch-fab,button{transition:none!important}
 }
 
 
@@ -818,13 +818,13 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  #knowledgeView #knowledgeCard.exam-swipe-moving{will-change:auto}
 }
 
-/* Phone knowledge directory — the live catalog moves into a bottom sheet. */
+/* Phone knowledge directory — leave room for the matching Pencil FAB. */
 .knowledge-directory-fab,.knowledge-directory-sheet,.knowledge-directory-backdrop{display:none}
 @media(max-width:767px){
  #knowledgeView.knowledge-shell{grid-template-columns:minmax(0,1fr);padding:8px 12px 64px;gap:0}
  #knowledgeView>#knowledgeSidebar{display:none!important}
  #knowledgeView>main{grid-column:1;min-width:0;width:100%}
-  .knowledge-directory-fab.is-visible{display:grid;place-items:center;position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:50px;height:50px;min-height:50px;padding:0;border:0;border-radius:50%;background:#2C4C3E;color:white;box-shadow:0 4px 18px rgba(30,48,40,.22);z-index:60}
+  .knowledge-directory-fab.is-visible{display:grid;place-items:center;position:fixed;right:calc(112px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:50px;height:50px;min-height:50px;padding:0;border:0;border-radius:50%;background:#2C4C3E;color:white;box-shadow:0 4px 18px rgba(30,48,40,.22);z-index:60}
  .knowledge-directory-backdrop:not([hidden]){display:block;position:fixed;inset:0;background:rgba(25,35,29,.28);opacity:0;transition:opacity 200ms ease;z-index:89;touch-action:none}
  .knowledge-directory-backdrop.is-open{opacity:1}
  .knowledge-directory-sheet:not([hidden]){display:flex;flex-direction:column;position:fixed;inset:auto 0 0;width:100%;height:65vh;height:65dvh;max-height:calc(100dvh - 30px);background:#fffefa;border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(30,48,40,.14);overflow:hidden;transform:translateY(100%);transition:transform 220ms cubic-bezier(.2,.75,.25,1);z-index:90;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}

@@ -36,6 +36,13 @@
 - 笔迹按原题/账号本地隔离；新笔迹记录文档位置锚点，滚动时跟随原内容移动；已有无锚点旧数据按原 `scratchZone` 区域投射，不能静默删除。切到知识体系、更换科目或题目时关闭遮罩；同题重新渲染需保留已开启的模式与已有笔迹。
 - 必须执行 `tests/validate-scratch.cjs` 和 `tests/fullscreen-scratch-browser.cjs`，检查论证/形式/资料共三类题以及资料分析表格、左侧目录、顶栏保护范围。Safari/iPad 实机验收仍必要。
 
+## 知识体系 Apple Pencil 草稿（2026-11-30，所有 Agent 强制）
+
+- **论证逻辑、形式逻辑、资料分析的知识体系全部启用**与练习页相同的 `ExamScratch` 全屏透明手写遮罩、右下角悬浮「✎ 草稿 / ✓ 完成」、撤销、确认清空、「滚动页面 / 继续书写」、Pencil/鼠标输入与手指/手掌不留笔迹。**只有一张 `body > #scratchOverlay` 画布，不复制画布或维护两套实现。**
+- 笔迹按**账号 + 模块 + 稳定知识点 ID**保存在浏览器本地：`exam_scratch_v1:<account>:knowledge:<module>:<topicId>`。旧练习笔迹键 `exam_scratch_v1:<account>:<questionId>` 不变；知识笔迹不写入题目 JSON、答题备份、Supabase 或学习进度。知识点重新渲染/刷新后可恢复；切换知识点、模块或练习页时关闭书写遮罩，绝不能残留阻挡点击。
+- 手机知识目录浮钮与草稿浮钮必须**并排不重叠**；目录抽屉仍能正常开关。开启草稿时全屏保护知识正文、公式、表格、顶栏与目录；滚动模式允许阅读滚动而不误点底层按钮；书写时禁用知识左右滑切节。保留每节独立阅读位置与所有既有知识数据。
+- 每次修改手写、知识渲染或移动布局，执行 `node tests/validate-scratch.cjs`、`tests/fullscreen-scratch-browser.cjs`、`tests/knowledge-scratch-browser.cjs`、`tests/knowledge-sheet-browser.cjs` 及相关手势回归；**模拟 pen 事件不能代替真实 iPad Safari / Apple Pencil / PWA 的手掌误触验收**。
+
 ## 练习手势与 iPad 防误触（2026-11-21）
 
 - iPad 和手机练习界面支持单指**左滑下一题、右滑上一题**，在已筛选题目中按序切换；两端无循环。切题后直接定位题目卡片，不返回页面顶部。
