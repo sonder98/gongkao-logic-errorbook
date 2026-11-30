@@ -93,6 +93,7 @@ assert.ok(html.includes('navigatePracticeQuestion(sequence[ix+1].id)'));
 assert.ok(html.includes('id="practiceResume"'));
 assert.ok(html.includes('devicePosition.bookmark(currentModule,\'practice\')'));
 assert.ok(html.includes('ExamPractice.catalogPosition(QUESTIONS,bookmark?.id)'));
-assert.ok(html.includes('openPractice(latest.id)'));
+assert.ok(html.includes("event.target.closest('[data-resume-question]')"));
+assert.ok(html.includes("card.classList.add('resume-target-pulse')"));
 assert.ok(html.includes('rememberDevicePage();'));
 console.log('Category-local numbering, continuous cross-category navigation, filtering and append: OK');

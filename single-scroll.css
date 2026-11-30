@@ -726,6 +726,16 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  #practiceView>main .stats-practice-meta{gap:5px}
  #practiceView>main .stats-resume{font-size:10px}
 }
+/* Make the resume destination visible even when it is already the active question. */
+@keyframes practiceResumeTarget{
+ 0%{outline:0 solid transparent;outline-offset:0}
+ 28%{outline:3px solid var(--exam-forest,#2C4C3E);outline-offset:3px}
+ 100%{outline:0 solid transparent;outline-offset:8px}
+}
+#practiceView #card.resume-target-pulse{animation:practiceResumeTarget .95s ease-out}
+@media(prefers-reduced-motion:reduce){
+ #practiceView #card.resume-target-pulse{animation:none;outline:2px solid var(--exam-forest,#2C4C3E);outline-offset:3px}
+}
 /* Avoid sticky hover on Pencil/touch; reserve hover for actual mouse devices. */
 @media(hover:hover) and (pointer:fine){
  #practiceView #card .choice:hover:not(:disabled){

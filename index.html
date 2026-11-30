@@ -1374,15 +1374,40 @@ function renderPracticeResumeAction(){
  const bookmark=practiceResumeBookmark();
  if(!bookmark){host.innerHTML='';return;}
  const moduleName=currentModule==='formal'?'形式逻辑':currentModule==='data'?'资料分析':'论证逻辑';
- host.innerHTML='<button type="button" class="stats-resume" id="resumeLastPractice" aria-label="'+moduleName+'：上次刷到第'+bookmark.number+'题，直接跳转" title="直接跳转到上次刷到的题目">'+
+ host.innerHTML='<button type="button" class="stats-resume" id="resumeLastPractice" data-resume-question="'+safe(bookmark.id)+'" aria-label="'+moduleName+'：上次刷到第'+bookmark.number+'题，直接跳转" title="直接跳转到上次刷到的题目">'+
   '<span class="resume-full">上次刷到第 '+bookmark.number+' 题 · 直接跳转</span>'+
   '<span class="resume-compact">上次刷到第 '+bookmark.number+' 题</span> <span aria-hidden="true">→</span></button>';
- $('resumeLastPractice').onclick=()=>{
-  const latest=practiceResumeBookmark();
-  if(!latest)return;
-  if(active!==latest.id)ExamPractice.leave();
-  openPractice(latest.id);
- };
+ }
+ // Delegate from the persistent statistics container: the button itself is
+ // recreated on every render, so its click behavior must not depend on a
+ // short-lived DOM node. Also give visible feedback when it targets the
+ // question that is already open.
+ $('stats').addEventListener('click',event=>{
+  const button=event.target.closest('[data-resume-question]');
+  if(!button||!$('stats').contains(button))return;
+  event.preventDefault();
+  const id=button.dataset.resumeQuestion;
+  const position=ExamPractice.catalogPosition(QUESTIONS,id);
+  if(!position)return;
+  const alreadyCurrent=currentView==='practice'&&active===id;
+  if(active!==id)ExamPractice.leave();
+  openPractice(id);
+  const currentButton=$('resumeLastPractice');
+  if(currentButton){
+   const feedback=alreadyCurrent?'当前已在第 '+position.number+' 题，已定位':'已定位到第 '+position.number+' 题';
+   currentButton.title=feedback;
+   currentButton.setAttribute('aria-label',feedback);
+  }
+  requestAnimationFrame(()=>{
+   if(currentView!=='practice'||active!==id)return;
+   const card=$('card');
+   if(!card)return;
+   card.classList.remove('resume-target-pulse');
+   void card.offsetWidth;
+   card.classList.add('resume-target-pulse');
+   card.scrollIntoView({block:'start',behavior:'smooth'});
+  });
+ });
 }
 function safe(s){return String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 // Mobile practice pagination lands on the question card, not the page header.
