@@ -874,3 +874,33 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
 /* Phone all-categories catalog: category headings disambiguate repeated local numbers. */
 .exam-mobile-category-heading{font-size:12px;font-weight:750;color:var(--exam-forest);padding:13px 8px 5px;border-top:1px solid var(--exam-border)}
 .exam-mobile-category-heading:first-child{border-top:0}
+
+
+/* Keep the study-module switcher stationary; scroll only the question directory. */
+@media(min-width:768px){
+ #practiceView>aside{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  height:calc(100dvh - 108px);
+  max-height:calc(100dvh - 108px);
+  min-height:0;
+  overflow:hidden;
+ }
+ #practiceView>aside>.site-tabs{
+  flex:0 0 auto;
+  min-height:0;
+ }
+ #practiceView>aside>.exam-practice-side{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:#c8d6c9 transparent;
+ }
+ #practiceView>aside>.exam-practice-side::-webkit-scrollbar{width:5px}
+ #practiceView>aside>.exam-practice-side::-webkit-scrollbar-thumb{background:#c8d6c9;border-radius:4px}
+}

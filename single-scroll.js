@@ -164,8 +164,8 @@
   if(!directoryData)return;
   const {question,filtered,all,module}=directoryData;
   const list=$('examRelatedList');
-  const sidebar=$('practiceView').querySelector('aside');
-  const oldScroll=sidebar.scrollTop;
+  const scrollPane=$('examPracticeSide');
+  const oldScroll=scrollPane.scrollTop;
   const groups=new Map();
   // Same category/order as the existing full catalog; no inferred classifications.
   for(const q of filtered){
@@ -227,14 +227,14 @@
    group.append(toggle,panel);
    list.append(group);
   }
-  sidebar.scrollTop=oldScroll;
+  scrollPane.scrollTop=oldScroll;
   // Keep the restored or newly navigated question visible without scrolling the reading pane.
   if(activeChanged&&isWide()&&!$('practiceView').hidden){
    const selected=list.querySelector('.exam-related-entry.active');
    if(selected){
-    const a=sidebar.getBoundingClientRect(),b=selected.getBoundingClientRect();
-    if(b.top<a.top)sidebar.scrollTop+=b.top-a.top-4;
-    else if(b.bottom>a.bottom)sidebar.scrollTop+=b.bottom-a.bottom+4;
+    const a=scrollPane.getBoundingClientRect(),b=selected.getBoundingClientRect();
+    if(b.top<a.top)scrollPane.scrollTop+=b.top-a.top-4;
+    else if(b.bottom>a.bottom)scrollPane.scrollTop+=b.bottom-a.bottom+4;
    }
   }
  }
