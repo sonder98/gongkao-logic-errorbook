@@ -7,7 +7,11 @@ const css=read('single-scroll.css'),script=read('single-scroll.js'),index=read('
 new Function(script);
 assert.ok(css.includes('#practiceView>aside{'),'Reading sidebar style missing');
 assert.ok(css.includes('overflow:visible'),'No nested scrolling rule missing');
-assert.ok(css.includes('flex-direction:column-reverse'),'Mobile must place question above material');
+assert.match(css,/#practiceView #card \.da-layout\{display:flex;flex-direction:column;gap:16px\}/,'Mobile must place complete material above question');
+assert.doesNotMatch(css,/#practiceView #card \.da-layout\{[^}]*column-reverse/);
+assert.match(css,/--exam-drawer-safe-top:env\(safe-area-inset-top,0px\)/,'Drawer respects iOS top safe area');
+assert.match(css,/\.exam-drawer-head\{[^}]*var\(--exam-drawer-safe-top\)/);
+assert.match(css,/\.exam-drawer-close\{[^}]*min-width:44px;min-height:44px/,'Accessible close target');
 assert.ok(css.includes('.exam-library-drawer'),'Full library drawer style missing');
 assert.ok(css.includes('body.exam-drawer-open'),'Drawer background scroll-lock missing');
 assert.ok(index.includes('ExamLayout.onRender(q,f,QUESTIONS,currentModule)'));

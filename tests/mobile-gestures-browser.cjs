@@ -100,6 +100,40 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   await waitForSwitch(tabletStart);
   await waitForIdle();
   assert.notEqual(await id(),tabletStart,'iPad-sized viewport accepts 84px swipe from answer card');
+  // The status bar overlays the full-bleed iOS PWA. Simulate a nonzero
+  // safe-area inset (desktop mobile emulation exposes zero by default).
+  await page.setViewportSize({width:390,height:844});
+  for(const moduleTab of ['#tabPractice','#tabFormalPractice','#tabDataPractice']){
+   await page.locator(moduleTab).click();
+   await page.locator('#card .choice').first().waitFor({state:'visible'});
+   if(moduleTab==='#tabDataPractice'){
+    const order=await page.evaluate(()=>{
+     const m=document.querySelector('#card .da-material-column').getBoundingClientRect();
+     const q=document.querySelector('#card .da-question-column').getBoundingClientRect();
+     return {materialBottom:m.bottom,questionTop:q.top};
+    });
+    assert.ok(order.materialBottom<=order.questionTop,'Phone reads complete material before question');
+   }
+   await page.locator('#card .choice').first().click();
+   const before=await id();
+   await page.locator('#examMobileLibrary').click();
+   await page.locator('#examLibraryDrawer').evaluate(el=>el.style.setProperty('--exam-drawer-safe-top','59px'));
+   const drawer=page.locator('#examLibraryDrawer');
+   const pane=drawer.locator('.exam-drawer-content');
+   await pane.evaluate(el=>el.scrollTop=el.scrollHeight);
+   const close=page.locator('#examDrawerClose');
+   const geometry=await close.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return {top:r.top,bottom:r.bottom,w:r.width,h:r.height,hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+   });
+   assert.ok(geometry.top>=59&&geometry.bottom<=844&&geometry.w>=44&&geometry.h>=44&&geometry.hit,
+    'Close remains visible and tappable below iOS status bar while catalog scrolls: '+JSON.stringify(geometry));
+   await close.tap();
+   assert.equal(await drawer.isVisible(),false,'Close without selecting another question');
+   assert.equal(await id(),before,'Closing library preserves current question');
+   assert.equal(await page.locator('#card .choice.chosen').count(),1,'Closing library preserves current selection');
+   assert.equal(await page.locator('#practiceView').evaluate(el=>el.inert),false,'Reading restored after close');
+  }
   assert.deepEqual(errors,[],'No JavaScript runtime errors in touch handling');
   console.log('Mobile + iPad gesture regression: swipes, vertical reading, pinch, Pencil, drawer, notes OK');
  }finally{await context.close();await browser.close();}
