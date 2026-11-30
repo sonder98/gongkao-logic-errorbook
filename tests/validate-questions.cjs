@@ -3,7 +3,10 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
 const q=JSON.parse(fs.readFileSync(path.join(root,'questions.json'),'utf8'));
+const knowledge=JSON.parse(fs.readFileSync(path.join(root,'knowledge.json'),'utf8'));
 const ui=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const topicById=new Map(knowledge.sections.flatMap(section=>section.topics.map(topic=>[topic.id,{...topic,sectionTitle:section.title}])));
+const practice=require('../practice-session.js');
 assert.ok(!ui.includes('safe(q.exam)')&&!ui.includes('safe(q.year)'),'Question chrome must not display exam provenance');
 assert.ok(!ui.includes("q.title+' · '+q.exam"),'Navigation must not show exam year/province source');
 const legacy=["2008-yumi","2022-dingcan","fruit","2025-fish","medical","2024-hebei-diet-cognition","2025-guangdong-sanzhiyifu-adhd-intervention","unknown-peach-bagging-small-fruit"];
@@ -20,6 +23,25 @@ for(const item of q){
  assert.ok('ABCDE'.slice(0,item.options.length).includes(item.answer),item.id+' 正确答案无效');
  assert.ok(item.image===''||item.image==='legacy:'+item.id,item.id+' 图片字段不符合规则');
  if(Object.hasOwn(item,'important'))assert.equal(typeof item.important,'boolean',item.id+' 重点标记须为布尔值');
+ assert.equal(typeof item.primaryTopicId,'string',item.id+' 主知识点 ID 缺失');
+ const primaryTopic=topicById.get(item.primaryTopicId);
+ assert.ok(primaryTopic,item.id+' 主知识点不存在');
+ assert.equal(item.category,primaryTopic.sectionTitle+'-'+primaryTopic.title,item.id+' 分类必须对应一级章节与二级知识点');
+ assert.ok((primaryTopic.questionIds||[]).includes(item.id),item.id+' 主知识点缺少反向题目关联');
+ for(const key of ['questionNumber','displayNumber','sequenceNumber'])assert.ok(!Object.hasOwn(item,key),item.id+' 不得保存静态题号');
+}
+// Classification-based numbering must stay dynamic and derive from source order.
+for(const item of q){
+ const peers=q.filter(candidate=>candidate.category===item.category);
+ assert.equal(practice.categoryNumber(q,item),peers.findIndex(candidate=>candidate.id===item.id)+1,item.id+' 分类内编号不正确');
+ assert.equal(practice.categoryTotal(q,item),peers.length,item.id+' 分类题数不正确');
+ const sequence=practice.sequence(q,item.id);
+ assert.ok(sequence.every(candidate=>candidate.category===item.category),item.id+' 切题序列不得跨分类');
+}
+const filteredQuestions=q.filter((item,index)=>index%2===0);
+for(const item of filteredQuestions){
+ const peers=q.filter(candidate=>candidate.category===item.category);
+ assert.equal(practice.categoryNumber(q,item),peers.findIndex(candidate=>candidate.id===item.id)+1,item.id+' 筛选后不得重新编号');
 }
 const archive=path.join(root,'legacy/questions-with-original-images-20261028.html');
 assert.ok(fs.existsSync(archive),'原图历史文件不存在');
@@ -31,40 +53,40 @@ for(const item of q.filter(x=>x.image)){
  const old=oldQuestions.find(x=>x.id===item.id);
  assert.ok(old && old.image.startsWith('data:image/'),item.id+' 历史原图缺失');
 }
-const newArgumentBatch=[["unknown-hospital-three-day-registration-initial-followup","A"],["unknown-atlas-moth-colorful-wings-mating-attraction","A"]];
-for(const [id,answer] of newArgumentBatch){
+const newArgumentBatch=[["unknown-hospital-three-day-registration-initial-followup","A","build-remove-link"],["unknown-atlas-moth-colorful-wings-mating-attraction","A","build-remove-link"]];
+for(const [id,answer,topicId] of newArgumentBatch){
  const item=q.find(x=>x.id===id);
  assert.ok(item&&item.answer===answer,'new argument logic problem missing or incorrect: '+id);
- assert.equal(item.category,'由因推果');
+ assert.equal(item.primaryTopicId,topicId);
  assert.equal(item.options.length,4);
  assert.equal(item.image,'');
 }
 assert.equal(q.find(x=>x.id==='unknown-atlas-moth-colorful-wings-mating-attraction').important,true,'moth reasoning must be marked important');
 const gorilla=q.find(x=>x.id==='unknown-hmpv-gorilla-human-to-animal-transmission');
-assert.ok(gorilla&&gorilla.answer==='C'&&gorilla.category==='由果推因','HMPV gorilla exercise incomplete');
+assert.ok(gorilla&&gorilla.answer==='C'&&gorilla.primaryTopicId==='alternative-causes','HMPV gorilla exercise incomplete');
 assert.equal(gorilla.options.length,4);
 assert.equal(gorilla.image,'');
 const tiktaalik=q.find(x=>x.id==='unknown-tiktaalik-fish-lungs-terrestrial-advantage');
-assert.ok(tiktaalik&&tiktaalik.answer==='A'&&tiktaalik.category==='由果推因','Tiktaalik explanation-strengthening question missing or incorrect');
+assert.ok(tiktaalik&&tiktaalik.answer==='A'&&tiktaalik.primaryTopicId==='effect-overview','Tiktaalik explanation-strengthening question missing or incorrect');
 assert.equal(tiktaalik.type,'解释型加强');
 assert.equal(tiktaalik.options.length,4);
 assert.equal(tiktaalik.image,'');
-for(const [id,answer,category] of [["unknown-cockroach-extermination-allergens-endotoxin-apartment","B","相关性推因果"],["unknown-first-exercise-muscle-response-sex-long-term-adaptation","A","相关性推因果"]]) {
+for(const [id,answer,topicId] of [["unknown-cockroach-extermination-allergens-endotoxin-apartment","B","build-remove-link"],["unknown-first-exercise-muscle-response-sex-long-term-adaptation","A","match-target"]]) {
  const item=q.find(x=>x.id===id);
- assert.ok(item&&item.answer===answer&&item.category===category,'missing new argument problem: '+id);
+ assert.ok(item&&item.answer===answer&&item.primaryTopicId===topicId,'missing new argument problem: '+id);
  assert.equal(item.options.length,4);
  assert.equal(item.image,'');
 }
 assert.ok(q.filter(item=>typeof item.rule==='string'&&item.rule.trim()).length<q.length/2,'do not write new rules for every argument question');
 assert.ok(!Object.hasOwn(q.find(item=>item.id==='unknown-cloud-flight-recorder-reliability'),'rule'),'question-specific argument analysis should stay in explanation');
 assert.ok(Object.hasOwn(q.find(item=>item.id==='unknown-first-exercise-muscle-response-sex-long-term-adaptation'),'rule'),'representative transferable principle retained');
-for(const [id,answer,category] of [
- ['unknown-j-city-theatre-monthly-share-ticket-audience','B','原因解释'],
- ['unknown-drug-price-reduction-policies-common-drug-inflation','B','原因解释'],
- ['unknown-xvirus-high-proof-baijiu-prevention-weak-effect','B','由因推果']
+for(const [id,answer,topicId] of [
+ ['unknown-j-city-theatre-monthly-share-ticket-audience','B','match-target'],
+ ['unknown-drug-price-reduction-policies-common-drug-inflation','B','build-remove-link'],
+ ['unknown-xvirus-high-proof-baijiu-prevention-weak-effect','B','claim-strength']
 ]){
  const item=q.find(x=>x.id===id);
- assert.ok(item && item.answer===answer && item.category===category,'missing argument problem '+id);
+ assert.ok(item && item.answer===answer && item.primaryTopicId===topicId,'missing argument problem '+id);
  assert.equal(item.options.length,4);
  assert.equal(item.image,'');
  assert.ok(!Object.hasOwn(item,'rule'),'do not invent a per-question transferable rule: '+id);
@@ -72,9 +94,9 @@ for(const [id,answer,category] of [
 const muscleComparison=q.find(x=>x.id==='unknown-first-exercise-muscle-response-sex-long-term-adaptation');
 assert.equal(muscleComparison.answer,'A');
 assert.ok(muscleComparison.trap.includes('高度白酒预防X病毒题') && muscleComparison.reason.includes('整体评价'),'muscle comparison explanation must remain');
-for(const [id,answer] of [['unknown-gout-high-purine-diet-necessary-condition','D'],['unknown-salty-pickles-hypertension-other-causes','B']]){
+for(const [id,answer,topicId] of [['unknown-gout-high-purine-diet-necessary-condition','D','implication'],['unknown-salty-pickles-hypertension-other-causes','B','match-target']]){
  const item=q.find(x=>x.id===id);
- assert.ok(item&&item.answer===answer&&item.category==='由因推果','new argument exercise missing: '+id);
+ assert.ok(item&&item.answer===answer&&item.primaryTopicId===topicId,'new argument exercise missing: '+id);
  assert.equal(item.options.length,4);assert.equal(item.image,'');
  assert.ok(!Object.hasOwn(item,'rule'),'do not invent per-question rule: '+id);
 }
@@ -92,7 +114,7 @@ assert.equal(medicine.important,true);
 assert.ok(medicine.reason.includes('寿命变化')&&medicine.trap.includes('核心比较立场'),'medicine answer analysis must keep the reasoning chain and D distinction');
 assert.ok(!/不是.{0,50}而是/.test(medicine.structure+' '+medicine.reason+' '+medicine.trap),'medicine answer should avoid defensive template language');
 const whitening=q.find(item=>item.id==='unknown-tyrosinase-skin-commensal-whitening-low-toxicity');
-assert.ok(whitening&&whitening.answer==='C'&&whitening.category==='由因推果','missing paired low-toxicity whitening problem');
+assert.ok(whitening&&whitening.answer==='C'&&whitening.primaryTopicId==='claim-strength','missing paired low-toxicity whitening problem');
 assert.equal(whitening.options.length,4);
 assert.equal(whitening.image,'');
 assert.ok(!Object.hasOwn(whitening,'rule'),'new comparison must reuse existing knowledge');
@@ -100,34 +122,34 @@ assert.ok(whitening.reason.includes('毒性低')&&whitening.trap.includes('高�
 const winePair=q.find(item=>item.id==='unknown-xvirus-high-proof-baijiu-prevention-weak-effect');
 assert.ok(winePair.reason.includes('风险小幅下降')&&winePair.trap.includes('美白剂题'),'wine comparison reasoning');
 const sIsland=q.find(item=>item.id==='unknown-s-island-moai-quarry-work-areas-multiple-tribes');
-assert.ok(sIsland && sIsland.category==='由果推因' && sIsland.answer==='D','S岛石像题必须正确入库');
+assert.ok(sIsland && sIsland.primaryTopicId==='effect-overview' && sIsland.answer==='D','S岛石像题必须正确入库');
 assert.equal(sIsland.options.length,4);
 assert.equal(sIsland.image,'');
 assert.ok(!Object.hasOwn(sIsland,'rule'),'单题A/D力度比较不另建规则');
 assert.ok(sIsland.trap.includes('A说明') && sIsland.trap.includes('D提供'),'A和D的相对加强力度需要保留');
 const supermarket=q.find(item=>item.id==='unknown-international-supermarket-opening-day-low-price-promotion');
-assert.ok(supermarket&&supermarket.category==='由果推因'&&supermarket.answer==='D','supermarket cause-attribution question must be present');
+assert.ok(supermarket&&supermarket.primaryTopicId==='alternative-causes'&&supermarket.answer==='D','supermarket cause-attribution question must be present');
 assert.equal(supermarket.options.length,4);
 assert.equal(supermarket.image,'');
 assert.ok(!Object.hasOwn(supermarket,'rule'),'reuse the existing alternative-causes topic');
 assert.ok(supermarket.reason.includes('优惠广告')&&supermarket.trap.includes('D/C'),'preserve the causal and competing-explanation qualification');
 const added_0=q.find(item=>item.id==='unknown-antiaging-hydrogel-metabolism-telomere-muscle-regeneration');
-assert.ok(added_0&&added_0.answer==='C'&&added_0.category==='由因推果','new exercise: unknown-antiaging-hydrogel-metabolism-telomere-muscle-regeneration');
+assert.ok(added_0&&added_0.answer==='C'&&added_0.primaryTopicId==='build-remove-link','new exercise: unknown-antiaging-hydrogel-metabolism-telomere-muscle-regeneration');
 assert.equal(added_0.options.length,4);
 assert.equal(added_0.image,'');
 assert.ok(!Object.hasOwn(added_0,'rule'),'reuse existing topic');
 const added_1=q.find(item=>item.id==='unknown-theanine-drink-sleep-study-antidepressant-confounding');
-assert.ok(added_1&&added_1.answer==='D'&&added_1.category==='相关性推因果','new exercise: unknown-theanine-drink-sleep-study-antidepressant-confounding');
+assert.ok(added_1&&added_1.answer==='D'&&added_1.primaryTopicId==='experiment-comparability','new exercise: unknown-theanine-drink-sleep-study-antidepressant-confounding');
 assert.equal(added_1.options.length,4);
 assert.equal(added_1.image,'');
 assert.ok(!Object.hasOwn(added_1,'rule'),'reuse existing topic');
 const added_2=q.find(item=>item.id==='unknown-himalaya-glacier-temperature-sensitivity-total-disappearance');
-assert.ok(added_2&&added_2.answer==='B'&&added_2.category==='由因推果','new exercise: unknown-himalaya-glacier-temperature-sensitivity-total-disappearance');
+assert.ok(added_2&&added_2.answer==='B'&&added_2.primaryTopicId==='build-remove-link','new exercise: unknown-himalaya-glacier-temperature-sensitivity-total-disappearance');
 assert.equal(added_2.options.length,4);
 assert.equal(added_2.image,'');
 assert.ok(!Object.hasOwn(added_2,'rule'),'reuse existing topic');
 const aiCustomerService=q.find(item=>item.id==='unknown-online-store-ai-customer-service-job-disappearance');
-assert.ok(aiCustomerService&&aiCustomerService.category==='由因推果'&&aiCustomerService.answer==='A','AI客服选非题必须正确入库');
+assert.ok(aiCustomerService&&aiCustomerService.primaryTopicId==='introduce-other-factors-pros-cons'&&aiCustomerService.answer==='A','AI客服选非题必须正确入库');
 assert.equal(aiCustomerService.options.length,4);
 assert.equal(aiCustomerService.image,'');
 assert.ok(!Object.hasOwn(aiCustomerService,'rule'),'沿用原有知识点，不新增单题口诀');
