@@ -1640,7 +1640,7 @@ assert.equal(ratioConversion09.title,'9.4 比重转化');
 assert.equal(ratioConversion09.description,'相同总量内，两个部分的比重之比，等于两个部分量之比。');
 assert.equal(ratioConversion09.items.length,2);
 assert.equal(ratioConversion09.items[0].title,'分母不变时');
-assert.ok(ratioConversion09.items[0].description.includes('分母不变，分子越大，分式越大'));
+assert.ok(ratioConversion09.items[0].description.includes('分母不变时，分子越大，分式越大'));
 assert.ok(ratioConversion09.items[0].description.includes('C相对于A的倍数'));
 assert.ok(ratioConversion09.items[0].formula.includes('A\\%}{C\\%')&&ratioConversion09.items[0].formula.includes('C\\%}='));
 assert.ok(DA.rich(ratioConversion09.items[0].formula).includes('data-da-tex'),'9.4比重转化公式可渲染');
