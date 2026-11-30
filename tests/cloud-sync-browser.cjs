@@ -89,7 +89,8 @@ async function test(startSignedIn,initialRows,injectConflict){
  return {store,browser,context,page,errors,requests:()=>requests};
 }
 (async()=>{
- const original={data:{practiceAttempts:2,practiceCorrect:1,wrong:true,review:false,note:''},
+ const original={data:{practiceAttempts:2,practiceCorrect:1,wrong:true,review:false,note:'',
+   lastSubmittedAt:'2026-11-30T09:00:00.000Z'},
   version:1,updated_at:new Date().toISOString()};
  console.log('Cloud browser: start signed-in / conflict test');
  const first=await test(true,{[id]:original},true);
@@ -104,6 +105,8 @@ async function test(startSignedIn,initialRows,injectConflict){
    row.data.practiceAttempts===4&&row.data.practiceCorrect===3);
   const current=first.store.get(id);
   assert.equal(current.data.practiceAttempts,4,'Same-question attempts from both devices must accumulate');
+  assert.ok(Number.isFinite(Date.parse(current.data.lastSubmittedAt)),
+   'The latest accepted submit timestamp is stored in the mocked Supabase JSONB record');
   current.version++;
   current.data.note='云端另一个设备刚保存的笔记';
   await first.page.evaluate(()=>window.dispatchEvent(new Event('focus')));
@@ -113,9 +116,24 @@ async function test(startSignedIn,initialRows,injectConflict){
   },{id},{timeout:12000});
   assert.deepEqual(first.errors,[],'No browser runtime errors during automatic sync');
  }finally{await first.browser.close()}
+ console.log('Cloud browser: second device restores the same submitted question');
+ const third=await test(true,Object.fromEntries(first.store),false);
+ try{
+  const remoteResume=await third.page.evaluate(()=>({
+   id:ExamPractice.latestSubmittedQuestion(QUESTIONS,state)?.id,
+   button:document.querySelector('#resumeLastPractice')?.innerText,
+   number:ExamPractice.catalogPosition(QUESTIONS,ExamPractice.latestSubmittedQuestion(QUESTIONS,state)?.id)?.number
+  }));
+  assert.equal(remoteResume.id,id,'A fresh device reads the latest submitted question from cloud progress');
+  assert.match(remoteResume.button,new RegExp('上次提交第 '+remoteResume.number+' 题'));
+  await third.page.locator('#resumeLastPractice').click();
+  await third.page.waitForFunction(()=>document.querySelector('#card').classList.contains('resume-target-pulse'));
+  assert.deepEqual(third.errors,[],'No runtime errors while restoring cross-device submit position');
+ }finally{await third.browser.close()}
  console.log('Cloud browser: start guest / login recovery test');
  const second=await test(false,{[id]:{
-  data:{practiceAttempts:4,practiceCorrect:3,review:false,wrong:false,note:''},
+  data:{practiceAttempts:4,practiceCorrect:3,review:false,wrong:false,note:'',
+   lastSubmittedAt:'2026-11-30T09:00:00.000Z'},
   version:2,updated_at:new Date().toISOString()
  }},false);
  try{
@@ -129,7 +147,8 @@ async function test(startSignedIn,initialRows,injectConflict){
    document.querySelector('#loginBtn').click();
   });
   await waitForStore(second.store,id,row=>
-   row?.data.practiceAttempts===5&&row.data.practiceCorrect===4);
+   row?.data.practiceAttempts===5&&row.data.practiceCorrect===4&&
+   Number.isFinite(Date.parse(row.data.lastSubmittedAt)));
   assert.deepEqual(second.errors,[],'No browser runtime errors during guest-to-account recovery');
  }finally{await second.browser.close()}
  clearTimeout(watchdog);

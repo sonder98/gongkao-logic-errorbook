@@ -13,6 +13,8 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
  try{
   await page.goto(target,{waitUntil:'domcontentloaded',timeout:30000});
   await ready(page);
+  assert.equal(await page.locator('#resumeLastPractice').count(),0,
+   'A module with no submitted answers has no resume action');
   await page.evaluate(()=>openPractice(QUESTIONS.find(q=>QUESTIONS.filter(x=>x.category===q.category).length>1).id));
   // Older stored records must not leak their last answer or attempt count.
   const originalId=await page.evaluate(()=>{
@@ -34,6 +36,10 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
   await page.locator('#submit').click();
   assert.match(await page.locator('#card .result').innerText(),/答错了/);
   assert.match(await tally(page),/练习 1 次.*答对 0 次.*正确率 0%/);
+  const firstSubmittedAt=await page.evaluate(()=>state[active].lastSubmittedAt);
+  assert.ok(Number.isFinite(Date.parse(firstSubmittedAt)),'Accepted submit stores lastSubmittedAt');
+  assert.equal(await page.evaluate(()=>cloudRecord(state[active]).lastSubmittedAt),firstSubmittedAt,
+   'The submit timestamp is included in the existing cloud progress payload');
   assert.equal(await page.locator('#card .choice.chosen').count(),1);
   assert.equal(await page.locator('#card .choice.correct').count(),1);
   assert.equal(await page.locator('#submit').isDisabled(),true);
@@ -83,21 +89,28 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
   assert.equal(await page.locator('#review').isChecked(),true);
   const back=await page.evaluate(()=>normalizeImportedRecord({
    attempts:99,selected:'D',submitted:true,revealed:true,note:'导入笔记',review:true,
-   analysisOverride:'导入的解析'
+   analysisOverride:'导入的解析',lastSubmittedAt:'2026-11-30T10:00:00.000Z'
   }));
   assert.equal(back.practiceAttempts,0);
   assert.equal(back.practiceCorrect,0);
   assert.equal(back.note,'导入笔记');
   assert.equal(back.analysisOverride,'导入的解析');
+  assert.equal(back.lastSubmittedAt,'2026-11-30T10:00:00.000Z',
+   'Backup import preserves the valid last-submitted timestamp');
   assert.equal(Object.hasOwn(back,'attempts'),false);
   for(const tab of ['#tabFormalPractice','#tabDataPractice']){
    await page.locator(tab).click();
    assert.equal(await page.locator('#card .result').count(),0);
    assert.match(await tally(page),/练习 0 次.*答对 0 次.*正确率 —/);
+   assert.equal(await page.locator('#resumeLastPractice').count(),0,
+    'A module without its own submitted answers must not inherit another module bookmark');
+   const submittedId=await page.evaluate(()=>active);
    const right=await correctLetter(page);
    await page.locator('[data-answer="'+right+'"]').click();
    await page.locator('#submit').click();
    assert.match(await page.locator('#card .result').innerText(),/答对了/);
+   assert.equal(await page.evaluate(()=>ExamPractice.latestSubmittedQuestion(QUESTIONS,state)?.id),submittedId,
+    'The module resume target is derived only from its own submitted questions');
    assert.match(await tally(page),/练习 1 次.*答对 1 次.*正确率 100%/);
    await page.locator('#academicKnowledgeMode').click();
    await page.locator('#academicPracticeMode').click();
@@ -111,8 +124,11 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
   const resume=await page.evaluate(()=>{
    const ordered=ExamPractice.catalogOrder(QUESTIONS);
    const target=ordered.find((q,index)=>q.id!==active&&index+1!==ExamPractice.categoryNumber(QUESTIONS,q))||ordered.at(-1);
-   const position=ExamPractice.catalogPosition(QUESTIONS,target.id);
-   devicePosition.remember('argument','practice',target.id);
+   const earlier=ordered.find(q=>q.id!==target.id);
+   const position=ExamPractice.catalogPosition(QUESTIONS,target.id),now=Date.now();
+   state[earlier.id]={...(state[earlier.id]||{}),lastSubmittedAt:new Date(now-60000).toISOString()};
+   state[target.id]={...(state[target.id]||{}),lastSubmittedAt:new Date(now).toISOString()};
+   persistUserState();
    active=ordered[0].id;ExamPractice.leave();render();
    return {id:target.id,number:position.number,categoryNumber:ExamPractice.categoryNumber(QUESTIONS,target)};
   });
@@ -120,16 +136,16 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
    'The resume link must use the module-wide sequence rather than category-local numbering');
   const resumeButton=page.locator('#resumeLastPractice');
   assert.equal((await resumeButton.innerText()).replace(/\s+/g,' ').trim(),
-   '上次刷到第 '+resume.number+' 题 · 直接跳转 →');
+   '上次提交第 '+resume.number+' 题 · 直接跳转 →');
   assert.equal(await resumeButton.getAttribute('aria-label'),
-   '论证逻辑：上次刷到第'+resume.number+'题，直接跳转');
+   '论证逻辑：上次提交第'+resume.number+'题，直接跳转');
+  assert.equal(await page.evaluate(()=>ExamPractice.latestSubmittedQuestion(QUESTIONS,state)?.id),resume.id,
+   'The newest submit timestamp wins over the most recently viewed question');
   await resumeButton.click();
   await page.waitForFunction(id=>active===id,resume.id);
   await page.waitForFunction(()=>document.querySelector('#card').classList.contains('resume-target-pulse'));
   assert.equal(await page.locator('#resumeLastPractice').getAttribute('title'),
    '已定位到第 '+resume.number+' 题');
-  assert.equal(await page.evaluate(()=>devicePosition.bookmark('argument','practice').id),resume.id,
-   'The resume action opens the saved stable question ID');
   await page.evaluate(()=>document.querySelector('#card').classList.remove('resume-target-pulse'));
   await page.locator('#resumeLastPractice').click();
   await page.waitForFunction(()=>document.querySelector('#card').classList.contains('resume-target-pulse'));
@@ -143,7 +159,7 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
    right:button.getBoundingClientRect().right,statsRight:document.querySelector('#stats').getBoundingClientRect().right,
    scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth
   }));
-  assert.match(mobileResume.text,/上次刷到第 .* 题/);
+  assert.match(mobileResume.text,/上次提交第 .* 题/);
   assert.ok(mobileResume.statsHeight>=42&&mobileResume.statsHeight<100,
    'Mobile stats may grow to fit the resume action without taking over the page');
   assert.ok(mobileResume.right<=mobileResume.statsRight+1,'Mobile resume link stays inside the stats strip');

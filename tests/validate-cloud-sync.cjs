@@ -30,6 +30,18 @@ assert.equal(rebaseGuest(
  {practiceAttempts:0,practiceCorrect:0},
  {practiceAttempts:3,practiceCorrect:2}
 ),null,'Guest resets must not be silently applied');
+const submitBase={practiceAttempts:1,practiceCorrect:1,lastSubmittedAt:'2026-11-30T10:00:00.000Z'};
+const submitLocal={...submitBase,practiceAttempts:2,practiceCorrect:1,lastSubmittedAt:'2026-11-30T10:00:02.000Z'};
+const submitCloud={...submitBase,practiceAttempts:2,practiceCorrect:2,lastSubmittedAt:'2026-11-30T10:00:03.000Z'};
+const mergedSubmits=merge(submitBase,submitLocal,submitCloud);
+assert.equal(mergedSubmits.practiceAttempts,3,'Concurrent device submits still accumulate');
+assert.equal(mergedSubmits.practiceCorrect,2);
+assert.equal(mergedSubmits.lastSubmittedAt,'2026-11-30T10:00:03.000Z',
+ 'Concurrent submissions to the same question keep the later timestamp without a false conflict');
+const rebasedSubmit=rebaseGuest(
+ submitBase,{...submitLocal,lastSubmittedAt:'2026-11-30T10:00:04.000Z'},submitCloud);
+assert.equal(rebasedSubmit.lastSubmittedAt,'2026-11-30T10:00:04.000Z',
+ 'Guest-to-account recovery keeps the latest submitted timestamp');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 assert.match(html,/cloud-sync\.js/);
 assert.match(html,/autoRefreshToken:true/);
@@ -38,5 +50,6 @@ assert.match(html,/function queueCloud/);
 assert.match(html,/function refreshCloudAutomatically/);
 assert.match(html,/KEY\+'_guest_pending'/);
 assert.match(html,/ExamCloudSync\.merge/);
+assert.match(html,/lastSubmittedAt/);
 assert.doesNotMatch(html,/service_role.*(?:['"][A-Za-z0-9_-]{20,})/i);
 console.log('Automatic cloud sync: conflict-safe merge, login persistence and lifecycle checks OK');
