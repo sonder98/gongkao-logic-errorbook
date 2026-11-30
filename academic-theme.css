@@ -65,8 +65,7 @@ header.academic-topbar{height:calc(74px + env(safe-area-inset-top,0px));min-heig
 .academic-eyebrow::before{content:'';display:inline-block;width:23px;height:1px;background:var(--academic-rust);vertical-align:middle;margin-right:12px}
 .kb-heading,.title{font-family:var(--academic-serif);color:#22392f;font-size:clamp(27px,3.15vw,40px);font-weight:650;line-height:1.45;letter-spacing:.4px}
 .kb-heading{margin:0 0 16px}
-.kb-summary{position:relative;background:#edf3ed;border:1px solid #e0e9e1;border-radius:4px;padding:48px 26px 23px 30px;font-size:14px;line-height:2.1;color:#4b6756;margin:25px 0 4px}
-.kb-summary::before{content:'CORE PRINCIPLE · 核心要义';position:absolute;top:19px;left:30px;letter-spacing:1.5px;color:#73907e;font-weight:850;font-size:10px}
+.kb-summary{position:relative;background:#edf3ed;border:1px solid #e0e9e1;border-radius:4px;padding:23px 26px 23px 30px;font-size:14px;line-height:2.1;color:#4b6756;margin:25px 0 4px}
 .kb-summary::after{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--academic-green)}
 .kb-article-section{margin-top:36px;scroll-margin-top:108px}
 .kb-article-section h3,.kb-method-comparison h3{display:flex;align-items:center;gap:12px;color:#3c5044;font-size:15px;font-weight:800;letter-spacing:.3px;line-height:1.55;margin:0 0 20px}
@@ -200,11 +199,7 @@ header.academic-topbar{height:calc(74px + env(safe-area-inset-top,0px));min-heig
 .academic-reading-stats{background:#f0f4ed;border:1px solid #dfe7dc;border-radius:5px;padding:16px 15px;color:#617568;font-size:11px}
 .academic-reading-stats-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:750}
 .academic-reading-stats strong{font:700 22px Georgia,serif;color:#315841}
-.academic-progress-track{height:4px;border-radius:5px;background:#dfe8df;margin:14px 0 11px;overflow:hidden}
-.academic-progress-fill{height:100%;background:#799b82;display:block;min-width:0}
-.academic-reading-small{font-size:10px;color:#849688;line-height:1.8}
 .academic-related-btn{display:block;width:100%;border:1px solid var(--academic-green-dark);background:var(--academic-green-dark);border-radius:4px;padding:13px;color:#fff;text-align:left;margin-top:13px;font-size:12px;font-weight:800}
-.academic-rail-foot{font-size:10px;color:#a0aaa0;line-height:1.9;margin-top:16px}
 @media(max-width:1300px){
  .knowledge-shell{grid-template-columns:238px minmax(0,1fr);gap:27px}
  .academic-reading-rail{display:none!important}
@@ -343,7 +338,6 @@ body{
  font-weight:550;
  line-height:2.05;
 }
-.kb-summary::before{color:#345445;font-size:12px;font-weight:850}
 .kb-structured-key-point{
  background:#f4f7f2;
  border-color:#416c53;
@@ -485,7 +479,6 @@ body{
 .academic-rail-link.is-active{color:#204831;font-weight:800;background:#f1f5ef}
 .academic-rail-num{font-size:12px;color:#455d4b;font-weight:700}
 .academic-reading-stats{background:#f8f9f5;color:#31483a;font-size:12px}
-.academic-reading-small,.academic-rail-foot{font-size:12px;color:#485d4e}
 .academic-reading-stats-head{font-size:12px;color:#2c4534}
 .academic-related-btn{font-size:13px}
 .bottom-help,.kb-footer-note{font-size:12px;color:#556359}
