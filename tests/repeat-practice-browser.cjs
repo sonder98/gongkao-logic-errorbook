@@ -119,7 +119,7 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
   assert.notEqual(resume.number,resume.categoryNumber,
    'The resume link must use the module-wide sequence rather than category-local numbering');
   const resumeButton=page.locator('#resumeLastPractice');
-  assert.equal((await resumeButton.innerText()).replace(/\\s+/g,' ').trim(),
+  assert.equal((await resumeButton.innerText()).replace(/\s+/g,' ').trim(),
    '上次刷到第 '+resume.number+' 题 · 直接跳转 →');
   assert.equal(await resumeButton.getAttribute('aria-label'),
    '论证逻辑：上次刷到第'+resume.number+'题，直接跳转');
