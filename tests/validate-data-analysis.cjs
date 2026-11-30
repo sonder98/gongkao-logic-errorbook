@@ -1601,3 +1601,17 @@ assert.ok(DA.rich(phoneExample09.subitems[0].formula).includes('data-da-tex'));
    assert.ok(DA.rich(item.formula).includes('data-da-tex'));
    for(const step of item.subitems) assert.ok(DA.rich(step.formula).includes('data-da-tex'));
  }
+
+// 第9课9.3配套例题：人口部分量两期差，两种假设均保留。
+const populationExample09=partialDifference09.items[2];
+assert.equal(populationExample09.title,'配套例题：65岁及以上人口数量的两期差');
+assert.equal(populationExample09.tables.length,2);
+assert.deepEqual(populationExample09.tables[0].rows,[["2006年","131448","5.28"],["2007年","132129","5.17"],["2008年","132802","5.08"],["2009年","133450","4.87"],["2010年","134091","4.79"],["2011年","134735","4.79"]]);
+assert.deepEqual(populationExample09.tables[1].rows,[["2010年","74.5%","8.9%"],["2011年","74.4%","9.1%"]]);
+assert.equal(populationExample09.workedExamples.length,1);
+for(const token of ['2011年末','65岁及以上','A. 124','B. 249','C. 327','D. 467']) assert.ok(populationExample09.workedExamples[0].description.includes(token));
+assert.deepEqual(populationExample09.subitems.map(x=>x.title),['方法一：假设比重不变','方法二：假设整体不变']);
+assert.ok(populationExample09.subitems[0].formula.includes('644\\times8.9\\%')&&populationExample09.subitems[0].formula.includes('134735\\times0.2\\%'));
+assert.ok(populationExample09.subitems[1].formula.includes('134091\\times0.2\\%')&&populationExample09.subitems[1].formula.includes('644\\times9.1\\%'));
+for(const method of populationExample09.subitems) assert.ok(DA.rich(method.formula).includes('data-da-tex'));
+assert.ok(Math.abs((134735*.091-134091*.089)-326.786)<1e-9,'精算结果约327万人');
