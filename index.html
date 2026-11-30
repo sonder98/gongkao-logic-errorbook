@@ -1394,7 +1394,7 @@ function initQuestionListWheel(){
   el.addEventListener('wheel',onWheel,{passive:false}));
 }
 initQuestionListWheel();
-function render(){const f=filtered();if(!f.some(q=>q.id===active)&&f.length)active=f[0].id;
+function render(){if(ExamLayout.isWide())category='全部';const f=filtered();if(!f.some(q=>q.id===active)&&f.length)active=f[0].id;
 let cats=['全部',...new Set(QUESTIONS.map(q=>q.category))];$('filters').innerHTML=cats.map(c=>`<button class="${category===c?'active':''}" data-cat="${safe(c)}">${safe(c)}</button>`).join('');
 $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{category=b.dataset.cat;render();if(currentView==='practice')updateViewHash()});
 $('wrongFilter').checked=wrongOnly;
