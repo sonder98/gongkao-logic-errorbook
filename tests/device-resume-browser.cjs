@@ -23,6 +23,11 @@ async function scrollInto74(page){
    raw.modules.data.knowledge.reading.offset>=95;
  },section,{timeout:9000});
 }
+async function loadKnowledgeImages(page){
+ await page.locator('#knowledgeCard img').evaluateAll(images=>images.forEach(image=>{image.loading='eager'}));
+ await page.waitForFunction(()=>Array.from(document.querySelectorAll('#knowledgeCard img')).every(image=>image.complete),
+  null,{timeout:10000});
+}
 (async()=>{
  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true});
  const pcContext=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
@@ -46,6 +51,7 @@ async function scrollInto74(page){
   await pc.evaluate(id=>openKnowledge(id,false),fifth);
   await pc.waitForFunction(id=>selectedTopic===id,fifth);
   await pc.waitForTimeout(350); // allow the original smooth scroll to finish
+  await loadKnowledgeImages(pc);
   const fifthReading=await pc.evaluate(()=>{
    window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});
    flushDeviceReading();
@@ -64,17 +70,13 @@ async function scrollInto74(page){
   assert.equal((await pc.evaluate(id=>devicePosition.readingFor('data',id),lesson)).reading.sectionId,section,
    'Returning from lesson 5 through the navigation sidebar resumes 7.4');
   await pc.evaluate(id=>openKnowledge(id,false),fifth);
+  await loadKnowledgeImages(pc);
   await pc.waitForFunction(expected=>{
    const actual=currentDeviceReading();
    return actual?.sectionId===expected.sectionId&&Math.abs(actual.offset-expected.offset)<30;
-  },fifthReading.reading,{timeout:7000});
-  // The bookmark can be restored before smooth scrolling has physically settled.
-  // Wait for a stable viewport before navigating away, so the next flush cannot
-  // save an intermediate animation offset as the lesson's new bookmark.
-  await pc.waitForFunction(()=>new Promise(resolve=>{
-   const before=window.scrollY;
-   setTimeout(()=>resolve(Math.abs(window.scrollY-before)<1),250);
-  }),null,{timeout:8000});
+  },fifthReading.reading,{timeout:10000});
+  // Wait until the lesson's lazy images have loaded before comparing its
+  // per-lesson bookmark; their intrinsic height must not move the saved anchor.
   assert.equal((await viewState(pc)).topic,fifth);
   await pc.evaluate(id=>openKnowledge(id,false),lesson);
   await pc.waitForFunction(id=>{
