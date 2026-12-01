@@ -148,83 +148,82 @@
  }
  function renderDirectory(){
   if(!directoryData)return;
-  const {question,filtered,all,module}=directoryData;
+  const {question,filtered,all,module,knowledge}=directoryData;
   const list=$('examRelatedList');
   const scrollPane=$('examPracticeSide');
   const oldScroll=scrollPane.scrollTop;
-  const groups=new Map();
-  // Same category/order as the existing full catalog; no inferred classifications.
-  for(const q of filtered){
-   if(!groups.has(q.category))groups.set(q.category,[]);
-   groups.get(q.category).push(q);
+  const isData=module==='data'&&Array.isArray(knowledge?.sections);
+  const groups=[];
+  if(isData){
+   const byNode=new Map();
+   for(const q of filtered){const key=q.knowledgeNodeId;if(!byNode.has(key))byNode.set(key,[]);byNode.get(key).push(q)}
+   for(const section of knowledge.sections){
+    const courses=[];
+    for(const topic of section.topics||[]){
+     const leaves=[];
+     for(const leaf of topic.contentSections||[]){const questions=byNode.get(leaf.id)||[];if(questions.length)leaves.push({key:leaf.id,label:leaf.title,questions})}
+     if(leaves.length)courses.push({title:topic.title,leaves});
+    }
+    if(courses.length)groups.push({chapter:section.chapter,courses});
+   }
+  }else{
+   const byCategory=new Map();
+   for(const q of filtered){if(!byCategory.has(q.category))byCategory.set(q.category,[]);byCategory.get(q.category).push(q)}
+   for(const [label,questions] of byCategory)groups.push({key:label,label,questions});
   }
-  const currentCategory=question?.category;
+  const currentCategory=isData?question?.knowledgeNodeId:question?.category;
+  const allKeys=isData?groups.flatMap(section=>section.courses.flatMap(course=>course.leaves.map(leaf=>leaf.key))):groups.map(group=>group.key);
   let state=directoryStates.get(module);
   const activeChanged=!state||state.active!==question?.id;
-  if(!state||activeChanged){
-   state={active:question?.id,expanded:currentCategory??null};
-   directoryStates.set(module,state);
-  }else if(state.expanded!==null&&!groups.has(state.expanded)){
-   state.expanded=currentCategory??null;
-  }
+  if(!state||activeChanged){state={active:question?.id,expanded:currentCategory??null};directoryStates.set(module,state)}
+  else if(state.expanded!==null&&!allKeys.includes(state.expanded))state.expanded=currentCategory??null;
   list.replaceChildren();
-  if(!groups.size){
-   list.append(node('div','exam-directory-empty',all.length?'未找到匹配的题目':'暂无题目'));
-   return;
-  }
+  if(!groups.length){list.append(node('div','exam-directory-empty',all.length?'未找到匹配的题目':'暂无题目'));return}
   const sources=new Map(Array.from($('questionList').querySelectorAll('[data-id]'),el=>[el.dataset.id,el]));
   let groupIndex=0;
-  for(const [category,questions] of groups){
-   const expanded=state.expanded===category;
-   const group=node('section','exam-category-group');
-   const toggle=node('button','exam-category-toggle'+(currentCategory===category?' current':''));
-   toggle.type='button';
-   toggle.dataset.category=category;
-   toggle.setAttribute('aria-expanded',String(expanded));
+  const renderLeaf=(key,label,questions)=>{
+   const expanded=state.expanded===key;
+   const group=node('section','exam-category-group'+(isData?' exam-taxonomy-leaf':''));
+   const toggle=node('button','exam-category-toggle'+(currentCategory===key?' current':''));
+   toggle.type='button';toggle.dataset.category=key;toggle.setAttribute('aria-expanded',String(expanded));
    const panelId='examCategoryPanel-'+module+'-'+groupIndex++;
    toggle.setAttribute('aria-controls',panelId);
-   toggle.append(node('span','exam-category-chevron','›'),node('span','exam-category-name',category),node('span','exam-category-count',String(questions.length)));
-   toggle.onclick=()=>{
-    state.expanded=state.expanded===category?null:category;
-    renderDirectory();
-    const next=Array.from(list.querySelectorAll('.exam-category-toggle')).find(el=>el.dataset.category===category);
-    next?.focus({preventScroll:true});
-   };
-   const panel=node('div','exam-category-questions');
-   panel.id=panelId;
-   panel.hidden=!expanded;
+   toggle.append(node('span','exam-category-chevron','›'),node('span','exam-category-name',label),node('span','exam-category-count',String(questions.length)));
+   toggle.onclick=()=>{state.expanded=state.expanded===key?null:key;renderDirectory();const next=Array.from(list.querySelectorAll('.exam-category-toggle')).find(el=>el.dataset.category===key);next?.focus({preventScroll:true})};
+   const panel=node('div','exam-category-questions');panel.id=panelId;panel.hidden=!expanded;
    if(expanded)for(const q of questions){
-    const source=sources.get(q.id);
-    const button=node('button','exam-related-entry'+(q.id===question?.id?' active':''));
+    const source=sources.get(q.id),button=node('button','exam-related-entry'+(q.id===question?.id?' active':''));
     button.type='button';button.dataset.questionId=q.id;
     const number=String(root.ExamPractice.categoryNumber(all,q)).padStart(2,'0');
     if(module!=='data')button.append(node('span','exam-related-number',number));
     button.append(node('span','exam-related-title',module==='data'?'第'+number+'题':q.title));
-    if(source){
-     button.setAttribute('aria-label',source.getAttribute('aria-label'));
-     for(const mark of source.querySelectorAll('.nav-pin,.nav-status'))button.append(mark.cloneNode(true));
-    }
+    if(source){button.setAttribute('aria-label',source.getAttribute('aria-label'));for(const mark of source.querySelectorAll('.nav-pin,.nav-status'))button.append(mark.cloneNode(true))}
     button.setAttribute('aria-current',q.id===question?.id?'true':'false');
-    button.onclick=()=>{
-     if(q.id!==question?.id&&typeof root.navigatePracticeQuestion==='function')root.navigatePracticeQuestion(q.id,'directory');
-    };
+    button.onclick=()=>{if(q.id!==question?.id&&typeof root.navigatePracticeQuestion==='function')root.navigatePracticeQuestion(q.id,'directory')};
     panel.append(button);
    }
-   group.append(toggle,panel);
-   list.append(group);
-  }
+   group.append(toggle,panel);return group;
+  };
+  if(isData){
+   for(const section of groups){
+    const chapter=node('section','exam-taxonomy-chapter');
+    chapter.append(node('div','exam-taxonomy-chapter-title',section.chapter));
+    for(const course of section.courses){
+     const courseGroup=node('div','exam-taxonomy-course');
+     courseGroup.append(node('div','exam-taxonomy-course-title',course.title));
+     for(const leaf of course.leaves)courseGroup.append(renderLeaf(leaf.key,leaf.label,leaf.questions));
+     chapter.append(courseGroup);
+    }
+    list.append(chapter);
+   }
+  }else for(const group of groups)list.append(renderLeaf(group.key,group.label,group.questions));
   scrollPane.scrollTop=oldScroll;
-  // Keep the restored or newly navigated question visible without scrolling the reading pane.
   if(activeChanged&&isWide()&&!$('practiceView').hidden){
    const selected=list.querySelector('.exam-related-entry.active');
-   if(selected){
-    const a=scrollPane.getBoundingClientRect(),b=selected.getBoundingClientRect();
-    if(b.top<a.top)scrollPane.scrollTop+=b.top-a.top-4;
-    else if(b.bottom>a.bottom)scrollPane.scrollTop+=b.bottom-a.bottom+4;
-   }
+   if(selected){const a=scrollPane.getBoundingClientRect(),b=selected.getBoundingClientRect();if(b.top<a.top)scrollPane.scrollTop+=b.top-a.top-4;else if(b.bottom>a.bottom)scrollPane.scrollTop+=b.bottom-a.bottom+4}
   }
  }
- function onRender(question,filtered,all,module,answerState){
+ function onRender(question,filtered,all,module,knowledge,answerState){
   if(!ready)init();
   if(!ready)return;
   const names={argument:'论证逻辑',formal:'形式逻辑',data:'资料分析'};
@@ -232,7 +231,7 @@
   $('examPageIntro').dataset.module=module;
   const at=root.ExamPractice.categoryNumber(all,question);
   $('examPageIntro').querySelector('.exam-page-caption').textContent=module==='data'||!question?'':at+' / '+root.ExamPractice.categoryTotal(all,question)+' · 按知识类别连续练习';
-  directoryData={question,filtered,all,module};
+  directoryData={question,filtered,all,module,knowledge};
   renderDirectory();
  }
  function jumpToMaterial(){

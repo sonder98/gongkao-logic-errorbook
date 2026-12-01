@@ -1682,7 +1682,7 @@ $('next').onclick=()=>{if(ix<sequence.length-1)navigatePracticeQuestion(sequence
  if($('retry'))$('retry').onclick=()=>{ExamPractice.restart(q.id);render()};
  if($('keepLocal'))$('keepLocal').onclick=()=>useLocalConflict(q.id);
  if($('useCloud'))$('useCloud').onclick=()=>useCloudConflict(q.id);
- ExamLayout.onRender(q,f,QUESTIONS,currentModule);
+ ExamLayout.onRender(q,f,QUESTIONS,currentModule,KNOWLEDGE);
 }
 function submit(q,r){
  const outcome=ExamPractice.submit(q.id,q.answer,r);
