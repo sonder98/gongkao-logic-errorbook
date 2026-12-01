@@ -175,7 +175,11 @@ button,a{-webkit-tap-highlight-color:transparent}
 <div class="auth-actions"><button class="main" id="refreshCloud" type="button">立即检查同步</button><button id="logoutBtn" type="button">退出</button></div>
 <button id="importLegacy" type="button" style="width:100%;margin-top:7px">把旧版浏览器记录导入云端</button>
 </div>
-<p>答题、复习标记和已保存笔记自动同步；未提交的草稿仅保存在本机。</p>
+<p>答题、复习标记和已保存笔记自动同步；手写草稿仅保存在本机。</p>
+<details class="cloud-backup" id="cloudBackup"><summary>数据与备份</summary>
+<div class="cloud-backup-actions"><button class="outline" id="exportBackup" type="button">导出 JSON 备份</button>
+<label class="backup-import">导入 JSON 备份 <input id="importBackup" type="file" accept=".json,application/json" style="max-width:100%;margin-top:6px"></label>
+<button class="outline" id="reset" type="button">清空本模块答题记录</button></div></details>
 </section>
 </header>
 <nav class="site-tabs" role="tablist" aria-label="选择学习模块与学习模式">
@@ -202,10 +206,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <input id="questionSearch" class="question-search" type="search" placeholder="搜索题名、题干、分类…" autocomplete="off">
 <div id="filters" class="filter"></div>
 <div class="question-list" id="questionList" tabindex="0" aria-label="题目列表，可使用鼠标滚轮或滚动条上下浏览"></div>
-<p class="aside-title">复习设置</p><label class="switch"><input type="checkbox" id="wrongFilter"> 只看做错 / 标记待复习</label><label class="switch" style="margin-top:7px"><input type="checkbox" id="importantFilter"> ★ 只看重点题</label><p class="mini">自动同步云端进度；断网时保留本机修改。</p>
-<button class="outline" id="exportBackup" type="button">导出 JSON 备份</button>
-<label class="switch" style="display:block;margin-top:8px">导入 JSON 备份 <input id="importBackup" type="file" accept=".json,application/json" style="max-width:100%;margin-top:6px"></label>
-<button class="outline" id="reset" type="button">清空本模块答题记录</button></aside>
+</aside>
 <main><div class="stats" id="stats"></div><article class="maincard" id="card"></article><div class="bottom-help">快捷键：<span class="key">A</span>—<span class="key">E</span> 选项，<span class="key">Enter</span> 提交，<span class="key">←</span> / <span class="key">→</span> 切题。移动端：左滑下一题、右滑上一题。</div></main><button type="button" class="scratch-launch scratch-fab" id="openScratch" aria-expanded="false" aria-controls="scratchOverlay" aria-label="打开透明草稿，在当前题目上书写" hidden>✎ 草稿</button></div>
 <div class="scratch-overlay" id="scratchOverlay" hidden>
  <canvas class="scratch-canvas" id="scratchCanvas" aria-label="透明书写草稿层"></canvas>
@@ -255,9 +256,9 @@ let QUESTIONS=[];
 let ARGUMENT_QUESTIONS=[],FORMAL_QUESTIONS=[],DATA_QUESTIONS=[],DATA_MATERIALS=[],ARGUMENT_KNOWLEDGE=null,FORMAL_KNOWLEDGE=null,DATA_KNOWLEDGE=null,currentModule='argument';
 let KNOWLEDGE=null,knowledgeTopics=[],selectedTopic=null,knowledgeQuery='',currentView='practice',knowledgeExpanded=new Set(['foundation']);
 const moduleStates={
- argument:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,importantOnly:false,searchTerm:'',knowledgeQuery:'',knowledgeExpanded:new Set(['foundation']),lastNavActive:null},
- formal:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,importantOnly:false,searchTerm:'',knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
- data:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,importantOnly:false,searchTerm:'',knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null}
+ argument:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,searchTerm:'',knowledgeQuery:'',knowledgeExpanded:new Set(['foundation']),lastNavActive:null},
+ formal:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,searchTerm:'',knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
+ data:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,searchTerm:'',knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null}
 };
 const KEY='gongkao_logic_errorbook_v1';
 const APP_SCHEMA_VERSION=3;
@@ -275,7 +276,7 @@ function cloudRecord(value){const copy=ExamPractice.cleanLegacy(clone(value||{})
 let user=null, db=null, pending=new Set(), cloudMeta={}, syncQueue=Promise.resolve(), syncTimer=null, lastAutoPull=0;
 let syncTasks=0,syncProblem=false,localSaveProblem=false,lastSyncSuccess=null,authRestoring=true;
 let noteDrafts=readJSON(KEY+'_note_drafts');
-let state=readJSON(KEY), guestStartState=clone(readJSON(KEY)), active=null,category='全部',wrongOnly=false,importantOnly=false,searchTerm='',lastNavActive=null;
+let state=readJSON(KEY), guestStartState=clone(readJSON(KEY)), active=null,category='全部',wrongOnly=false,reviewOnly=false,importantOnly=false,searchTerm='',lastNavActive=null;
 // UI-only collapsed state; do not add a field to the question progress cloud schema.
 // Practice selection and immediate feedback are visit-only. Nothing is saved or synced.
 const collapsedAnalysis=new Set(); // Deprecated UI compatibility only; not part of the progress schema.
@@ -1045,7 +1046,7 @@ function activateModule(next){
  flushDeviceReading();
  pendingModuleNavigation=true;
  moduleStates[currentModule]={
-  active,selectedTopic,category,wrongOnly,importantOnly,searchTerm,knowledgeQuery,
+  active,selectedTopic,category,wrongOnly,reviewOnly,importantOnly,searchTerm,knowledgeQuery,
   knowledgeExpanded:new Set(knowledgeExpanded),lastNavActive
  };
  currentModule=next;
@@ -1057,7 +1058,7 @@ function activateModule(next){
  const saved=moduleStates[next];
  active=saved.active&&QUESTIONS.some(q=>q.id===saved.active)?saved.active:QUESTIONS[0]?.id||null;
  selectedTopic=saved.selectedTopic&&knowledgeTopics.some(t=>t.id===saved.selectedTopic)?saved.selectedTopic:knowledgeTopics[0]?.id||null;
- category=saved.category;wrongOnly=saved.wrongOnly;importantOnly=saved.importantOnly;
+ category=saved.category;wrongOnly=saved.wrongOnly;reviewOnly=saved.reviewOnly;importantOnly=saved.importantOnly;
  searchTerm=saved.searchTerm;knowledgeQuery=saved.knowledgeQuery;
  knowledgeExpanded=new Set(saved.knowledgeExpanded);lastNavActive=saved.lastNavActive;
  if(selectedTopic&&!knowledgeExpanded.size)expandKnowledgeSectionForTopic(selectedTopic);
@@ -1252,7 +1253,7 @@ function openKnowledge(id,scrollToArticle=false,source='button'){
 function openPractice(id){
  if(!QUESTIONS.some(q=>q.id===id))return;
  active=id;
- category='全部';wrongOnly=false;importantOnly=false;searchTerm='';
+ category='全部';wrongOnly=false;reviewOnly=false;importantOnly=false;searchTerm='';
  $('questionSearch').value='';
  switchView('practice',true,false);
  rememberDevicePage();
@@ -1401,7 +1402,8 @@ function filtered(){
  const needle=searchTerm.trim().toLocaleLowerCase();
  return ExamPractice.catalogOrder(QUESTIONS).filter(q=>
   (category==='全部'||q.category===category)&&
-  (!wrongOnly||record(q.id).wrong||record(q.id).review)&&
+  (!wrongOnly||record(q.id).wrong)&&
+  (!reviewOnly||record(q.id).review)&&
   (!importantOnly||q.important===true)&&
   (!needle||[practiceQuestionLabel(q),q.title,q.stem,q.ask,q.category,q.type].some(value=>String(value||'').toLocaleLowerCase().includes(needle)))
  );
@@ -1414,21 +1416,36 @@ function latestSubmittedPractice(){
  const position=ExamPractice.catalogPosition(QUESTIONS,bookmark?.id);
  return position?{id:bookmark.id,submittedAt:bookmark.submittedAt,...position}:null;
 }
+function practiceIcon(name,progress=0){
+ const paths={progress:'<circle cx="12" cy="12" r="9" opacity=".23"/><circle cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="'+progress+' 100" transform="rotate(-90 12 12)" stroke-width="2.8"/>',resume:'<path d="M4 5h10v14H4zM8 9h3M8 13h3M14 12h7m-3-3 3 3-3 3"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',review:'<path d="M6 4h12v16l-6-4-6 4z"/>',wrong:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',important:'<path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z"/>',arrow:'<path d="M5 12h14m-5-5 5 5-5 5"/>'};
+ return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[name]+'</svg>';
+}
+function practiceFilterButton(id,label,enabled,count){
+ return '<button type="button" class="practice-pill practice-filter" id="'+id+'Filter" data-practice-filter="'+id+'" aria-pressed="'+enabled+'" title="'+label+'">'+practiceIcon(id)+label+(count===undefined?'':' <span class="practice-count">'+count+'</span>')+'</button>';
+}
 function renderPracticeResumeAction(){
  const host=$('practiceResume');
  if(!host)return;
  const bookmark=latestSubmittedPractice();
- if(!bookmark){host.innerHTML='';return;}
+ if(!bookmark){host.innerHTML='';host.hidden=true;return;}host.hidden=false;
  const moduleName=currentModule==='formal'?'形式逻辑':currentModule==='data'?'资料分析':'论证逻辑';
- host.innerHTML='<button type="button" class="stats-resume" id="resumeLastPractice" data-resume-question="'+safe(bookmark.id)+'" aria-label="'+moduleName+'：上次提交第'+bookmark.number+'题，直接跳转" title="直接跳转到上次提交的题目">'+
-  '<span class="resume-full">上次提交第 '+bookmark.number+' 题 · 直接跳转</span>'+
-  '<span class="resume-compact">上次提交第 '+bookmark.number+' 题</span> <span aria-hidden="true">→</span></button>';
+ host.innerHTML='<button type="button" class="stats-resume practice-pill" id="resumeLastPractice" data-resume-question="'+safe(bookmark.id)+'" aria-label="'+moduleName+'：上次提交第'+bookmark.number+'题，直接跳转" title="直接跳转到上次提交的题目">'+
+  practiceIcon('resume')+'<span>第'+bookmark.number+'题</span>'+practiceIcon('arrow')+'</button>';
  }
  // Delegate from the persistent statistics container: the button itself is
  // recreated on every render, so its click behavior must not depend on a
  // short-lived DOM node. Also give visible feedback when it targets the
  // question that is already open.
  $('stats').addEventListener('click',event=>{
+  const filter=event.target.closest('[data-practice-filter]');
+  if(filter){
+   const key=filter.dataset.practiceFilter;
+   if(key==='review'){reviewOnly=!reviewOnly;if(reviewOnly)wrongOnly=false}
+   if(key==='wrong'){wrongOnly=!wrongOnly;if(wrongOnly)reviewOnly=false}
+   if(key==='important')importantOnly=!importantOnly;
+   render();if(currentView==='practice')updateViewHash();
+   $(key+'Filter')?.focus({preventScroll:true});return;
+  }
   const button=event.target.closest('[data-resume-question]');
   if(!button||!$('stats').contains(button))return;
   event.preventDefault();
@@ -1494,8 +1511,6 @@ initQuestionListWheel();
 function render(){if(ExamLayout.isWide())category='全部';const f=filtered();if(!f.some(q=>q.id===active)&&f.length)active=f[0].id;
 let cats=['全部',...new Set(QUESTIONS.map(q=>q.category))];$('filters').innerHTML=cats.map(c=>`<button class="${category===c?'active':''}" data-cat="${safe(c)}">${safe(c)}</button>`).join('');
 $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{category=b.dataset.cat;render();if(currentView==='practice')updateViewHash()});
-$('wrongFilter').checked=wrongOnly;
-$('importantFilter').checked=importantOnly;
 $('navCount').textContent=f.length+' / '+QUESTIONS.length+' 题';
 const list=$('questionList'),oldScroll=list.scrollTop,activeChanged=lastNavActive!==active;
 list.innerHTML=f.length?f.map((q,i)=>{
@@ -1523,9 +1538,9 @@ const totals=QUESTIONS.reduce((sum,q)=>{
  const n=ExamPractice.totals(record(q.id));
  sum.attempts+=n.attempts;sum.correct+=n.correct;return sum;
 },{attempts:0,correct:0});
-const need=QUESTIONS.filter(q=>record(q.id).review||record(q.id).wrong).length;
+const need=QUESTIONS.filter(q=>record(q.id).review).length;
 const accuracy=totals.attempts?Math.round(totals.correct/totals.attempts*100)+'%':'—';
-$('stats').innerHTML=`<div class="stats-practice-stat"><div class="num">${practiced}<small> / ${QUESTIONS.length}</small></div><div class="stats-practice-meta"><small>已练题数</small><span id="practiceResume"></span></div></div><div><div class="num">${accuracy}</div><small>累计正确率</small></div><div><div class="num">${need}</div><small>待复习</small></div>`;
+$('stats').innerHTML=`<div class="practice-pill-group" role="group" aria-label="练习统计"><span class="practice-pill" title="已练题数" aria-label="已练题数 ${practiced} / ${QUESTIONS.length}">${practiceIcon('progress',QUESTIONS.length?practiced/QUESTIONS.length*100:0)}<span class="num">${practiced}<small> / ${QUESTIONS.length}</small></span></span><span id="practiceResume"></span><span class="practice-pill" title="累计正确率" aria-label="累计正确率 ${accuracy}">${practiceIcon('target')}<span class="num">${accuracy}</span></span></div><div class="practice-pill-group" role="group" aria-label="练习筛选">${practiceFilterButton('review','待复习',reviewOnly,need)}${practiceFilterButton('wrong','错题',wrongOnly)}${practiceFilterButton('important','重点',importantOnly)}</div>`;
 renderPracticeResumeAction();
 if(!f.length){$('card').innerHTML='<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无练习题。'):'没有符合条件的题目，请调整搜索词或筛选条件。')+'</div>';if(currentView==='practice')ExamScratch.unmount();ExamLayout.onRender(null,f,QUESTIONS,currentModule);return}
 const q=f.find(q=>q.id===active),r=record(q.id),sequence=ExamPractice.sequence(f,active),ix=sequence.findIndex(q=>q.id===active);
@@ -1588,7 +1603,7 @@ $('card').querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{ExamPracti
   ExamPractice.toggleAnalysis(q.id);
   render();
  };
-$('review').onchange=e=>{r.review=e.target.checked;save();if(wrongOnly&&!r.review&&!r.wrong)render()};
+$('review').onchange=e=>{r.review=e.target.checked;save();render()};
 const noteField=$('note');
  resizeNoteField(noteField);
  updateNoteControls(q.id);
@@ -1651,8 +1666,7 @@ function submit(q,r){
  render();
 }
 $('questionSearch').oninput=e=>{searchTerm=e.target.value;render();if(currentView==='practice')updateViewHash()};
-$('wrongFilter').onchange=e=>{wrongOnly=e.target.checked;render();if(currentView==='practice')updateViewHash()};
-$('importantFilter').onchange=e=>{importantOnly=e.target.checked;render();if(currentView==='practice')updateViewHash()};
+
 function downloadBackup(label=''){
  const progress=Object.fromEntries(Object.entries(state).map(([id,r])=>[id,cloudRecord(r)]));
  const payload={format:'gongkao-logic-backup-v3',schema_version:APP_SCHEMA_VERSION,exported_at:new Date().toISOString(),progress};
@@ -1716,10 +1730,10 @@ $('reset').onclick=async()=>{
  ExamScratch.clearQuestions(ids,user?.id||'guest');
  persistNoteDrafts();
  persistUserState();
- category='全部';wrongOnly=false;importantOnly=false;active=QUESTIONS[0]?.id||null;render();
+ category='全部';wrongOnly=false;reviewOnly=false;importantOnly=false;active=QUESTIONS[0]?.id||null;render();
  setStatus('已清空「'+moduleName+'」模块的答题记录','good');
 };
-document.addEventListener('keydown',e=>{if(currentView!=='practice'||ExamScratch.isOpen()||ExamLayout.isDrawerOpen()||cloudPanelOpen()||['TEXTAREA','INPUT'].includes(document.activeElement.tagName))return;const f=practiceSequence(),q=f.find(x=>x.id===active);if(!q)return;const r=record(active),visit=ExamPractice.view(active),c=e.key.toUpperCase(),i=letters.indexOf(c);if(i>=0&&i<q.options.length&&!visit.submitted){ExamPractice.select(q.id,c);render()}else if(e.key==='Enter'&&!visit.submitted&&visit.selected){submit(q,r)}else if(e.key==='ArrowRight'&&f.indexOf(q)<f.length-1){ExamPractice.leave();active=f[f.indexOf(q)+1].id;render();updateViewHash()}else if(e.key==='ArrowLeft'&&f.indexOf(q)>0){ExamPractice.leave();active=f[f.indexOf(q)-1].id;render();updateViewHash()}})
+document.addEventListener('keydown',e=>{if(currentView!=='practice'||ExamScratch.isOpen()||ExamLayout.isDrawerOpen()||cloudPanelOpen()||['TEXTAREA','INPUT','BUTTON','SUMMARY'].includes(document.activeElement.tagName))return;const f=practiceSequence(),q=f.find(x=>x.id===active);if(!q)return;const r=record(active),visit=ExamPractice.view(active),c=e.key.toUpperCase(),i=letters.indexOf(c);if(i>=0&&i<q.options.length&&!visit.submitted){ExamPractice.select(q.id,c);render()}else if(e.key==='Enter'&&!visit.submitted&&visit.selected){submit(q,r)}else if(e.key==='ArrowRight'&&f.indexOf(q)<f.length-1){ExamPractice.leave();active=f[f.indexOf(q)+1].id;render();updateViewHash()}else if(e.key==='ArrowLeft'&&f.indexOf(q)>0){ExamPractice.leave();active=f[f.indexOf(q)-1].id;render();updateViewHash()}})
 async function boot(){
  ExamSwipe.install({
   getState:()=>{

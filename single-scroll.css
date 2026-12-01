@@ -956,3 +956,42 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  .academic-topbar #authPanel{right:max(12px,env(safe-area-inset-right,0px));max-height:calc(100dvh - 88px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 }
 @media(max-width:360px){.academic-topbar .academic-brand{gap:4px}.academic-topbar .academic-brand-name{font-size:16px}.academic-topbar .academic-mode{padding-inline:6px}}
+
+/* Practice status bar: shared cloud-entry visual language; no bottom settings. */
+#practiceView>main{grid-template-columns:minmax(0,1fr);grid-template-areas:"bar" "mobile" "question" "help"}
+#practiceView>main .exam-practice-bar{grid-area:bar;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;min-width:0;min-height:52px;margin:0 0 12px;padding:7px 12px;background:var(--exam-paper);border:1px solid var(--exam-border);border-radius:12px}
+#practiceView>main .exam-page-intro{flex:1 1 auto;min-width:0;min-height:0;height:auto;padding:0;margin:0;border:0;border-radius:0;background:transparent}
+#practiceView>main .exam-page-title{font-size:15px}
+#practiceView>main .stats{flex:0 1 auto;min-width:0;max-width:100%;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px 12px;height:auto;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+#practiceView>main .stats>.practice-pill-group{display:flex;flex:0 1 auto;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:5px!important;min-height:0;min-width:0;margin:0;padding:0!important;border:0;background:transparent}
+#practiceView>main .practice-pill,#practiceView>main .stats-resume.practice-pill{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:34px;min-height:34px;padding:0 9px;border:1px solid #e0e5dc;border-radius:999px;background:#f7f8f4;color:#53695a;font:600 12px/1 var(--academic-sans);white-space:nowrap;text-decoration:none}
+#practiceView>main .practice-pill svg{width:15px;height:15px;flex:none}
+#practiceView>main .stats .practice-pill .num{font:750 14px/1 var(--academic-sans);color:var(--exam-forest);gap:2px}
+#practiceView>main .stats .practice-pill .num small{font-size:11px}
+#practiceView>main .stats-resume.practice-pill{background:#e9f1e8;border-color:#d3e3d4;color:#38674c}
+#practiceView>main .practice-filter{background:var(--exam-paper);cursor:pointer}
+#practiceView>main .practice-filter[aria-pressed="true"]{background:#e1eee2;border-color:#a5c3ac;color:#28553b}
+#practiceView>main .practice-filter[aria-pressed="true"] svg{stroke-width:2.3}
+#practiceView>main button.practice-pill:hover{border-color:#9ab6a1}
+#practiceView>main button.practice-pill:focus-visible{outline:2px solid #729780;outline-offset:2px}
+#practiceView>main .practice-count{font-size:11px;color:#53695a;font-variant-numeric:tabular-nums}
+#practiceResume[hidden]{display:none!important}
+#authPanel .cloud-backup{border-top:1px solid #e0e5dc;padding-top:10px}
+#authPanel .cloud-backup summary{cursor:pointer;font-weight:700}
+#authPanel .cloud-backup-actions{display:grid;gap:8px;padding-top:8px}
+#authPanel .cloud-backup-actions button{min-height:44px;border:1px solid #dbe3d9;border-radius:10px}
+#authPanel .cloud-backup-actions #reset{color:#9b4545}
+#authPanel .backup-import{display:block;font-size:13px}
+@media(max-width:767px){
+ #practiceView>main .exam-practice-bar{padding:10px 11px;gap:8px}
+ #practiceView>main .exam-page-intro{flex-basis:100%}
+ #practiceView>main .stats{width:100%;justify-content:flex-start;gap:6px}
+ #practiceView>main .stats>.practice-pill-group{flex-basis:100%}
+ #practiceView>main .practice-pill,#practiceView>main .stats-resume.practice-pill{height:36px;min-height:36px;padding-inline:9px}
+}
+@media(min-width:768px) and (max-width:1100px){
+ #practiceView>main .exam-practice-bar{padding-inline:9px;gap:6px}
+ #practiceView>main .stats{gap:5px}
+ #practiceView>main .stats>.practice-pill-group{gap:4px!important}
+ #practiceView>main .practice-pill,#practiceView>main .stats-resume.practice-pill{padding-inline:7px;gap:4px}
+}
