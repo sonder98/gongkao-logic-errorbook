@@ -1,5 +1,31 @@
 name: Academic UI browser smoke
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'academic-theme.css'
+      - 'single-scroll.css'
+      - 'single-scroll.js'
+      - 'data-analysis.js'
+      - 'tests/academic-ui-browser.cjs'
+      - 'tests/compact-editorial-browser.cjs'
+      - 'tests/repeat-practice-browser.cjs'
+      - 'practice-session.js'
+      - 'cloud-sync.js'
+      - 'tests/cloud-sync-browser.cjs'
+      - 'scratch-overlay.js'
+      - 'scratch-overlay.css'
+      - 'tests/fullscreen-scratch-browser.cjs'
+      - 'tests/knowledge-scratch-browser.cjs'
+      - 'swipe-navigation.js'
+      - 'tests/mobile-gestures-browser.cjs'
+      - 'tests/knowledge-swipe-browser.cjs'
+      - 'device-position.js'
+      - 'knowledge-sheet.js'
+      - 'tests/knowledge-sheet-browser.cjs'
+      - 'tests/device-resume-browser.cjs'
+      - '.github/workflows/academic-ui-smoke.yml'
   pull_request:
     paths:
       - 'index.html'
@@ -29,7 +55,7 @@ on:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
