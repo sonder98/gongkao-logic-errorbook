@@ -151,7 +151,7 @@
 ```text
 .
 ├─ index.html / sw.js / manifest.webmanifest
-├─ *.js                         # 云同步、答题、目录、手写、手势、设备进度等模块
+├─ *.js                         # 云同步、答题、目录、知识渲染、手写、手势、设备进度等模块
 ├─ *.css                        # 学术主题、练习布局、资料分析、手写样式
 ├─ questions.json / knowledge.json
 ├─ formal-questions.json / formal-knowledge.json
@@ -161,8 +161,8 @@
 ├─ CLAUDE.md / GEMINI.md / LOGIC_KNOWLEDGE_BASE.md
 ├─ assets/                      # 资料分析图表与图片
 ├─ icons/                       # PWA 图标
-├─ docs/                        # 内容规范、资料分析、PWA 与草稿文档
-├─ tests/                       # 24 个静态校验与浏览器回归脚本
+├─ docs/                        # 内容规范、架构、资料分析、PWA 与草稿文档
+├─ tests/                       # 25 个静态校验与浏览器回归脚本
 ├─ .github/                     # Agent 指令与 Actions 工作流
 ├─ supabase/                    # schema 与数据库迁移
 └─ legacy/                      # 只读历史版本与原题图片档案
@@ -176,6 +176,7 @@
 - [STUDY_FRAMEWORK.md](STUDY_FRAMEWORK.md)：公考逻辑判断的现行教学理论和边界，不因过往纠错记录产生歧义。
 - [AGENTS.md](AGENTS.md)：代码代理规则与最小修改集。
 - [docs/CONTENT_WRITING_RULES.md](docs/CONTENT_WRITING_RULES.md)：所有 Agent 强制执行的页面文案、知识正文、题解与资料标题写作标准。
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)：核心 JavaScript 模块职责、状态所有权、依赖关系与渐进式拆分方案。
 - `LOGIC_KNOWLEDGE_BASE.md`：**历史讨论归档，可能含过时建议**，不再作为正式规范。
 
 ## 知识体系与错题练习

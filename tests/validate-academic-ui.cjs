@@ -16,6 +16,10 @@ for(const id of ids)assert.ok(html.includes('id="'+id+'"'),'Missing UI control '
 assert.ok(html.includes('href="academic-theme.css"'),'Academic theme must load after data-analysis.css');
 assert.ok(sw.includes("'./academic-theme.css'"),'PWA must cache the approved theme for offline use');
 assert.ok(html.includes('src="single-scroll.js"'),'Single-scroll library integration must load');
+assert.ok(html.includes('src="knowledge-renderer.js"'),'Knowledge renderer module must load before the app entry');
+assert.ok(sw.includes("'./knowledge-renderer.js'"),'Offline shell must cache the knowledge renderer');
+assert.ok(html.includes('ExamKnowledgeRenderer.create'),'Knowledge markup must be delegated through the renderer API');
+assert.doesNotThrow(()=>new Function(read('knowledge-renderer.js')),'Knowledge renderer module must parse');
 assert.ok(html.includes('href="single-scroll.css"'),'Single-scroll stylesheet must load');
 assert.ok(sw.includes("'./single-scroll.js'")&&sw.includes("'./single-scroll.css'"),
   'Offline app shell must include the practice reading layout');
