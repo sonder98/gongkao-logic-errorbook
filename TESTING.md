@@ -7,6 +7,7 @@
 - [ ] JSON备份导入不能覆盖现有锁定解析，也不能从备份导入新的锁定解析；备份导出保留内容。
 - [ ] 清空任一模块学习记录时，答题统计、待复习、普通笔记和提交时间清除；锁定解析及云端记录保留。
 - [ ] 运行 node tests/validate-cloud-sync.cjs，并检查三模块、双设备同步、备份导入与模块清空。
+- [ ] 在 Supabase SQL Editor 执行 supabase/migrations/20261201_protect_note_derived_analysis.sql；验证无版本/旧版本更新、清空和删除锁定解析均被拒绝，下一版本覆盖通过。
 
 ## 资料分析目录层级与顺序（2026-12-01）
 
