@@ -408,15 +408,15 @@ assert.deepEqual(chapter75List,{
  footerTitle:'解题顺序',
  footer:'拉平增长率→补正现期量→计算基期比→利用距离比求未知增长率。'
 },'7.5列表只组织用户确认的内容，不扩写知识');
-assert.ok(htmlSource.includes('<ul class="kb-structured-bullets">'),'7.5特点应以语义化项目列表渲染');
-assert.ok(htmlSource.includes("item.list.items.map(point=>'<li>'"),'每条特点独立成li');
-assert.ok(htmlSource.includes('item.list.footerTitle'),'解题顺序应保持独立于题型特点');
+assert.ok(rendererSource.includes('<ul class="kb-structured-bullets">'),'7.5特点应以语义化项目列表渲染');
+assert.ok(rendererSource.includes("item.list.items.map(point=>'<li>'"),'每条特点独立成li');
+assert.ok(rendererSource.includes('item.list.footerTitle'),'解题顺序应保持独立于题型特点');
 assert.ok(htmlSource.includes('item.list.title,...(item.list.items||[])'),'7.5项目列表应可搜索');
 assert.ok(dataStyleSource.includes('list-style:disc outside'),'项目符号需真实显示');
 assert.ok(dataStyleSource.includes('.kb-structured-list-footer{'),'解题顺序具有独立行距');
-assert.ok(htmlSource.includes('function structuredKnowledgeDescriptionHtml(value)'),'页面应有独立的正文段落渲染函数');
-assert.ok(htmlSource.includes('structuredKnowledgeDescriptionHtml(item.description)'),'知识条目应使用分段渲染');
-assert.ok(htmlSource.includes('structuredKnowledgeDescriptionHtml(ex.description)'),'教材例题也应保留分行');
+assert.ok(rendererSource.includes('function structuredKnowledgeDescriptionHtml(value)'),'知识正文应有独立的段落渲染函数');
+assert.ok(rendererSource.includes('structuredKnowledgeDescriptionHtml(item.description)'),'知识条目应使用分段渲染');
+assert.ok(rendererSource.includes('structuredKnowledgeDescriptionHtml(ex.description)'),'教材例题也应保留分行');
 assert.ok(dataStyleSource.includes('text-indent:2em'),'正文段落须有两个汉字的首行缩进');
 assert.ok(dataStyleSource.includes('.kb-structured-desc+.kb-structured-desc{margin-top:10px}'),'连续段落之间应有清晰间距');
 
