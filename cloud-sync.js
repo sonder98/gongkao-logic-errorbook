@@ -3,7 +3,23 @@
  * Only the explicit note-replacement UI action may advance their revision. */
 (function(root){
  'use strict';
- const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ // Supabase JSONB may return object keys in a different order from the
+ // browser's local object. Compare JSON values structurally: object key order
+ // is irrelevant, while array order and primitive values remain significant.
+ function eq(a,b){
+  if(a===b)return true;
+  if(a===null||b===null||typeof a!==typeof b)return false;
+  if(Array.isArray(a)||Array.isArray(b)){
+   return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&
+    a.every((value,index)=>eq(value,b[index]));
+  }
+  if(typeof a==='object'){
+   const aKeys=Object.keys(a).sort(),bKeys=Object.keys(b).sort();
+   return aKeys.length===bKeys.length&&aKeys.every((key,index)=>
+    key===bKeys[index]&&eq(a[key],b[key]));
+  }
+  return false;
+ }
  const count=value=>Number.isSafeInteger(value)&&value>=0?value:0;
  const latestTimestamp=(...values)=>{
   let latest=null,latestTime=-Infinity;

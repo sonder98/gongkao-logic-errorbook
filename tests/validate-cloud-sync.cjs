@@ -1,8 +1,16 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const {merge,rebaseGuest,resolveProtectedAnalysis,protectRecord}=require('../cloud-sync.js');
+const {merge,rebaseGuest,resolveProtectedAnalysis,protectRecord,eq}=require('../cloud-sync.js');
 const base={practiceAttempts:3,practiceCorrect:2,review:false,note:'base'};
+assert.equal(eq(
+ {practiceAttempts:3,details:{note:'base',flags:{wrong:false,review:true}}},
+ {details:{flags:{review:true,wrong:false},note:'base'},practiceAttempts:3}
+),true,'JSONB object-key reordering must not create a false difference');
+assert.equal(eq({values:[1,2]},{values:[2,1]}),false,
+ 'Array order remains significant when comparing JSON records');
+assert.equal(eq({value:1},{value:'1'}),false,
+ 'JSON primitive types remain significant');
 const local={...base,practiceAttempts:5,practiceCorrect:3};
 const cloud={...base,practiceAttempts:4,practiceCorrect:3,review:true};
 assert.deepEqual(merge(base,local,cloud),{

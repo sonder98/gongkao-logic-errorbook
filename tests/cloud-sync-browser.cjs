@@ -4,6 +4,12 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const questions=require('../questions.json');
 const id=questions[0].id,answer=questions[0].answer;
+function jsonbRoundTrip(value){
+ if(Array.isArray(value))return value.map(jsonbRoundTrip);
+ if(value&&typeof value==='object')
+  return Object.fromEntries(Object.keys(value).sort().map(key=>[key,jsonbRoundTrip(value[key])]));
+ return value;
+}
 const account={id:'00000000-0000-4000-8000-000000000001',email:'exam@example.test'};
 const url=process.env.TEST_URL||'http://127.0.0.1:8000/';
 const watchdog=setTimeout(()=>{console.error('Cloud browser regression timed out after 110s');process.exit(1)},110000);
@@ -23,8 +29,8 @@ async function test(startSignedIn,initialRows,injectConflict){
  await context.exposeFunction('__cloudRequest',async command=>{
   requests++;
   if(command.type==='list'&&failRead)return {mockError:'Mock read failed'};
-  if(command.type==='list')return [...store].map(([question_id,r])=>({question_id,...structuredClone(r)}));
-  if(command.type==='read')return store.get(command.id)||null;
+  if(command.type==='list')return [...store].map(([question_id,r])=>({question_id,...jsonbRoundTrip(r)}));
+  if(command.type==='read')return store.has(command.id)?jsonbRoundTrip(store.get(command.id)):null;
   if(command.type==='save'){
    let existing=store.get(command.id);
    if(conflictOnNext){
@@ -36,9 +42,9 @@ async function test(startSignedIn,initialRows,injectConflict){
    }
    if(existing&&command.expected!==existing.version)
     return [{question_id:command.id,...structuredClone(existing),conflict:true}];
-   const row={data:structuredClone(command.data),version:(existing?.version||0)+1,updated_at:new Date().toISOString()};
+   const row={data:jsonbRoundTrip(command.data),version:(existing?.version||0)+1,updated_at:new Date().toISOString()};
    store.set(command.id,row);
-   return [{question_id:command.id,...structuredClone(row),conflict:false}];
+   return [{question_id:command.id,...jsonbRoundTrip(row),conflict:false}];
   }
   throw Error('Unknown fake cloud request '+command.type);
  });
@@ -112,8 +118,7 @@ async function test(startSignedIn,initialRows,injectConflict){
  return {store,browser,context,page,errors,requests:()=>requests,failRead:value=>{failRead=value}};
 }
 (async()=>{
- const original={data:{practiceAttempts:2,practiceCorrect:1,wrong:true,review:false,note:'',
-   lastSubmittedAt:'2026-11-30T09:00:00.000Z'},
+ const original={data:{practiceAttempts:2,practiceCorrect:1,wrong:true,review:false,note:''},
   version:1,updated_at:new Date().toISOString()};
  console.log('Cloud browser: start signed-in / conflict test');
  const first=await test(true,{[id]:original},true);
@@ -147,6 +152,8 @@ async function test(startSignedIn,initialRows,injectConflict){
   await waitForStore(first.store,id,row=>row?.version>=3&&
    row.data.practiceAttempts===4&&row.data.practiceCorrect===3);
   await first.page.waitForFunction(()=>document.querySelector('#cloudEntry').dataset.cloudState==='synced');
+  assert.equal(await first.page.locator('#cloudPendingCount').innerText(),'待同步：0 条',
+   'A JSONB key-order change must not leave a successfully uploaded row pending');
   const current=first.store.get(id);
   assert.equal(current.data.practiceAttempts,4,'Same-question attempts from both devices must accumulate');
   assert.ok(Number.isFinite(Date.parse(current.data.lastSubmittedAt)),
