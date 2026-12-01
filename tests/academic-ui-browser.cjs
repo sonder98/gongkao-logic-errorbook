@@ -189,7 +189,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.equal(await page.evaluate(()=>active),'data-2019-tier-one-city-congestion-ranking-from-2020');
   assert.equal(await page.locator('#card .ask').innerText(),await page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ask));
   assert.equal(await page.locator('#card .title,#card .stem,#card .da-overline,#card .da-material-header,#card [data-da-toggle]').count(),0);
-  assert.match(await page.locator('#examRelatedList .exam-related-title').first().innerText(),/^第\d+题$/);
+  assert.match(await page.locator('#examRelatedList .exam-related-title').first().innerText(),/^\d{2,}$/);
   assert.equal(await page.locator('#card .da-table-scroll').first().evaluate(el=>getComputedStyle(el).overflowX),'visible');
   await page.locator('#questionSearch').fill('');
   assert.equal(await page.locator('#examRelatedList .exam-related-entry').count(),await page.evaluate(()=>QUESTIONS.filter(q=>q.category===QUESTIONS.find(q=>q.id===active).category).length));
@@ -260,7 +260,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
      assert.deepEqual(await directory.locator('.exam-related-entry').evaluateAll(els=>els.map(el=>el.dataset.questionId)),group.ids,'Complete category, no five-question cap');
      assert.equal(await page.evaluate(()=>active),original.active,'Expanding category does not navigate');
      const numbers=group.ids.map((_,i)=>String(i+1).padStart(2,'0'));
-     if(moduleTab==='#tabDataPractice')assert.deepEqual(await directory.locator('.exam-related-title').allTextContents(),numbers.map(n=>'第'+n+'题'));
+     if(moduleTab==='#tabDataPractice')assert.deepEqual(await directory.locator('.exam-related-title').allTextContents(),numbers);
      else assert.deepEqual(await directory.locator('.exam-related-number').allTextContents(),numbers);
     }
     assert.ok(original.groups.length>1,'Each study module should expose multiple categories for boundary testing');
@@ -355,7 +355,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     'Full bank stays closed in normal mobile reading mode');
   assert.equal(await page.locator('#examLibraryDrawer #questionSearch').count(),1,'Phone search returns to original drawer');
   assert.equal(await page.locator('#questionList .exam-mobile-category-heading').count(),await page.evaluate(()=>new Set(QUESTIONS.map(q=>q.category)).size));
-  assert.equal(await page.locator('#questionList .nav-item.active .nav-title').innerText(),'第01题');
+  assert.equal(await page.locator('#questionList .nav-item.active .nav-title').innerText(),'01');
   const navFont=await page.locator('#questionList .nav-title').first()
     .evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
   assert.ok(navFont>=14,'Mobile question catalog title must remain readable');
