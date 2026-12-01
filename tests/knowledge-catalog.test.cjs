@@ -22,7 +22,7 @@ for(const book of [argument,formal,data]){
  assert.equal(catalog.findTopic('__missing__'),undefined);
  assert.equal(catalog.findSectionForTopic('__missing__'),undefined);
  assert.ok(Object.isFrozen(catalog),'Catalog API is immutable');
- assert.throws(()=>{catalog.topics=[]},TypeError);
+ assert.throws(()=>{'use strict';catalog.topics=[]},TypeError);
 }
 const dataCatalog=Catalog.create(data);
 const dataTopic=data.sections.flatMap(section=>section.topics)[0];
