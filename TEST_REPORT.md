@@ -1,59 +1,51 @@
 # 测试报告
 
-> 测试日期：2026-10-28  
-> 正式网址：<https://sonder98.github.io/gongkao-logic-errorbook/>  
-> Git 提交：`30603bb`
+> 最近验证日期：2026-12-01  
+> 验证代码：`dcfc4ba0155484f5161ac165173860f79dd54efe`（PR #51，第一阶段整改分支）  
+> 正式网址：<https://sonder98.github.io/gongkao-logic-errorbook/>
 
-## 已通过
+## 自动化验证
 
-### 部署
+<badge>静态与数据校验：通过</badge>
 
-- GitHub Pages 返回 HTTP 200；
-- HTTPS 已启用；
-- 线上 HTML 包含正式 Supabase Project URL 与 publishable key；
-- 线上题库识别到 5 个唯一题目 ID；
-- 页面无控制台错误；
-- 页面无失败资源请求。
+- GitHub Actions：<https://github.com/sonder98/gongkao-logic-errorbook/actions/runs/46604086308>
+- 12 项校验全部通过：
+  - 学生可见文案规则；
+  - 论证逻辑、形式逻辑题库；
+  - 论证逻辑、形式逻辑知识体系；
+  - 资料分析题目、材料与知识节点；
+  - PWA 与 Service Worker；
+  - 学术 UI 结构；
+  - 单页滚动与资料表格；
+  - 全屏手写；
+  - 可重复练习；
+  - 云同步冲突合并；
+  - 左右滑动导航；
+  - 设备阅读进度。
 
-### Supabase 基础配置
+<badge>Chromium 浏览器回归：通过</badge>
 
-- Auth 健康检查返回 HTTP 200；
-- Email Provider 已启用；
-- 注册未禁用；
-- Email Autoconfirm 关闭，即要求邮箱验证；
-- `public.question_progress` 表已存在；
-- 匿名 SELECT 被拒绝；
-- 匿名调用 `save_question_progress` 被拒绝；
-- RPC 函数已被 PostgREST 识别。
+- GitHub Actions：<https://github.com/sonder98/gongkao-logic-errorbook/actions/runs/46604086230>
+- 10 个浏览器测试脚本全部通过：
+  - 云同步、登录恢复与冲突；
+  - 三模块学术 UI 与知识/练习切换；
+  - 紧凑布局与响应式排版；
+  - 重复练习、个人解析保护与续刷；
+  - 手机/iPad 手势；
+  - 知识体系左右滑动；
+  - 手机知识目录抽屉；
+  - 设备阅读进度恢复；
+  - 练习页全屏手写；
+  - 知识页 Apple Pencil 草稿。
 
-### Chrome 自动化冒烟测试
+## 本轮未执行的人工验收
 
-- 页面标题正确；
-- 显示 5 道题；
-- 第一题显示 5 个选项；
-- 选择 E 并提交后判定正确；
-- 笔记刷新后仍保留；
-- 待复习状态刷新后仍保留；
-- 已完成统计为 1/5；
-- 第二题直接查看解析不会增加已完成数；
-- 用户笔记中的 HTML/脚本不会执行；
-- 390 × 844 手机视口下题目和选项可见；
-- Supabase 已连接，未登录状态正确显示为“未登录 · 本地记录模式”；
-- 控制台错误为 0；
-- 失败资源为 0。
+以下项目不属于本轮 GitHub Actions 自动化测试，不能据此标记为已通过：
 
-自动化脚本：`tests/smoke.cjs`
+- [ ] 使用真实邮箱完成注册、验证邮件与登录；
+- [ ] 使用真实账号验证跨设备云同步、断网补同步及双端冲突；
+- [ ] 使用第二个真实账号验证 Supabase RLS 隔离；
+- [ ] 在 Supabase SQL Editor 执行并验证 `supabase/migrations/20261201_protect_note_derived_analysis.sql`；
+- [ ] 在真实 iPad / Apple Pencil / Safari PWA 环境验证笔迹、手掌误触与横竖屏。
 
-## 仍需真实账号人工验收
-
-- [ ] 使用真实邮箱注册；
-- [ ] 收到并点击验证邮件；
-- [ ] 验证链接返回正式错题本；
-- [ ] 邮箱密码登录成功；
-- [ ] 登录后作答、笔记和待复习状态写入云端；
-- [ ] 另一浏览器或设备登录同一账号后读到相同数据；
-- [ ] 断网修改后联网补同步；
-- [ ] 两台设备同时修改同一题时出现冲突选择；
-- [ ] 使用第二个测试账号验证无法读取或修改第一个账号的数据。
-
-上述项目必须使用可接收验证邮件的真实账号，不能通过匿名 key 或伪造邮箱可靠验证。
+以上人工项目的验收步骤见 `TESTING.md`。本报告只记录明确执行并通过的自动化结果；PR 阶段测试不等同于 GitHub Pages 已完成合并后的部署验收。
