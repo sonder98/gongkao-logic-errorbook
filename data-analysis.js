@@ -36,8 +36,8 @@
     return mathPromise;
   }
   function renderMath(container){
-    if(!container||!container.querySelector('[data-da-tex]'))return;
-    ensureMath().then(katex=>{
+    if(!container||!container.querySelector('[data-da-tex]'))return Promise.resolve();
+    const render=katex=>{
       if(!katex||!container.isConnected)return;
       container.querySelectorAll('[data-da-tex]').forEach(element=>{
         if(element.dataset.daDone==='1')return;
@@ -46,7 +46,10 @@
         });
         element.dataset.daDone='1';
       });
-    });
+    };
+    // Cached KaTeX must finish before measuring a newly rendered lesson.
+    if(root.katex){render(root.katex);return Promise.resolve()}
+    return ensureMath().then(render);
   }
   function renderCell(cell,tag){
     const value=cell&&typeof cell==='object'?cell.text:cell;
