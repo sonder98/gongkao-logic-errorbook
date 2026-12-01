@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
-const htmlSource=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const htmlSource=require('./app-source.cjs').readAppSource();
 const rendererSource=fs.readFileSync(path.join(root,'src/knowledge/knowledge-renderer.js'),'utf8');
 const catalogSource=fs.readFileSync(path.join(root,'src/knowledge/knowledge-catalog.js'),'utf8');
 assert.ok(htmlSource.includes('.shell>aside{padding:20px;position:sticky;top:18px}'),'吸顶样式仅应用到导航栏');

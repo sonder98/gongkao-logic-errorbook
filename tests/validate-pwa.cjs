@@ -6,6 +6,7 @@ const zlib = require('node:zlib');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const html = read('index.html');
+const app = read('src/core/app.js');
 const dataLoader = read('src/core/data-loader.js');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const sw = read('sw.js');
@@ -115,7 +116,7 @@ for (const file of [
   assert.ok(dataLoader.includes("'" + file + "'"), 'Data loader must request ' + file);
 }
 assert.match(dataLoader,/cache:\s*'no-cache'/,'Study JSON requests must retain no-cache semantics');
-assert.ok(!/fetch\(['"](?:\.\/)?data\/(?:argument|formal|analysis|verbal)\//.test(html),
+assert.ok(!/fetch\(['"](?:\.\/)?data\/(?:argument|formal|analysis|verbal)\//.test(app),
   'The app entry must delegate JSON requests to src/core/data-loader.js');
 
 assert.match(sw, /async function networkFirst\(request\)/);

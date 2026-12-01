@@ -3,13 +3,13 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n');
-const html=read('index.html');
+const html=require('./app-source.cjs').readAppSource();
 const loader=read('src/core/data-loader.js');
 const sw=read('sw.js');
 
 const analysisScript=html.indexOf('<script src="src/core/data-analysis.js"></script>');
 const loaderScript=html.indexOf('<script src="src/core/data-loader.js"></script>');
-const appScript=html.indexOf('<script>\nlet QUESTIONS=[];');
+const appScript=html.indexOf('<script src="src/core/app.js"></script>');
 assert.ok(analysisScript>=0&&loaderScript>analysisScript&&appScript>loaderScript,
  'DataAnalysis and the data loader must load before the inline application entry');
 assert.ok(html.includes('ExamDataLoader.create({fetchImpl:window.fetch.bind(window),dataAnalysis:DataAnalysis})'),

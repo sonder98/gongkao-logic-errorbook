@@ -30,6 +30,7 @@ const SHELL_FILES = [
   './src/core/progress-repository.js',
   './src/sync/cloud-gateway.js',
   './src/sync/cloud-service.js',
+  './src/core/app.js',
   './styles/scratch-overlay.css',
   './src/interaction/scratch-overlay.js',
   './manifest.webmanifest',

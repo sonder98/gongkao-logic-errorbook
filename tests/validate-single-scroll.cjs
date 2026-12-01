@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
-const css=read('styles/single-scroll.css'),script=read('src/practice/single-scroll.js'),index=read('index.html'),sw=read('sw.js');
+const css=read('styles/single-scroll.css'),script=read('src/practice/single-scroll.js'),index=require('./app-source.cjs').readAppSource(),sw=read('sw.js');
 new Function(script);
 assert.ok(css.includes('#practiceView>aside{'),'Reading sidebar style missing');
 assert.ok(css.includes('overflow:visible'),'No nested scrolling rule missing');
