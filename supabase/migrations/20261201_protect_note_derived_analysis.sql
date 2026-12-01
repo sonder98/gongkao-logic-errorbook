@@ -41,20 +41,17 @@ BEGIN
   old_revision := COALESCE(NULLIF(OLD.data ->> 'analysisOverrideRevision', '')::integer, 1);
 
   IF old_text <> '' THEN
-    IF new_text = '' THEN
-      RAISE EXCEPTION 'Protected personal analysis cannot be cleared'
-        USING ERRCODE = 'P0001';
-    END IF;
-    IF NOT new_locked THEN
-      RAISE EXCEPTION 'Protected personal analysis must remain locked'
-        USING ERRCODE = 'P0001';
-    END IF;
-    IF new_revision < old_revision THEN
+    IF new_text IS DISTINCT FROM old_text THEN
+      IF new_text = '' THEN
+        RAISE EXCEPTION 'Protected personal analysis cannot be cleared'
+          USING ERRCODE = 'P0001';
+      END IF;
+      IF NOT new_locked OR new_revision <> old_revision + 1 THEN
+        RAISE EXCEPTION 'Changing protected personal analysis requires the next locked revision'
+          USING ERRCODE = 'P0001';
+      END IF;
+    ELSIF new_revision > 0 AND new_revision < old_revision THEN
       RAISE EXCEPTION 'Protected personal analysis revision cannot move backwards'
-        USING ERRCODE = 'P0001';
-    END IF;
-    IF new_text IS DISTINCT FROM old_text AND new_revision <> old_revision + 1 THEN
-      RAISE EXCEPTION 'Changing protected personal analysis requires the next revision'
         USING ERRCODE = 'P0001';
     END IF;
   ELSIF new_text <> '' THEN
