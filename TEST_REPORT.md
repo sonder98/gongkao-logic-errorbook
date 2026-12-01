@@ -1,27 +1,28 @@
 # 测试报告
 
 > 最近验证：2026-12-01  
-> Phase 2：[#52 — 已合并](https://github.com/sonder98/gongkao-logic-errorbook/pull/52)  
-> 运行时代码验证提交：`13da7fb2ae29fd168afd61f5b649eab68a4f534a`  
+> Phase 2 第二批：[#54 — 已合并](https://github.com/sonder98/gongkao-logic-errorbook/pull/54)  
+> 最新 main 验证提交：`960b83f41336f84d7c2efbc1cf1000d51eae6266`  
 > GitHub Pages：<https://sonder98.github.io/gongkao-logic-errorbook/>
 
 ## main 分支自动化验证
 
-### 静态与数据校验：13 项全部通过
+### 静态与数据校验：15 项全部通过
 
-- [GitHub Actions 验证记录](https://github.com/sonder98/gongkao-logic-errorbook/actions/runs/46619587025)
+- [GitHub Actions 验证记录](https://github.com/sonder98/gongkao-logic-errorbook/actions/runs/46625689503)
 - 学生可见文案规则；
-- 论证逻辑、形式逻辑题库与知识体系；
-- 新增知识正文 renderer 单元测试；
-- 资料分析题目、材料、知识节点与渲染结构；
+- 三模块题库、知识体系及资料分析材料关联；
+- 知识正文 renderer 单元测试；
+- 数据加载层边界与启动顺序校验；
+- 七份 JSON 实际加载、`no-cache`、格式/跨模块 ID 校验及失败路径；
 - PWA、Service Worker 与离线资源；
-- 学术 UI、单页布局与完整表格；
-- 全屏手写、重复练习、云同步/锁定解析保护；
+- 学术 UI、单页布局、资料表格；
+- 手写、重复练习、云同步/锁定解析保护；
 - 左右滑动与设备阅读位置。
 
 ### Chromium 浏览器回归：10 项全部通过
 
-- [GitHub Actions 浏览器回归记录](https://github.com/sonder98/gongkao-logic-errorbook/actions/runs/46619587104)
+- [GitHub Actions 浏览器回归记录](https://github.com/sonder98/gongkao-logic-errorbook/actions/runs/46625689455)
 - 云同步、会话恢复与冲突处理；
 - 三模块学术 UI 与知识/练习切换；
 - iPad/桌面/手机紧凑布局；
@@ -35,8 +36,13 @@
 
 ### GitHub Pages 部署
 
-- [main 部署记录](https://github.com/sonder98/gongkao-logic-errorbook/actions/runs/46619585092)
-- build、report-build-status、deploy 三个任务均成功。
+- [main 部署记录](https://github.com/sonder98/gongkao-logic-errorbook/actions/runs/46625689085)
+- build、deploy、report-build-status 均成功。
+- Service Worker 缓存版本：v43，包含 `data-loader.js`。
+
+## 测试记录说明
+
+此前一次浏览器回归出现设备阅读位置断言失败，重跑通过；随后另一轮失败定位到云同步测试中的 mock 查询过滤问题。该测试 mock 已在 main 的后续提交中简化，最新 main 的静态校验、浏览器回归和 Pages 部署均已通过。未保留未通过的测试补丁。
 
 ## 本轮未执行的人工验收
 
@@ -45,4 +51,4 @@
 - [ ] 第二个真实账号的 Supabase RLS 隔离；
 - [ ] 在真实 iPad / Apple Pencil / Safari PWA 环境验证笔迹、手掌误触与横竖屏。
 
-本轮只提取纯知识正文 HTML renderer，没有修改题库/知识 JSON、稳定 ID、个人进度、存储 key、Supabase schema 或同步语义。浏览器自动化在 Chromium 模拟环境通过，不代表真实 Apple Pencil 硬件场景已人工验收。
+本轮数据加载拆分未修改题库/知识 JSON、稳定 ID、个人进度、存储 key、Supabase schema 或同步语义。Chromium 的 iPad 视口测试不等于真实 Apple Pencil 硬件验收。
