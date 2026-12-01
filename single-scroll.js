@@ -75,17 +75,13 @@
   // Other controls remain available without filling the left reading sidebar.
   const settings=node('details','exam-extra-settings');
   settings.id='examExtraSettings';
-  const summary=node('summary','','复习设置、备份与云端账号');
+  const summary=node('summary','','复习设置与备份');
   const box=node('div','exam-extra-settings-content');
   const protectedIds=new Set(['examPracticeSide']);
   for(const element of Array.from(aside.children)){
    if(element.classList.contains('site-tabs')||protectedIds.has(element.id))continue;
    box.append(element);
   }
-  // On mobile, the legacy responsive layout may already have moved the auth
-  // panel outside the sidebar: include it in the same expandable settings.
-  const auth=$('authPanel');
-  if(auth&&auth.parentElement!==box)box.append(auth);
   // Practice sidebar contains the course switcher and category directory.
   settings.append(summary,box);
   main.append(settings);

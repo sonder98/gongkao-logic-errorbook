@@ -17,11 +17,12 @@ async function waitForStore(store,key,check,timeout=12000){
 }
 async function test(startSignedIn,initialRows,injectConflict){
  const store=new Map(Object.entries(initialRows).map(([key,value])=>[key,structuredClone(value)]));
- let conflictOnNext=injectConflict,requests=0;
+ let conflictOnNext=injectConflict,requests=0,failRead=false;
  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true,args:['--no-sandbox']});
  const context=await browser.newContext({serviceWorkers:'block'});
  await context.exposeFunction('__cloudRequest',async command=>{
   requests++;
+  if(command.type==='list'&&failRead)return {mockError:'Mock read failed'};
   if(command.type==='list')return [...store].map(([question_id,r])=>({question_id,...structuredClone(r)}));
   if(command.type==='read')return store.get(command.id)||null;
   if(command.type==='save'){
@@ -57,7 +58,7 @@ async function test(startSignedIn,initialRows,injectConflict){
     signOut:async()=>{signedIn=false;if(listener)listener('SIGNED_OUT',null);return {error:null}}
    },
    from:()=>({
-    select:()=>({eq:async()=>({data:await window.__cloudRequest({type:'list'}),error:null})})
+    select:()=>({eq:async()=>{const result=await window.__cloudRequest({type:'list'});return result.mockError?{data:null,error:{message:result.mockError}}:{data:result,error:null}}})
    }),
    rpc:async(_name,params)=>({data:await window.__cloudRequest({type:'save',id:params.p_question_id,
      expected:params.p_expected_version,data:params.p_data}),error:null})
@@ -86,7 +87,7 @@ async function test(startSignedIn,initialRows,injectConflict){
   await browser.close();
   throw error;
  }
- return {store,browser,context,page,errors,requests:()=>requests};
+ return {store,browser,context,page,errors,requests:()=>requests,failRead:value=>{failRead=value}};
 }
 (async()=>{
  const original={data:{practiceAttempts:2,practiceCorrect:1,wrong:true,review:false,note:'',
@@ -99,16 +100,39 @@ async function test(startSignedIn,initialRows,injectConflict){
    const key='gongkao_logic_errorbook_v1_user_00000000-0000-4000-8000-000000000001';
    return JSON.parse(localStorage.getItem(key)||'{}')[id]?.practiceAttempts===2;
   },{id},{timeout:12000});
+  await first.page.waitForFunction(()=>document.querySelector('#cloudEntry').dataset.cloudState==='synced');
+  assert.equal(await first.page.locator('#authPanel').isVisible(),false);
+  await first.page.locator('#cloudEntry').click();
+  assert.equal(await first.page.locator('#authPanel').isVisible(),true);
+  assert.notEqual(await first.page.locator('#cloudLastSync').innerText(),'最近同步成功：—');
+  assert.match(await first.page.locator('#cloudEntryIcon').innerHTML(),/path/);
+  first.failRead(true);
+  await first.page.locator('#refreshCloud').click();
+  await first.page.waitForFunction(()=>document.querySelector('#cloudEntry').dataset.cloudState==='error');
+  first.failRead(false);
+  await first.page.locator('#refreshCloud').click();
+  await first.page.waitForFunction(()=>document.querySelector('#cloudEntry').dataset.cloudState==='synced');
+  await first.page.keyboard.press('Escape');
+  assert.equal(await first.page.locator('#authPanel').isVisible(),false);
+  await first.context.setOffline(true);
+  await first.page.waitForFunction(()=>document.querySelector('#cloudEntry').dataset.cloudState==='offline');
+  assert.match(await first.page.locator('#authStatus').textContent(),/当前离线/);
+  await first.context.setOffline(false);
+  await first.page.waitForFunction(()=>document.querySelector('#cloudEntry').dataset.cloudState==='synced');
   await first.page.locator('.choice[data-answer="'+answer+'"]').click();
   await first.page.locator('#submit').click();
+  assert.equal(await first.page.locator('#cloudEntry').getAttribute('data-cloud-state'),'syncing','Pending upload cannot show success');
   await waitForStore(first.store,id,row=>row?.version===3&&
    row.data.practiceAttempts===4&&row.data.practiceCorrect===3);
+  await first.page.waitForFunction(()=>document.querySelector('#cloudEntry').dataset.cloudState==='synced');
   const current=first.store.get(id);
   assert.equal(current.data.practiceAttempts,4,'Same-question attempts from both devices must accumulate');
   assert.ok(Number.isFinite(Date.parse(current.data.lastSubmittedAt)),
    'The latest accepted submit timestamp is stored in the mocked Supabase JSONB record');
   current.version++;
   current.data.note='云端另一个设备刚保存的笔记';
+  // The online event above already pulled; respect the real focus debounce.
+  await first.page.waitForFunction(()=>Date.now()-lastAutoPull>=5000);
   await first.page.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await first.page.waitForFunction(({id})=>{
    const key='gongkao_logic_errorbook_v1_user_00000000-0000-4000-8000-000000000001';
@@ -139,13 +163,11 @@ async function test(startSignedIn,initialRows,injectConflict){
  try{
   await second.page.locator('.choice[data-answer="'+answer+'"]').click();
   await second.page.locator('#submit').click();
-  // Auth lives in a collapsed drawer in the current Academic layout.
-  // Exercise the login handler without requiring that drawer to be opened.
-  await second.page.evaluate(()=>{
-   document.querySelector('#authEmail').value='exam@example.test';
-   document.querySelector('#authPassword').value='test-password-only';
-   document.querySelector('#loginBtn').click();
-  });
+  assert.equal(await second.page.locator('#cloudEntry').getAttribute('data-cloud-state'),'guest');
+  await second.page.locator('#cloudEntry').click();
+  await second.page.locator('#authEmail').fill('exam@example.test');
+  await second.page.locator('#authPassword').fill('test-password-only');
+  await second.page.locator('#loginBtn').click();
   await waitForStore(second.store,id,row=>
    row?.data.practiceAttempts===5&&row.data.practiceCorrect===4&&
    Number.isFinite(Date.parse(row.data.lastSubmittedAt)));
