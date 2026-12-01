@@ -90,4 +90,20 @@ assert.doesNotMatch(html,/restoreAnalysis|恢复原解析/,'there must be no act
 assert.match(html,/normalizeImportedRecord\(item,current\)/,'backup import must preserve the current protected explanation');
 assert.match(html,/normalizeImportedRecord\(items\[id\],state\[id\]\)/,'backup import must pass the current record into protection');
 assert.match(html,/保留 '\+protectedIds\.length\+' 条已锁定解析/,'module reset must preserve locked explanations');
-console.log('Automatic cloud sync: conflict-safe merge, login persistence and lifecycle checks OK');
+
+const migrationPath=path.join(__dirname,'../supabase/migrations/20261202_secure_note_analysis_replacement.sql');
+assert.ok(fs.existsSync(migrationPath),'Database protection migration must be committed');
+const migration=fs.readFileSync(migrationPath,'utf8');
+assert.match(migration,/CREATE OR REPLACE FUNCTION public\\.replace_question_analysis/i);
+assert.match(migration,/SECURITY DEFINER/i);
+assert.match(migration,/set_config\\('app\\.note_analysis_replace'/i);
+assert.match(migration,/auth\\.uid\\(\\)/i);
+assert.match(migration,/TG_OP = 'DELETE'[\\s\\S]*Protected personal analysis cannot be deleted/i);
+assert.match(migration,/question_progress_protect_note_analysis/i);
+assert.match(migration,/REVOKE ALL ON FUNCTION public\\.replace_question_analysis/i);
+assert.match(migration,/GRANT EXECUTE ON FUNCTION public\\.replace_question_analysis/i);
+assert.match(html,/replace_question_analysis/);
+assert.match(html,/_pendingAnalysisReplacementNote/);
+assert.match(html,/delete copy\\._pendingAnalysisReplacementNote/);
+assert.match(html,/p_expected_version:expected/);
+console.log('Automatic cloud sync: conflict-safe merge and database-authorized note replacement checks OK');

@@ -272,7 +272,7 @@ let pendingModuleNavigation=false;
 const $=id=>document.getElementById(id), letters='ABCDE';
 function readJSON(key,fall={}){try{return JSON.parse(localStorage.getItem(key)||'null')||fall}catch(e){return fall}}
 function clone(value){return JSON.parse(JSON.stringify(value))}
-function cloudRecord(value){const copy=ExamPractice.cleanLegacy(clone(value||{}));delete copy._syncConflict;return ExamCloudSync.protectRecord(copy)}
+function cloudRecord(value){const copy=ExamPractice.cleanLegacy(clone(value||{}));delete copy._syncConflict;delete copy._pendingAnalysisReplacementNote;return ExamCloudSync.protectRecord(copy)}
 let user=null, db=null, pending=new Set(), cloudMeta={}, syncQueue=Promise.resolve(), syncTimer=null, lastAutoPull=0;
 let syncTasks=0,syncProblem=false,localSaveProblem=false,lastSyncSuccess=null,authRestoring=true;
 let noteDrafts=readJSON(KEY+'_note_drafts');
@@ -435,8 +435,27 @@ function pushCloud(){
   let failed=false,conflicts=0,autoMerged=0;
   for(const id of ids){
    if(user?.id!==uid)return;
+   let expected=cloudMeta[id]?.version??null;
+   const pendingAnalysisNote=state[id]._pendingAnalysisReplacementNote;
+   if(typeof pendingAnalysisNote==='string'&&pendingAnalysisNote.trim()){
+    const {data:replacementData,error:replacementError}=await db.rpc('replace_question_analysis',{
+     p_question_id:id,p_note:pendingAnalysisNote,p_expected_version:expected
+    });
+    if(user?.id!==uid)return;
+    if(replacementError){failed=true;setSyncStatus('锁定解析上传失败，本机版本已保留：'+replacementError.message,'bad');break}
+    const replacementRow=Array.isArray(replacementData)?replacementData[0]:replacementData;
+    if(!replacementRow){failed=true;setSyncStatus('锁定解析上传未返回结果，本机版本已保留','bad');break}
+    if(replacementRow.conflict){
+     state[id]._syncConflict={cloudData:replacementRow.data,cloudVersion:replacementRow.version,cloudUpdatedAt:replacementRow.updated_at};
+     pending.delete(id);conflicts++;persistUserState();continue;
+    }
+    state[id]=ExamCloudSync.applyProtectedAnalysis(state[id],replacementRow.data);
+    delete state[id]._pendingAnalysisReplacementNote;
+    expected=replacementRow.version;
+    cloudMeta[id]={version:replacementRow.version,updatedAt:replacementRow.updated_at,baseData:cloudRecord(replacementRow.data)};
+    persistUserState();
+   }
    const snapshot=cloudRecord(state[id]);
-   const expected=cloudMeta[id]?.version??null;
    const {data,error}=await db.rpc('save_question_progress',{
     p_question_id:id,p_data:snapshot,p_expected_version:expected
    });
@@ -556,12 +575,16 @@ function promoteGuestChanges(){
  for(const id of dirty){
   if(!guest[id]){delete baselines[id];continue}
   if(state[id]?._syncConflict){left.push(id);continue}
+  const pendingAnalysisNote=guest[id]._pendingAnalysisReplacementNote;
   if(!state[id]&&!cloudMeta[id]){
-   state[id]=cloudRecord(guest[id]);pending.add(id);delete baselines[id];moved=true;continue;
+   state[id]=cloudRecord(guest[id]);
+   if(typeof pendingAnalysisNote==='string'&&pendingAnalysisNote.trim())state[id]._pendingAnalysisReplacementNote=pendingAnalysisNote;
+   pending.add(id);delete baselines[id];moved=true;continue;
   }
   const rebased=ExamCloudSync.rebaseGuest(baselines[id],cloudRecord(guest[id]),cloudRecord(state[id]||{}));
   if(!rebased){left.push(id);continue}
   state[id]=rebased;
+  if(typeof pendingAnalysisNote==='string'&&pendingAnalysisNote.trim())state[id]._pendingAnalysisReplacementNote=pendingAnalysisNote;
   pending.add(id);
   delete baselines[id];
   moved=true;
@@ -714,6 +737,7 @@ function useCloudConflict(id){
  if(!choice){setStatus('两端的个人解析版本不一致，请先用新的笔记覆盖解析，再同步。','bad');return}
  const remote=cloudRecord(conflict.cloudData);
  state[id]=ExamCloudSync.applyProtectedAnalysis(remote,choice.fields);
+ delete state[id]._pendingAnalysisReplacementNote;
  cloudMeta[id]={version:conflict.cloudVersion,updatedAt:conflict.cloudUpdatedAt,baseData:remote};
  if(choice.source!=='remote')pending.add(id);else pending.delete(id);
  persistUserState();render();
@@ -1640,19 +1664,21 @@ const noteField=$('note');
  };
  $('saveNote').onclick=()=>submitNote(q.id);
  const replaceAnalysisButton=$('replaceAnalysis');
- if(replaceAnalysisButton)replaceAnalysisButton.onclick=()=>{
+ if(replaceAnalysisButton)replaceAnalysisButton.onclick=async()=>{
   const text=noteText(q.id,r);
   if(!text.trim()||r._syncConflict)return;
   const currentRevision=ExamCloudSync.protectedAnalysis(r).revision;
-  if(!confirm(hasPersonalAnalysis?'确定用当前笔记覆盖已锁定的个人解析吗？\n\n新版本将继续锁定，其他同步、导入和清空操作不会更改它。':'确定用当前个人复盘笔记替换本题解析吗？\n\n替换后将锁定该解析，之后只能再次使用新笔记覆盖。'))return;
+  if(!confirm(hasPersonalAnalysis?'确定用当前笔记覆盖已锁定的个人解析吗？\\n\\n新版本将继续锁定，其他同步、导入和清空操作不会更改它。':'确定用当前个人复盘笔记替换本题解析吗？\\n\\n替换后将锁定该解析，之后只能再次使用新笔记覆盖。'))return;
   r.analysisOverride=text;
   r.analysisOverrideRevision=currentRevision+1;
   r.analysisOverrideLocked=true;
+  r._pendingAnalysisReplacementNote=text;
   r.note='';
   delete noteDrafts[q.id];
   persistNoteDrafts();
   save();
   render();
+  if(user&&navigator.onLine!==false){clearTimeout(syncTimer);await pushCloud()}
  };
 if($('toggleImage'))if($('toggleImage'))$('toggleImage').onclick=async()=>{
  const img=$('shot');
