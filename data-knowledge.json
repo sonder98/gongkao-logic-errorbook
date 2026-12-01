@@ -1367,7 +1367,9 @@
           "recognize": [],
           "patterns": [],
           "pitfalls": [],
-          "questionIds": [],
+          "questionIds": [
+            "data-2023-q1-eastern-trade-share-change"
+          ],
           "contentSections": [
             {
               "id": "share-special-two-period-difference",

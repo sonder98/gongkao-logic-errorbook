@@ -62,7 +62,7 @@ assert.deepEqual(courseTopics.map(t=>t.title),[
  assert.ok(industryExample09.subitems[0].formula.includes('80.9\\%-80.2\\%')&&industryExample09.subitems[0].formula.includes('10.7\\%'));
  assert.ok(DA.rich(industryExample09.subitems[0].formula).includes('data-da-tex'));
  for(const item of shareGrowth09.items.slice(0,2)) assert.ok(DA.rich(item.formula).includes('data-da-tex'));
- assert.deepEqual(lesson09.questionIds,[],'教材例题不写成正式习题');
+ assert.deepEqual(lesson09.questionIds,['data-2023-q1-eastern-trade-share-change'],'第9课仅关联用户指定的正式习题');
  const twoPeriod=lesson09.contentSections[0];
  assert.deepEqual(twoPeriod.items.map(i=>i.title),[
   '核心公式','公式推导','考场三步走','配套例题：平均每场演出创造收入的同比变化','配套例题：新疆棉花产量占全国比重的同比变化'
@@ -885,8 +885,8 @@ assert.ok(!newExample.formula.includes('2534')&&!newExample.formula.includes('25
 assert.ok(!newExample.note,'删除学生正文中的旧笔误与额外精度辩护');
 assert.deepEqual(scaling.questionIds,['data-2022-g-legal-aid-average-q1','data-2018-q-passenger-average-distance','data-2017-jiangsu-neighbors-unaware-count','data-2015-2016-micro-service-quarterly-average','data-2018-export-cross-border-b2c-growth-rate','data-2020-poverty-alleviated-counties-rural-income-base'],'第3课应关联六道正式题');
 assert.ok(division.items.some(item=>item.title==='精度与量级判断'&&item.example.includes('连续两个步骤')),'应保留有效数字、量级判断连续两步');
-assert.equal(materials.length,32,'材料共32份');
-assert.equal(questions.length,33,'正式习题共33道');
+assert.equal(materials.length,33,'材料共33份');
+assert.equal(questions.length,34,'正式习题共34道');
 const povertyMaterial=materials.find(m=>m.id==='data-material-2021-poverty-alleviated-counties-rural-income');
 const povertyQuestion=questions.find(q=>q.id==='data-2020-poverty-alleviated-counties-rural-income-base');
 assert.ok(povertyMaterial&&povertyQuestion,'脱贫县人均收入基期量习题与材料必须存在');
@@ -1499,7 +1499,7 @@ assert.ok(DA.explanationHtml(expressBaseQuestion).includes('data-da-tex'),'快�
 const exactExpressBaseRatio=(693.6/(1+.359))/(121.7/(1+.102));
 assert.ok(exactExpressBaseRatio>4.6&&exactExpressBaseRatio<4.65,'快递基期比约4.62，对应C选项4.6');
 assert.equal(lesson06.questionIds.filter(x=>x==='data-2020-g-province-import-commodity-unit-price-decline'||x==='data-2019-express-nonlocal-vs-intracity-base-ratio').length,2,'两道题各关联第6课一次');
-assert.equal(materials.length,32,'材料共32份');
+assert.equal(materials.length,33,'材料共33份');
 // Lesson 7 after-class exercise: telecom revenue change, direct component-increment strategy.
 const telecomQid='data-2019-telecom-revenue-increase-under-1000';
 const telecomMid='data-material-2019-telecom-fixed-mobile-revenue';
@@ -1653,3 +1653,10 @@ assert.equal(newProductShare.answer,'D');
 assert.ok(lesson06.questionIds.includes(newProductShare.id));
 assert.deepEqual(newProductShare.options,['38%','40%','42%','44%']);
 assert.ok(Math.abs(41.3*2.253/2.116-44)<0.1);
+
+const easternTradeShare=questions.find(q=>q.id==='data-2023-q1-eastern-trade-share-change');
+assert.equal(easternTradeShare.answer,'D');
+assert.equal(easternTradeShare.category,'比重特殊问题');
+assert.deepEqual(easternTradeShare.options,["上升了5个百分点以上","上升了不到5个百分点","下降了5个百分点以上","下降了不到5个百分点"]);
+assert.ok(lesson09.questionIds.includes(easternTradeShare.id));
+assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTradeShare.analysis.quick.includes('排除C'));

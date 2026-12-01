@@ -849,5 +849,29 @@
       "quick": "\\[\n\\begin{aligned}\n\\text{基期比重}&=41.3\\%\\times(1+r_{\\text{补}})\\\\\n&\\approx41.3\\%\\times1.065\\\\\n&\\approx41.3\\%+2.7\\%=44\\%\n\\end{aligned}\n\\]\n选D。",
       "trap": ""
     }
+  },
+  {
+    "id": "data-2023-q1-eastern-trade-share-change",
+    "materialId": "data-material-2023-q1-national-regional-trade",
+    "category": "比重特殊问题",
+    "type": "两期比重差",
+    "difficulty": "未知",
+    "ask": "2023年一季度，东部地区外贸进出口额占我国外贸进出口总额比重比上年同期：",
+    "options": [
+      "上升了5个百分点以上",
+      "上升了不到5个百分点",
+      "下降了5个百分点以上",
+      "下降了不到5个百分点"
+    ],
+    "answer": "D",
+    "analysis": {
+      "identify": "两期比重差。",
+      "locate": "全国外贸进出口总额9.89万亿元，同比增加0.45万亿元；东部地区进出口7.75万亿元，同比增长2.9%。",
+      "formulaTitle": "步骤一 · 计算整体增长率",
+      "formula": "\\[\nr_2=\\frac{0.45}{9.89-0.45}\n=\\frac{0.45}{9.44}\\approx5\\%\n\\]",
+      "quickTitle": "步骤二 · 判断增减方向与差值范围",
+      "quick": "\\[\nr_1-r_2\\approx2.9\\%-5\\%=-2.1\\%\n\\]\n比重下降，排除A、B。\n\\[\n\\text{两期比重差}\n=\\frac{(r_1-r_2)\\times\\text{现期比重}}{1+r_1}\n\\approx\\frac{-2.1\\%\\times\\frac{7.75}{9.89}}{1+2.9\\%}\n\\]\n现期比重小于1，且分母大于1，最终结果的绝对值小于2.1个百分点，不可能超过5个百分点，排除C，选D。",
+      "trap": ""
+    }
   }
 ]
