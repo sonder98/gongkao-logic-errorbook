@@ -1,0 +1,196 @@
+/* Exam · ExamKnowledgeController. Explicit dependencies; no duplicate application state. */
+(function(root){
+ 'use strict';
+ function create({ctx,$,document,safe,ExamPractice,DataAnalysis,ExamScratch,ExamKnowledgeSheet,ExamKnowledgeRenderer,devicePosition,knowledgeTopic,flushDeviceReading,releaseReadingRestore,restoreDeviceReading,updateViewHash,openKnowledge,openPractice,practiceQuestionLabel}){
+const knowledgeMarkup=ExamKnowledgeRenderer.create({
+ safe,
+ rich:value=>ctx.currentModule==='data'?DataAnalysis.rich(value):safe(value),
+ isData:()=>ctx.currentModule==='data'
+});
+const {listHtml,sectionHtml,knowledgeTablesHtml,structuredKnowledgeHtml}=knowledgeMarkup;
+// Right-hand academic reading guide is derived from the current real lesson, never hard-coded.
+function renderAcademicReadingRail(topic,position){
+ const rail=$('academicReadingRail');
+ if(!rail)return;
+ rail.textContent='';
+ if(!topic)return;
+ const root=$('knowledgeCard');
+ const sections=Array.from(root.querySelectorAll('.kb-structured-group,.kb-article-section'));
+ const label=document.createElement('div');
+ label.className='academic-rail-label';
+ label.textContent='ON THIS PAGE / 本节目录';
+ rail.append(label);
+ const links=document.createElement('div');
+ links.className='academic-rail-links';
+ sections.forEach((section,index)=>{
+  if(!section.id)section.id='academic-reading-section-'+index;
+  const title=section.querySelector('h3')?.textContent||'知识内容';
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='academic-rail-link'+(index===0?' is-active':'');
+  button.setAttribute('aria-label','跳转到 '+title);
+  const count=document.createElement('span');
+  count.className='academic-rail-num';
+  count.textContent=String(index+1).padStart(2,'0');
+  button.append(count,document.createTextNode(title));
+  button.onclick=()=>{
+   links.querySelectorAll('button').forEach(link=>link.classList.remove('is-active'));
+   button.classList.add('is-active');
+   releaseReadingRestore();
+   section.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  links.append(button);
+ });
+ rail.append(links);
+ const meta=document.createElement('div');
+ meta.className='academic-rail-label';
+ meta.textContent='当前位置';
+ rail.append(meta);
+ const stats=document.createElement('div');
+ stats.className='academic-reading-stats';
+ const total=ctx.knowledgeTopics.length;
+ stats.innerHTML='<div class="academic-reading-stats-head"><span>知识点位置</span><strong>'+(position+1)+' / '+total+'</strong></div>';
+ rail.append(stats);
+ if(root.querySelector('.kb-related-link')){
+  const related=document.createElement('button');
+  related.type='button';
+  related.className='academic-related-btn';
+  related.textContent='前往配套真题 ↗';
+  related.onclick=()=>{releaseReadingRestore();root.querySelector('.kb-footer')?.scrollIntoView({behavior:'smooth',block:'start'})};
+  rail.append(related);
+ }
+}
+function renderKnowledge(directoryOnly=false){
+ if(!ctx.KNOWLEDGE){
+  $('knowledgeCount').textContent='—';
+  $('knowledgeNav').textContent='知识目录加载中…';
+  $('knowledgeCard').innerHTML='<div class="kb-load-state">当前模块的知识体系加载中…</div>';
+  ctx.lastRenderedKnowledgeId=null;
+  if(ctx.currentView==='knowledge')ExamScratch.unmount();
+  return;
+ }
+ const searching=Boolean(ctx.knowledgeQuery.trim());
+ const groups=ctx.KNOWLEDGE.sections.map(section=>({section,topics:section.topics.filter(topic=>ctx.knowledgeCatalog.matches(topic,section,ctx.knowledgeQuery))}))
+  .filter(g=>g.topics.length||(!searching&&ctx.currentModule==='formal'&&!g.section.topics.length));
+ const allVisible=groups.flatMap(g=>g.topics);
+ const emptyExpanded=!searching&&ctx.currentModule==='formal'&&ctx.KNOWLEDGE.sections.find(s=>!s.topics.length&&ctx.knowledgeExpanded.has(s.id));
+ if(!directoryOnly){
+  if(emptyExpanded)ctx.selectedTopic=null;
+  else if(!allVisible.some(topic=>topic.id===ctx.selectedTopic))ctx.selectedTopic=allVisible[0]?.id||null;
+ }
+ $('knowledgeCount').textContent=allVisible.length+' / '+ctx.knowledgeTopics.length;
+ let lastChapter='',navHtml='';
+ for(const {section,topics} of groups){
+  // 资料分析每个大类就是一个章节，直接用章节作为可展开的目录项，避免同名标题重复。
+  const flatDataChapter=ctx.currentModule==='data';
+  if(!flatDataChapter&&lastChapter!==section.chapter){
+   navHtml+='<div class="kb-chapter">'+safe(section.chapter)+'</div>';
+   lastChapter=section.chapter;
+  }
+  const sectionLabel=flatDataChapter?section.chapter:section.title;
+  const chapterClass=flatDataChapter?' kb-data-chapter':'';
+  const expanded=searching||ctx.knowledgeExpanded.has(section.id);
+  if(searching){
+   navHtml+='<div class="kb-group kb-group-search'+chapterClass+'"><span class="kb-group-title">'+safe(sectionLabel)+'</span><span class="kb-group-count">'+topics.length+' 项</span></div>';
+  }else{
+   navHtml+='<button type="button" class="kb-group'+chapterClass+'" data-knowledge-section="'+safe(section.id)+'" aria-expanded="'+expanded+'" title="'+safe(sectionLabel)+'"><span class="kb-group-chevron" aria-hidden="true">›</span><span class="kb-group-title">'+safe(sectionLabel)+'</span><span class="kb-group-count">'+section.topics.length+' 项</span></button>';
+  }
+  if(expanded){
+   navHtml+='<div class="kb-topic-list">';
+   for(const topic of topics){
+    navHtml+='<button type="button" class="kb-nav-item '+(ctx.selectedTopic===topic.id?'current':'')+'" data-knowledge-topic="'+safe(topic.id)+'" title="'+safe(topic.title)+'" aria-current="'+(ctx.selectedTopic===topic.id?'true':'false')+'"><span>'+safe(topic.title)+'</span></button>';
+   }
+   navHtml+='</div>';
+  }
+ }
+ const nav=$('knowledgeNav'),scroll=nav.scrollTop;
+ nav.innerHTML=navHtml||'<div class="kb-nav-empty">没有找到知识点，试试其他关键词。</div>';
+ nav.scrollTop=scroll;
+ nav.querySelectorAll('[data-knowledge-section]').forEach(button=>button.onclick=()=>{
+  const id=button.dataset.knowledgeSection;
+  const opening=!ctx.knowledgeExpanded.has(id);
+  if(ExamKnowledgeSheet.isOpen()){
+   if(opening)ctx.knowledgeExpanded.add(id);else ctx.knowledgeExpanded.delete(id);
+   ExamKnowledgeSheet.preserveArticle(()=>renderKnowledge(true));
+   return;
+  }
+  const group=ctx.KNOWLEDGE.sections.find(section=>section.id===id);
+  const target=opening?group?.topics[0]?.id:null;
+  if(ctx.currentView==='knowledge'&&target&&target!==ctx.selectedTopic)flushDeviceReading();
+  if(opening&&target!==ctx.selectedTopic)releaseReadingRestore();
+  ctx.knowledgeExpanded=opening?new Set([id]):new Set();
+  if(opening){
+   if(target)ctx.selectedTopic=target;
+   else if(ctx.currentModule==='formal')ctx.selectedTopic=null;
+  }
+  renderKnowledge();
+  if(opening&&ctx.currentView==='knowledge'){
+   updateViewHash();
+   const saved=target?devicePosition.readingFor(ctx.currentModule,target):null;
+   if(saved?.reading)restoreDeviceReading(saved);
+   else if(target)$('knowledgeCard').scrollIntoView({block:'start',behavior:'instant'});
+  }
+ });
+ nav.querySelectorAll('[data-knowledge-topic]').forEach(button=>button.onclick=()=>openKnowledge(button.dataset.knowledgeTopic));
+ if(directoryOnly)return;
+ const topic=knowledgeTopic(ctx.selectedTopic);
+ if(!topic){
+  const emptySection=ctx.currentModule==='formal'&&!searching&&ctx.KNOWLEDGE.sections.find(s=>!s.topics.length&&ctx.knowledgeExpanded.has(s.id));
+  $('knowledgeCard').innerHTML='<div class="kb-load-state">'+(emptySection?'暂无内容':'没有符合条件的知识点，请调整搜索词。')+'</div>';
+  ctx.lastRenderedKnowledgeId=null;
+  if(ctx.currentView==='knowledge')ExamScratch.unmount();
+  return;
+ }
+ const group=ctx.KNOWLEDGE.sections.find(section=>section.topics.some(item=>item.id===topic.id));
+ const methods=(topic.strengthen?.length||topic.weaken?.length)?'<div class="kb-two-cols">'+
+  (topic.strengthen?.length?'<section class="kb-method"><h3>＋ 加强方向</h3>'+listHtml(topic.strengthen)+'</section>':'')+
+  (topic.weaken?.length?'<section class="kb-method weak"><h3>－ 削弱方向</h3>'+listHtml(topic.weaken)+'</section>':'')+
+  '</div>':'';
+ const examples=topic.examples?.length?'<section class="kb-article-section"><h3>典型例子</h3>'+
+  topic.examples.map(ex=>'<div class="kb-example"><strong>'+safe(ex.title)+'</strong><p>'+(ctx.currentModule==='data'?DataAnalysis.rich(ex.body):safe(ex.body))+'</p></div>').join('')+'</section>':'';
+ const topicIndex=ctx.knowledgeTopics.findIndex(item=>item.id===topic.id);
+ const previousTopic=ctx.knowledgeTopics[topicIndex-1]||null;
+ const nextTopic=ctx.knowledgeTopics[topicIndex+1]||null;
+ const knowledgeFooterNav='<nav class="footer-nav kb-footer-nav" aria-label="知识点顺序导航">'+
+  '<button type="button" class="btn" data-kb-prev="'+safe(previousTopic?.id||'')+'" title="'+safe(previousTopic?.title||'已经是第一节')+'" '+(previousTopic?'':'disabled')+'>← 上一节</button>'+
+  '<span class="pill" aria-label="当前知识点序号">'+(topicIndex+1)+' / '+ctx.knowledgeTopics.length+'</span>'+
+  '<button type="button" class="btn" data-kb-next="'+safe(nextTopic?.id||'')+'" title="'+safe(nextTopic?.title||'已经是最后一节')+'" '+(nextTopic?'':'disabled')+'>下一节 →</button>'+
+  '</nav>';
+ const mindmapHtml=(ctx.currentModule==='data'&&topic.mindmapImage)?'<figure class="kb-lesson-mindmap"><a href="'+safe(topic.mindmapImage)+'" target="_blank" rel="noopener noreferrer" aria-label="查看第6课拉平增长率思维导图大图"><img src="'+safe(topic.mindmapImage)+'" alt="第6课拉平增长率思维导图：基期比、基期比较、增量比较、基期和差四大知识分支及公式、计算方法" width="1440" height="1120" decoding="async" loading="eager"></a></figure>':'';
+ const related=ExamPractice.catalogOrder(ctx.QUESTIONS).filter(q=>(topic.questionIds||[]).includes(q.id));
+ const relatedHtml=related.length?'<section class="kb-footer"><div class="kb-breadcrumb">配套真题 · '+related.length+' 道</div><div class="kb-related-list">'+
+   related.map(q=>'<button type="button" class="kb-related-link" data-open-question="'+safe(q.id)+'"><span>'+safe(practiceQuestionLabel(q))+'</span><span class="kb-related-sub" aria-hidden="true">→</span></button>').join('')+
+   '</div></section>':'';
+ const summaryHtml=topic.summary==='暂无内容'?'<div class="kb-load-state">暂无内容</div>':'<p class="kb-summary">'+(ctx.currentModule==='data'?DataAnalysis.rich(topic.summary):safe(topic.summary))+'</p>';
+ $('knowledgeCard').innerHTML='<h2 class="kb-heading">'+safe(topic.title)+'</h2>'+mindmapHtml+summaryHtml+
+  (topic.contentSections?.length?structuredKnowledgeHtml(topic):
+   sectionHtml('快速识别',topic.recognize)+sectionHtml('结构与核心规则',topic.patterns)+
+   knowledgeTablesHtml(topic.tables)+methods+sectionHtml('常见陷阱',topic.pitfalls)+examples)+
+  relatedHtml+knowledgeFooterNav;
+ if(ctx.currentModule==='data')DataAnalysis.renderMath($('knowledgeCard'));
+ $('knowledgeCard').querySelectorAll('[data-kb-structured-jump]').forEach(button=>button.onclick=()=>{
+  const section=$('knowledgeCard').querySelector('#kb-structured-'+button.dataset.kbStructuredJump);
+  if(section){releaseReadingRestore();section.scrollIntoView({behavior:'smooth',block:'start'})}
+ });
+ $('knowledgeCard').querySelectorAll('[data-open-question]').forEach(button=>button.onclick=()=>openPractice(button.dataset.openQuestion));
+ const previousButton=$('knowledgeCard').querySelector('[data-kb-prev]');
+ const nextButton=$('knowledgeCard').querySelector('[data-kb-next]');
+ if(previousTopic)previousButton.onclick=()=>openKnowledge(previousTopic.id,true);
+ if(nextTopic)nextButton.onclick=()=>openKnowledge(nextTopic.id,true);
+ const item=Array.from(nav.querySelectorAll('[data-knowledge-topic]')).find(el=>el.dataset.knowledgeTopic===ctx.selectedTopic);
+ if(item){
+  const rect=item.getBoundingClientRect(),area=nav.getBoundingClientRect();
+  if(rect.top<area.top)nav.scrollTop-=area.top-rect.top+4;
+  else if(rect.bottom>area.bottom)nav.scrollTop+=rect.bottom-area.bottom+4;
+ }
+ renderAcademicReadingRail(topic,topicIndex);
+ ctx.lastRenderedKnowledgeId=topic.id;
+ if(ctx.currentView==='knowledge')ExamScratch.mount(topic.id,ctx.user?.id||'guest',{kind:'knowledge',module:ctx.currentModule});
+}
+
+ return Object.freeze({renderKnowledge});
+ }
+ const api={create};
+ root.ExamKnowledgeController=api;
+ if(typeof module==='object'&&module.exports)module.exports=api;
+})(typeof window==='undefined'?globalThis:window);

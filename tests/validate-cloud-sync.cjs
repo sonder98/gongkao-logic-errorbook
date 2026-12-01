@@ -80,7 +80,7 @@ assert.equal(rebaseGuest(lockedBase,lockedNewer,lockedBase).analysisOverride,'se
 assert.equal(protectRecord({analysisOverride:'legacy note'}).analysisOverrideRevision,1,
  'Legacy personal overrides must be locked and assigned revision 1');
 assert.equal(protectRecord({analysisOverride:'legacy note'}).analysisOverrideLocked,true);
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const html=require('./app-source.cjs').readAppSource();
 assert.match(html,/cloud-sync\.js/);
 assert.match(html,/autoRefreshToken:true/);
 assert.match(html,/persistSession:true/);
@@ -88,14 +88,14 @@ assert.match(html,/function queueCloud/);
 assert.match(html,/仍有待同步记录，请检查同步状态或稍后重试/,'unresolved pending records must be surfaced instead of silently retry-looping');
 assert.match(html,/autoMerged&&retryDepth<1/,'an automatically merged conflict gets only one bounded retry');
 assert.match(html,/function pushCloud\(retryDepth=0\)/,'cloud retry depth is explicitly bounded');
-assert.match(html,/if\(expected!==null&&cloudMeta\[id\]\?\.baseData/,'stale pending rows with a confirmed baseline are checked before writing');
+assert.match(html,/if\(expected!==null&&ctx\.cloudMeta\[id\]\?\.baseData/,'stale pending rows with a confirmed baseline are checked before writing');
 assert.match(html,/Number\(serverRow\.version\)===Number\(expected\)/,'stale pending markers clear only when server version matches');
 assert.match(html,/pending\.delete\(id\);\s* persistUserState\(\);\s* continue;/,'unchanged server-confirmed rows clear queue without an UPDATE');
 assert.match(html,/function refreshCloudAutomatically/);
 assert.equal(resolveProtectedAnalysis({}, {}, {}).source,'same');
 assert.match(html,/protectedChoice\.source==='local'\|\|protectedChoice\.source==='baseline'/,'Only actual protected local/baseline recovery may enqueue a pulled row');
 assert.doesNotMatch(html,/protectedChoice\.source!=='remote'/,'No-analysis records must not be queued on every pull');
-assert.match(html,/if\(syncProblem&&pending\.size\)/,'a failed upload must not be retried by the next automatic pull');
+assert.match(html,/if\(ctx\.syncProblem&&ctx\.pending\.size\)/,'a failed upload must not be retried by the next automatic pull');
 assert.match(html,/syncFailureMessage\|\|'云端上传失败/,'automatic pulls must preserve the actual upload error');
 assert.match(html,/refreshCloud.*syncProblem=false/s,'manual refresh explicitly re-enables one retry');
 assert.match(html,/KEY\+'_guest_pending'/);

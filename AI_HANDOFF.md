@@ -1,3 +1,5 @@
+> **第四阶段候选版本（2026-12-01）**：新增知识控制器、练习视图模型/卡片、进度仓储、云端网关/服务；应用入口迁至 `src/core/app.js`。PWA v51。现行架构以 AGENTS.md 与 docs/ARCHITECTURE.md 的第四阶段说明为准。未修改学习 JSON 或数据库结构；发布结果以 Actions 对应提交为准。
+
 > **当前目录基线（2026-12-01，第三阶段）：** 学习数据已迁入 `data/argument/`、`data/formal/`、`data/analysis/`、`data/verbal/`（文件名不变）；源码位于 `src/core/`、`src/knowledge/`、`src/practice/`、`src/sync/`、`src/interaction/`，CSS 位于 `styles/`。历史记录中的旧根目录路径只代表当时的状态，不得再写入旧路径。以最新 main、[AGENTS.md](AGENTS.md) 和 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 为准。
 >
 > PR #60 已修复阅读位置恢复回归，主分支测试与 Pages 均通过；本阶段只迁移文件、路径及验收配置，不改变学习内容、稳定 ID、个人进度、同步或 URL hash。第三阶段候选 PWA v50；部署结果以 Actions 为准。第四、五阶段暂不执行。

@@ -77,7 +77,7 @@ for(const material of json('data/analysis/data-materials.json')){
 }
 
 // These are semantic UI regressions rather than arbitrary keyword bans.
-const html=read('index.html'),layout=read('src/practice/single-scroll.js'),css=read('styles/academic-theme.css');
+const html=require('./app-source.cjs').readAppSource(),layout=read('src/practice/single-scroll.js'),css=read('styles/academic-theme.css');
 for(const copy of ['READING POSITION / 目录进度','当前所处章节位置，不代表已掌握程度',
  '以章节组织理解，以练习校验方法。','本章尚未开始整理，后续学习时逐步补充。',
  '资料分析模块已准备就绪，等待录入','一根主滚动条 · 资料与题目同页阅读',

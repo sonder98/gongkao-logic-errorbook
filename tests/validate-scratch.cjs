@@ -150,7 +150,7 @@ assert.equal(scratch.isOpen(),false);
 assert.equal(elements.openKnowledgeScratch.hidden,true);
 assert.equal(elements.scratchCanvas.handlers.size,0,'Unmount detaches canvas listeners');
 
-const index=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const index=require('./app-source.cjs').readAppSource();
 const overlayStart=index.indexOf('id="scratchOverlay"');
 const mountStart=index.indexOf('id="openScratch"');
 const knowledgeStart=index.indexOf('id="knowledgeView"');
@@ -161,6 +161,6 @@ const stylesheet=fs.readFileSync(require('node:path').join(__dirname,'../styles/
 assert.ok(stylesheet.includes('#scratchOverlay{\n position:fixed'));
 assert.ok(stylesheet.includes(':is(#practiceView,#knowledgeView) .scratch-fab.is-active{z-index:120}'));
 assert.ok(index.includes('id="openKnowledgeScratch"'));
-assert.ok(index.includes("ExamScratch.mount(topic.id,user?.id||'guest',{kind:'knowledge',module:currentModule})"));
+assert.ok(index.includes("ExamScratch.mount(topic.id,ctx.user?.id||'guest',{kind:'knowledge',module:ctx.currentModule})"));
 console.log('Full-screen Pencil scratch: practice + per-lesson ink, account isolation, no handler leaks and shield OK');
 
