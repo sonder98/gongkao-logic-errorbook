@@ -1,7 +1,7 @@
 # 核心 JavaScript 架构与渐进式拆分
 
-> 审查基线：`main` / `ed794c8`（2026-12-01，Phase 1 完成后）  
-> 本轮首个拆分：`knowledge-renderer.js`  
+> 审查基线：`main` / `8536503`（2026-12-01，Phase 1 与首批 renderer 拆分完成后）  
+> 本轮已完成拆分：`knowledge-renderer.js`、`data-loader.js`  
 > 本文描述工程边界，不定义或改写任何学习内容。
 
 ## 1. 当前运行方式
@@ -21,15 +21,16 @@
 
 1. Supabase UMD SDK（第三方登录/数据库客户端）。
 2. `data-analysis.js`：资料分析材料、表格、图表、公式、解析渲染与数据校验。
-3. `scratch-overlay.js`：练习题与知识体系共用的全屏手写层及本地笔迹存储。
-4. `single-scroll.js`：练习页目录、布局与手机完整题库抽屉。
-5. `practice-session.js`：本轮作答状态、提交计数、题库排序与分类题号。
-6. `cloud-sync.js`：个人进度合并、访客迁移及锁定解析保护规则；不负责网络请求。
-7. `swipe-navigation.js`：触控手势识别与切页动画，导航状态由主页面注入。
-8. `device-position.js`：按浏览器/PWA 实例隔离的阅读位置。
-9. `knowledge-sheet.js`：手机端知识目录抽屉。
-10. `knowledge-renderer.js`：知识正文结构化 HTML 生成。
-11. 主页面内联脚本：应用状态、数据加载、模块/视图切换、云端网络编排、知识与练习页面组合、事件绑定和启动。
+3. `data-loader.js`：三模块 JSON 读取与结构校验；接收 `fetch` 和 `DataAnalysis` API，不持有应用状态。
+4. `scratch-overlay.js`：练习题与知识体系共用的全屏手写层及本地笔迹存储。
+5. `single-scroll.js`：练习页目录、布局与手机完整题库抽屉。
+6. `practice-session.js`：本轮作答状态、提交计数、题库排序与分类题号。
+7. `cloud-sync.js`：个人进度合并、访客迁移及锁定解析保护规则；不负责网络请求。
+8. `swipe-navigation.js`：触控手势识别与切页动画，导航状态由主页面注入。
+9. `device-position.js`：按浏览器/PWA 实例隔离的阅读位置。
+10. `knowledge-sheet.js`：手机端知识目录抽屉。
+11. `knowledge-renderer.js`：知识正文结构化 HTML 生成。
+12. 主页面内联脚本：应用状态、加载时机、模块/视图切换、云端网络编排、知识与练习页面组合、事件绑定和启动。
 
 Service Worker 注册脚本在主应用之前单独执行。
 
@@ -41,12 +42,13 @@ Service Worker 注册脚本在主应用之前单独执行。
 | `practice-session.js` | 本轮选项/解析展开状态、重复练习统计、分类编号和目录顺序 | 以函数参数接收题库/进度；不直接持久化 |
 | `device-position.js` | 每台设备独立的知识阅读锚点与最近页面 | 自己封装设备本地存储；不写账号进度或 Supabase |
 | `data-analysis.js` | 资料分析材料、表格、图表、数学公式、解析与数据结构校验 | 通过公开 API 提供渲染和校验；不拥有应用路由 |
+| `data-loader.js` | 三模块 JSON 网络读取、结构校验、跨模块 ID 关联校验 | 由主页面注入 `fetch` 与 `DataAnalysis`；只返回数据，不拥有应用状态或启动时机 |
 | `scratch-overlay.js` | 唯一全屏手写画布、笔迹恢复/撤销/清除 | 自己管理笔迹本地存储；不改题库、知识 JSON 或云进度 |
 | `single-scroll.js` | 练习目录、响应式侧栏/抽屉与材料定位 | DOM UI 模块；题目、筛选结果、知识树通过 `onRender` 参数传入；题号查询依赖 `ExamPractice` |
 | `swipe-navigation.js` | 手势识别、拖动/切页动画 | 不决定业务目标；由主页面注入 `getState` / `onNavigate` |
 | `knowledge-sheet.js` | 手机端知识目录抽屉及滚动/焦点管理 | 只负责抽屉交互，复用页面已渲染的目录，不拥有知识数据 |
 | `knowledge-renderer.js` | 知识列表、结构化内容、表格、流程图与嵌套小节的 HTML 字符串 | 纯呈现模块；由主页面注入 `safe`、`rich`、`isData`；不访问 DOM、应用状态或存储 |
-| `index.html` 内联脚本 | 作为应用组合根，持有跨模块状态，负责加载、路由、事件编排和页面生命周期 | 当前主要耦合集中处；后续按明确边界渐进拆分，不一次性搬空 |
+| `index.html` 内联脚本 | 作为应用组合根，持有跨模块状态，负责加载时机、路由、事件编排和页面生命周期 | 保留唯一状态所有权；数据请求与结构校验由 `ExamDataLoader` 承担 |
 
 ### 依赖关系图
 
@@ -54,6 +56,7 @@ Service Worker 注册脚本在主应用之前单独执行。
 flowchart TD
   APP["index.html 内联应用入口<br/>状态、路由、事件、启动"]
   DATA["data-analysis.js<br/>资料分析呈现/校验"]
+  LOADER["data-loader.js<br/>只读 JSON 加载/校验"]
   KNOW["knowledge-renderer.js<br/>纯知识正文 HTML"]
   PRACTICE["practice-session.js<br/>本轮作答/题号"]
   CLOUD["cloud-sync.js<br/>纯进度合并"]
@@ -64,6 +67,8 @@ flowchart TD
   SHEET["knowledge-sheet.js<br/>手机知识目录"]
   SUPA["Supabase SDK"]
   APP --> DATA
+  APP --> LOADER
+  LOADER --> DATA
   APP --> KNOW
   APP --> PRACTICE
   APP --> CLOUD
@@ -97,7 +102,7 @@ flowchart TD
 
 | 状态 | 权威所有者 | 禁止事项 |
 |---|---|---|
-| 题库、知识树、资料材料 | 主页面数据加载层（来自只读 JSON） | 不在渲染模块缓存或改写一份可编辑副本 |
+| 题库、知识树、资料材料 | `ExamDataLoader` 读取/校验；主页面持有当前模块引用 | loader 不缓存长期副本、不写回 JSON；视图模块不复制可编辑数据 |
 | 账号进度 `state` | 当前主页面进度仓储 | 不让 UI 模块直接另存一份进度；不改变现有 key/schema |
 | 本轮答题反馈 | `ExamPractice` | 不写入 localStorage/Supabase，除既有累计统计外 |
 | 云端版本、待同步队列、访客迁移 | 当前主页面云端编排 + `ExamCloudSync` 纯合并规则 | 不把 Supabase 请求散落到视图模块 |
@@ -108,7 +113,7 @@ flowchart TD
 
 ## 6. 当前主要耦合点与拆分顺序
 
-审查基线（提取前）`index.html` 的主内联脚本约 89.7 KB；首轮迁出知识正文 renderer 后，当前约 82.1 KB。剩余内联代码仍承担应用状态、网络编排、数据加载、路由、知识页面控制、练习渲染、备份和启动，是当前最主要的耦合点。
+首轮迁出知识正文 renderer、第二批迁出 JSON 数据加载与结构校验后，主内联脚本继续保留应用状态、加载时机、网络编排、路由、知识页面控制、练习渲染、备份和启动。它仍是当前主要耦合点，但不再直接请求或校验七份学习 JSON。
 
 高耦合区域不应直接整块搬走：
 
@@ -120,8 +125,8 @@ flowchart TD
 推荐按低耦合到高耦合逐步推进：
 
 1. **纯呈现函数**：只接收输入并返回 HTML，不读写 DOM/存储、不持有业务状态。当前已先提取知识正文 renderer。
-2. **数据加载/只读目录索引**：把三套 JSON 的加载与格式校验集中管理，继续由应用入口决定加载时机。
-3. **知识页面控制器**：在纯 renderer 稳定后，再将目录/正文事件绑定和阅读导航封装成显式 API。
+2. **数据加载/只读目录索引：已完成首批拆分。** `data-loader.js` 集中请求和校验七份 JSON；应用入口仍决定启动顺序并持有当前模块引用。只读目录索引在知识页面控制器拆分时再评估。
+3. **知识页面控制器**：下一批再将目录/正文事件绑定和阅读导航封装成显式 API。
 4. **练习页面视图模型与渲染**：先把筛选、题号、目录分组变为纯函数，再分离卡片 HTML；提交和笔记操作暂留应用服务。
 5. **进度仓储与云端网关**：先封装本地读写，再将 Supabase 网络请求移出页面入口；`cloud-sync.js` 继续只处理合并规则。
 6. **应用入口瘦身**：入口只组装模块、注册路由/生命周期、启动应用。
@@ -139,7 +144,24 @@ flowchart TD
 
 本次没有改写任何知识 JSON、题目或可见 HTML 结构。新增 Node 单元校验，并将新脚本加入页面加载、Service Worker 离线缓存和 CI。
 
-## 8. 每次拆分的验收要求
+## 8. 第二批：只读数据加载层拆分
+
+新增 `data-loader.js`，通过 `ExamDataLoader.create({fetchImpl,dataAnalysis})` 提供四个异步 API：
+
+- `loadArgumentQuestions()`：读取并校验论证逻辑题库；
+- `loadArgumentKnowledge(argumentQuestions)`：读取论证逻辑知识树并核对关联题目 ID；
+- `loadFormalData(argumentQuestions,argumentKnowledge)`：读取形式逻辑题库/知识树并核对跨模块 ID 与知识关联；
+- `loadDataAnalysis({argumentQuestions,formalQuestions,argumentKnowledge,formalKnowledge})`：读取资料分析材料、题库和知识树，调用既有 `DataAnalysis.validate` 与 `applyKnowledgeCategories`。
+
+模块只持有注入的 `fetch` 和 `DataAnalysis` API，不访问 DOM、localStorage、Supabase、路由或全局应用状态。它不决定加载时机、不缓存权威数据，也不改写 JSON 文件；资料分析现有运行时分类派生仍由既有 `DataAnalysis` 完成。
+
+`index.html` 保留原有启动顺序：论证题库 → 首屏渲染 → 云同步初始化 → 论证知识树 → 形式逻辑数据 → 资料分析数据 → 恢复设备位置。页面只负责把 loader 返回值写入现有状态并执行原有 UI 刷新。
+
+新增模块级测试覆盖七份资源、`no-cache` 请求、重复 ID、跨模块引用、格式错误和 HTTP 失败；静态校验检查脚本顺序、无 DOM/存储/云端依赖及启动顺序。`sw.js` shell cache 更新为 v43，确保新模块离线可用。
+
+本批次不改变题库/知识 JSON、加载先后、错误处理范围、启动行为、个人数据或 Supabase 结构。
+
+## 9. 每次拆分的验收要求
 
 - 一次只迁移一个职责边界，不顺手重排、不格式化无关代码。
 - 新模块必须写明唯一职责、输入、输出、状态所有权和依赖；避免直接读写其他模块的内部变量。
