@@ -279,7 +279,7 @@ const CLOUD_URL='https://vqynadkbwudbsnrixojb.supabase.co';
 const CLOUD_PUBLIC_KEY='sb_publishable_hW0iMrbyL6ad3yP90xAilw_jWer4x2U';
 const CFG_KEY='gongkao_cloud_config_v2';
 const devicePosition=ExamDevicePosition.create();
-let devicePositionReady=false,lastRenderedKnowledgeId=null,positionScrollTimer=null;
+let devicePositionReady=false,lastRenderedKnowledgeId=null,positionScrollTimer=null,readingRestore=null;
 let pendingModuleNavigation=false;
 const $=id=>document.getElementById(id), letters='ABCDE';
 const studyDataLoader=ExamDataLoader.create({fetchImpl:window.fetch.bind(window),dataAnalysis:DataAnalysis});
@@ -875,6 +875,7 @@ function renderAcademicReadingRail(topic,position){
   button.onclick=()=>{
    links.querySelectorAll('button').forEach(link=>link.classList.remove('is-active'));
    button.classList.add('is-active');
+   releaseReadingRestore();
    section.scrollIntoView({behavior:'smooth',block:'start'});
   };
   links.append(button);
@@ -894,7 +895,7 @@ function renderAcademicReadingRail(topic,position){
   related.type='button';
   related.className='academic-related-btn';
   related.textContent='前往配套真题 ↗';
-  related.onclick=()=>root.querySelector('.kb-footer')?.scrollIntoView({behavior:'smooth',block:'start'});
+  related.onclick=()=>{releaseReadingRestore();root.querySelector('.kb-footer')?.scrollIntoView({behavior:'smooth',block:'start'})};
   rail.append(related);
  }
 }
@@ -955,6 +956,7 @@ function renderKnowledge(directoryOnly=false){
   const group=KNOWLEDGE.sections.find(section=>section.id===id);
   const target=opening?group?.topics[0]?.id:null;
   if(currentView==='knowledge'&&target&&target!==selectedTopic)flushDeviceReading();
+  if(opening&&target!==selectedTopic)releaseReadingRestore();
   knowledgeExpanded=opening?new Set([id]):new Set();
   if(opening){
    if(target)selectedTopic=target;
@@ -1007,7 +1009,7 @@ function renderKnowledge(directoryOnly=false){
  if(currentModule==='data')DataAnalysis.renderMath($('knowledgeCard'));
  $('knowledgeCard').querySelectorAll('[data-kb-structured-jump]').forEach(button=>button.onclick=()=>{
   const section=$('knowledgeCard').querySelector('#kb-structured-'+button.dataset.kbStructuredJump);
-  if(section)section.scrollIntoView({behavior:'smooth',block:'start'});
+  if(section){releaseReadingRestore();section.scrollIntoView({behavior:'smooth',block:'start'})}
  });
  $('knowledgeCard').querySelectorAll('[data-open-question]').forEach(button=>button.onclick=()=>openPractice(button.dataset.openQuestion));
  const previousButton=$('knowledgeCard').querySelector('[data-kb-prev]');
@@ -1112,9 +1114,29 @@ function rememberDevicePage(){
 function flushDeviceReading(){
  if(positionScrollTimer!==null){clearTimeout(positionScrollTimer);positionScrollTimer=null}
  if(!devicePositionReady||currentView!=='knowledge'||!selectedTopic||ExamKnowledgeSheet.isOpen())return;
+ const restored=readingRestore;
+ if(restored?.module===currentModule&&restored.id===selectedTopic){
+  // Applying a bookmark must not itself overwrite that bookmark, even
+  // if the restored pixel offset is clamped by a changed page layout.
+  if(restored.pending)return;
+  const height=document.documentElement.scrollHeight;
+  if(height!==restored.height){
+   restored.height=height;restored.y=window.scrollY;
+   return;
+  }
+  if(Math.abs(window.scrollY-restored.y)<=1)return;
+  readingRestore=null;
+ }
  const reading=currentDeviceReading();
  if(reading)devicePosition.updateReading(currentModule,selectedTopic,reading);
 }
+function releaseReadingRestore(){readingRestore=null}
+window.addEventListener('wheel',releaseReadingRestore,{passive:true});
+window.addEventListener('touchmove',releaseReadingRestore,{passive:true});
+window.addEventListener('keydown',event=>{
+ if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key)&&
+    !['INPUT','TEXTAREA','BUTTON'].includes(event.target?.tagName))releaseReadingRestore();
+});
 window.addEventListener('scroll',()=>{
  if(!devicePositionReady||currentView!=='knowledge')return;
  if(positionScrollTimer!==null)clearTimeout(positionScrollTimer);
@@ -1127,8 +1149,9 @@ window.addEventListener('pagehide',flushDeviceReading);
 function restoreDeviceReading(bookmark){
  if(!bookmark?.reading||currentView!=='knowledge'||bookmark.id!==selectedTopic)return;
  const module=currentModule,id=selectedTopic,reading=bookmark.reading;
+ const restored=readingRestore={module,id,pending:true,y:window.scrollY,height:document.documentElement.scrollHeight};
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  if(currentView!=='knowledge'||currentModule!==module||selectedTopic!==id)return;
+  if(readingRestore!==restored||currentView!=='knowledge'||currentModule!==module||selectedTopic!==id)return;
   const card=$('knowledgeCard');
   const section=reading.sectionId?Array.from(card.querySelectorAll('.kb-structured-group'))
    .find(el=>el.id==='kb-structured-'+reading.sectionId):null;
@@ -1136,6 +1159,7 @@ function restoreDeviceReading(bookmark){
   const header=document.querySelector('header.academic-topbar')?.getBoundingClientRect().height||0;
   const offset=section||!reading.sectionId?reading.offset:0;
   window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-header-17+offset),behavior:'instant'});
+  restored.y=window.scrollY;restored.height=document.documentElement.scrollHeight;restored.pending=false;
  }));
 }
 function restoreDeviceLastPage(){
@@ -1197,6 +1221,7 @@ function switchView(view,updateHash=true,restoreReading=true){
  const priorView=currentView,shouldRestore=restoreReading&&
   (priorView!==nextView||pendingModuleNavigation);
  if(priorView==='knowledge'&&!pendingModuleNavigation)flushDeviceReading();
+ if(priorView!==nextView||pendingModuleNavigation)releaseReadingRestore();
  pendingModuleNavigation=false;
  const savedReading=shouldRestore&&nextView==='knowledge'?
   devicePosition.bookmark(currentModule,'knowledge'):null;
@@ -1228,6 +1253,7 @@ function openKnowledge(id,scrollToArticle=false,source='button'){
  // Otherwise a jump from 7.4 to lesson 5 discards lesson 7's subsection.
  const sameLesson=currentView==='knowledge'&&currentModule&&selectedTopic===id;
  if(currentView==='knowledge'&&!sameLesson)flushDeviceReading();
+ releaseReadingRestore();
  const savedReading=devicePosition.readingFor(currentModule,id);
  selectedTopic=id;
  knowledgeQuery='';
