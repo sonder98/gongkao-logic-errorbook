@@ -383,7 +383,7 @@ function persistUserState(){
 }
 function markDirty(id){
  if(!id)return;
- if(user){pending.add(id);renderCloudEntry()}
+ if(user){pending.add(id);if(!syncProblem&&!cloudBlocked())setStatus(navigator.onLine===false?'当前离线 · 修改保存在本机':'本机修改等待自动同步…');renderCloudEntry()}
  else{
   const queue=new Set(readJSON(guestPendingKey,[]));
   queue.add(id);
@@ -671,9 +671,9 @@ function loadSupabaseWhenOnline(){
  }).finally(()=>{sdkRetryPromise=null});
  return sdkRetryPromise;
 }
-window.addEventListener('offline',()=>{renderCloudEntry()});
+window.addEventListener('offline',()=>{setStatus('当前离线 · 修改保存在本机');renderCloudEntry()});
 window.addEventListener('online',()=>{
- lastAutoPull=0;renderCloudEntry();
+ lastAutoPull=0;if(!user)setStatus('未登录 · 本机自动保存，可登录同步');renderCloudEntry();
  if(!db){
   loadSupabaseWhenOnline().then(()=>setupCloud())
    .catch(error=>setStatus('网络恢复但云端连接失败，本机记录仍保留：'+error.message,'bad'));
@@ -1700,7 +1700,7 @@ $('reset').onclick=async()=>{
  downloadBackup('清空前备份');
  if(user){
   const {error}=await queueCloud(()=>db.from('question_progress').delete().eq('user_id',user.id).in('question_id',ids));
-  if(error){setStatus('云端删除失败，本地记录未清空：'+error.message,'bad');return}
+  if(error){setSyncStatus('云端删除失败，本地记录未清空：'+error.message,'bad');return}
   ids.forEach(id=>{pending.delete(id);delete cloudMeta[id]});
  }
  ids.forEach(id=>{delete state[id];delete noteDrafts[id]});

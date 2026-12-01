@@ -116,6 +116,7 @@ async function test(startSignedIn,initialRows,injectConflict){
   assert.equal(await first.page.locator('#authPanel').isVisible(),false);
   await first.context.setOffline(true);
   await first.page.waitForFunction(()=>document.querySelector('#cloudEntry').dataset.cloudState==='offline');
+  assert.match(await first.page.locator('#authStatus').textContent(),/当前离线/);
   await first.context.setOffline(false);
   await first.page.waitForFunction(()=>document.querySelector('#cloudEntry').dataset.cloudState==='synced');
   await first.page.locator('.choice[data-answer="'+answer+'"]').click();
@@ -130,6 +131,8 @@ async function test(startSignedIn,initialRows,injectConflict){
    'The latest accepted submit timestamp is stored in the mocked Supabase JSONB record');
   current.version++;
   current.data.note='云端另一个设备刚保存的笔记';
+  // The online event above already pulled; respect the real focus debounce.
+  await first.page.waitForFunction(()=>Date.now()-lastAutoPull>=5000);
   await first.page.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await first.page.waitForFunction(({id})=>{
    const key='gongkao_logic_errorbook_v1_user_00000000-0000-4000-8000-000000000001';

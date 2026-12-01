@@ -321,6 +321,11 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.ok(cloudBox.x>=0&&cloudBox.x+cloudBox.width<=391,'Mobile cloud panel fits viewport');
   await page.locator('#closeCloudPanel').click();
   assert.equal(await page.locator('#authPanel').isVisible(),false);
+  await page.locator('#academicKnowledgeMode').click();
+  await page.locator('#cloudEntry').click();
+  assert.equal(await page.locator('#authPanel').isVisible(),true,'Cloud entry also opens from knowledge mode');
+  await page.locator('#academicPracticeMode').click();
+  assert.equal(await page.locator('#authPanel').isVisible(),false,'Clicking outside closes the cloud panel');
   assert.equal(await page.locator('#examMobileLibrary').isVisible(),true);
   const elements=await page.evaluate(()=>{
     const body=document.querySelector('#card .da-material-body');
