@@ -25,6 +25,7 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8000/';
    return result;
   });
   for(const file of ['index.html','src/core/data-loader.js','src/sync/cloud-sync.js','src/practice/single-scroll.js',
+   'src/knowledge/knowledge-controller.js','src/practice/practice-view-model.js','src/practice/practice-card.js','src/core/progress-repository.js','src/sync/cloud-gateway.js','src/sync/cloud-service.js','src/core/app.js',
    'styles/academic-theme.css','data/argument/questions.json','data/argument/knowledge.json',
    'data/formal/formal-questions.json','data/formal/formal-knowledge.json','data/analysis/data-questions.json',
    'data/analysis/data-knowledge.json','data/analysis/data-materials.json','data/verbal/verbal-questions.json']){

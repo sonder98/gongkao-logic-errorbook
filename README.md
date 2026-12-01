@@ -1,5 +1,16 @@
 # Exam
 
+## 第四阶段：业务模块解耦（2026-12-01）
+
+- `src/core/app.js` 为唯一应用组合根，持有路由、模块选择、账号进度、待同步队列与跨模块状态；其他模块通过显式依赖及受控 getter/setter 读取/请求更新，不复制权威状态。
+- `src/knowledge/knowledge-controller.js` 负责知识目录、正文呈现、事件绑定、阅读导航；原知识渲染器和只读目录索引继续独立。
+- `src/practice/practice-view-model.js` 负责题号、过滤、排序、统计、续刷；`src/practice/practice-card.js` 只生成卡片 HTML，作答、笔记、手写、同步操作由应用入口协调。
+- `src/core/progress-repository.js` 封装既有存储 key、记录、序列化、备份导入规范化和草稿；锁定解析保护仍使用 ExamCloudSync 原规则。不得绕过仓储直接改写账号记录。
+- `src/sync/cloud-gateway.js` 封装 Supabase 进度表读取、删除和带预期版本的 RPC；`src/sync/cloud-service.js` 负责队列、上传、拉取、访客迁移、账号切换、生命周期和冲突处理。普通进度与专用解析替换 RPC 边界不变。
+- `index.html` 保留页面结构、样式与按序加载经典脚本；PWA v51 缓存所有新增模块。禁止为模块拆分改变可见文案、内容数据、ID、存储结构、路由或交互语义。
+- 回归需执行 `node tests/validate-phase4.cjs`、全部数据校验和浏览器检查。第四阶段在 PR 与 main CI、Pages 部署成功后方可验收；第五阶段不在本次范围。
+
+
 ## 当前工程目录（2026-12-01，第三阶段）
 
 **所有 Agent 必须以当前 main 的目录为准。** 旧根目录的 JS/CSS/学习 JSON 已迁移，不得重新创建同名旧文件或同时维护两份数据。根目录只保留站点入口、PWA 配置、仓库规范等必要文件。
