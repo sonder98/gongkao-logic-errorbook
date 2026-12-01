@@ -1,3 +1,5 @@
+> **第五阶段（2026-12-01，PR #63）**：基于已上线第四阶段 `b2c7f73`，将 HTML 内联基础样式移至 `styles/base.css`，保持原级联顺序；移除已确认无引用的旧材料头部、知识关联、设置区、旧续刷样式等选择器及完全重复声明；清理无用变量和重复条件。新增 CSS 治理、真实 Chromium 前后计算样式对照及 PWA 离线校验。PWA v52。八份学习 JSON、历史原图、资源、数据库文件均不改。以最新 main、AGENTS.md 与 docs/ARCHITECTURE.md 为准；部署结果以 Actions 为准。
+
 > **第四阶段候选版本（2026-12-01）**：新增知识控制器、练习视图模型/卡片、进度仓储、云端网关/服务；应用入口迁至 `src/core/app.js`。PWA v51。现行架构以 AGENTS.md 与 docs/ARCHITECTURE.md 的第四阶段说明为准。未修改学习 JSON 或数据库结构；发布结果以 Actions 对应提交为准。
 
 > **当前目录基线（2026-12-01，第三阶段）：** 学习数据已迁入 `data/argument/`、`data/formal/`、`data/analysis/`、`data/verbal/`（文件名不变）；源码位于 `src/core/`、`src/knowledge/`、`src/practice/`、`src/sync/`、`src/interaction/`，CSS 位于 `styles/`。历史记录中的旧根目录路径只代表当时的状态，不得再写入旧路径。以最新 main、[AGENTS.md](AGENTS.md) 和 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 为准。

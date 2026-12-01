@@ -1,5 +1,27 @@
 # 核心 JavaScript 架构与渐进式拆分
 
+## 第五阶段：CSS 治理与历史代码清理（2026-12-01）
+
+现行页面保持已经批准的 Academic Edition / Compact Editorial 视觉与原交互，不在工程重构中重新设计。
+
+### 样式职责与级联顺序（固定）
+
+| 加载顺序 | 文件 | 唯一职责 |
+|---|---|---|
+| 1 | `styles/scratch-overlay.css` | 全屏手写、画布、笔工具条及入口基础样式 |
+| 2 | `styles/base.css` | 通用 token 默认值、基础组件、原始导航和响应式默认样式 |
+| 3 | `styles/data-analysis.css` | 材料、表格、图表、公式及结构化知识正文 |
+| 4 | `styles/academic-theme.css` | 已批准的学术视觉、语义色彩、文字层级和知识阅读布局 |
+| 5 | `styles/single-scroll.css` | 最终响应式布局、练习目录、紧凑排版、抽屉及交互状态 |
+
+- HTML 不再包含全局内联 stylesheet。局部运行时测量和必要动态样式仍可使用，不引入 CSS 预处理器或构建依赖。
+- 优先修改所属文件中的现有规则，不在文件末尾叠加临时覆盖层；同名规则处在不同 media/specificity/state 时不等于冗余。跨层移动、合并或删除前须检查级联、回退值、伪元素、断点、触屏及无障碍。
+- 删除废弃 UI 前搜索所有 HTML、源码、学习数据、动态 class 和测试。仅删除无运行时引用的旧选择器，或同选择器、同媒体上下文中已有后续完全相同声明的冗余项；不得单凭搜索不到静态 class 删除动态样式。此次不删除仍兼容的历史图片、归档 HTML、资源或存储字段。
+- 不恢复旧材料头部/收起按钮、旧设置区、旧知识关联入口或重复题库统计；保留当前用户授权的导航与笔记锁定规则。任何清理不得改变题库、知识内容、稳定 ID、Supabase 数据结构、个人记录和 URL。
+- 新 stylesheet 必须同步加入 `sw.js` shell cache、递增版本、更新 `tests/validate-repo-layout.cjs` 和离线回归。运行 `node tests/validate-css-governance.cjs` 及全部原测试。视觉保持型重构可使用 `CSS_BASELINE_REF=<提交> node tests/css-parity-browser.cjs` 在已运行 HTTP 服务下比较实际计算样式与位置。
+- 发布候选 PWA v52；五阶段的正式验收以 PR、main CI、Pages 同一提交的成功记录为准。真实 iPad Safari/PWA、Apple Pencil 及真实账号仍需人工验证，不以模拟代替。
+
+
 ## 第四阶段：业务模块解耦（2026-12-01）
 
 - `src/core/app.js` 为唯一应用组合根，持有路由、模块选择、账号进度、待同步队列与跨模块状态；其他模块通过显式依赖及受控 getter/setter 读取/请求更新，不复制权威状态。
@@ -8,7 +30,7 @@
 - `src/core/progress-repository.js` 封装既有存储 key、记录、序列化、备份导入规范化和草稿；锁定解析保护仍使用 ExamCloudSync 原规则。不得绕过仓储直接改写账号记录。
 - `src/sync/cloud-gateway.js` 封装 Supabase 进度表读取、删除和带预期版本的 RPC；`src/sync/cloud-service.js` 负责队列、上传、拉取、访客迁移、账号切换、生命周期和冲突处理。普通进度与专用解析替换 RPC 边界不变。
 - `index.html` 保留页面结构、样式与按序加载经典脚本；PWA v51 缓存所有新增模块。禁止为模块拆分改变可见文案、内容数据、ID、存储结构、路由或交互语义。
-- 回归需执行 `node tests/validate-phase4.cjs`、全部数据校验和浏览器检查。第四阶段在 PR 与 main CI、Pages 部署成功后方可验收；第五阶段不在本次范围。
+- 回归需执行 `node tests/validate-phase4.cjs`、全部数据校验和浏览器检查。第四阶段在 PR 与 main CI、Pages 部署成功后方可验收；第五阶段见上方现行 CSS 规范。
 
 
 ## 五阶段工程路线（2026-12-01）
@@ -16,8 +38,8 @@
 1. 工程规范与 CI 整改：规范已建立；PR #60 修复阅读书签回归并恢复主分支验证。
 2. 基础模块拆分：知识渲染、数据加载、知识索引已独立。
 3. 文件目录重组：将现有文件按职责归位；只修改路径、加载、缓存、测试和开发文档，原学习数据逐字保留。PWA v50。
-4. 剩余业务模块解耦（本批次实施）：知识控制器 → 练习视图模型/渲染 → 进度仓储 → 云端编排 → 入口精简；单一状态所有者、独立模块测试与整体回归。
-5. CSS 治理与历史代码清理（待用户授权）：以实际引用及测试证明为准，避免误删历史素材及可用功能。
+4. 剩余业务模块解耦（PR #62 已部署）：知识控制器 → 练习视图模型/渲染 → 进度仓储 → 云端编排 → 入口精简；单一状态所有者、独立模块测试与整体回归。
+5. CSS 治理与历史代码清理（PR #63）：基础样式外置、废弃选择器和冗余声明清理、无效运行时代码清理、CSS 治理与视觉对照校验；发布验收见 Actions。
 
 ## 当前工程目录（2026-12-01，第三阶段）
 
@@ -44,7 +66,7 @@
 
 ## 1. 当前运行方式
 
-项目是原生 HTML / CSS / JavaScript 的静态 PWA，没有打包器、前端框架或 ES module 构建流程。页面通过经典 `<script>` 按顺序加载模块，各模块把有限 API 挂到 `window`，主页面在最后一个内联脚本中完成组合和启动。
+项目是原生 HTML / CSS / JavaScript 的静态 PWA，没有打包器、前端框架或 ES module 构建流程。页面通过经典 `<script>` 按顺序加载模块，各模块把有限 API 挂到 `window`，最后加载的 src/core/app.js 完成组合和启动。
 
 因此：
 
@@ -95,7 +117,7 @@ Service Worker 注册脚本在主应用之前单独执行。
 
 ```mermaid
 flowchart TD
-  APP["index.html 内联应用入口<br/>状态、路由、事件、启动"]
+  APP["src/core/app.js 应用入口<br/>状态、路由、事件、启动"]
   DATA["src/core/data-analysis.js<br/>资料分析呈现/校验"]
   LOADER["src/core/data-loader.js<br/>只读 JSON 加载/校验"]
   KNOW["src/knowledge/knowledge-renderer.js<br/>纯知识正文 HTML"]
