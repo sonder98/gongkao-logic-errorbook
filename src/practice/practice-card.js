@@ -88,7 +88,7 @@ ${dataMode&&q.optionImage?`<figure class="da-option-image"><img src="${safe(q.op
  ${r._syncConflict?`<section class="sync-conflict"><h3>这道题在另一台设备也被修改过</h3><p>为了避免静默覆盖，请选择保留当前本机版本，或采用云端版本。</p><div class="actions"><button id="keepLocal" class="btn primary">保留本机并覆盖云端</button><button id="useCloud" class="btn">采用云端版本</button></div></section>`:''}
  <p class="label">个人复盘笔记</p><textarea id="note" class="note" maxlength="20000" placeholder="记录：我当时为什么会选错？下次怎么避免？">${safe(noteText(q.id,r))}</textarea>
  <div class="note-toolbar"><span id="noteStatus" class="muted note-status" role="status" aria-live="polite"></span><button type="button" id="saveNote" class="btn primary">${user?'保存并同步':'保存笔记'}</button></div>
-${q.image?`${q.image?`<button class="outline" id="toggleImage">查看 / 隐藏原题截图</button><img class="shot" id="shot" alt="题目原始截图">`:``}`:``}
+${q.image?`<button class="outline" id="toggleImage">查看 / 隐藏原题截图</button><img class="shot" id="shot" alt="题目原始截图">`:``}
 ${dataEnd}`;
 
  return {html,hasPersonalAnalysis};

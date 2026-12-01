@@ -11,7 +11,7 @@ body{overflow-x:hidden}
 #practiceView>aside::-webkit-scrollbar{width:5px}
 #practiceView>aside::-webkit-scrollbar-thumb{background:#c8d6c9;border-radius:4px}
 #practiceView>main{min-width:0}
-#practiceView>main .stats{margin:0 0 24px;background:transparent;border:0;padding:0;gap:22px;box-shadow:none}
+#practiceView>main .stats{margin:0 0 24px;gap:22px;}
 #practiceView>main .stats>div{padding:10px 16px;background:#fafbf8;border:1px solid #e6ebe2;border-radius:5px}
 .exam-page-intro{margin:0 0 20px;padding:2px 0 12px}
 .exam-overline{font-size:11px;letter-spacing:1.8px;font-weight:850;color:#976b4a}
@@ -51,10 +51,7 @@ body{overflow-x:hidden}
  box-shadow:0 8px 36px rgba(28,48,31,.035);padding:25px clamp(15px,1.7vw,26px) 28px;
 }
 #practiceView #card .da-material{border:0;background:transparent;overflow:visible;border-radius:0}
-#practiceView #card .da-material-header{background:transparent;border:0;border-bottom:1px solid #e5ebe3;padding:0 0 19px;margin:0 0 15px}
-#practiceView #card .da-material-header h3{font-size:22px;color:#244330;line-height:1.55}
-#practiceView #card .da-overline{font-size:12px;color:#896647;letter-spacing:1px}
-#practiceView #card .da-material-header button{border-radius:5px;padding:6px 9px}
+
 #practiceView #card .da-material-body{max-height:none!important;overflow:visible!important;padding:0}
 #practiceView #card .da-figure{margin:6px 0 16px}
 #practiceView #card .da-figure table{table-layout:fixed;width:100%;min-width:0;border-collapse:collapse;line-height:1.6;font-size:12px}
@@ -82,13 +79,7 @@ body{overflow-x:hidden}
 #practiceView #card .da-question-column .result{font-size:14px}
 #practiceView #card .da-question-column .footer-nav{margin-top:25px}
 .exam-material-jump{display:none}
-.exam-extra-settings{background:#fffefa;border:1px solid #e3e9e1;border-radius:6px;margin:29px 0 10px;overflow:visible}
-.exam-extra-settings>summary{cursor:pointer;padding:17px 19px;font-size:14px;font-weight:800;color:#355641}
-.exam-extra-settings[open]>summary{border-bottom:1px solid #e5e9e1}
-.exam-extra-settings-content{padding:21px;display:grid;gap:12px;max-width:650px}
-.exam-extra-settings-content .aside-title{font-size:14px;margin:8px 0 2px}
-.exam-extra-settings-content .auth-panel{margin:16px 0;order:unset}
-.exam-extra-settings-content .switch{font-size:14px}
+
 body.exam-drawer-open{overflow:hidden!important}
 .exam-drawer-backdrop{position:fixed;inset:0;background:rgba(29,47,34,.25);z-index:89}
 .exam-drawer-backdrop[hidden],.exam-library-drawer[hidden]{display:none!important}
@@ -96,7 +87,7 @@ body.exam-drawer-open{overflow:hidden!important}
 .exam-drawer-head{flex:none;padding:calc(26px + var(--exam-drawer-safe-top)) max(30px,env(safe-area-inset-right,0px)) 15px max(30px,env(safe-area-inset-left,0px));border-bottom:1px solid #e4e9e2}
 .exam-drawer-top{display:flex;align-items:center;justify-content:space-between;gap:15px}
 .exam-drawer-title{font:750 27px var(--academic-serif);margin:5px 0;color:#2c4836}
-.exam-drawer-desc{font-size:13px;color:#697b6b;line-height:1.8;margin:8px 0 0}
+
 .exam-drawer-close{border:1px solid #d9e3db;background:#fffefa;border-radius:5px;color:#456149;font-size:20px;font-weight:750;flex:none;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;line-height:1}
 .exam-drawer-content{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px max(28px,env(safe-area-inset-right,0px)) calc(30px + env(safe-area-inset-bottom,0px)) max(28px,env(safe-area-inset-left,0px))}
 .exam-library-search{position:relative}
@@ -144,7 +135,7 @@ body.exam-drawer-open{overflow:hidden!important}
  #practiceView #card .da-material-column,#practiceView #card .da-question-column{padding:17px 13px}
  #practiceView #card .title{font-size:24px}
  #practiceView #card .qtop .subtle{margin-left:0}
- #practiceView #card .da-material-header h3{font-size:18px}
+ 
 }
 
 /* Repeat-practice accuracy: quiet, glanceable metrics; no last-answer spoiler. */
@@ -163,7 +154,6 @@ body.exam-drawer-open{overflow:hidden!important}
  .practice-accuracy strong{font-size:13px}
 }
 
-
 /* Practice text hierarchy · 2026-11-20
    The auto-generated topic label is metadata, not the most important sentence.
    Stem > options > topic label. The actual question prompt gets emphasis. */
@@ -177,22 +167,17 @@ body.exam-drawer-open{overflow:hidden!important}
  margin:8px 0 13px;
 }
 #practiceView #card .stem{
- font-size:18px;
- font-weight:500;
  line-height:2.05;
  letter-spacing:.05px;
  color:#27392e;
 }
 #practiceView #card .ask{
  font-size:19px;
- font-weight:750;
  line-height:1.85;
  color:#20392a;
  margin:21px 0 20px;
 }
 #practiceView #card .choice{
- font-size:16px;
- font-weight:600;
  line-height:1.85;
  color:#2e4334;
 }
@@ -210,7 +195,6 @@ body.exam-drawer-open{overflow:hidden!important}
  #practiceView #card .scratch-zone:not(.scratch-active){touch-action:pan-y}
  #practiceView #card .scratch-zone .choice{touch-action:pan-y}
 }
-
 
 /* ==========================================================================
    Compact Editorial · 2026-11-21
@@ -253,8 +237,7 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
 }
 #practiceView>main .exam-page-intro{
  grid-area:intro;
- display:flex;align-items:center;gap:9px;
- min-width:0;min-height:52px;height:52px;
+ display:flex;align-items:center;gap:9px;min-height:52px;height:52px;
  padding:6px 14px;
  margin:0 0 12px;
  border:1px solid var(--exam-border);
@@ -278,7 +261,6 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
 }
 #practiceView>main .stats{
  grid-area:stats;
- display:flex;align-items:center;justify-content:flex-end;
  gap:0;min-height:52px;height:52px;
  margin:0 0 12px;
  padding:0 5px;
@@ -317,7 +299,7 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
 #practiceView>main .exam-mobile-library{grid-area:mobile}
 #practiceView>main #card{grid-area:question}
 #practiceView>main .bottom-help{grid-area:help}
-#practiceView>main .exam-extra-settings{grid-area:settings}
+
 /* Retain single-scroll Material / Question two-column arrangements. */
 #practiceView #card:not(:has(.da-layout)){
  padding:20px 24px;
@@ -390,27 +372,7 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  line-height:1.4;
  color:var(--exam-muted);
 }
-#practiceView #card .kb-question-resources{
- display:flex;flex-wrap:wrap;align-items:center;
- gap:4px 6px;
- border:0;
- margin:1px 0 7px;
- padding:0;
-}
-#practiceView #card .kb-question-resources>span{
- color:var(--exam-muted);font-size:11px;line-height:22px;
-}
-#practiceView #card .kb-practice-link{
- display:inline-flex;align-items:center;
- min-height:22px;max-height:22px;
- padding:1px 7px;
- border:1px solid #DBE4DC;
- border-radius:5px;
- background:#F0F4EF;
- color:var(--exam-forest);
- font:600 11px/1.35 var(--academic-sans);
- white-space:normal;
-}
+
 #practiceView #card .label{
  margin:5px 0 4px;
  font-size:10px;
@@ -668,8 +630,7 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  }
  #practiceView>main .exam-page-title{font-size:14px}
  #practiceView>main .stats{
-  justify-content:space-between;
-  height:42px;min-height:42px;
+  height:42px;
   margin:0 0 10px;
   border:1px solid var(--exam-border);
   border-top:0;
@@ -709,21 +670,14 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  #practiceView>main .stats>div>small{font-size:9px}
 }
 /* Per-module practice resume action lives beside the practiced-question count. */
-#practiceView>main .stats-practice-stat{min-width:0;gap:7px}
-#practiceView>main .stats-practice-meta{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap}
+
 #practiceView>main .stats-resume{display:inline;padding:0;border:0;background:transparent;color:var(--exam-forest);font:700 10px/1.3 var(--academic-sans);white-space:nowrap;cursor:pointer}
 #practiceView>main .stats-resume:hover{color:var(--academic-green-dark);text-decoration:underline}
-#practiceView>main .stats-resume .resume-full{display:inline}
-#practiceView>main .stats-resume .resume-compact{display:none}
-@media(max-width:1100px){
- #practiceView>main .stats-resume .resume-full{display:none}
- #practiceView>main .stats-resume .resume-compact{display:inline}
-}
+
 @media(max-width:767px){
  #practiceView>main .stats{height:auto;min-height:42px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:5px 6px}
  #practiceView>main .stats>div{flex:1 1 calc(50% - 4px);min-width:0}
- #practiceView>main .stats>.stats-practice-stat{flex:1 1 100%;justify-content:flex-start;gap:8px;padding:3px 8px!important;border-left:0}
- #practiceView>main .stats-practice-meta{gap:5px}
+
  #practiceView>main .stats-resume{font-size:10px}
 }
 /* Make the resume destination visible even when it is already the active question. */
@@ -768,7 +722,6 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  :is(#practiceView,#knowledgeView) .scratch-fab,button{transition:none!important}
 }
 
-
 /* Shared sidebar geometry · Academic Knowledge + Question Practice.
    Both study modes use the same left grid track, page width, gutters and
    content start. Keep the third Knowledge-only reading rail on wide PCs. */
@@ -806,7 +759,6 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  }
 }
 
-
 /* Smooth touch question paging: no permanent compositor layer or altered
    hit-testing; the class exists only for the duration of an intentional swipe. */
 #practiceView #card.exam-swipe-moving{
@@ -828,7 +780,6 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
 @media (prefers-reduced-motion:reduce){
  #practiceView #card.exam-swipe-moving{will-change:auto}
 }
-
 
 /* iPad / phone knowledge lessons reuse the exercise paging transition.
    Restrict pan-y to text surfaces, not the whole lesson: large formula
@@ -902,7 +853,6 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
 /* Phone all-categories catalog: category headings disambiguate repeated local numbers. */
 .exam-mobile-category-heading{font-size:12px;font-weight:750;color:var(--exam-forest);padding:13px 8px 5px;border-top:1px solid var(--exam-border)}
 .exam-mobile-category-heading:first-child{border-top:0}
-
 
 /* Keep the study-module switcher stationary; scroll only the question directory. */
 @media(min-width:768px){

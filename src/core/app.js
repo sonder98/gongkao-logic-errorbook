@@ -36,7 +36,6 @@ let noteDrafts=readJSON(KEY+'_note_drafts');
 let state=readJSON(KEY), guestStartState=clone(readJSON(KEY)), active=null,category='全部',wrongOnly=false,reviewOnly=false,importantOnly=false,searchTerm='',lastNavActive=null;
 // UI-only collapsed state; do not add a field to the question progress cloud schema.
 // Practice selection and immediate feedback are visit-only. Nothing is saved or synced.
-const collapsedAnalysis=new Set(); // Deprecated UI compatibility only; not part of the progress schema.
 function noteText(id,r){
  return Object.prototype.hasOwnProperty.call(noteDrafts,id)?noteDrafts[id]:(r.note||'');
 }
@@ -724,7 +723,6 @@ function initQuestionListWheel(){
 }
 initQuestionListWheel();
 const practiceCard=ExamPracticeCard.create({safe,DataAnalysis});
-const renderVerbalAnalysis=practiceCard.renderVerbalAnalysis;
 function render(){if(ExamLayout.isWide())category='全部';const f=filtered();if(!f.some(q=>q.id===active)&&f.length)active=f[0].id;
 const verbalMode=currentModule==='verbal',hasTitle=hasPracticeTitle();
 const directoryCategories=verbalMode&&!searchTerm.trim()&&!wrongOnly&&!reviewOnly&&!importantOnly?VERBAL_CATEGORIES:[];
@@ -762,7 +760,7 @@ if(activeChanged){
  }
 }
 lastNavActive=active;
-const {practiced,totals,need,accuracy}=practiceModel.statistics();
+const {practiced,need,accuracy}=practiceModel.statistics();
 $('stats').innerHTML=`<div class="practice-pill-group" role="group" aria-label="练习统计"><span class="practice-pill" title="已练题数" aria-label="已练题数 ${practiced} / ${QUESTIONS.length}">${practiceIcon('progress',QUESTIONS.length?practiced/QUESTIONS.length*100:0)}<span class="num">${practiced}<small> / ${QUESTIONS.length}</small></span></span><span id="practiceResume"></span><span class="practice-pill" title="累计正确率" aria-label="累计正确率 ${accuracy}">${practiceIcon('target')}<span class="num">${accuracy}</span></span></div><div class="practice-pill-group" role="group" aria-label="练习筛选">${practiceFilterButton('review','待复习',reviewOnly,need)}${practiceFilterButton('wrong','错题',wrongOnly)}${practiceFilterButton('important','重点',importantOnly)}</div>`;
 renderPracticeResumeAction();
 if(!f.length){$('card').innerHTML='<div class="empty">'+safe(emptyMessage)+'</div>';if(currentView==='practice')ExamScratch.unmount();ExamLayout.onRender(null,f,QUESTIONS,currentModule,KNOWLEDGE,directoryCategories);return}
@@ -829,7 +827,7 @@ const noteField=$('note');
   render();
   if(user&&navigator.onLine!==false){clearTimeout(syncTimer);await pushCloud()}
  };
-if($('toggleImage'))if($('toggleImage'))$('toggleImage').onclick=async()=>{
+if($('toggleImage'))$('toggleImage').onclick=async()=>{
  const img=$('shot');
  if(img.classList.contains('open')){img.classList.remove('open');return}
  img.classList.add('open');

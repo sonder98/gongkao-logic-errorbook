@@ -3,7 +3,7 @@
  * still use cache:'no-cache'; this worker only refreshes the offline fallback.
  */
 const CACHE_PREFIX = 'gongkao-pwa-';
-const CACHE_VERSION = 'v51';
+const CACHE_VERSION = 'v52';
 const SHELL_CACHE = CACHE_PREFIX + CACHE_VERSION + '-shell';
 const DATA_CACHE = CACHE_PREFIX + CACHE_VERSION + '-data';
 const APP_BASE = new URL(self.registration.scope);
@@ -11,6 +11,7 @@ const APP_BASE = new URL(self.registration.scope);
 const SHELL_FILES = [
   './',
   './index.html',
+  './styles/base.css',
   './styles/data-analysis.css',
   './styles/academic-theme.css',
   './styles/single-scroll.css',
