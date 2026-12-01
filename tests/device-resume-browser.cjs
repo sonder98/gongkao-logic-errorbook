@@ -68,6 +68,13 @@ async function scrollInto74(page){
    const actual=currentDeviceReading();
    return actual?.sectionId===expected.sectionId&&Math.abs(actual.offset-expected.offset)<30;
   },fifthReading.reading,{timeout:7000});
+  // The bookmark can be restored before smooth scrolling has physically settled.
+  // Wait for a stable viewport before navigating away, so the next flush cannot
+  // save an intermediate animation offset as the lesson's new bookmark.
+  await pc.waitForFunction(()=>new Promise(resolve=>{
+   const before=window.scrollY;
+   setTimeout(()=>resolve(Math.abs(window.scrollY-before)<1),250);
+  }),null,{timeout:8000});
   assert.equal((await viewState(pc)).topic,fifth);
   await pc.evaluate(id=>openKnowledge(id,false),lesson);
   await pc.waitForFunction(id=>{
