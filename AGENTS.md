@@ -1,5 +1,24 @@
 # AGENTS.md — 公考学习系统的 AI 入口
 
+## 当前工程目录（2026-12-01，第三阶段）
+
+**所有 Agent 必须以当前 main 的目录为准。** 旧根目录的 JS/CSS/学习 JSON 已迁移，不得重新创建同名旧文件或同时维护两份数据。根目录只保留站点入口、PWA 配置、仓库规范等必要文件。
+
+| 职责 | 当前路径 |
+|---|---|
+| 论证逻辑 | `data/argument/questions.json`、`data/argument/knowledge.json` |
+| 形式逻辑 | `data/formal/formal-questions.json`、`data/formal/formal-knowledge.json` |
+| 资料分析 | `data/analysis/data-questions.json`、`data/analysis/data-knowledge.json`、`data/analysis/data-materials.json` |
+| 言语理解 | `data/verbal/verbal-questions.json` |
+| 代码 | `src/core/`、`src/knowledge/`、`src/practice/`、`src/sync/`、`src/interaction/` |
+| 样式 | `styles/` |
+
+- 原学习 JSON 按 Git blob 原样移动；题目/知识 ID、内容、顺序、材料关系、存储 key、URL hash、Supabase schema 和个人记录不变。
+- 历史交接记录中的旧文件名指本表对应新路径；每次修改前确认最新 main。修改学习 JSON 只在对应 `data/` 目录内进行。相对资源链接仍以站点根路径为准，`assets/`、`icons/`、`legacy/` 不迁移。
+- 新增/移动运行时资源同步检查 HTML、数据 loader、SW、测试与 CI 触发路径；执行 `node tests/validate-repo-layout.cjs`。
+- 交付必须以测试通过、合并 main、Pages 正式部署成功和线上资源核验为完成条件；未通过或未部署不得宣称完成。历史记录仅作参考。
+
+
 ## 笔记替换解析的保护规则（2026-12-01，三个模块强制）
 
 - 个人笔记通过「笔记替换解析」写入 analysisOverride 后，该内容立即锁定；论证逻辑、形式逻辑、资料分析全部适用。已有非空 analysisOverride 一律视为已锁定，旧记录自动按版本1规范化。
@@ -7,7 +26,7 @@
 - 普通笔记保存不改变锁定解析。JSON备份导入只能更新答题进度和普通笔记，必须保留当前锁定解析；备份中的 analysisOverride 不得覆盖当前内容。备份导出可以保留锁定解析供审阅，但重新导入不能成为修改来源。
 - 清空模块学习记录时必须保留所有锁定解析，只清除答题统计、复习标记、普通笔记和提交时间。云端批量删除不得删除含锁定解析的题目记录。
 - 自动同步、访客恢复和双端冲突合并必须按 analysisOverrideRevision 处理：空值/旧版本不能覆盖非空锁定内容；更高版本代表另一设备通过笔记覆盖入口产生的新版本，可以同步；同版本不同内容必须进入冲突，不得自动择一。冲突解决也必须遵循此规则。
-- cloudRecord 必须规范化锁定标记与版本；cloud-sync.js 的 merge / rebaseGuest 必须保留保护语义。新增或修改任何进度写入、导入、恢复、清空和同步路径时，必须运行 node tests/validate-cloud-sync.cjs。
+- cloudRecord 必须规范化锁定标记与版本；src/sync/cloud-sync.js 的 merge / rebaseGuest 必须保留保护语义。新增或修改任何进度写入、导入、恢复、清空和同步路径时，必须运行 node tests/validate-cloud-sync.cjs。
 - 网站应用层保护覆盖正常操作、同步、备份导入和后续 Agent 的代码维护。数据库层另有 supabase/migrations/20261201_protect_note_derived_analysis.sql，须由项目所有者在 Supabase SQL Editor 执行后，才会阻止普通数据库 API/SQL 更新清空或无版本覆盖；未执行前不得宣称数据库层已启用。浏览器本地存储仍可被用户手动清除，数据库项目所有者/超级用户可绕过或移除触发器，不能宣称绝对不可篡改。
 ## 知识体系标题去冗余（2026-12-01）
 
@@ -28,7 +47,7 @@
 
 ## 分类独立题号与连续练习（2026-11-30，所有 Agent 强制）
 
-- 论证逻辑、形式逻辑题目以原题 `category` 为编号单位，各分类按题库 JSON 原相对顺序从 01 开始。资料分析题目以 `knowledgeNodeId` 对应的 `data-knowledge.json` 三级 `contentSections[].id` 为编号单位，按知识体系目录顺序排列，节点内按题库 JSON 原相对顺序从 01 开始；资料分析 JSON 不保存 `category`。三模块题号均为动态展示编号，不新增序号字段、不重排 JSON、不改变稳定 ID；搜索、重点/复习筛选不改变编号。
+- 论证逻辑、形式逻辑题目以原题 `category` 为编号单位，各分类按题库 JSON 原相对顺序从 01 开始。资料分析题目以 `knowledgeNodeId` 对应的 `data/analysis/data-knowledge.json` 三级 `contentSections[].id` 为编号单位，按知识体系目录顺序排列，节点内按题库 JSON 原相对顺序从 01 开始；资料分析 JSON 不保存 `category`。三模块题号均为动态展示编号，不新增序号字段、不重排 JSON、不改变稳定 ID；搜索、重点/复习筛选不改变编号。
 - 新题入库时，论证逻辑和形式逻辑依据用户确认的分类写入 `category`；资料分析依据用户确认的三级知识点写入 `knowledgeNodeId`，不得写入 `category`。新题追加到对应模块 JSON 末尾，自动成为所属分类/知识节点的下一号；严禁为了编号重排旧题、改 ID 或擅自重分类。新分类/节点从 01 开始。
 - 上一题、下一题、键盘箭头、左右滑动统一按**当前模块的可见题目序列连续切换**，顺序沿用目录分类分组顺序及分类内原题顺序；切到下一分类时自动展开并定位新分类。分类只负责分组与分类内编号，不限制连续练习。搜索、待复习、重点题及用户主动选择的分类筛选仍决定可见序列；仅可见序列首末题禁用对应方向，不循环。题目页位置继续显示该题的分类内编号及分类总题数；跨分类的题库与知识关联链接须可区分同号题。
 - 练习页的「上一题」「下一题」与分类题号指示器放在「提交答案／查看解析／加入待复习」同一操作行，导航组贴齐该行最右侧；窄屏允许自然换行，但仍保持导航组右对齐。不得再把练习切题按钮放到笔记之后的页面底部。
@@ -36,8 +55,8 @@
 
 ## 论证逻辑题目的二级知识点归属（2026-11-30）
 
-- 论证逻辑 `questions.json` 中，每道题使用 `primaryTopicId` 指向唯一主知识点，必须是 `knowledge.json` 中真实存在的二级 topic ID；该 topic 的 `questionIds` 必须包含对应题目 ID。其他 `questionIds` 仍可保留辅助知识关联。
-- 论证逻辑题目的 `category` 展示值统一为 `一级章节标题-二级知识点标题`，例如「由因推果-引入他因：直接说利弊」。`category` 仍是分类独立编号功能使用的唯一分类键；编号继续由 `practice-session.js` 按原 JSON 相对顺序动态计算，不添加任何题号字段、不重排 JSON。
+- 论证逻辑 `data/argument/questions.json` 中，每道题使用 `primaryTopicId` 指向唯一主知识点，必须是 `data/argument/knowledge.json` 中真实存在的二级 topic ID；该 topic 的 `questionIds` 必须包含对应题目 ID。其他 `questionIds` 仍可保留辅助知识关联。
+- 论证逻辑题目的 `category` 展示值统一为 `一级章节标题-二级知识点标题`，例如「由因推果-引入他因：直接说利弊」。`category` 仍是分类独立编号功能使用的唯一分类键；编号继续由 `src/practice/practice-session.js` 按原 JSON 相对顺序动态计算，不添加任何题号字段、不重排 JSON。
 - 用户明确要求重分类时，允许同步更新 `primaryTopicId` 与 `category`，分类内题号随之自动重算；不得更改题目 ID、题干、选项、答案、解析、材料关系或个人进度。
 - 主知识点与辅助知识关联用于题库归类、校验和维护，不在题目卡片中自动展示为「主知识点／相关知识」链接；题目卡片也不展示自动生成的分类、题型提要标签。分类仍可用于目录筛选、分组和动态编号。若现有知识体系没有合适的二级 topic，不得擅自新建或强行归类，先向用户确认。
 
@@ -49,7 +68,7 @@
 
 ## 平板与网页练习题库目录（2026-11-30）
 
-- 宽度≥768px 的练习页使用左侧完整分类手风琴目录，取消「浏览完整题库」及分类弹窗跳转；论证逻辑、形式逻辑按原题 `category` 分组。资料分析例外：目录必须从 `data-knowledge.json` 读取完整「章节 → 课程 → contentSections 知识点」树，只展示有题目的三级知识点，严格按知识体系原顺序排列，并显示所属章节与课程标题；导航中三级知识点标题不重复显示课程编号前缀（例如7.3、9.1），仅调整展示文案，知识体系 JSON 原标题不变；不得将知识点平铺，也不得按题库首次出现顺序排序。三模块均不设五题上限，不新增/修改分类或题目数据。
+- 宽度≥768px 的练习页使用左侧完整分类手风琴目录，取消「浏览完整题库」及分类弹窗跳转；论证逻辑、形式逻辑按原题 `category` 分组。资料分析例外：目录必须从 `data/analysis/data-knowledge.json` 读取完整「章节 → 课程 → contentSections 知识点」树，只展示有题目的三级知识点，严格按知识体系原顺序排列，并显示所属章节与课程标题；导航中三级知识点标题不重复显示课程编号前缀（例如7.3、9.1），仅调整展示文案，知识体系 JSON 原标题不变；不得将知识点平铺，也不得按题库首次出现顺序排序。三模块均不设五题上限，不新增/修改分类或题目数据。
 - 一次最多展开一个分类，默认展开当前题所属分类；点击分类仅展开/收起，不切题、不清答案，点击题目才导航。主动选题跨分类自动展开并高亮新题，题号按分类内稳定顺序；目录独立滚动，所有题目可达。搜索沿用原搜索框和过滤逻辑。
 - 宽度<768px 保留手机完整题库抽屉、搜索与分类筛选。宽窄切换复用搜索节点，避免隐藏分类过滤影响宽屏练习；手机安全区关闭按钮及笔迹保护保持不变。
 
@@ -124,7 +143,7 @@
 - iPad 和手机练习界面支持单指**左滑下一题、右滑上一题**，按当前模块的可见题目序列连续切换，允许跨分类；搜索、分类、重点题及待复习筛选决定可见序列，仅序列首末题不循环。切题后直接定位题目卡片，不返回页面顶部。
 - 必须明确横向移动并超出阈值，保持长题上下滚动。不要抢占 Apple Pencil 草稿、展开的完整题库、笔记输入、表格/图表及系统边缘返回手势；选项区域允许横滑切题，但轻触选项仍须正常作答。
 - 练习页尽可能拦截误触双指缩放，默认 viewport 限制比例；Safari/操作系统可出于无障碍设置覆盖这项网页要求。绝不能通过阻止所有 `touchmove` 破坏单指上下滚动或页面可访问性。
-- 手势入口 `swipe-navigation.js`，单测 `tests/validate-swipe-navigation.cjs`，浏览器验收 `tests/mobile-gestures-browser.cjs`，任何后续布局修改均须兼容。
+- 手势入口 `src/interaction/swipe-navigation.js`，单测 `tests/validate-swipe-navigation.cjs`，浏览器验收 `tests/mobile-gestures-browser.cjs`，任何后续布局修改均须兼容。
 
 ## 练习：可反复作答与累计正确率（2026-11-20）
 
@@ -146,19 +165,19 @@
 
 **核心原则：录入完整原题资料，网站负责展示分组。绝不为了适应屏幕宽高而裁剪、删行、删列、合并或重算原始数据。**
 
-1. 新增资料分析题先查重：在 `data-materials.json` 寻找是否已有相同的完整材料；同一材料的多道题统一复用现有 `materialId`，只新增对应 `data-questions.json` 记录与知识关联。保留既有稳定 ID、选项、答案与笔记进度。
+1. 新增资料分析题先查重：在 `data/analysis/data-materials.json` 寻找是否已有相同的完整材料；同一材料的多道题统一复用现有 `materialId`，只新增对应 `data/analysis/data-questions.json` 记录与知识关联。保留既有稳定 ID、选项、答案与笔记进度。
 2. 录入表格时在 `blocks[].columns` 写**全部原始字段**，在 `blocks[].rows` 写**全部原始行及原始单元格值**，保持行列原序、单位、统计年度、脚注、标题与必要注释；长表也不能只录当前题目所用的城市或年份。图片/统计图的必要信息同样完整保留；不能把裁剪后的局部截图当唯一材料。
-3. **普通规则表格**（表头与单元格为普通值、每行列数一致）：现有 `data-analysis.js` 自动处理超过 4 列的宽表。展示时每组重复第 1 列，搭配最多 3 个指标列；例如 7 列分 2 组，13 列分 4 组。点击「完整资料」时所有分组连贯展示，所有原始行/列均可查看。**这属于渲染逻辑，不要求 Agent 手工将 JSON 拆成多个表，也不允许因展示分组而删改数据。**
+3. **普通规则表格**（表头与单元格为普通值、每行列数一致）：现有 `src/core/data-analysis.js` 自动处理超过 4 列的宽表。展示时每组重复第 1 列，搭配最多 3 个指标列；例如 7 列分 2 组，13 列分 4 组。点击「完整资料」时所有分组连贯展示，所有原始行/列均可查看。**这属于渲染逻辑，不要求 Agent 手工将 JSON 拆成多个表，也不允许因展示分组而删改数据。**
 4. 行数多的表格沿浏览器主页面自然滚动，不限制到固定可滚动小框；手机端先显示完整材料、后显示题干和选项（≤800px，禁止倒序；桌面与宽屏 iPad 保留双栏）。**带合并单元格的复杂表格不能硬套自动分组**：先保留原始结构，根据实际布局适配渲染，必要时提出实现方案，不得擅自拆散合并关系。
 5. 信息不完整、原图难以识读、图表格式无法无损结构化时，应说明欠缺哪些数据并请求清晰来源；不得凭空补数、截掉较难处理的内容，或仅用现有题目计算所需的数据代替整张资料。
-6. 每次新增或修改 `data-materials.json`，运行 `node tests/validate-data-analysis.cjs` 和 `node tests/validate-single-scroll.cjs`。后者会动态检查每份**规则表格**的分组数量、行列对应和单元格值是否在「完整资料」中保留；若改动渲染/排版，再运行 `tests/academic-ui-browser.cjs` 验收桌面及手机。
+6. 每次新增或修改 `data/analysis/data-materials.json`，运行 `node tests/validate-data-analysis.cjs` 和 `node tests/validate-single-scroll.cjs`。后者会动态检查每份**规则表格**的分组数量、行列对应和单元格值是否在「完整资料」中保留；若改动渲染/排版，再运行 `tests/academic-ui-browser.cjs` 验收桌面及手机。
 7. **源数据与 UI 分层**：材料真实年份/省份（影响解题）必须保留；考试年份、省份出处元数据无需录入。任何展示层优化不得修改用户授课方法、原题数字、答案或现有进度。
 
 格式样例与各类资料结构见 [docs/DATA_ANALYSIS.md](docs/DATA_ANALYSIS.md)。不要把本段开发规约写到学生可见的题目解析或知识正文里。
 
 ## 知识体系编写规范（所有模块强制遵守）
 
-**适用范围：** `knowledge.json`（论证逻辑）、`formal-knowledge.json`（形式逻辑）、`data-knowledge.json`（资料分析），及今后新增加的所有教材知识文件。所有负责录题、维护知识库或修改知识展示的 AI / Agent / 开发者必须执行。
+**适用范围：** `data/argument/knowledge.json`（论证逻辑）、`data/formal/formal-knowledge.json`（形式逻辑）、`data/analysis/data-knowledge.json`（资料分析），及今后新增加的所有教材知识文件。所有负责录题、维护知识库或修改知识展示的 AI / Agent / 开发者必须执行。
 
 1. **先确定体系，再写内容。** 严格沿用用户已经建立的课程目录、题型分类、方法命名、先后依赖关系；按照「课程/章 → 方法类别 → 具体方法 → 用户已讲授的适用条件/原理/步骤/公式/例题/边界」组织；只展示已有且经用户确认的内容，不因目录模板主动填补空缺。若同一章有多个独立方法，必须分别成节，不得合并为无层级的“核心规则”长列表。
 2. **禁止流水账式追加。** 不能按对话时间或新增题目的先后，把知识点一条条直接追加到同一个 `patterns`、`recognize`、`pitfalls` 数组。每次新增必须先定位所属方法的子节，在原有结构内合并去重；只有用户明确提出新的方法类别时才扩展目录。
@@ -175,7 +194,7 @@
 
 ## 习题解析正向推理规范（2026-11-14，所有模块强制）
 
-适用于 `questions.json`、`formal-questions.json` 的 `structure/reason/trap/rule`，以及 `data-questions.json` 的 `analysis` 和可选 `rule`；所有负责录题、改题、审查的 Agent 都必须执行。
+适用于 `data/argument/questions.json`、`data/formal/formal-questions.json` 的 `structure/reason/trap/rule`，以及 `data/analysis/data-questions.json` 的 `analysis` 和可选 `rule`；所有负责录题、改题、审查的 Agent 都必须执行。
 
 1. **题干先拆清楚。** `structure` 直接写“已知论据/条件 → 结论 → 尚缺的关键联系”，区分相关性、因果性、必要条件、评价指标和时间范围。前提题关注从已知论据到结论的断点。
 2. **正确选项正向推导。** `reason` 从选项的具体事实开始，依次写其影响的中间环节、与结论的关系和最终答案；形式逻辑使用最短条件链，资料分析严格按用户实际算式与修正顺序。先把正确答案讲明白。
@@ -194,7 +213,7 @@
 
 ## 知识体系正文写作标准（2026-11-10，P0/P1 内容整理后）
 
-以下规则约束 `knowledge.json` 和 `formal-knowledge.json`，适用于所有后续负责录题、讲解、更新知识的 Agent：
+以下规则约束 `data/argument/knowledge.json` 和 `data/formal/formal-knowledge.json`，适用于所有后续负责录题、讲解、更新知识的 Agent：
 
 - **教材与 AI 交接严格分离**：知识正文只写**用户已讲授或明确认可的**题型识别、适用条件、核心方法、考场操作、边界与代表例子；不得为填满模板自行补全。禁止出现“后续学习再补充”“这节先不讲”“用户要求”“讨论中倾向”“原图标了什么”“下次再整理”等内部进度、历史讨论、写作计划或自我辩护。工作计划写在本文件或 `AI_HANDOFF.md`，争议和具体选项辩析写进对应题目的 `reason`/`trap`。
 - **保留既定考场知识语言**：一句式／两句式、由因推果／由果推因、相关性推因果是平行且可交叉的考场识别视角；保留建立／去除联系、引入他因、前真后假、同真同假、容量超限等已学名称。知识方法要写清适用条件，不能为了学术上完全互斥而推倒既有分类。
@@ -204,7 +223,7 @@
 
 ## 新模块：资料分析（2026-11-07）
 
-资料分析正在从零开始收录，新增文件为 data-materials.json（共用材料）、data-questions.json（真题）、data-knowledge.json（知识点）、data-analysis.js（渲染）、data-analysis.css（布局）、docs/DATA_ANALYSIS.md（完整格式与工作规程）。**当前题库为空；知识目录已按实际课程安排建立第2至13课共12个节点，其中第2、3、4课统一归入「速算」。当前节点只是课程目录，不代表已掌握视频内容；必须在用户学习、提供讲义或核对题目后再补充公式和技巧，不得根据标题臆测。**
+资料分析正在从零开始收录，新增文件为 data/analysis/data-materials.json（共用材料）、data/analysis/data-questions.json（真题）、data/analysis/data-knowledge.json（知识点）、src/core/data-analysis.js（渲染）、styles/data-analysis.css（布局）、docs/DATA_ANALYSIS.md（完整格式与工作规程）。**当前题库为空；知识目录已按实际课程安排建立第2至13课共12个节点，其中第2、3、4课统一归入「速算」。当前节点只是课程目录，不代表已掌握视频内容；必须在用户学习、提供讲义或核对题目后再补充公式和技巧，不得根据标题臆测。**
 
 学习侧：按“考点识别 → 定位数据 → 公式列式 → 考场速算 → 易错点”讲解；知识点优先复用现有方法，确认新规律时再补充。材料里数值、单位、统计范围和选项必须准确核对，来源未知如实标记，不凭空补数值。
 
@@ -214,7 +233,7 @@
 
 ## 资料分析速算教学更新（2026-11-10）
 
-第3课“放缩运算”已正式整理为加法凑整/削峰填谷、减法同幅调整、除法分母凑分数及分子按比例补偿。用户强调除法计算量大且选项精度越来越高，后续辅导必须优先说明放缩后的误差是否足以影响选项判断。百化分表已收入 `data-knowledge.json` 的 `data-topic-course-03-scaling.contentSections`（除法→百化分），网页原生渲染，不使用图片。重视特殊规则：三位相同数字小数 0.aaa≈a/9；对应倒数乘9/a，用错位相减；0.09≈1/11，对应乘11，用错位相加，但 0.09 与 1/11 约有1%的相对差异，精度紧时需要补偿。教学顺序“数据定位/目标→选放缩对象→估算和补偿→误差检查→确定答案”，每题方法应复用本体系；不能把近似等号当恒等，也不要杜撰材料或答案。详见 `docs/DATA_ANALYSIS.md`。
+第3课“放缩运算”已正式整理为加法凑整/削峰填谷、减法同幅调整、除法分母凑分数及分子按比例补偿。用户强调除法计算量大且选项精度越来越高，后续辅导必须优先说明放缩后的误差是否足以影响选项判断。百化分表已收入 `data/analysis/data-knowledge.json` 的 `data-topic-course-03-scaling.contentSections`（除法→百化分），网页原生渲染，不使用图片。重视特殊规则：三位相同数字小数 0.aaa≈a/9；对应倒数乘9/a，用错位相减；0.09≈1/11，对应乘11，用错位相加，但 0.09 与 1/11 约有1%的相对差异，精度紧时需要补偿。教学顺序“数据定位/目标→选放缩对象→估算和补偿→误差检查→确定答案”，每题方法应复用本体系；不能把近似等号当恒等，也不要杜撰材料或答案。详见 `docs/DATA_ANALYSIS.md`。
 
 ## 资料分析题目解析排版（2026-11-11）
 用户要求：后续资料分析题**严格按用户自己的计算思路**，仅进行忠实的数学公式/排版转换，不要自行发散、追加解法或补充未说的计算步骤。首道题 `data-2022-g-legal-aid-average-q1`（答案A）按两法展示：213/196 分母+4分子+5 → 218/200=1.09；放缩后接近1.1，用196×1.1=215.6>213直接比大小。此题关联 `data-topic-course-03-scaling`，不把它另扩为新知识点。数据年份为2022，但考试来源未知，保留未知。用户实际提供竖式时才填写顶层 `longDivision`（等宽行布局，不编造步骤）；可使用 `analysis.formulaTitle` 和 `analysis.quickTitle` 显示用户原定的两种方法名。详情参见 `docs/DATA_ANALYSIS.md`。
@@ -246,28 +265,28 @@
 1. **[AI_HANDOFF.md](AI_HANDOFF.md)** — 当前项目状态、最近变更、接力说明；其中按日期排列的条目是历史记录，不替代下列现行规则。
 2. **[AGENTS.md](AGENTS.md)** 与 **[docs/CONTENT_WRITING_RULES.md](docs/CONTENT_WRITING_RULES.md)** — 现行强制工程规则和学生可见文案规范。
 3. **[STUDY_FRAMEWORK.md](STUDY_FRAMEWORK.md)** — 论证逻辑与形式逻辑已确认的知识体系、分类及逻辑边界。
-4. **论证逻辑：** `knowledge.json`、`questions.json`；**形式逻辑：** `formal-knowledge.json`、`formal-questions.json`。
-5. **资料分析：** `data-knowledge.json`、`data-questions.json`、`data-materials.json` 及 `docs/DATA_ANALYSIS.md`；三级归属以 `knowledgeNodeId` 为准。
+4. **论证逻辑：** `data/argument/knowledge.json`、`data/argument/questions.json`；**形式逻辑：** `data/formal/formal-knowledge.json`、`data/formal/formal-questions.json`。
+5. **资料分析：** `data/analysis/data-knowledge.json`、`data/analysis/data-questions.json`、`data/analysis/data-materials.json` 及 `docs/DATA_ANALYSIS.md`；三级归属以 `knowledgeNodeId` 为准。
 6. 修改工程时再读 `README.md`、`TESTING.md`、`index.html`、相关源码/测试和必要的 Supabase 迁移文件。
 
-`LOGIC_KNOWLEDGE_BASE.md` **仅历史存档**，包含以前的分类建议、对话复盘与过时工程信息。**不能以该文件覆盖现行规则**。用户当前明确要求优先；理论口径以 `STUDY_FRAMEWORK.md`，论证数据以 `knowledge.json` / `questions.json`、形式数据以 `formal-knowledge.json` / `formal-questions.json` 为准。
+`LOGIC_KNOWLEDGE_BASE.md` **仅历史存档**，包含以前的分类建议、对话复盘与过时工程信息。**不能以该文件覆盖现行规则**。用户当前明确要求优先；理论口径以 `STUDY_FRAMEWORK.md`，论证数据以 `data/argument/knowledge.json` / `data/argument/questions.json`、形式数据以 `data/formal/formal-knowledge.json` / `data/formal/formal-questions.json` 为准。
 
 ## 四种任务分别处理
 
 - **解题讨论**：论证题分清论据、结论和断点；形式题按翻译／矛盾／真假／综合分类，采用最短可靠推理或可验证的选项代入。**没有明确入库意图不得擅自写题库。**
-- **学习新方法**：优先补所属模块的现有知识点：论证用 `knowledge.json`，形式用 `formal-knowledge.json`；分类原则变化时同步 `STUDY_FRAMEWORK.md`。论证逻辑加强与削弱是同一方法的两种方向，不要拆成重复的章节。
-- **用户允许入库新题**：在对应模块题库 `questions.json` 或 `formal-questions.json` 追加文字原题、问法、选项、参考答案与分析，并在对应知识库的 `questionIds` 关联稳定 ID。普通入库不改 HTML。
-- **用户说“更新”“同步”时的默认范围**：同时核对最近讨论但尚未入库的题目及对应模块知识点；论证用 `questions.json`＋`knowledge.json`，形式用 `formal-questions.json`＋`formal-knowledge.json`；若方法框架有新变化再同步 `STUDY_FRAMEWORK.md`。先复用已有分类和陷阱，只有确定确有新方法才新增知识点；争议题保留参考答案及另一条合理解析，不伪装成无争议。无新的题目或规则时说明相应部分没有改动，不为凑文件数而改动。
+- **学习新方法**：优先补所属模块的现有知识点：论证用 `data/argument/knowledge.json`，形式用 `data/formal/formal-knowledge.json`；分类原则变化时同步 `STUDY_FRAMEWORK.md`。论证逻辑加强与削弱是同一方法的两种方向，不要拆成重复的章节。
+- **用户允许入库新题**：在对应模块题库 `data/argument/questions.json` 或 `data/formal/formal-questions.json` 追加文字原题、问法、选项、参考答案与分析，并在对应知识库的 `questionIds` 关联稳定 ID。普通入库不改 HTML。
+- **用户说“更新”“同步”时的默认范围**：同时核对最近讨论但尚未入库的题目及对应模块知识点；论证用 `data/argument/questions.json`＋`data/argument/knowledge.json`，形式用 `data/formal/formal-questions.json`＋`data/formal/formal-knowledge.json`；若方法框架有新变化再同步 `STUDY_FRAMEWORK.md`。先复用已有分类和陷阱，只有确定确有新方法才新增知识点；争议题保留参考答案及另一条合理解析，不伪装成无争议。无新的题目或规则时说明相应部分没有改动，不为凑文件数而改动。
 - **页面功能调整**：改必要的 `index.html` / 测试 / 操作文档，保证旧数据及登录同步兼容；不因样式改动改变题目、ID 或 Supabase schema。
 
 ## 不可破坏的规则
 
-- 旧 `questions.json[].id` 与 `formal-questions.json[].id` 均不变；Supabase 的 `(user_id, question_id)` 是个人进度关联主键。不要为分类调整而修改旧题 ID 或 `category`。
+- 旧 `data/argument/questions.json[].id` 与 `data/formal/formal-questions.json[].id` 均不变；Supabase 的 `(user_id, question_id)` 是个人进度关联主键。不要为分类调整而修改旧题 ID 或 `category`。
 - **两句式推理**只有已确认的两个主要结构；“事实 → 应该行动”的**规范性前提**归在「由因推果 → 建立／去除联系」，不另建“两句式·目标手段型”。
 - **相关性推因果**是已确认的固定材料题型；分类视角并不完全互斥，详细规则见 `STUDY_FRAMEWORK.md`。
 - 新题不保存原题图片：`image:""`。六张历史原图保存在 `legacy/questions-with-original-images-20261028.html`，按需加载，不删除。
 - 新题年份、来源只依据用户提供的截图/文字；不要为追溯来源单独联网搜索。无法确定填「未知」；模糊选项和答案不能杜撰。
-- `knowledge.json` 与 `formal-knowledge.json` 仅包含适合考生阅读的知识，不写“用户确认了什么”“下次 AI 应如何操作”“GitHub 操作步骤”或内部工程信息。
+- `data/argument/knowledge.json` 与 `data/formal/formal-knowledge.json` 仅包含适合考生阅读的知识，不写“用户确认了什么”“下次 AI 应如何操作”“GitHub 操作步骤”或内部工程信息。
 - 网站根网址默认显示**错题练习**，显式 `#knowledge/<topic-id>` 才直达知识；知识目录按章节折叠、搜索时展示匹配条目、桌面/手机限高滚动。
 - 不提交数据库密码、service_role、secret、用户笔记、token 等。公开 Supabase URL/publishable key 不是管理员密钥，但不能误用。
 - **静态语法通过不等于浏览器回归通过；GitHub 提交成功也不等于 Pages 已部署。** 交付时报告真实验证状态。
@@ -285,7 +304,7 @@ node tests/smoke.cjs        # 需要 Playwright 与浏览器环境
 
 ## 重点题编辑标记
 
-`questions.json` 的题目可包含可选字段 `important:true`，表示全站统一的重点辨析题。页面支持「★ 重点题」标识和「只看重点题」筛选。它与用户私有进度里的 `review` 待复习完全独立：**不要为了设置重点而写入个人云端进度**。
+`data/argument/questions.json` 的题目可包含可选字段 `important:true`，表示全站统一的重点辨析题。页面支持「★ 重点题」标识和「只看重点题」筛选。它与用户私有进度里的 `review` 待复习完全独立：**不要为了设置重点而写入个人云端进度**。
 
 新收录重点题 `unknown-black-carbon-neurocognition`，答案D；正式知识条目为 `susceptibility-selection-bias`。解题时务必区分群体共同易感性、组间可比性/混杂、严格意义上的样本选择偏差；不要把女孩“未显著”解释成已经证明无影响。最新详细口径见 `STUDY_FRAMEWORK.md`。
 
@@ -293,8 +312,8 @@ node tests/smoke.cjs        # 需要 Playwright 与浏览器环境
 ## 形式逻辑模块（2026-11-03）
 
 - 网站顶部是两个模块、各自两个 Tab：论证逻辑·知识体系/错题练习，形式逻辑·知识体系/错题练习。
-- 原有 `questions.json`、`knowledge.json` 全部属于论证逻辑，禁止因模块改名迁移历史 ID、答题记录或知识链接；旧 `#knowledge/<id>`、`#practice/<id>` 继续指向论证逻辑。
-- 形式逻辑独立使用 `formal-questions.json`、`formal-knowledge.json`，新 ID 使用 `formal-` 前缀；其 URL 为 `#formal/knowledge[/<id>]`、`#formal/practice[/<id>]`。
+- 原有 `data/argument/questions.json`、`data/argument/knowledge.json` 全部属于论证逻辑，禁止因模块改名迁移历史 ID、答题记录或知识链接；旧 `#knowledge/<id>`、`#practice/<id>` 继续指向论证逻辑。
+- 形式逻辑独立使用 `data/formal/formal-questions.json`、`data/formal/formal-knowledge.json`，新 ID 使用 `formal-` 前缀；其 URL 为 `#formal/knowledge[/<id>]`、`#formal/practice[/<id>]`。
 - 形式逻辑四章均已阶段性学完：翻译（包含集合五模型）、矛盾、真假、综合；“集合推理”不单列一级章，固定 topic 为 `formal-translation-quantifiers`。截至2026-11-10，形式逻辑30题、12知识点，论证逻辑54题、31知识点。完整状态见 `AI_HANDOFF.md` 文首。
 - 同一账号的个人进度仍以全局唯一的 question_id 存在现有 Supabase 表中，不修改 schema。
 
@@ -311,8 +330,8 @@ node tests/smoke.cjs        # 需要 Playwright 与浏览器环境
 
 ## 本轮内容收口：考场速解与知识笔记风格（2026-11-03）
 
-- 用户宣布矛盾推理阶段暂时结束；在 `formal-questions.json` 中补录招聘、投资、七人毕业、五选三挂职、2022四川优秀团队、2019江苏建设六题，答案依次为 B、C、C、D、A、D；知识仅链接到现有 `formal-contradiction-two-patterns`，不新建六套知识条目。
-- `formal-knowledge.json` 五个知识点已压缩为“题型识别／核心规律／考场策略／关键边界”的读者笔记。**保持规则陈述简洁且正向**，以“怎么识别、怎么最快解”为主；不要写讨论过程、先前解法优劣、辩护性长段或重复讲一题六遍。
+- 用户宣布矛盾推理阶段暂时结束；在 `data/formal/formal-questions.json` 中补录招聘、投资、七人毕业、五选三挂职、2022四川优秀团队、2019江苏建设六题，答案依次为 B、C、C、D、A、D；知识仅链接到现有 `formal-contradiction-two-patterns`，不新建六套知识条目。
+- `data/formal/formal-knowledge.json` 五个知识点已压缩为“题型识别／核心规律／考场策略／关键边界”的读者笔记。**保持规则陈述简洁且正向**，以“怎么识别、怎么最快解”为主；不要写讨论过程、先前解法优劣、辩护性长段或重复讲一题六遍。
 - 考场策略：问必然优先找事实真；问不可能优先找矛盾或代入；后件先扫冲突，选择最短可触发路径；正反分类取共同结论；人数、互斥限制用于快速锁定；满足选项即停止。
 - 原论证逻辑数据和个人答题进度均不可触碰。后续继续做形式逻辑新题时按当前章节对应入库。
 
@@ -370,7 +389,7 @@ node tests/smoke.cjs        # 需要 Playwright 与浏览器环境
 
 ## 资料分析习题与知识体系三级目录统一映射（2026-12-01，所有 Agent 强制）
 
-- `data-questions.json` 中每道题必须使用 `knowledgeNodeId` 指向 `data-knowledge.json` 现有课程节点 `contentSections[].id`（第三级）。不得再持久化独立 `category` 字符串。
+- `data/analysis/data-questions.json` 中每道题必须使用 `knowledgeNodeId` 指向 `data/analysis/data-knowledge.json` 现有课程节点 `contentSections[].id`（第三级）。不得再持久化独立 `category` 字符串。
 - 目录名称、所属课程和一级章节全部由 `knowledgeNodeId` 反查知识体系动态生成；练习筛选、分组、分类题号均使用稳定知识节点 ID，展示文案使用对应知识节点标题。分类顺序严格沿用知识体系目录顺序，分类内题目顺序沿用题库 JSON 原相对顺序。
 - 录入或重分类前，逐题核对题干、材料和用户确认的解题路线，选择最贴切的现有三级知识点；不得仅按旧 `category` 名称机械搬迁。若现有知识体系没有能准确承载的节点，先向用户说明并等待确认，不擅自新建节点或硬塞到相近分类。
 - 课程级 `questionIds` 必须包含映射到该课程下三级节点的正式习题；可以保留用户确认的跨课程辅助关联。稳定题目 ID、答案、解析、选项、材料关系及个人进度结构不变。

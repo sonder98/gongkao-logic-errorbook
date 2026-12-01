@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const study=require('../practice-session.js');
+const study=require('../src/practice/practice-session.js');
 const legacy={attempts:9,selected:'E',submitted:true,revealed:true,
  wrong:true,review:true,note:'保留原复盘',analysisOverride:'保留个人解析'};
 assert.deepEqual(study.totals(legacy),{attempts:0,correct:0,rate:null},

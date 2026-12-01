@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const {create}=require('../knowledge-renderer.js');
+const {create}=require('../src/knowledge/knowledge-renderer.js');
 
 const escape=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;')
  .replaceAll('>','&gt;').replaceAll('"','&quot;');

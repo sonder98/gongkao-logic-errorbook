@@ -24,9 +24,9 @@
 
 本次没有修改以下数据文件、数据结构或更新流程：
 
-- `questions.json`、`formal-questions.json`、`data-questions.json`
-- `knowledge.json`、`formal-knowledge.json`、`data-knowledge.json`
-- `data-materials.json`
+- `data/argument/questions.json`、`data/formal/formal-questions.json`、`data/analysis/data-questions.json`
+- `data/argument/knowledge.json`、`data/formal/formal-knowledge.json`、`data/analysis/data-knowledge.json`
+- `data/analysis/data-materials.json`
 
 页面原有对 JSON 使用 `fetch(..., { cache: 'no-cache' })` 的请求保持不变。其他 Agent 仍按原方式提交题库/知识库文件，由 GitHub Pages 发布；Service Worker 不会把旧缓存当作联网时的数据源，只会在网络不可用时提供离线兜底。
 

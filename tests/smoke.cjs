@@ -86,8 +86,8 @@ const browserChannel = process.env.BROWSER_CHANNEL || 'chrome';
   await page.locator('#questionSearch').fill('');
   assert.equal(await page.locator('.nav-title').first().getAttribute('title'),null);
 
-  const jsonResponse=await page.request.get(new URL('questions.json',url).href);
-  assert.equal(jsonResponse.status(),200,'questions.json HTTP 200');
+  const jsonResponse=await page.request.get(new URL('data/argument/questions.json',url).href);
+  assert.equal(jsonResponse.status(),200,'data/argument/questions.json HTTP 200');
   const catalog=await jsonResponse.json();
   assert.equal(catalog.length,expectedQuestions);
   assert.equal(new Set(catalog.map(q=>q.id)).size,expectedQuestions);
@@ -122,7 +122,7 @@ const browserChannel = process.env.BROWSER_CHANNEL || 'chrome';
   await page.setViewportSize({width:1280,height:900});
   assert.equal(await page.locator('#knowledgeView').isVisible(),true);
   assert.equal(await page.locator('#practiceView').isVisible(),false);
-  const knowledgeResponse=await page.request.get(new URL('knowledge.json',url).href);
+  const knowledgeResponse=await page.request.get(new URL('data/argument/knowledge.json',url).href);
   assert.equal(knowledgeResponse.status(),200);
   const book=await knowledgeResponse.json();
   const totalTopics=book.sections.reduce((n,s)=>n+s.topics.length,0);
@@ -200,8 +200,8 @@ const browserChannel = process.env.BROWSER_CHANNEL || 'chrome';
   assert.equal(await page.locator('#knowledgeView').isVisible(),true);
   assert.equal(await page.locator('[data-knowledge-section="correlation"]').getAttribute('aria-expanded'),'true');
   // Independent formal logic catalogs and both tabs.
-  const formalQuestionResponse=await page.request.get(new URL('formal-questions.json',url).href);
-  const formalKnowledgeResponse=await page.request.get(new URL('formal-knowledge.json',url).href);
+  const formalQuestionResponse=await page.request.get(new URL('data/formal/formal-questions.json',url).href);
+  const formalKnowledgeResponse=await page.request.get(new URL('data/formal/formal-knowledge.json',url).href);
   assert.equal(formalQuestionResponse.status(),200);
   assert.equal(formalKnowledgeResponse.status(),200);
   const formalQuestions=await formalQuestionResponse.json();
@@ -878,13 +878,13 @@ const browserChannel = process.env.BROWSER_CHANNEL || 'chrome';
   await page.locator('.choice[data-answer="A"]').click();
   assert.match(await page.locator('.choice[data-answer="A"]').getAttribute('class'),/chosen/);
 
-  // Reproduce early tab switching while data-knowledge.json has not finished loading.
+  // Reproduce early tab switching while data/analysis/data-knowledge.json has not finished loading.
   // The selected module must show its own loading state and repaint automatically.
   const raceContext=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:'block'});
   const racePage=await raceContext.newPage();
   let releaseData;
   const dataGate=new Promise(resolve=>{releaseData=resolve;});
-  await raceContext.route('**/data-knowledge.json',async route=>{
+  await raceContext.route('**/data/analysis/data-knowledge.json',async route=>{
     await dataGate;
     await route.continue();
   });

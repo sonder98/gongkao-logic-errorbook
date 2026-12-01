@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const {create}=require('../swipe-navigation.js');
+const {create}=require('../src/interaction/swipe-navigation.js');
 const ids=['q1','q2','q3'];
 let state={enabled:true,at:1,ids};
 const visited=[];

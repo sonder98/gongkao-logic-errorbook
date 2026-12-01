@@ -1,6 +1,25 @@
 # Exam
 
-**核心架构拆分（2026-12-01）：** 知识正文 HTML 已由 `knowledge-renderer.js` 独立生成；三模块七份 JSON 的读取与结构校验由 `data-loader.js` 负责。主入口继续持有应用状态并决定启动顺序。模块边界与依赖见 [架构说明](docs/ARCHITECTURE.md)。
+## 当前工程目录（2026-12-01，第三阶段）
+
+**所有 Agent 必须以当前 main 的目录为准。** 旧根目录的 JS/CSS/学习 JSON 已迁移，不得重新创建同名旧文件或同时维护两份数据。根目录只保留站点入口、PWA 配置、仓库规范等必要文件。
+
+| 职责 | 当前路径 |
+|---|---|
+| 论证逻辑 | `data/argument/questions.json`、`data/argument/knowledge.json` |
+| 形式逻辑 | `data/formal/formal-questions.json`、`data/formal/formal-knowledge.json` |
+| 资料分析 | `data/analysis/data-questions.json`、`data/analysis/data-knowledge.json`、`data/analysis/data-materials.json` |
+| 言语理解 | `data/verbal/verbal-questions.json` |
+| 代码 | `src/core/`、`src/knowledge/`、`src/practice/`、`src/sync/`、`src/interaction/` |
+| 样式 | `styles/` |
+
+- 原学习 JSON 按 Git blob 原样移动；题目/知识 ID、内容、顺序、材料关系、存储 key、URL hash、Supabase schema 和个人记录不变。
+- 历史交接记录中的旧文件名指本表对应新路径；每次修改前确认最新 main。修改学习 JSON 只在对应 `data/` 目录内进行。相对资源链接仍以站点根路径为准，`assets/`、`icons/`、`legacy/` 不迁移。
+- 新增/移动运行时资源同步检查 HTML、数据 loader、SW、测试与 CI 触发路径；执行 `node tests/validate-repo-layout.cjs`。
+- 交付必须以测试通过、合并 main、Pages 正式部署成功和线上资源核验为完成条件；未通过或未部署不得宣称完成。历史记录仅作参考。
+
+
+**核心架构拆分（2026-12-01）：** 知识正文 HTML 已由 `src/knowledge/knowledge-renderer.js` 独立生成；三模块七份 JSON 的读取与结构校验由 `src/core/data-loader.js` 负责。主入口继续持有应用状态并决定启动顺序。模块边界与依赖见 [架构说明](docs/ARCHITECTURE.md)。
 
 **2026-11-20 可重复练习：** 题目重新进入时不再回显历史答案或上次对错；提交后当轮显示反馈，切题返回后恢复空白作答状态。本题仅以新版独立提交累计「练习次数 / 答对次数 / 正确率」；旧版答题次数不迁移。原有复盘笔记、标记与个人解析继续保留并支持云同步。
 
@@ -23,7 +42,7 @@
 
 **2026-11-30 知识体系 Apple Pencil：** 论证逻辑、形式逻辑和资料分析知识页现复用练习页的全屏透明草稿功能，右下角悬浮入口、滚动/书写切换、撤销与确认清空一致；每个知识点按账号和模块本地保存笔迹，不改变原练习草稿或云同步。手机端知识目录与草稿按钮并排。回归测试见 `tests/knowledge-scratch-browser.cjs` 和 `TESTING.md`。
 
-**2026-11-19 学术教材风 UI：** 网站采用已确认的 Exam / Academic Edition 概念稿视觉（纸张白、深松绿、暖铜点缀、衬线标题、章节与方法层级、右侧本节目录及响应式排版）。新增 `academic-theme.css` 覆盖旧视觉，不替换学习内容/题库 JSON；原题练习、个人复盘笔记、云同步、个人解析与 Apple Pencil 草稿功能继续复用。设计验收见 `TESTING.md`。
+**2026-11-19 学术教材风 UI：** 网站采用已确认的 Exam / Academic Edition 概念稿视觉（纸张白、深松绿、暖铜点缀、衬线标题、章节与方法层级、右侧本节目录及响应式排版）。新增 `styles/academic-theme.css` 覆盖旧视觉，不替换学习内容/题库 JSON；原题练习、个人复盘笔记、云同步、个人解析与 Apple Pencil 草稿功能继续复用。设计验收见 `TESTING.md`。
 
 ## 当前状态
 
@@ -46,7 +65,7 @@
 
 ## 本地使用
 
-题目现由独立 `questions.json` 加载。正式使用请打开 GitHub Pages；本地使用可在项目根目录执行 `python -m http.server 8000`，再访问 `http://localhost:8000/`。由于浏览器安全限制，不能直接双击 `index.html` 以 `file://` 方式打开。未配置 Supabase 时：
+题目现由独立 `data/argument/questions.json` 加载。正式使用请打开 GitHub Pages；本地使用可在项目根目录执行 `python -m http.server 8000`，再访问 `http://localhost:8000/`。由于浏览器安全限制，不能直接双击 `index.html` 以 `file://` 方式打开。未配置 Supabase 时：
 
 - 可以正常刷题；
 - 记录保存在当前浏览器；
@@ -84,12 +103,12 @@
 
 
 - `index.html`：页面、答题和 Supabase 同步代码，不再内嵌题目或原图。
-- `questions.json`：**论证逻辑**题库数据文件，保留既有题目与稳定 ID；新题只追加，不修改旧 ID。
-- `formal-questions.json`：**形式逻辑**独立题库；新题使用 `formal-` 前缀的唯一 ID，不保存截图。
-- `formal-knowledge.json`：形式逻辑独立知识章节；四大题型为翻译推理（含原集合推理）、矛盾推理、真假推理、综合推理。翻译推理已整理题型识别、“所有与有些”的五类集合推理模型、“必然／可能”四命题、嵌套否定及前提补充；集合推理新关联7道题。矛盾推理已整理两种基础结构及考场速解流程，关联6道实战题。真假推理含「找矛盾」「同真同假」两项知识点，关联5道题。综合推理包含六类题型总览及入选名额、一一对应、排队方式、分组方式四类已学模型，关联9道题；宫格推理、其他类型待后续真题补充。
+- `data/argument/questions.json`：**论证逻辑**题库数据文件，保留既有题目与稳定 ID；新题只追加，不修改旧 ID。
+- `data/formal/formal-questions.json`：**形式逻辑**独立题库；新题使用 `formal-` 前缀的唯一 ID，不保存截图。
+- `data/formal/formal-knowledge.json`：形式逻辑独立知识章节；四大题型为翻译推理（含原集合推理）、矛盾推理、真假推理、综合推理。翻译推理已整理题型识别、“所有与有些”的五类集合推理模型、“必然／可能”四命题、嵌套否定及前提补充；集合推理新关联7道题。矛盾推理已整理两种基础结构及考场速解流程，关联6道实战题。真假推理含「找矛盾」「同真同假」两项知识点，关联5道题。综合推理包含六类题型总览及入选名额、一一对应、排队方式、分组方式四类已学模型，关联9道题；宫格推理、其他类型待后续真题补充。
 - 今后新增题目只向对应模块追加 JSON 对象，不再上传图片。
 - `legacy/questions-with-original-images-20261028.html`：迁移前原版页面的 Git Blob 归档，保存原有6张题图，只有查看旧题原图时才会下载。
-- 旧题 `image: "legacy:<id>"`；新题 `image: ""`。不要把原图 Base64 再写回 `questions.json`。
+- 旧题 `image: "legacy:<id>"`；新题 `image: ""`。不要把原图 Base64 再写回 `data/argument/questions.json`。
 - `node tests/validate-questions.cjs`：快速校验 JSON、旧题 ID 与历史原图；不依赖第三方包。
 - `tests/smoke.cjs`：浏览器完整冒烟测试，核验答题、旧图及本地/云端交互。未运行时不能宣称通过。
 - 普通新增题只需修改约几KB的 JSON 文件，提交速度不会再受旧图数据体积影响。
@@ -153,11 +172,9 @@
 ```text
 .
 ├─ index.html / sw.js / manifest.webmanifest
-├─ *.js                         # 云同步、答题、目录、知识渲染、数据加载、手写、手势、设备进度等模块
-├─ *.css                        # 学术主题、练习布局、资料分析、手写样式
-├─ questions.json / knowledge.json
-├─ formal-questions.json / formal-knowledge.json
-├─ data-questions.json / data-knowledge.json / data-materials.json
+├─ src/                          # 核心、知识、练习、同步、交互模块
+├─ styles/                       # CSS 样式
+├─ data/                         # argument、formal、analysis、verbal
 ├─ AGENTS.md / AI_HANDOFF.md / STUDY_FRAMEWORK.md
 ├─ README.md / TESTING.md / TEST_REPORT.md / SUPABASE_SETUP.md
 ├─ CLAUDE.md / GEMINI.md / LOGIC_KNOWLEDGE_BASE.md
@@ -183,17 +200,17 @@
 
 ## 知识体系与错题练习
 
-网站顶部现有**三组模块、六个 Tab**：「论证逻辑」「形式逻辑」「资料分析」，每个模块均提供「知识体系 / 错题练习」。**根网址默认打开论证逻辑·错题练习**；旧深链 `#knowledge/<topic-id>`、`#practice/<question-id>` 保持兼容。形式逻辑使用 `#formal/knowledge[/<topic-id>]` 和 `#formal/practice[/<question-id>]`。左侧知识目录按章节折叠（默认仅展开当前章节）、限高纵向滚动（桌面400px、移动端210px），搜索自动展开匹配结果。知识体系采用纯静态的 `knowledge.json`，已按「论证基础 → 题型与方法（由因推果、由果推因、相关性推因果、两句式推理）→ 选项陷阱」整理。每个知识点独立维护，加强与削弱放在同一个方法下，方便持续补充。
+网站顶部现有**三组模块、六个 Tab**：「论证逻辑」「形式逻辑」「资料分析」，每个模块均提供「知识体系 / 错题练习」。**根网址默认打开论证逻辑·错题练习**；旧深链 `#knowledge/<topic-id>`、`#practice/<question-id>` 保持兼容。形式逻辑使用 `#formal/knowledge[/<topic-id>]` 和 `#formal/practice[/<question-id>]`。左侧知识目录按章节折叠（默认仅展开当前章节）、限高纵向滚动（桌面400px、移动端210px），搜索自动展开匹配结果。知识体系采用纯静态的 `data/argument/knowledge.json`，已按「论证基础 → 题型与方法（由因推果、由果推因、相关性推因果、两句式推理）→ 选项陷阱」整理。每个知识点独立维护，加强与削弱放在同一个方法下，方便持续补充。
 
-- 三个模块的知识正文分别维护在 `knowledge.json`、`formal-knowledge.json`、`data-knowledge.json`；`LOGIC_KNOWLEDGE_BASE.md` 仅作内部讨论归档，不在页面直接展示。
-- `knowledge.json` 中各 `sections[].topics[]` 必须有稳定唯一的 `id`、`title`、`summary`；可选字段包括 `recognize`、`patterns`、`strengthen`、`weaken`、`pitfalls`（字符串数组）、`examples`（标题与正文数组）、`questionIds`（题目 ID 数组）。
-- 为现有知识点增补内容时保持 `id` 不变；`questionIds` 必须对应 `questions.json` 中真实存在的 ID。知识页和答题页自动生成双向跳转链接。
+- 三个模块的知识正文分别维护在 `data/argument/knowledge.json`、`data/formal/formal-knowledge.json`、`data/analysis/data-knowledge.json`；`LOGIC_KNOWLEDGE_BASE.md` 仅作内部讨论归档，不在页面直接展示。
+- `data/argument/knowledge.json` 中各 `sections[].topics[]` 必须有稳定唯一的 `id`、`title`、`summary`；可选字段包括 `recognize`、`patterns`、`strengthen`、`weaken`、`pitfalls`（字符串数组）、`examples`（标题与正文数组）、`questionIds`（题目 ID 数组）。
+- 为现有知识点增补内容时保持 `id` 不变；`questionIds` 必须对应 `data/argument/questions.json` 中真实存在的 ID。知识页和答题页自动生成双向跳转链接。
 - 知识库无需注册账号即可阅读；答题记录、笔记和待复习状态仍由原有 Supabase / 本地逻辑保存，旧数据不迁移。
 - 快速检查：按 `TESTING.md` 执行对应静态校验与浏览器回归；CI 会运行完整静态校验套件，浏览器测试需要 Playwright 与 Chromium 环境。
 
 
 ## 重点题标记和筛选
 
-题目可在 `questions.json` 中设置可选字段 `important:true`。这表示全站编辑重点题，网页会显示「★ 重点题」，导航支持「只看重点题」筛选。此标记和用户私有的 `review` 待复习状态不同，不修改 Supabase 进度数据。
+题目可在 `data/argument/questions.json` 中设置可选字段 `important:true`。这表示全站编辑重点题，网页会显示「★ 重点题」，导航支持「只看重点题」筛选。此标记和用户私有的 `review` 待复习状态不同，不修改 Supabase 进度数据。
 
 首个重点题 `unknown-black-carbon-neurocognition` 对应知识点 `susceptibility-selection-bias`，讲解群体易感性、基线混杂与严格选择偏差的区别。知识页和原题页仍可双向跳转。

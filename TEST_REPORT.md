@@ -1,5 +1,7 @@
 # 测试报告
 
+> 历史测试快照；第三阶段后的当前状态以最新 GitHub Actions 为准，根目录旧文件路径已迁移。
+
 > 最近验证：2026-12-01  
 > Phase 2 第二批：[#54 — 已合并](https://github.com/sonder98/gongkao-logic-errorbook/pull/54)  
 > 最新 main 验证提交：`960b83f41336f84d7c2efbc1cf1000d51eae6266`  

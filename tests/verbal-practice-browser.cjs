@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { categories, questions } = require('../verbal-questions.json');
+const { categories, questions } = require('../data/verbal/verbal-questions.json');
 
 const base = process.env.TEST_URL || 'http://127.0.0.1:8000/';
 const firstFive = questions.slice(0, 5);

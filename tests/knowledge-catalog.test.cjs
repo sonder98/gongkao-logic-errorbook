@@ -3,11 +3,11 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
 const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
-const Catalog=require('../knowledge-catalog.js');
+const Catalog=require('../src/knowledge/knowledge-catalog.js');
 
-const argument=readJson('knowledge.json');
-const formal=readJson('formal-knowledge.json');
-const data=readJson('data-knowledge.json');
+const argument=readJson('data/argument/knowledge.json');
+const formal=readJson('data/formal/formal-knowledge.json');
+const data=readJson('data/analysis/data-knowledge.json');
 for(const book of [argument,formal,data]){
  const catalog=Catalog.create(book);
  const expected=book.sections.flatMap(section=>section.topics);

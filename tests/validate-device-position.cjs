@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const {create,KEY}=require('../device-position.js');
+const {create,KEY}=require('../src/interaction/device-position.js');
 class MemoryStorage{
  constructor(){this.data=new Map()}
  getItem(k){return this.data.get(k)||null}
