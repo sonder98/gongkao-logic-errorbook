@@ -114,7 +114,7 @@ assert.ok(html.includes('const questions=practiceSequence()'));
 assert.ok(html.includes('navigatePracticeQuestion(sequence[ix+1].id)'));
 assert.ok(html.includes('id="practiceResume"'));
 assert.ok(html.includes('ExamPractice.latestSubmittedQuestion(QUESTIONS,state)'));
-assert.ok(html.includes('ExamPractice.catalogPosition(QUESTIONS,bookmark?.id)'));
+assert.ok(html.includes('ExamPractice.catalogPosition(QUESTIONS,bookmark?.id,practiceCategoryOrder())'));
 assert.ok(html.includes('上次提交第')&&html.includes('data-resume-question'));
 assert.ok(!html.includes('上次刷到第 '));
 assert.ok(html.includes("event.target.closest('[data-resume-question]')"));
