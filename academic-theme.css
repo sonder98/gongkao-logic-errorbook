@@ -61,8 +61,6 @@ header.academic-topbar{height:calc(74px + env(safe-area-inset-top,0px));min-heig
 .kb-group-search{color:#465d50!important}
 .kb-nav-empty{font-size:12px;color:var(--sub)}
 .kb-breadcrumb{font-size:11px;letter-spacing:.18px;color:#98a69b;font-weight:500;display:flex;align-items:center;gap:5px}
-.academic-eyebrow{margin:26px 0 20px;color:var(--academic-rust);letter-spacing:2.1px;font-size:10px;font-weight:850;text-transform:uppercase}
-.academic-eyebrow::before{content:'';display:inline-block;width:23px;height:1px;background:var(--academic-rust);vertical-align:middle;margin-right:12px}
 .kb-heading,.title{font-family:var(--academic-serif);color:#22392f;font-size:clamp(27px,3.15vw,40px);font-weight:650;line-height:1.45;letter-spacing:.4px}
 .kb-heading{margin:0 0 16px}
 .kb-summary{position:relative;background:#edf3ed;border:1px solid #e0e9e1;border-radius:4px;padding:23px 26px 23px 30px;font-size:14px;line-height:2.1;color:#4b6756;margin:25px 0 4px}
@@ -252,7 +250,6 @@ header.academic-topbar{height:calc(74px + env(safe-area-inset-top,0px));min-heig
  .academic-mode{font-size:10px;padding:7px 8px}
  .maincard,.knowledge-shell .maincard{padding:25px 19px 28px}
  .kb-heading,.title{font-size:27px}
- .academic-eyebrow{font-size:9px;margin:18px 0 14px}
  .kb-structured-jump button{font-size:12px;line-height:1.6}
  .kb-structured-formula{padding:13px 8px}
  .stats{gap:7px;padding:14px 10px;justify-content:space-around}
@@ -307,7 +304,6 @@ body{
 }
 .kb-heading{font-size:clamp(29px,3.2vw,40px)}
 .kb-breadcrumb,.kb-footer .kb-breadcrumb{color:#485b50;font-size:13px;font-weight:700}
-.academic-eyebrow{color:#86583e;font-size:12px;font-weight:800}
 .kb-article-section h3,.kb-method-comparison h3{
  color:#283f32;
  font-size:18px;
