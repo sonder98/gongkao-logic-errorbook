@@ -504,13 +504,13 @@ function pullCloud(){
     continue;
    }
    const remoteRecord=cloudRecord(row.data);
-   const protectedChoice=ExamCloudSync.resolveProtectedAnalysis(current||{},remoteRecord);
+   const protectedChoice=ExamCloudSync.resolveProtectedAnalysis(current||{},remoteRecord,cached?.baseData);
    if(!protectedChoice){
     state[id]={...(current||{}),_syncConflict:{cloudData:row.data,cloudVersion:row.version,cloudUpdatedAt:row.updated_at}};
     legacyConflicts++;changes=true;continue;
    }
    if(protectedChoice.source==='local'){
-    state[id]=ExamCloudSync.applyProtectedAnalysis(remoteRecord,current);
+    state[id]=ExamCloudSync.applyProtectedAnalysis(remoteRecord,protectedChoice.fields);
     cloudMeta[id]={version:row.version,updatedAt:row.updated_at,baseData:remoteRecord};
     pending.add(id);changes=true;continue;
    }
@@ -701,23 +701,23 @@ setInterval(refreshCloudAutomatically,60000);
 
 function useLocalConflict(id){
  const r=state[id],conflict=r?._syncConflict;if(!conflict)return;
- const choice=ExamCloudSync.resolveProtectedAnalysis(r,conflict.cloudData);
+ const choice=ExamCloudSync.resolveProtectedAnalysis(r,conflict.cloudData,cloudMeta[id]?.baseData);
  if(!choice){setStatus('两端的个人解析版本不一致，请先用新的笔记覆盖解析，再同步。','bad');return}
- state[id]=ExamCloudSync.applyProtectedAnalysis(r,choice.source==='remote'?conflict.cloudData:r);
+ state[id]=ExamCloudSync.applyProtectedAnalysis(r,choice.fields);
  delete state[id]._syncConflict;
  cloudMeta[id]={version:conflict.cloudVersion,updatedAt:conflict.cloudUpdatedAt,baseData:cloudRecord(conflict.cloudData)};
  pending.add(id);persistUserState();render();pushCloud();
 }
 function useCloudConflict(id){
  const r=state[id],conflict=r?._syncConflict;if(!conflict)return;
- const choice=ExamCloudSync.resolveProtectedAnalysis(r,conflict.cloudData);
+ const choice=ExamCloudSync.resolveProtectedAnalysis(r,conflict.cloudData,cloudMeta[id]?.baseData);
  if(!choice){setStatus('两端的个人解析版本不一致，请先用新的笔记覆盖解析，再同步。','bad');return}
  const remote=cloudRecord(conflict.cloudData);
- state[id]=ExamCloudSync.applyProtectedAnalysis(remote,choice.source==='local'?r:remote);
+ state[id]=ExamCloudSync.applyProtectedAnalysis(remote,choice.fields);
  cloudMeta[id]={version:conflict.cloudVersion,updatedAt:conflict.cloudUpdatedAt,baseData:remote};
- if(choice.source==='local')pending.add(id);else pending.delete(id);
+ if(choice.source!=='remote')pending.add(id);else pending.delete(id);
  persistUserState();render();
- if(choice.source==='local')pushCloud();else{setStatus('已采用云端版本','good');pullCloud()}
+ if(choice.source!=='remote')pushCloud();else{setStatus('已采用云端版本','good');pullCloud()}
 }
 
 let historicBankPromise=null;
@@ -1740,15 +1740,13 @@ $('reset').onclick=async()=>{
  const preserved={};
  for(const id of ids){
   const local=state[id]||{},remote=remoteById.get(id)?.data||{};
-  const choice=ExamCloudSync.resolveProtectedAnalysis(local,remote);
+  const choice=ExamCloudSync.resolveProtectedAnalysis(local,remote,cloudMeta[id]?.baseData);
   if(!choice){setStatus('题目 '+id+' 的两端个人解析版本存在冲突。请先用新笔记覆盖解析，再执行清空。','bad');return}
-  if(choice.source==='local'&&ExamCloudSync.protectedAnalysis(local).text||
-     choice.source==='remote'&&ExamCloudSync.protectedAnalysis(remote).text){
-   const source=choice.source==='local'?local:remote;
+  if(choice.fields.analysisOverride){
    protectedIds.push(id);
    preserved[id]=ExamCloudSync.applyProtectedAnalysis({
     wrong:false,review:false,note:'',practiceAttempts:0,practiceCorrect:0
-   },source);
+   },choice.fields);
   }
  }
  const protectedSet=new Set(protectedIds),deleteIds=ids.filter(id=>!protectedSet.has(id));
