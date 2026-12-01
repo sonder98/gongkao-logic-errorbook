@@ -1,14 +1,15 @@
 # Phase 2：核心 JavaScript 架构拆分（2026-12-01）
 
-- 当前 PR：[#52 — extract knowledge content renderer](https://github.com/sonder98/gongkao-logic-errorbook/pull/52)。
-- 架构基线与后续顺序见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。`index.html` 仍是应用组合根；本阶段采用小步、单一职责、独立测试的渐进式拆分，不迁移框架/构建系统。
-- 首个已拆边界：`knowledge-renderer.js`，只负责知识正文 HTML 字符串生成；由主页面注入 `safe`、`rich`、`isData`。DOM 更新、目录事件、路由、阅读位置、关联题跳转与手写挂载仍归主页面。
-- 当前主内联脚本由审查基线约 89.7 KB 降至约 82.1 KB。新脚本已加入页面加载顺序、Service Worker shell cache v42、PWA 校验和 CI。
-- 本次不修改题库/知识 JSON、题目与知识点 ID、存储 key、个人进度、Supabase schema 或同步语义。
-- 已合并 main：`13da7fb`（PR #52）。合并后 main 验证：13 项静态/数据校验通过（[Actions](https://github.com/sonder98/gongkao-logic-errorbook/actions/runs/46619587025)）；10 项 Chromium 浏览器回归通过（[Actions](https://github.com/sonder98/gongkao-logic-errorbook/actions/runs/46619587104)）；GitHub Pages 部署成功（[Actions](https://github.com/sonder98/gongkao-logic-errorbook/actions/runs/46619585092)）。
-- 下一批拆分前先核对 main 最新代码与本文档；建议顺序为数据加载边界、知识页面控制器、练习纯视图模型/渲染、进度仓储与云端网关。高耦合模块不得整块搬移，必须先定义输入/输出和状态所有权。
+- 当前批次：[#53 — extract read-only study data loader](https://github.com/sonder98/gongkao-logic-errorbook/pull/53)（进行中）。
+- 架构基线与模块边界见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。`index.html` 仍是应用组合根；本阶段采用小步、单一职责、独立测试的渐进式拆分，不迁移框架/构建系统。
+- 第一批已合并：`knowledge-renderer.js` 只负责知识正文 HTML 字符串生成，由主页面注入 `safe`、`rich`、`isData`。
+- 第二批正在拆分：`data-loader.js` 通过注入 `fetchImpl` 与 `DataAnalysis`，读取并校验论证题库/知识树、形式逻辑题库/知识树、资料分析材料/题库/知识树；不访问 DOM、存储、Supabase 或路由。主页面仍负责加载时机、当前模块状态和 UI 刷新。
+- 启动顺序保持为：论证题库 → 首屏渲染 → 云同步初始化 → 论证知识树 → 形式逻辑数据 → 资料分析数据 → 恢复设备位置。七份 JSON 的 `no-cache` 请求语义不变。
+- 新增 `tests/data-loader.test.cjs` 与 `tests/validate-data-loader.cjs`，覆盖七份资源、格式校验、跨模块 ID 关联、失败路径、脚本顺序和无副作用边界；PWA shell cache 更新至 v43。
+- 本批次不修改题库/知识 JSON、题目与知识点 ID、存储 key、个人进度、Supabase schema 或同步语义。
+- 第一批已合并 main：`13da7fb`（PR #52）；main 静态校验、10 项 Chromium 回归与 GitHub Pages 部署均已通过，历史记录见下方对应 Actions。
+- 本批次完成后，下一步建议拆分知识页面控制器；练习视图、进度仓储和云端网关仍按低耦合到高耦合顺序推进，不整块搬移。
 
----
 
 # 当前项目基线（2026-12-01）
 
