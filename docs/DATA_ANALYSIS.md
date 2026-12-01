@@ -624,3 +624,7 @@ blocks 支持：paragraph、table、chart（bar / line 单序列）、image。�
 5. 根路径继续默认论证逻辑练习；资料分析新路由为 #data/knowledge[/topic-id] 和 #data/practice[/question-id]。
 6. 日常入库只需增量修改资料分析 JSON；**严禁把图片转成 Base64 写入 JSON 或 HTML。**
 7. 每次工程发布运行三条 Node 数据校验；浏览器冒烟验证实际执行状态需单独报告。
+
+## 习题目录与知识体系三级节点统一映射（2026-12-01）
+
+每道正式习题在 `data-questions.json` 中通过 `knowledgeNodeId` 指向 `data-knowledge.json` 现有课程的 `contentSections[].id`。一级章节、课程、三级知识点名称与显示顺序均从知识体系读取。题库不再保存独立 `category`；页面运行时仅派生展示标签。重分类须逐题核对材料与解题路线，不能只凭旧分类名迁移。若无准确节点，先请用户确认，不擅自增加或硬塞分类。题目 ID、题干、选项、答案、解析、材料关联及进度结构保持稳定。
