@@ -25,6 +25,7 @@ jobs:
           run_check node tests/validate-content-copy.cjs
           run_check node tests/validate-questions.cjs
           run_check node tests/validate-knowledge.cjs
+          run_check node tests/validate-knowledge-renderer.cjs
           run_check node tests/validate-data-analysis.cjs
           run_check node tests/validate-pwa.cjs
           run_check node tests/validate-academic-ui.cjs
