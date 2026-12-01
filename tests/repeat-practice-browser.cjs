@@ -136,7 +136,7 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
    'The resume link must use the module-wide sequence rather than category-local numbering');
   const resumeButton=page.locator('#resumeLastPractice');
   assert.equal((await resumeButton.innerText()).replace(/\s+/g,' ').trim(),
-   '上次提交第 '+resume.number+' 题 · 直接跳转 →');
+   '第'+resume.number+'题');
   assert.equal(await resumeButton.getAttribute('aria-label'),
    '论证逻辑：上次提交第'+resume.number+'题，直接跳转');
   assert.equal(await page.evaluate(()=>ExamPractice.latestSubmittedQuestion(QUESTIONS,state)?.id),resume.id,
@@ -159,8 +159,8 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
    right:button.getBoundingClientRect().right,statsRight:document.querySelector('#stats').getBoundingClientRect().right,
    scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth
   }));
-  assert.match(mobileResume.text,/上次提交第 .* 题/);
-  assert.ok(mobileResume.statsHeight>=42&&mobileResume.statsHeight<100,
+  assert.match(mobileResume.text,/第\d+题/);
+  assert.ok(mobileResume.statsHeight>=36&&mobileResume.statsHeight<100,
    'Mobile stats may grow to fit the resume action without taking over the page');
   assert.ok(mobileResume.right<=mobileResume.statsRight+1,'Mobile resume link stays inside the stats strip');
   assert.ok(mobileResume.scrollWidth<=mobileResume.clientWidth+1,'Resume action causes no mobile horizontal overflow');

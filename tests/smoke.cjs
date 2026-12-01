@@ -96,13 +96,13 @@ const browserChannel = process.env.BROWSER_CHANNEL || 'chrome';
   const keyQuestion=catalog.find(q=>q.id==='unknown-black-carbon-neurocognition');
   assert.equal(keyQuestion.important,true);
   assert.equal(keyQuestion.answer,'D');
-  await page.locator('#importantFilter').check();
+  await page.locator('#importantFilter').click();
   assert.equal(await page.locator('.nav-item').count(),catalog.filter(q=>q.important===true).length);
   await page.locator('[data-id="unknown-black-carbon-neurocognition"]').click();
   assert.match(await page.locator('.qtop').innerText(),/重点题/);
   assert.equal(await page.locator('.choice').count(),4);
   assert.equal(await page.locator('#review').isChecked(),false);
-  await page.locator('#importantFilter').uncheck();
+  await page.locator('#importantFilter').click();
   assert.equal(await page.locator('.nav-item').count(),expectedQuestions);
   await page.locator('[data-id="2008-yumi"]').click();
 

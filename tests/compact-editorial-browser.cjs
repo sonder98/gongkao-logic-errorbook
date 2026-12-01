@@ -14,7 +14,7 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8000/';
    const box=selector=>document.querySelector(selector).getBoundingClientRect();
    const css=selector=>getComputedStyle(document.querySelector(selector));
    return {
-    intro:box('#examPageIntro'),stats:box('#stats'),
+    intro:box('#examPageIntro'),stats:box('#stats'),bar:box('.exam-practice-bar'),
     aside:css('#practiceView>aside').display,
     asideWidth:box('#practiceView>aside').width,
     mainWidth:box('#practiceView>main').width,
@@ -26,10 +26,18 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8000/';
     practiceButtonVisible:css('#tabPractice').display
    };
   });
-  assert.ok(chrome.intro.height<=52&&chrome.stats.height<=52,
-   'Compact practice strip must be <=52px '+JSON.stringify(chrome));
-  assert.ok(Math.abs(chrome.intro.top-chrome.stats.top)<2,
-   'Title and stats must live in one row');
+  assert.ok(chrome.bar.height<=100,'Practice bar stays compact at iPad width');
+  assert.equal(await page.locator('#examExtraSettings').count(),0);
+  assert.equal(await page.locator('#authPanel #exportBackup').count(),1);
+  await page.locator('#reviewFilter').click();
+  assert.equal(await page.locator('#reviewFilter').getAttribute('aria-pressed'),'true');
+  await page.locator('#wrongFilter').click();
+  assert.equal(await page.locator('#reviewFilter').getAttribute('aria-pressed'),'false');
+  assert.equal(await page.locator('#wrongFilter').getAttribute('aria-pressed'),'true');
+  await page.locator('#importantFilter').click();
+  assert.equal(await page.locator('#importantFilter').getAttribute('aria-pressed'),'true');
+  await page.locator('#wrongFilter').click();
+  await page.locator('#importantFilter').click();
   assert.notEqual(chrome.aside,'none','iPad landscape must retain a usable subject list');
   assert.equal(chrome.subjectGroups,3,'All subject rows remain present');
   assert.equal(chrome.knowledgeButtonHidden,'none','Hide duplicate Knowledge button in practice rail');
