@@ -45,6 +45,8 @@ async function scrollInto74(page){
   const fifth='data-topic-course-05-growth-decomposition';
   await pc.evaluate(id=>openKnowledge(id,false),fifth);
   await pc.waitForFunction(id=>selectedTopic===id,fifth);
+  // Measure after formula/font layout has settled, not midway through a reflow.
+  await pc.evaluate(async()=>{await DataAnalysis.renderMath(document.getElementById('knowledgeCard'));await document.fonts.ready;});
   await pc.waitForTimeout(350); // allow the original smooth scroll to finish
   const fifthReading=await pc.evaluate(()=>{
    window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});
@@ -69,6 +71,9 @@ async function scrollInto74(page){
    return actual?.sectionId===expected.sectionId&&Math.abs(actual.offset-expected.offset)<30;
   },fifthReading.reading,{timeout:7000});
   assert.equal((await viewState(pc)).topic,fifth);
+  // Restoring a bookmark without new reading movement must not rewrite it.
+  await pc.evaluate(()=>flushDeviceReading());
+  assert.deepEqual(await pc.evaluate(id=>devicePosition.readingFor('data',id),fifth),fifthReading);
   await pc.evaluate(id=>openKnowledge(id,false),lesson);
   await pc.waitForFunction(id=>{
    const el=document.getElementById('kb-structured-'+id);
