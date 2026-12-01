@@ -10,7 +10,7 @@
 
 ---
 
-> **2026-12-02 笔记替换解析数据库级防护加固：** 新迁移 `supabase/migrations/20261202_secure_note_analysis_replacement.sql` 将数据库触发器改为默认拒绝：普通同步只能保留已有锁定解析，不能新建、修改、降级或清空；删除含锁定解析的记录会失败。唯一授权路径为 `public.replace_question_analysis` 专用 RPC：必须是该行所属的已登录用户，提交非空新笔记，并携带当前云端 version；数据库在同一事务中设置仅供触发器识别的事务级授权标记，服务端生成下一 revision。普通 `save_question_progress` 无法伪造授权。前端在线/离线替换均走专用 RPC，离线替换暂存本机，联网后先完成授权替换再同步普通进度；访客登录恢复也保留待执行的笔记替换请求。备份导入、模块重置、普通笔记保存、冲突采用云端均不能覆盖锁定解析；冲突采用本机时保留待授权请求。执行 `node tests/validate-cloud-sync.cjs`，并在 Supabase SQL Editor 执行新迁移后才能获得数据库级保护。
+> **2026-12-02 笔记替换解析数据库级防护加固：** 新迁移 `supabase/migrations/20261201_secure_note_analysis_replacement.sql` 将数据库触发器改为默认拒绝：普通同步只能保留已有锁定解析，不能新建、修改、降级或清空；删除含锁定解析的记录会失败。唯一授权路径为 `public.replace_question_analysis` 专用 RPC：必须是该行所属的已登录用户，提交非空新笔记，并携带当前云端 version；数据库在同一事务中设置仅供触发器识别的事务级授权标记，服务端生成下一 revision。普通 `save_question_progress` 无法伪造授权。前端在线/离线替换均走专用 RPC，离线替换暂存本机，联网后先完成授权替换再同步普通进度；访客登录恢复也保留待执行的笔记替换请求。备份导入、模块重置、普通笔记保存、冲突采用云端均不能覆盖锁定解析；冲突采用本机时保留待授权请求。执行 `node tests/validate-cloud-sync.cjs`，并在 Supabase SQL Editor 执行新迁移后才能获得数据库级保护。
 > **2026-12-01 资料分析题库导航层级修复：** 资料分析练习侧栏由 `ExamLayout.onRender` 接收当前模块 `KNOWLEDGE`，按 `sections → topics → contentSections` 生成章节、课程、知识点三级导航；仅显示有题目的知识点，顺序完全沿用知识体系；导航标签去掉知识点标题中重复的课程编号前缀，源 JSON 不变。叶节点仍按稳定 `knowledgeNodeId` 聚合，分类内题目顺序与动态题号不变；论证/形式目录逻辑不变。PWA v39。
 
 > **2026-12-01 逻辑判断知识体系与题解整体更新：** 根据用户提供的 `knowledge.json`、`questions.json` 完整替换仓库同名文件。保留72道题、稳定题目ID及题目顺序、6个一级章节和31个二级知识点；同步更新知识正文、题目解析、主知识点分类及双向关联。`tests/validate-knowledge.cjs` 已同步适配本次更新后的知识表述。后续辅导以本次更新内容为准，并继续遵循正向推理规范。

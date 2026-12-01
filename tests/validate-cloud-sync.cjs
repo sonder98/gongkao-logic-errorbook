@@ -91,7 +91,7 @@ assert.match(html,/normalizeImportedRecord\(item,current\)/,'backup import must 
 assert.match(html,/normalizeImportedRecord\(items\[id\],state\[id\]\)/,'backup import must pass the current record into protection');
 assert.match(html,/保留 '\+protectedIds\.length\+' 条已锁定解析/,'module reset must preserve locked explanations');
 
-const migrationPath=path.join(__dirname,'../supabase/migrations/20261202_secure_note_analysis_replacement.sql');
+const migrationPath=path.join(__dirname,'../supabase/migrations/20261201_secure_note_analysis_replacement.sql');
 assert.ok(fs.existsSync(migrationPath),'Database protection migration must be committed');
 const migration=fs.readFileSync(migrationPath,'utf8');
 assert.match(migration,/CREATE OR REPLACE FUNCTION public\\.replace_question_analysis/i);
