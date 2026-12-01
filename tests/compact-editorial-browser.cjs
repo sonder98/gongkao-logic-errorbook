@@ -50,6 +50,23 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.equal(await page.locator('#tabFormalPractice').getAttribute('aria-selected'),'true');
   await page.locator('#tabPractice').click();
   assert.equal(await page.locator('#tabPractice').getAttribute('aria-selected'),'true');
+  // A short data catalog must not stretch grid tracks to fill the sidebar.
+  for(const width of [1024,1500]){
+   await page.setViewportSize({width,height:1050});
+   for(const tab of ['tabDataPractice','tabFormalPractice','tabPractice']){
+    await page.locator('#'+tab).click();
+    await page.locator('#examRelatedList .exam-category-toggle').first().waitFor({state:'visible'});
+    await page.evaluate(()=>document.querySelector('#examPracticeSide').scrollTop=0);
+    const gaps=await page.evaluate(()=>{
+     const rect=s=>document.querySelector(s).getBoundingClientRect();
+     const heading=rect('.exam-side-heading>span'),search=rect('#questionSearch'),first=rect('#examRelatedList .exam-category-toggle');
+     return {headingSearch:search.top-heading.bottom,searchList:first.top-search.bottom};
+    });
+    assert.ok(gaps.headingSearch>=0&&gaps.headingSearch<=32&&gaps.searchList>=0&&gaps.searchList<=24,
+      'Directory rows must stay compact for '+tab+' at '+width+': '+JSON.stringify(gaps));
+   }
+  }
+  await page.setViewportSize({width:1024,height:768});
   const shortest=await page.evaluate(()=>{
     const candidates=QUESTIONS.filter(q=>q.options.length>=4);
     const weight=q=>q.stem.length+q.ask.length+q.options.slice(0,4).join('').length;

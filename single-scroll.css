@@ -995,3 +995,9 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  #practiceView>main .stats>.practice-pill-group{gap:4px!important}
  #practiceView>main .practice-pill,#practiceView>main .stats-resume.practice-pill{padding-inline:7px;gap:4px}
 }
+
+/* Keep intrinsic directory rows packed at the top even for short catalogs or filtered results. */
+@media(min-width:768px){
+ #practiceView>aside>.exam-practice-side{align-content:start;grid-template-rows:max-content max-content max-content}
+ #practiceView .exam-related-list{align-content:start;grid-auto-rows:max-content}
+}
