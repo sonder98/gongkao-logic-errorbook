@@ -11,7 +11,8 @@ assert.ok(!ui.includes('safe(q.exam)')&&!ui.includes('safe(q.year)'),'Question c
 assert.ok(!ui.includes("q.title+' · '+q.exam"),'Navigation must not show exam year/province source');
 assert.ok(!ui.includes('safe(q.category)</span>')&&!ui.includes('safe(q.type)</span>'),'Question header must not show generated category/type tags');
 assert.ok(!ui.includes('主知识点')&&!ui.includes('相关知识')&&!ui.includes('kb-question-resources')&&!ui.includes('linkedTopics('),'Question card must not show generated knowledge summaries or links');
-assert.ok(ui.includes('new Set(QUESTIONS.map(q=>q.category))'),'Question categories must remain available to catalog filters');
+assert.ok(ui.includes('practiceCategoryKey(q)')&&ui.includes('DataAnalysis.categoryOrder(DATA_KNOWLEDGE)'),'Data-analysis catalog filters must derive categories and order from the knowledge taxonomy');
+assert.ok(require('fs').readFileSync(path.join(root,'practice-session.js'),'utf8').includes('q?.knowledgeNodeId'),'Practice numbering must group data questions by stable knowledge-node ID');
 assert.ok(ui.includes('ExamPractice.categoryNumber(QUESTIONS,q)'),'Category-based question numbering must remain active');
 const legacy=["2008-yumi","2022-dingcan","fruit","2025-fish","medical","2024-hebei-diet-cognition","2025-guangdong-sanzhiyifu-adhd-intervention","unknown-peach-bagging-small-fruit"];
 assert.ok(Array.isArray(q)&&q.length>=legacy.length,'历史题目不得减少');
