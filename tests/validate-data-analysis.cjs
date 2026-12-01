@@ -4,6 +4,7 @@ const path=require('node:path');
 const root=path.join(__dirname,'..');
 const htmlSource=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const rendererSource=fs.readFileSync(path.join(root,'knowledge-renderer.js'),'utf8');
+const catalogSource=fs.readFileSync(path.join(root,'knowledge-catalog.js'),'utf8');
 assert.ok(htmlSource.includes('.shell>aside{padding:20px;position:sticky;top:18px}'),'吸顶样式仅应用到导航栏');
 assert.ok(htmlSource.includes('.shell>aside,.maincard,.stats{'),'通用导航卡片样式不得影响知识TIP');
 assert.ok(!htmlSource.includes('}aside{padding:20px;position:sticky;top:18px}'),'不得恢复全局aside吸顶样式');
@@ -411,7 +412,7 @@ assert.deepEqual(chapter75List,{
 assert.ok(rendererSource.includes('<ul class="kb-structured-bullets">'),'7.5特点应以语义化项目列表渲染');
 assert.ok(rendererSource.includes("item.list.items.map(point=>'<li>'"),'每条特点独立成li');
 assert.ok(rendererSource.includes('item.list.footerTitle'),'解题顺序应保持独立于题型特点');
-assert.ok(htmlSource.includes('item.list.title,...(item.list.items||[])'),'7.5项目列表应可搜索');
+assert.ok(catalogSource.includes('item.list.title,...(item.list.items||[])'),'7.5项目列表应可搜索');
 assert.ok(dataStyleSource.includes('list-style:disc outside'),'项目符号需真实显示');
 assert.ok(dataStyleSource.includes('.kb-structured-list-footer{'),'解题顺序具有独立行距');
 assert.ok(rendererSource.includes('function structuredKnowledgeDescriptionHtml(value)'),'知识正文应有独立的段落渲染函数');
