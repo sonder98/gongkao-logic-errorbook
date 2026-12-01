@@ -83,7 +83,7 @@ assert.match(html,/ExamCloudSync\.merge/);
 assert.match(html,/lastSubmittedAt/);
 assert.doesNotMatch(html,/service_role.*(?:['"][A-Za-z0-9_-]{20,})/i);
 assert.match(html,/ExamCloudSync\.protectRecord\(copy\)/,'cloud serialization must normalize protected explanations');
-assert.match(html,/analysisOverrideRevision=currentRevision\+1/,'only note replacement advances the protected revision');
+assert.match(html,/_pendingAnalysisReplacementNote=text/,'the UI queues the note for database-authorized replacement instead of mutating the lock locally');
 assert.match(html,/用新笔记覆盖解析/,'protected explanations must expose note-only replacement');
 assert.match(html,/已锁定/,'the UI must identify protected personal explanations');
 assert.doesNotMatch(html,/restoreAnalysis|恢复原解析/,'there must be no action that removes a protected explanation');
