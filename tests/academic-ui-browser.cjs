@@ -18,7 +18,15 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   await page.locator('#knowledgeCard h2').waitFor({state:'visible'});
   assert.equal(await page.locator('#academicKnowledgeMode').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('#knowledgeView > aside > .site-tabs').count(),1);
-  assert.equal(await page.locator('#knowledgeCard .academic-eyebrow').count(),1);
+  const assertCleanKnowledgeHeader=async()=>{
+   assert.equal(await page.locator('#knowledgeCard .academic-eyebrow').count(),0,
+     'Knowledge pages must not show decorative English module labels');
+   assert.equal(await page.locator('#knowledgeCard > .kb-breadcrumb').count(),0,
+     'Knowledge pages must not repeat chapter paths above the lesson title');
+   assert.equal(await page.locator('#knowledgeCard > h2.kb-heading').count(),1,
+     'The lesson title should be the first heading in the knowledge card');
+  };
+  await assertCleanKnowledgeHeader();
 
   // Floating scratch entry must be usable after scrolling down a long question.
   await page.setViewportSize({width:1024,height:900});
@@ -82,6 +90,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.ok(metrics.chapterContrast>=4.5,'Chapter label must meet normal-text contrast');
   await page.locator('#tabFormalKnowledge').click();
   assert.match(await page.locator('#knowledgeCard h2').innerText(),/翻译推理|条件翻译/);
+  await assertCleanKnowledgeHeader();
   await page.locator('#tabDataKnowledge').click();
   // 资料分析目录按大类单层展开，不重复显示“章节名 + 同名分组”。
   assert.equal(await page.locator('#knowledgeNav .kb-chapter').count(),0,
@@ -96,6 +105,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   // 第5课用户指定的J省4月环比跨年例题：完整图表可加载且手机自适应。
   await page.locator('[data-knowledge-section="data-growth-rate"]').click();
   await page.locator('[data-knowledge-topic="data-topic-course-05-growth-decomposition"]').click();
+  await assertCleanKnowledgeHeader();
   const jPowerChart=page.locator('#knowledgeCard .kb-example-material img');
   assert.equal(await jPowerChart.count(),1,'J省材料只能在对应教材例题显示一次');
   await jPowerChart.scrollIntoViewIfNeeded();
@@ -112,6 +122,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   const scalingTopic=page.locator('[data-knowledge-topic="data-topic-course-03-scaling"]');
   if(await scalingTopic.count()===0)await page.locator('[data-knowledge-section="data-speed"]').click();
   await scalingTopic.click();
+  await assertCleanKnowledgeHeader();
   assert.match(await page.locator('#knowledgeCard h2').innerText(),/放缩运算/);
   assert.equal(await page.locator('#knowledgeCard .kb-structured-jump button').count(),3);
   assert.equal(await page.locator('#knowledgeCard .kb-structured-group').count(),3);
