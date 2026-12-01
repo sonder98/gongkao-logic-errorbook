@@ -6,6 +6,7 @@ const zlib = require('node:zlib');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const html = read('index.html');
+const dataLoader = read('data-loader.js');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const sw = read('sw.js');
 const scratch = read('scratch-overlay.js');
@@ -16,6 +17,8 @@ assert.ok(html.includes('src="swipe-navigation.js"'));
 assert.ok(sw.includes("'./swipe-navigation.js'"));
 assert.ok(html.includes('src="device-position.js"'));
 assert.ok(html.includes('src="knowledge-renderer.js"'));
+assert.ok(html.includes('src="data-loader.js"'),'Study data loader must load before the app entry');
+assert.ok(sw.includes("'./data-loader.js'"),'Study data loader must be available offline');
 assert.ok(sw.includes("'./knowledge-renderer.js'"),'Knowledge renderer must be available offline');
 assert.ok(sw.includes("'./device-position.js'"),'Bookmark script must remain cached offline');
 assert.ok(swipe.includes('gesturestart')&&swipe.includes('touchstart'));
@@ -106,8 +109,11 @@ for (const file of [
   'data-knowledge.json'
 ]) {
   assert.ok(sw.includes('./' + file), 'Service Worker should precache ' + file);
-  assert.match(html, new RegExp("fetch\\('" + file.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&') + "'\\s*,\\s*\\{\\s*cache\\s*:\\s*'no-cache'\\s*\\}\\)"));
+  assert.ok(dataLoader.includes("'" + file + "'"), 'Data loader must request ' + file);
 }
+assert.match(dataLoader,/cache:\s*'no-cache'/,'Study JSON requests must retain no-cache semantics');
+assert.ok(!/fetch\(['"](?:questions|knowledge|formal-questions|formal-knowledge|data-materials|data-questions|data-knowledge)\.json/.test(html),
+  'The app entry must delegate JSON requests to data-loader.js');
 
 assert.match(sw, /async function networkFirst\(request\)/);
 assert.match(sw, /const response = await fetch\(request\)/);
