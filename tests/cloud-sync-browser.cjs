@@ -72,17 +72,10 @@ async function test(startSignedIn,initialRows,injectConflict){
         if(result?.mockError)return {data:null,error:{message:result.mockError}};
         const rows=result.filter(row=>
          (!filters.user_id||filters.user_id===account.id)&&
-         (!filters.question_id||row.question_id===filters.question_id)&&
-         (!filters.question_id||!Array.isArray(filters.question_id)||filters.question_id.includes(row.question_id))&&
-         (!filters.question_id||true)&&
-         (!filters.question_id||typeof filters.question_id==='string')&&
-         (!filters.question_id||row.question_id===filters.question_id)&&
-         (!filters.question_id||!Array.isArray(filters.question_id))
-        ).filter(row=>!filters.question_id||row.question_id===filters.question_id);
-        const filtered=rows.filter(row=>!filters.question_id||row.question_id===filters.question_id)
-         .filter(row=>!filters.question_id||typeof filters.question_id!=='string'||row.question_id===filters.question_id)
-         .filter(row=>!filters.question_id||!Array.isArray(filters.question_id)||filters.question_id.includes(row.question_id));
-        return {data:filtered,error:null};
+         (!filters.question_id||
+          (Array.isArray(filters.question_id)?filters.question_id.includes(row.question_id):filters.question_id===row.question_id))
+        );
+        return {data:rows,error:null};
        }).then(resolve,reject);
       }
      };
