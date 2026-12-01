@@ -1039,3 +1039,19 @@ html:has(#practiceView:not([hidden])){scroll-padding-top:calc(var(--exam-header-
  html:has(#practiceView:not([hidden])){scroll-padding-top:calc(var(--exam-header-height) + var(--exam-practice-tabs-height) + var(--exam-practice-bar-height) + 12px)}
  #practiceView>aside{top:calc(var(--exam-header-height) + var(--exam-practice-tabs-height) + 10px);height:calc(100dvh - var(--exam-header-height) - var(--exam-practice-tabs-height) - 22px);max-height:calc(100dvh - var(--exam-header-height) - var(--exam-practice-tabs-height) - 22px)}
 }
+
+/* Number-only practice navigation: compact, responsive tiles; stable category numbers. */
+#practiceView .exam-category-questions.exam-number-grid,#examLibraryDrawer #questionList.exam-number-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;align-content:start}
+#practiceView .exam-category-questions.exam-number-grid{margin:7px 0 10px;padding:0;border:0;grid-template-columns:repeat(4,minmax(0,1fr))}
+#practiceView .exam-number-grid[hidden]{display:none!important}
+#examLibraryDrawer #questionList.exam-number-grid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.exam-number-grid .exam-mobile-category-heading,.exam-number-grid .empty,.exam-number-grid .exam-directory-empty{grid-column:1/-1}
+#practiceView .exam-number-grid .exam-related-entry,#examLibraryDrawer #questionList.exam-number-grid .nav-item{position:relative;display:flex;justify-content:center;align-items:center;min-width:0;min-height:40px;aspect-ratio:1; padding:0;border:1px solid #dce3d9;border-radius:8px;background:var(--exam-paper);box-shadow:none;text-align:center;color:var(--exam-forest)}
+#examLibraryDrawer #questionList.exam-number-grid .nav-item{min-height:48px;aspect-ratio:1}
+#practiceView .exam-number-grid .exam-related-entry.active,#examLibraryDrawer #questionList.exam-number-grid .nav-item.active{border:2px solid #376448;background:#e8efe9;box-shadow:none;padding:0}
+.exam-number-grid .exam-related-title,.exam-number-grid .nav-title{flex:none!important;font-size:14px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.exam-number-grid .nav-status{position:absolute;right:4px;top:4px;font-size:12px!important;line-height:1}
+.exam-number-grid .nav-status:empty{display:none}
+.exam-number-grid .nav-pin{position:absolute;left:4px;top:4px;font-size:10px!important;line-height:1}
+.exam-number-grid .nav-review-mark{left:auto;right:3px;top:auto;bottom:3px;color:#376448;display:grid;place-items:center}
+@media(min-width:768px) and (max-width:1024px){#practiceView .exam-category-questions.exam-number-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}}
