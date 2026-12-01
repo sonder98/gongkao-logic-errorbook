@@ -4,6 +4,7 @@ const path=require('node:path');
 const root=path.join(__dirname,'..');
 const htmlSource=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const rendererSource=fs.readFileSync(path.join(root,'knowledge-renderer.js'),'utf8');
+const catalogSource=fs.readFileSync(path.join(root,'knowledge-catalog.js'),'utf8');
 assert.ok(htmlSource.includes('.shell>aside{padding:20px;position:sticky;top:18px}'),'吸顶样式仅应用到导航栏');
 assert.ok(htmlSource.includes('.shell>aside,.maincard,.stats{'),'通用导航卡片样式不得影响知识TIP');
 assert.ok(!htmlSource.includes('}aside{padding:20px;position:sticky;top:18px}'),'不得恢复全局aside吸顶样式');
@@ -411,7 +412,7 @@ assert.deepEqual(chapter75List,{
 assert.ok(rendererSource.includes('<ul class="kb-structured-bullets">'),'7.5特点应以语义化项目列表渲染');
 assert.ok(rendererSource.includes("item.list.items.map(point=>'<li>'"),'每条特点独立成li');
 assert.ok(rendererSource.includes('item.list.footerTitle'),'解题顺序应保持独立于题型特点');
-assert.ok(htmlSource.includes('item.list.title,...(item.list.items||[])'),'7.5项目列表应可搜索');
+assert.ok(catalogSource.includes('item.list.title,...(item.list.items||[])'),'7.5项目列表应可搜索');
 assert.ok(dataStyleSource.includes('list-style:disc outside'),'项目符号需真实显示');
 assert.ok(dataStyleSource.includes('.kb-structured-list-footer{'),'解题顺序具有独立行距');
 assert.ok(rendererSource.includes('function structuredKnowledgeDescriptionHtml(value)'),'知识正文应有独立的段落渲染函数');
@@ -458,7 +459,7 @@ assert.equal(applications75.title,'五、延伸应用','两道应用题统一归
 assert.deepEqual(applications75.subitems.map(s=>s.title),['（一）多个对象的基期排名','（二）累计量拉平求基期环比','（三）拉平增长率求基期差'],'三个应用均为第五部分内的并列小节');
 assert.ok(rendererSource.includes('function structuredKnowledgeSubitemHtml(sub, titleTag)'),'两层子节必须能正常显示');
 assert.ok(rendererSource.includes('sub.subitems.map(step=>structuredKnowledgeSubitemHtml(step'),'每个应用中的计算步骤继续显示');
-assert.ok(htmlSource.includes('...(sub.subitems||[]).flatMap(step=>'),'各应用内的步骤能被搜索到');
+assert.ok(catalogSource.includes('...(sub.subitems||[]).flatMap(step=>'),'各应用内的步骤能被搜索到');
 assert.ok(dataStyleSource.includes('.kb-structured-substeps>.kb-structured-subitem'),'两层内容有独立排版');
 const ranking75=applications75.subitems[0];
 assert.equal(ranking75.title,'（一）多个对象的基期排名','多对象排名属于第五部分的第一小节');
@@ -470,7 +471,7 @@ assert.ok(ranking75.subitems[2].description.includes('15.5%')&&ranking75.subitem
 assert.deepEqual(ranking75.subitems[2].table.headers,['行业','现期量（亿元）','同比增速','拉平后的粗算值（亿元）']);
 assert.deepEqual(ranking75.subitems[2].table.rows,[["新闻信息服务","17243","15.5%","17243（不补正）"],["创意设计服务","21249","8.7%","21249×(1+6%)≈22500"],["文化传播渠道","14797","11.9%","14797×(1+3%)≈15200"],["文化辅助生产和中介服务","15468","0.4%","15468×(1+15%)≈18000"],["文化消费终端生产","23787","3.3%","23787×(1+11%)≈26400"]],'保留五个行业速算数字；最后一项按11%修正孤立笔误');
 assert.ok(ranking75.subitems[3].description.includes('第三位是文化辅助生产和中介服务')&&ranking75.subitems[3].description.includes('选D'),'最终选项D与排名对应');
-assert.ok(htmlSource.includes('...(sub.table?[sub.table.title'),'内层数据表须加入站内搜索索引');
+assert.ok(catalogSource.includes('...(sub.table?[sub.table.title'),'内层数据表须加入站内搜索索引');
 assert.ok(ranking75.workedExamples===undefined,'新增方法写入7.5知识正文，不另设例题卡');
 const ranks75=[['新闻信息服务',17243,15.5],['内容创作生产',28262,10.7],['创意设计服务',21249,8.7],['文化传播渠道',14797,11.9],['文化投资运营',669,24.4],['文化娱乐休闲服务',1758,63.2],['文化辅助生产和中介服务',15468,.4],['文化装备生产',6282,-2.6],['文化消费终端生产',23787,3.3]].map(([name,value,rate])=>({name,base:value/(1+rate/100)})).sort((a,b)=>b.base-a.base);
 assert.equal(ranks75[3].name,'文化辅助生产和中介服务','按原表全部9个行业的基期值独立校验第四名');

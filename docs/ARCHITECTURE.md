@@ -30,7 +30,8 @@
 9. `device-position.js`：按浏览器/PWA 实例隔离的阅读位置。
 10. `knowledge-sheet.js`：手机端知识目录抽屉。
 11. `knowledge-renderer.js`：知识正文结构化 HTML 生成。
-12. 主页面内联脚本：应用状态、加载时机、模块/视图切换、云端网络编排、知识与练习页面组合、事件绑定和启动。
+12. `knowledge-catalog.js`：知识树只读索引、按 ID 查找知识点/所属章节、知识内容搜索匹配。
+13. 主页面内联脚本：应用状态、加载时机、模块/视图切换、云端网络编排、知识与练习页面组合、事件绑定和启动。
 
 Service Worker 注册脚本在主应用之前单独执行。
 
@@ -48,6 +49,7 @@ Service Worker 注册脚本在主应用之前单独执行。
 | `swipe-navigation.js` | 手势识别、拖动/切页动画 | 不决定业务目标；由主页面注入 `getState` / `onNavigate` |
 | `knowledge-sheet.js` | 手机端知识目录抽屉及滚动/焦点管理 | 只负责抽屉交互，复用页面已渲染的目录，不拥有知识数据 |
 | `knowledge-renderer.js` | 知识列表、结构化内容、表格、流程图与嵌套小节的 HTML 字符串 | 纯呈现模块；由主页面注入 `safe`、`rich`、`isData`；不访问 DOM、应用状态或存储 |
+| `knowledge-catalog.js` | 知识树扁平索引、ID 查找、所属章节查找、递归内容搜索匹配 | 只读纯数据模块；接收知识树，不持有搜索词/选中项/展开状态，不访问 DOM 或存储 |
 | `index.html` 内联脚本 | 作为应用组合根，持有跨模块状态，负责加载时机、路由、事件编排和页面生命周期 | 保留唯一状态所有权；数据请求与结构校验由 `ExamDataLoader` 承担 |
 
 ### 依赖关系图
@@ -65,6 +67,7 @@ flowchart TD
   SCRATCH["scratch-overlay.js<br/>全屏手写 UI"]
   SWIPE["swipe-navigation.js<br/>手势 UI"]
   SHEET["knowledge-sheet.js<br/>手机知识目录"]
+  CATALOG["knowledge-catalog.js<br/>只读知识索引/搜索"]
   SUPA["Supabase SDK"]
   APP --> DATA
   APP --> LOADER
@@ -125,7 +128,7 @@ flowchart TD
 推荐按低耦合到高耦合逐步推进：
 
 1. **纯呈现函数**：只接收输入并返回 HTML，不读写 DOM/存储、不持有业务状态。当前已先提取知识正文 renderer。
-2. **数据加载/只读目录索引：已完成首批拆分。** `data-loader.js` 集中请求和校验七份 JSON；应用入口仍决定启动顺序并持有当前模块引用。只读目录索引在知识页面控制器拆分时再评估。
+2. **数据加载与只读知识目录索引：已完成。** `data-loader.js` 集中请求和校验七份 JSON；`knowledge-catalog.js` 提供知识树扁平索引、ID/章节查找与递归搜索匹配。应用入口仍决定启动顺序并持有当前模块引用。
 3. **知识页面控制器**：下一批再将目录/正文事件绑定和阅读导航封装成显式 API。
 4. **练习页面视图模型与渲染**：先把筛选、题号、目录分组变为纯函数，再分离卡片 HTML；提交和笔记操作暂留应用服务。
 5. **进度仓储与云端网关**：先封装本地读写，再将 Supabase 网络请求移出页面入口；`cloud-sync.js` 继续只处理合并规则。
@@ -170,3 +173,16 @@ flowchart TD
 - 新增模块级测试，并执行相关静态校验、Chromium 浏览器回归。
 - iPad/Apple Pencil、真实 Supabase 账号与跨设备行为仍按对应人工验收清单执行；未实测不得宣称通过。
 - 每个拆分以独立 PR 合并，确认 CI、GitHub Pages 部署及线上版本后再进入下一块。
+
+## 10. 第三批：只读知识目录索引拆分
+
+新增 `knowledge-catalog.js`，通过 `ExamKnowledgeCatalog.create(knowledge)` 提供只读 API：
+
+- `topics`：按知识树原始章节/课程顺序扁平化的知识点列表；
+- `findTopic(id)`：按稳定知识点 ID 查找知识点；
+- `findSectionForTopic(id)`：查找知识点所属章节；
+- `matches(topic, section, query)`：按原有搜索范围匹配标题、摘要、规则、表格、例题及结构化内容。
+
+主页面仍拥有 `selectedTopic`、`knowledgeQuery`、`knowledgeExpanded` 等交互状态，并继续负责 DOM 渲染、事件绑定、设备阅读位置、手写和路由。目录模块只接收知识树与搜索词，不保存搜索状态，也不更改知识 JSON。
+
+原搜索字段集合和递归结构保持不变；本批次只迁移查找/搜索纯逻辑，不改变搜索文案、排序、目录展开行为、阅读导航或关联真题。新增 Node 单元测试与边界校验，Service Worker shell cache 更新为 v44。

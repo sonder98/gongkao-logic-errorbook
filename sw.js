@@ -21,6 +21,7 @@ const SHELL_FILES = [
   './device-position.js',
   './knowledge-sheet.js',
   './knowledge-renderer.js',
+  './knowledge-catalog.js',
   './data-analysis.js',
   './data-loader.js',
   './scratch-overlay.css',
