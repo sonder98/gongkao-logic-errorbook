@@ -247,7 +247,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <script src="swipe-navigation.js"></script>
 <script src="device-position.js"></script>
 <script src="knowledge-sheet.js"></script>
-<script src="knowledge-renderer.js"></script>
+<script src="knowledge-renderer.js"></script>\n<script src="knowledge-catalog.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
  navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(error=>console.warn('PWA service worker registration failed',error));
@@ -820,36 +820,12 @@ async function getLegacyImage(id){
 
 function record(id){return state[id]||(state[id]={wrong:false,review:false,note:'',practiceAttempts:0,practiceCorrect:0})}
 
-function knowledgeTopic(id){return knowledgeTopics.find(item=>item.id===id)}
-function knowledgeSectionForTopic(id){return KNOWLEDGE?.sections.find(section=>section.topics.some(topic=>topic.id===id))}
+let knowledgeCatalog=ExamKnowledgeCatalog.create(null);
+function knowledgeTopic(id){return knowledgeCatalog.findTopic(id)}
+function knowledgeSectionForTopic(id){return knowledgeCatalog.findSectionForTopic(id)}
 function expandKnowledgeSectionForTopic(id){
  const section=knowledgeSectionForTopic(id);
  if(section)knowledgeExpanded=new Set([section.id]);
-}
-function structuredKnowledgeSearchParts(group){
- return [group.title,group.description,group.itemsTitle,group.tip?.title,
-  ...(group.tip?.points||[]).flatMap(p=>[p.label,p.description]),
-  ...(group.items||[]).flatMap(item=>[
-   item.title,item.description,item.formula,item.example,item.caution,item.keyPoint,
-   ...(item.table?[item.table.title,item.table.note,...(item.table.headers||[]),...(item.table.rows||[]).flat()]:[]),
-   ...(item.list?[item.list.title,...(item.list.items||[]),item.list.footerTitle,item.list.footer]:[]),
-   ...(item.subitems||[]).flatMap(sub=>[sub.title,sub.description,sub.formula,sub.example,sub.caution,sub.keyPoint,...(sub.table?[sub.table.title,sub.table.note,...(sub.table.headers||[]),...(sub.table.rows||[]).flat()]:[]),...(sub.workedExamples||[]).flatMap(ex=>[ex.title,ex.description,ex.formula,ex.note]),...(sub.subitems||[]).flatMap(step=>[step.title,step.description,step.formula,step.example,step.caution,step.keyPoint,...(step.table?[step.table.title,step.table.note,...(step.table.headers||[]),...(step.table.rows||[]).flat()]:[]),...(step.workedExamples||[]).flatMap(ex=>[ex.title,ex.description,ex.formula,ex.note])])]),
-   ...(item.workedExamples||[]).flatMap(ex=>[ex.title,ex.description,ex.formula,ex.note])
-  ]),
-  ...(group.subtopics||[]).flatMap(structuredKnowledgeSearchParts)
- ];
-}
-function knowledgeMatches(topic,section){
- const term=knowledgeQuery.trim().toLocaleLowerCase();
- return !term||[
- topic.title,topic.summary,section.title,section.chapter,
- ...(topic.recognize||[]),...(topic.patterns||[]),...(topic.strengthen||[]),
- ...(topic.weaken||[]),...(topic.pitfalls||[]),
-  ...(topic.tables||[]).flatMap(table=>[table.title,table.note,...(table.headers||[]),...(table.rows||[]).flat()]),
- ...(topic.examples||[]).flatMap(example=>[example.title,example.body]),
- ...(topic.methodComparison?[topic.methodComparison.title,...(topic.methodComparison.headers||[]),...(topic.methodComparison.rows||[]).flat()]:[]),
- ...(topic.contentSections||[]).flatMap(structuredKnowledgeSearchParts)
- ].some(s=>String(s||'').toLocaleLowerCase().includes(term));
 }
 const knowledgeMarkup=ExamKnowledgeRenderer.create({
  safe,
@@ -918,7 +894,7 @@ function renderKnowledge(directoryOnly=false){
   return;
  }
  const searching=Boolean(knowledgeQuery.trim());
- const groups=KNOWLEDGE.sections.map(section=>({section,topics:section.topics.filter(topic=>knowledgeMatches(topic,section))}))
+ const groups=KNOWLEDGE.sections.map(section=>({section,topics:section.topics.filter(topic=>knowledgeCatalog.matches(topic,section,knowledgeQuery))}))
   .filter(g=>g.topics.length||(!searching&&currentModule==='formal'&&!g.section.topics.length));
  const allVisible=groups.flatMap(g=>g.topics);
  const emptyExpanded=!searching&&currentModule==='formal'&&KNOWLEDGE.sections.find(s=>!s.topics.length&&knowledgeExpanded.has(s.id));
@@ -1047,7 +1023,7 @@ function activateModule(next){
  ExamPractice.leave();
  QUESTIONS=next==='formal'?FORMAL_QUESTIONS:next==='data'?DATA_QUESTIONS:ARGUMENT_QUESTIONS;
  KNOWLEDGE=next==='formal'?FORMAL_KNOWLEDGE:next==='data'?DATA_KNOWLEDGE:ARGUMENT_KNOWLEDGE;
- knowledgeTopics=KNOWLEDGE?.sections.flatMap(section=>section.topics)||[];
+ knowledgeCatalog=ExamKnowledgeCatalog.create(KNOWLEDGE);\n knowledgeTopics=knowledgeCatalog.topics;
  const saved=moduleStates[next];
  active=saved.active&&QUESTIONS.some(q=>q.id===saved.active)?saved.active:QUESTIONS[0]?.id||null;
  selectedTopic=saved.selectedTopic&&knowledgeTopics.some(t=>t.id===saved.selectedTopic)?saved.selectedTopic:knowledgeTopics[0]?.id||null;
@@ -1065,7 +1041,7 @@ function refreshLoadedModule(module){
  if(currentModule!==module)return;
  QUESTIONS=module==='formal'?FORMAL_QUESTIONS:module==='data'?DATA_QUESTIONS:ARGUMENT_QUESTIONS;
  KNOWLEDGE=module==='formal'?FORMAL_KNOWLEDGE:module==='data'?DATA_KNOWLEDGE:ARGUMENT_KNOWLEDGE;
- knowledgeTopics=KNOWLEDGE?.sections.flatMap(section=>section.topics)||[];
+ knowledgeCatalog=ExamKnowledgeCatalog.create(KNOWLEDGE);\n knowledgeTopics=knowledgeCatalog.topics;
  if(!QUESTIONS.some(q=>q.id===active))active=QUESTIONS[0]?.id||null;
  if(!knowledgeTopics.some(topic=>topic.id===selectedTopic))selectedTopic=knowledgeTopics[0]?.id||null;
  if(selectedTopic&&!knowledgeExpanded.size)expandKnowledgeSectionForTopic(selectedTopic);
