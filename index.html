@@ -1441,7 +1441,7 @@ function renderPracticeResumeAction(){
    card.classList.remove('resume-target-pulse');
    void card.offsetWidth;
    card.classList.add('resume-target-pulse');
-   card.scrollIntoView({block:'start',behavior:'smooth'});
+   ExamLayout.scrollToPracticeTarget(card);
   });
  });
 function safe(s){return String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
@@ -1454,9 +1454,7 @@ function navigatePracticeQuestion(id,source='button'){
  requestAnimationFrame(()=>{
   if(currentView!=='practice'||active!==id)return;
   if(source==='swipe'||window.matchMedia('(max-width:800px)').matches){
-   const stickyHeight=document.querySelector('header.academic-topbar')?.getBoundingClientRect().height||0;
-   const top=window.scrollY+$('card').getBoundingClientRect().top-stickyHeight-12;
-   window.scrollTo({top:Math.max(0,top),behavior:'auto'});
+   ExamLayout.scrollToPracticeTarget($('card'),'auto');
   }else{
    window.scrollTo({top:0,behavior:'smooth'});
   }
