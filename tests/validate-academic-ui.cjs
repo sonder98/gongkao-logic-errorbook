@@ -19,6 +19,7 @@ assert.ok(html.includes('src="single-scroll.js"'),'Single-scroll library integra
 assert.ok(html.includes('href="single-scroll.css"'),'Single-scroll stylesheet must load');
 assert.ok(sw.includes("'./single-scroll.js'")&&sw.includes("'./single-scroll.css'"),
   'Offline app shell must include the practice reading layout');
+assert.ok(html.includes('function renderPracticeCategoryFilters()')&&html.includes('practice-taxonomy-chapter-title')&&html.includes('practice-taxonomy-course-title'),'Data-analysis practice directory must preserve chapter and lesson hierarchy');
 assert.ok(html.includes('ExamLayout.onRender(q,f,QUESTIONS,currentModule)'),
   'Practice render must update the material-relative sidebar');
 assert.ok(html.includes('DataAnalysis.setTableView'),'Grouped data table selection must work');

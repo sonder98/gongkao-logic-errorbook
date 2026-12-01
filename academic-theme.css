@@ -530,3 +530,21 @@ body{
   max-height:155px;
  }
 }
+
+/* Practice directory mirrors the data-analysis knowledge hierarchy. */
+#practiceView #filters.practice-taxonomy{display:flex;flex-direction:column;gap:13px;margin:13px 0 17px}
+#practiceView .practice-taxonomy-all{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 11px;border:1px solid #e0e6dc;border-radius:7px;background:#fffefa;color:#617267;font-size:12px;font-weight:750;text-align:left}
+#practiceView .practice-taxonomy-all span{color:#819087;font-variant-numeric:tabular-nums}
+#practiceView .practice-taxonomy-all.active{background:#e8efe9;border-color:#c6d9c8;color:var(--academic-green)}
+#practiceView .practice-taxonomy-chapter{display:flex;flex-direction:column;gap:5px}
+#practiceView .practice-taxonomy-chapter-title{padding:2px 2px 5px;color:#8a968b;font-size:11px;font-weight:850;letter-spacing:.04em}
+#practiceView .practice-taxonomy-course{padding:0 0 4px}
+#practiceView .practice-taxonomy-course-title{padding:5px 8px;color:#405c49;font-size:12px;font-weight:800;line-height:1.45}
+#practiceView .practice-taxonomy-leaves{display:flex;flex-direction:column;gap:2px;padding-left:8px}
+#practiceView .practice-taxonomy-item{display:flex;align-items:center;gap:8px;width:100%;min-height:37px;padding:7px 9px;border:1px solid transparent;border-radius:6px;background:transparent;color:#617267;text-align:left;font-size:12px;line-height:1.4}
+#practiceView .practice-taxonomy-item:hover{background:#f3f6f0}
+#practiceView .practice-taxonomy-item.active{background:#e8efe9;border-color:#c6d9c8;color:var(--academic-green-dark);font-weight:800}
+#practiceView .practice-taxonomy-chevron{flex:none;color:var(--academic-green);font-size:20px;line-height:1}
+#practiceView .practice-taxonomy-label{flex:1;min-width:0}
+#practiceView .practice-taxonomy-count{flex:none;color:#819087;font-size:11px;font-weight:750;font-variant-numeric:tabular-nums}
+@media(max-width:800px){#practiceView #filters.practice-taxonomy{gap:11px}#practiceView .practice-taxonomy-item{min-height:40px}}
