@@ -932,3 +932,27 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  #practiceView>aside>.exam-practice-side::-webkit-scrollbar{width:5px}
  #practiceView>aside>.exam-practice-side::-webkit-scrollbar-thumb{background:#c8d6c9;border-radius:4px}
 }
+
+/* Persistent header cloud account entry. */
+.academic-topbar .cloud-entry{display:grid;place-items:center;flex:none;width:44px;height:44px;min-width:44px;padding:0;border:1px solid #d4dfd5;border-radius:50%;background:#edf0ed;color:#64746a;line-height:1;cursor:pointer}
+.academic-topbar .cloud-entry[data-cloud-state="synced"]{background:#e5f1e8;color:#287849;border-color:#c5dfcc}
+.academic-topbar .cloud-entry[data-cloud-state="syncing"]{background:#eaf3f6;color:#39798d;border-color:#c8dfe6}
+.academic-topbar .cloud-entry[data-cloud-state="error"]{background:#f8eedc;color:#9b651e;border-color:#e9d3ae}
+.academic-topbar .cloud-entry[data-cloud-state="offline"]{background:#eee;color:#737a75;border-color:#d8dcd9}
+.cloud-entry[data-cloud-state="syncing"] svg{animation:exam-cloud-spin 1.2s linear infinite}
+@keyframes exam-cloud-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.cloud-entry svg{animation:none!important}}
+.academic-topbar #authPanel[hidden],#cloudSyncDetails[hidden]{display:none!important}
+.academic-topbar #authPanel{position:absolute;top:calc(100% + 8px);right:clamp(12px,4.1vw,76px);width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 100px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain;margin:0;padding:18px;border:1px solid #d6dfd5;border-radius:12px;background:#fffefa;box-shadow:0 12px 36px rgba(30,48,40,.16);color:#294439;gap:12px;opacity:1}
+.cloud-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.academic-topbar #authPanel h3{font-size:16px;color:#294439}
+.academic-topbar #authPanel #closeCloudPanel{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;background:transparent}
+.academic-topbar #authPanel p{margin:0}
+.academic-topbar #authPanel .auth-actions button,.academic-topbar #authPanel #importLegacy{min-height:44px}
+.cloud-sync-details{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 12px;color:#63766a;font-size:12px;padding:9px 0;border-top:1px solid #e4e9e2;border-bottom:1px solid #e4e9e2}
+@media(max-width:800px){
+ .academic-topbar .academic-top-meta{display:flex;flex:0 0 auto;gap:0}
+ .academic-topbar .academic-top-count{display:none}
+ .academic-topbar #authPanel{right:max(12px,env(safe-area-inset-right,0px));max-height:calc(100dvh - 88px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:360px){.academic-topbar .academic-brand{gap:4px}.academic-topbar .academic-brand-name{font-size:16px}.academic-topbar .academic-mode{padding-inline:6px}}

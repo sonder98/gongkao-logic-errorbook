@@ -312,7 +312,15 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     &&mobileType.ask>=17,
     'Phone type hierarchy should also emphasize the actual stem: '+JSON.stringify(mobileType));
   await page.waitForFunction(()=>document.querySelector('.site-tabs')?.parentElement===document.body);
-  assert.equal(await page.locator('#practiceView #authPanel').count(),1);
+  assert.equal(await page.locator('header.academic-topbar #authPanel').count(),1);
+  assert.equal(await page.locator('#practiceView #authPanel').count(),0);
+  assert.equal(await page.locator('#cloudEntry').isVisible(),true);
+  await page.locator('#cloudEntry').click();
+  assert.equal(await page.locator('#authPanel').isVisible(),true);
+  const cloudBox=await page.locator('#authPanel').boundingBox();
+  assert.ok(cloudBox.x>=0&&cloudBox.x+cloudBox.width<=391,'Mobile cloud panel fits viewport');
+  await page.locator('#closeCloudPanel').click();
+  assert.equal(await page.locator('#authPanel').isVisible(),false);
   assert.equal(await page.locator('#examMobileLibrary').isVisible(),true);
   const elements=await page.evaluate(()=>{
     const body=document.querySelector('#card .da-material-body');

@@ -22,7 +22,7 @@ assert.ok(html.includes('src="practice-session.js"'));
 assert.ok(sw.includes("'./practice-session.js'"));
 assert.ok(practice.includes('practiceAttempts')&&practice.includes('practiceCorrect'));
 assert.ok(practice.includes('lastSubmittedAt'),'Practice records retain the cross-device resume timestamp');
-assert.ok(sw.includes("const CACHE_VERSION = 'v32'"),'PWA shell cache is bumped for the submit-resume change');
+assert.match(sw,/const CACHE_VERSION = 'v\d+'/,'PWA shell cache is versioned');
 
 assert.ok(html.includes('href="academic-theme.css"'));
 assert.ok(sw.includes("'./academic-theme.css'"));

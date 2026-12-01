@@ -154,7 +154,29 @@ button,a{-webkit-tap-highlight-color:transparent}
   <button type="button" id="academicKnowledgeMode" class="academic-mode" aria-pressed="false">知识体系</button>
   <button type="button" id="academicPracticeMode" class="academic-mode" aria-pressed="true">习题练习</button>
  </nav>
- <div class="academic-top-meta"><span class="academic-top-count"><span id="questionCount">…</span> 道收录</span><span class="academic-top-seal" aria-hidden="true">研</span></div>
+ <div class="academic-top-meta"><span class="academic-top-count"><span id="questionCount">…</span> 道收录</span><button type="button" id="cloudEntry" class="cloud-entry" data-cloud-state="syncing" aria-label="正在恢复云端登录" aria-expanded="false" aria-controls="authPanel" aria-haspopup="dialog" title="正在恢复云端登录"><svg id="cloudEntryIcon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M20 12a8 8 0 0 0-14-5M4 12a8 8 0 0 0 14 5"/></svg></button></div>
+<section class="auth-panel" id="authPanel" role="dialog" aria-labelledby="cloudPanelTitle" aria-busy="false" hidden>
+<div class="cloud-panel-heading"><h3 id="cloudPanelTitle">云端自动同步</h3><button id="closeCloudPanel" type="button" aria-label="关闭云端同步浮窗"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p id="authStatus" class="status" role="status">正在恢复登录与同步进度…</p>
+<div id="cloudSyncDetails" class="cloud-sync-details" hidden><span id="cloudLastSync">最近同步成功：—</span><span id="cloudPendingCount">待同步：0 条</span></div>
+<details id="cloudConfigDetails"><summary>首次配置 Supabase</summary>
+<input id="cloudUrl" type="url" placeholder="Project URL · https://xxx.supabase.co" autocomplete="off">
+<input id="cloudKey" type="text" placeholder="Publishable key / anon key（不是 secret key）" autocomplete="off" style="margin-top:7px">
+<button id="saveCloudConfig" type="button" style="margin-top:7px">保存云端配置</button>
+<p style="margin-top:7px">配置信息只保存在当前浏览器；若要让部署的网址在任何电脑自动连接，请将 URL 和公开 key 填入 HTML 中 CLOUD_URL / CLOUD_PUBLIC_KEY 两处。</p>
+</details>
+<div id="guestAuth">
+<input type="email" id="authEmail" placeholder="邮箱" autocomplete="email">
+<input type="password" id="authPassword" placeholder="密码（至少 6 位）" autocomplete="current-password" style="margin-top:7px">
+<div class="auth-actions" style="margin-top:8px"><button class="main" id="loginBtn" type="button">登录</button><button id="signupBtn" type="button">注册</button></div>
+</div>
+<div id="memberAuth" style="display:none">
+<p id="memberEmail"></p>
+<div class="auth-actions"><button class="main" id="refreshCloud" type="button">立即检查同步</button><button id="logoutBtn" type="button">退出</button></div>
+<button id="importLegacy" type="button" style="width:100%;margin-top:7px">把旧版浏览器记录导入云端</button>
+</div>
+<p>答题、复习标记和已保存笔记自动同步；未提交的草稿仅保存在本机。</p>
+</section>
 </header>
 <nav class="site-tabs" role="tablist" aria-label="选择学习模块与学习模式">
  <div class="module-group" aria-label="论证逻辑">
@@ -173,27 +195,7 @@ button,a{-webkit-tap-highlight-color:transparent}
   <button type="button" class="site-tab" id="tabDataPractice" role="tab" aria-selected="false" aria-controls="practiceView">练习</button>
  </div>
 </nav>
-<div class="shell" id="practiceView" role="tabpanel" aria-labelledby="tabPractice"><aside><section class="auth-panel" id="authPanel" aria-busy="false">
-<h3>☁ 云端自动同步</h3>
-<p id="authStatus" class="status">正在恢复登录与同步进度…</p>
-<details id="cloudConfigDetails"><summary>首次配置 Supabase（点击展开）</summary>
-<input id="cloudUrl" type="url" placeholder="Project URL · https://xxx.supabase.co" autocomplete="off">
-<input id="cloudKey" type="text" placeholder="Publishable key / anon key（不是 secret key）" autocomplete="off" style="margin-top:7px">
-<button id="saveCloudConfig" type="button" style="margin-top:7px">保存云端配置</button>
-<p style="margin-top:7px">配置信息只保存在当前浏览器；若要让部署的网址在任何电脑自动连接，请将 URL 和公开 key 填入 HTML 中 CLOUD_URL / CLOUD_PUBLIC_KEY 两处。</p>
-</details>
-<div id="guestAuth">
-<input type="email" id="authEmail" placeholder="邮箱" autocomplete="email">
-<input type="password" id="authPassword" placeholder="密码（至少 6 位）" autocomplete="current-password" style="margin-top:7px">
-<div class="auth-actions" style="margin-top:8px"><button class="main" id="loginBtn" type="button">登录</button><button id="signupBtn" type="button">注册</button></div>
-</div>
-<div id="memberAuth" style="display:none">
-<p id="memberEmail"></p>
-<div class="auth-actions"><button class="main" id="refreshCloud" type="button">立即检查同步</button><button id="logoutBtn" type="button">退出</button></div>
-<button id="importLegacy" type="button" style="width:100%;margin-top:7px">把旧版浏览器记录导入云端</button>
-</div>
-<p>登录一次后当前浏览器会尝试保持登录；打开网页、切回页面、恢复联网都会自动检查云端。答题和复习标记自动上传；个人笔记点击保存后自动上传，未提交的草稿仍仅在本机。</p>
-</section>
+<div class="shell" id="practiceView" role="tabpanel" aria-labelledby="tabPractice"><aside>
 
 <p class="aside-title nav-heading">题库导航 <span id="navCount" class="nav-count" aria-live="polite">—</span></p>
 <label for="questionSearch" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">搜索题目</label>
@@ -271,6 +273,7 @@ function readJSON(key,fall={}){try{return JSON.parse(localStorage.getItem(key)||
 function clone(value){return JSON.parse(JSON.stringify(value))}
 function cloudRecord(value){const copy=ExamPractice.cleanLegacy(clone(value||{}));delete copy._syncConflict;return copy}
 let user=null, db=null, pending=new Set(), cloudMeta={}, syncQueue=Promise.resolve(), syncTimer=null, lastAutoPull=0;
+let syncTasks=0,syncProblem=false,localSaveProblem=false,lastSyncSuccess=null,authRestoring=true;
 let noteDrafts=readJSON(KEY+'_note_drafts');
 let state=readJSON(KEY), guestStartState=clone(readJSON(KEY)), active=null,category='全部',wrongOnly=false,importantOnly=false,searchTerm='',lastNavActive=null;
 // UI-only collapsed state; do not add a field to the question progress cloud schema.
@@ -326,7 +329,47 @@ async function submitNote(id){
  if(user)await pushCloud();
 }
 function setStatus(message,kind=''){const el=$('authStatus');el.textContent=message;el.className='status '+kind}
-function uiAuth(){const logged=!!user;$('guestAuth').style.display=logged?'none':'block';$('memberAuth').style.display=logged?'block':'none';$('memberEmail').textContent=logged?'已登录：'+(user.email||user.id):''}
+const cloudOutline='M7 18H6a4.5 4.5 0 0 1-.6-9 6.5 6.5 0 0 1 12.4-1.2A5 5 0 0 1 19 18h-1';
+const cloudIcons={
+ guest:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><path d="M12 17h.01"/>',
+ syncing:'<path d="M20 7v5h-5M4 17v-5h5M20 12a8 8 0 0 0-14-5M4 12a8 8 0 0 0 14 5"/>',
+ synced:'<path d="'+cloudOutline+'"/><path d="m9 17 3 3 6-7"/>',
+ error:'<path d="'+cloudOutline+'"/><path d="M12 12v5m0 3h.01"/>',
+ offline:'<path d="m3 3 18 18M7 18H6a4.5 4.5 0 0 1-1-8.9M9 5.7a6.5 6.5 0 0 1 8.8 2.1A5 5 0 0 1 21 16"/>'
+};
+function cloudBlocked(){return Object.values(state).some(record=>record?._syncConflict)||readJSON(guestPendingKey,[]).length>0}
+function renderCloudEntry(){
+ const entry=$('cloudEntry'),offline=navigator.onLine===false,blocked=!!user&&cloudBlocked();
+ const mode=offline?'offline':authRestoring?'syncing':!user?'guest':syncTasks?'syncing':
+  syncProblem||localSaveProblem||blocked?'error':pending.size||!lastSyncSuccess?'syncing':'synced';
+ const labels={guest:'尚未登录',syncing:authRestoring?'正在恢复登录':'正在同步',synced:'云端同步成功',error:'云端同步异常',offline:'当前离线'};
+ if(entry.dataset.cloudState!==mode||!entry.dataset.rendered){
+  entry.dataset.cloudState=mode;entry.dataset.rendered='true';$('cloudEntryIcon').innerHTML=cloudIcons[mode];
+ }
+ entry.title=labels[mode];entry.setAttribute('aria-label',labels[mode]+'，打开云端同步');
+ $('authPanel').setAttribute('aria-busy',String(syncTasks>0||authRestoring));
+ $('cloudSyncDetails').hidden=!user;
+ $('cloudLastSync').textContent='最近同步成功：'+(lastSyncSuccess?new Date(lastSyncSuccess).toLocaleString('zh-CN',{hour12:false}):'—');
+ $('cloudPendingCount').textContent='待同步：'+pending.size+' 条';
+}
+function setSyncStatus(message,kind=''){
+ syncProblem=kind==='bad';setStatus(message,kind);
+ if(kind==='good'&&user&&!pending.size&&!cloudBlocked()&&!localSaveProblem&&navigator.onLine!==false)lastSyncSuccess=Date.now();
+ renderCloudEntry();
+}
+function cloudPanelOpen(){return !$('authPanel').hidden}
+function toggleCloudPanel(open,restoreFocus=true){
+ $('authPanel').hidden=!open;$('cloudEntry').setAttribute('aria-expanded',String(open));
+ if(open){renderCloudEntry();$('closeCloudPanel').focus({preventScroll:true})}
+ else if(restoreFocus)$('cloudEntry').focus({preventScroll:true});
+}
+$('cloudEntry').onclick=()=>toggleCloudPanel(!cloudPanelOpen());
+$('closeCloudPanel').onclick=()=>toggleCloudPanel(false);
+document.addEventListener('click',event=>{if(cloudPanelOpen()&&!event.target.closest('#authPanel,#cloudEntry'))toggleCloudPanel(false,false)});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&cloudPanelOpen()){event.preventDefault();event.stopImmediatePropagation();toggleCloudPanel(false)}
+},true);
+function uiAuth(){const logged=!!user;$('guestAuth').style.display=logged?'none':'block';$('memberAuth').style.display=logged?'block':'none';$('memberEmail').textContent=logged?'已登录：'+(user.email||user.id):'';renderCloudEntry()}
 function persistUserState(){
  try{
   localStorage.setItem(user?userKey():KEY,JSON.stringify(state));
@@ -334,11 +377,13 @@ function persistUserState(){
    localStorage.setItem(pendingKey(),JSON.stringify([...pending]));
    localStorage.setItem(metaKey(),JSON.stringify(cloudMeta));
   }
- }catch(e){setStatus('本机保存失败，请检查浏览器存储空间','bad')}
+  localSaveProblem=false;
+ }catch(e){localSaveProblem=true;setStatus('本机保存失败，请检查浏览器存储空间','bad')}
+ renderCloudEntry();
 }
 function markDirty(id){
  if(!id)return;
- if(user)pending.add(id);
+ if(user){pending.add(id);renderCloudEntry()}
  else{
   const queue=new Set(readJSON(guestPendingKey,[]));
   queue.add(id);
@@ -371,8 +416,9 @@ function scheduleSync(){
 }
 function queueCloud(task){
  // Never fetch a stale snapshot while a previous upload is in flight.
- const next=syncQueue.catch(()=>{}).then(task);
- syncQueue=next.catch(error=>{console.error('Cloud sync failed',error);setStatus('自动同步暂时失败，本机记录已保留：'+error.message,'bad')});
+ syncTasks++;renderCloudEntry();
+ const next=syncQueue.catch(()=>{}).then(task).catch(error=>{console.error('Cloud sync failed',error);setSyncStatus('自动同步暂时失败，本机记录已保留：'+error.message,'bad');throw error}).finally(()=>{syncTasks--;renderCloudEntry()});
+ syncQueue=next.catch(()=>{});
  return next;
 }
 function refreshRenderedProgress(){
@@ -382,7 +428,8 @@ function refreshRenderedProgress(){
 }
 function pushCloud(){
  return queueCloud(async()=>{
-  if(!user||!db||pending.size===0)return;
+  if(!user||!db||pending.size===0||navigator.onLine===false)return;
+  setStatus('正在自动上传本机进度…');
   const uid=user.id,ids=[...pending].filter(id=>state[id]&&!state[id]._syncConflict);
   let failed=false,conflicts=0,autoMerged=0;
   for(const id of ids){
@@ -393,9 +440,9 @@ function pushCloud(){
     p_question_id:id,p_data:snapshot,p_expected_version:expected
    });
    if(user?.id!==uid)return;
-   if(error){failed=true;setStatus('云端上传失败，本机修改已保留：'+error.message,'bad');break}
+   if(error){failed=true;setSyncStatus('云端上传失败，本机修改已保留：'+error.message,'bad');break}
    const row=Array.isArray(data)?data[0]:data;
-   if(!row){failed=true;setStatus('云端上传未返回结果，记录已保存在本机','bad');break}
+   if(!row){failed=true;setSyncStatus('云端上传未返回结果，记录已保存在本机','bad');break}
    if(row.conflict){
     const merged=ExamCloudSync.merge(cloudMeta[id]?.baseData,cloudRecord(state[id]),cloudRecord(row.data));
     if(merged){
@@ -417,8 +464,8 @@ function pushCloud(){
   }
   if(user?.id!==uid)return;
   refreshRenderedProgress();
-  if(conflicts)setStatus('有 '+conflicts+' 道题双端修改无法安全合并，已保留两份记录，请在题目中选择','bad');
-  else if(!failed)setStatus(pending.size?'本机修改正在继续自动同步…':'已登录 · 云端进度已自动同步','good');
+  if(conflicts||cloudBlocked())setSyncStatus('存在尚未处理的同步记录，请检查对应题目或访客记录','bad');
+  else if(!failed)setSyncStatus(pending.size?'本机修改正在继续自动同步…':'已登录 · 云端进度已自动同步',pending.size?'':'good');
   if(pending.size&&!failed){
    if(autoMerged)scheduleSync();
    else if(ids.length) scheduleSync();
@@ -427,12 +474,12 @@ function pushCloud(){
 }
 function pullCloud(){
  return queueCloud(async()=>{
-  if(!user||!db)return;
+  if(!user||!db||navigator.onLine===false)return;
   const uid=user.id;
   setStatus('正在自动检查云端进度…');
   const {data,error}=await db.from('question_progress').select('question_id,data,version,updated_at').eq('user_id',uid);
   if(user?.id!==uid)return;
-  if(error){setStatus('读取云端失败，当前进度仍保存在本机：'+error.message,'bad');return}
+  if(error){setSyncStatus('读取云端失败，当前进度仍保存在本机：'+error.message,'bad');return}
   const rows=data||[],seen=new Set();
   let changes=false,legacyConflicts=0;
   for(const row of rows){
@@ -480,10 +527,10 @@ function pullCloud(){
   uiAuth();
   const stranded=readJSON(guestPendingKey,[]).length;
   const unresolved=Object.values(state).filter(r=>r?._syncConflict).length;
-  setStatus(unresolved?'已有 '+unresolved+' 条同题差异已保留，请在对应题目选择版本':
+  setSyncStatus(unresolved?'已有 '+unresolved+' 条同题差异已保留，请在对应题目选择版本':
    stranded?'云端已读取，另有 '+stranded+' 条访客记录保存在本机等待恢复':
    '已登录 · 自动读取 '+rows.length+' 条云端记录'+(pending.size?'，本机 '+pending.size+' 条修改继续上传':' · 已是最新'),
-   unresolved||stranded?'bad':'good');
+   unresolved||stranded?'bad':pending.size?'':'good');
   if(pending.size)scheduleSync();
  });
 }
@@ -517,7 +564,8 @@ async function applyUser(next){
  const accountChanged=(next?.id||null)!==(user?.id||null);
  if(accountChanged){ExamPractice.leave();persistNoteDrafts();clearTimeout(syncTimer)}
  user=next;
- if(accountChanged)loadNoteDrafts();
+ if(accountChanged){lastSyncSuccess=null;syncProblem=false;localSaveProblem=false;loadNoteDrafts()}
+ authRestoring=false;
  if(user){
   state=readJSON(userKey());
   pending=new Set(readJSON(pendingKey(),[]));
@@ -532,11 +580,12 @@ async function applyUser(next){
  }
 }
 async function setupCloud(){
+ authRestoring=true;renderCloudEntry();
  const saved=readJSON(CFG_KEY);
  const url=(CLOUD_URL||saved.url||'').trim(),key=(CLOUD_PUBLIC_KEY||saved.key||'').trim();
  $('cloudUrl').value=url;$('cloudKey').value=key;
- if(!url||!key){setStatus('未配置 Supabase，当前仅本地保存');return}
- if(!window.supabase||!window.supabase.createClient){setStatus('云端模块未加载，离线记录已保存在本机；联网后请刷新','bad');return}
+ if(!url||!key){authRestoring=false;setStatus('未配置 Supabase，当前仅本地保存');renderCloudEntry();return}
+ if(!window.supabase||!window.supabase.createClient){authRestoring=false;setStatus('云端模块未加载，离线记录已保存在本机；联网后请刷新','bad');renderCloudEntry();return}
  try{
   db=window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const {data,error}=await db.auth.getSession();if(error)throw error;
@@ -545,7 +594,8 @@ async function setupCloud(){
    const next=session?.user||null;
    if((next?.id||null)!==(user?.id||null))setTimeout(()=>{applyUser(next)},0);
   });
- }catch(e){setStatus('云端登录恢复失败，本机记录仍保留：'+e.message,'bad')}
+ }catch(e){setSyncStatus('云端登录恢复失败，本机记录仍保留：'+e.message,'bad')}
+ finally{authRestoring=false;renderCloudEntry()}
 }
 $('saveCloudConfig').onclick=()=>{
  const url=$('cloudUrl').value.trim(),key=$('cloudKey').value.trim();
@@ -621,7 +671,9 @@ function loadSupabaseWhenOnline(){
  }).finally(()=>{sdkRetryPromise=null});
  return sdkRetryPromise;
 }
+window.addEventListener('offline',()=>{renderCloudEntry()});
 window.addEventListener('online',()=>{
+ lastAutoPull=0;renderCloudEntry();
  if(!db){
   loadSupabaseWhenOnline().then(()=>setupCloud())
    .catch(error=>setStatus('网络恢复但云端连接失败，本机记录仍保留：'+error.message,'bad'));
@@ -645,7 +697,7 @@ function useCloudConflict(id){
  const r=state[id],conflict=r?._syncConflict;if(!conflict)return;
  state[id]=conflict.cloudData;
  cloudMeta[id]={version:conflict.cloudVersion,updatedAt:conflict.cloudUpdatedAt};
- pending.delete(id);persistUserState();render();setStatus('已采用云端版本','good');
+ pending.delete(id);persistUserState();render();setStatus('已采用云端版本','good');pullCloud();
 }
 
 let historicBankPromise=null;
@@ -1132,17 +1184,12 @@ function updateViewHash(){
 function academicPlaceTabs(){
  const tabs=document.querySelector('.site-tabs');
  if(!tabs)return;
- const auth=$('authPanel');
  const practice=$('practiceView');
  if(window.matchMedia('(min-width:801px)').matches){
   const host=$(currentView==='knowledge'?'knowledgeView':'practiceView').querySelector('aside');
   if(host&&tabs.parentElement!==host)host.prepend(tabs);
-  const practiceSidebar=practice.querySelector('aside');
-  if(!ExamLayout.isInitialized()&&auth.parentElement!==practiceSidebar)practiceSidebar.append(auth);
  }else{
   if(tabs.nextElementSibling!==practice||tabs.parentElement!==document.body)document.body.insertBefore(tabs,practice);
-  // Keep question reading immediately after the mobile catalog; put account management below the exercise.
-  if(!ExamLayout.isInitialized()&&auth.parentElement!==practice)practice.append(auth);
  }
 }
 window.addEventListener('resize',academicPlaceTabs);
@@ -1672,11 +1719,11 @@ $('reset').onclick=async()=>{
  category='全部';wrongOnly=false;importantOnly=false;active=QUESTIONS[0]?.id||null;render();
  setStatus('已清空「'+moduleName+'」模块的答题记录','good');
 };
-document.addEventListener('keydown',e=>{if(currentView!=='practice'||ExamScratch.isOpen()||ExamLayout.isDrawerOpen()||['TEXTAREA','INPUT'].includes(document.activeElement.tagName))return;const f=practiceSequence(),q=f.find(x=>x.id===active);if(!q)return;const r=record(active),visit=ExamPractice.view(active),c=e.key.toUpperCase(),i=letters.indexOf(c);if(i>=0&&i<q.options.length&&!visit.submitted){ExamPractice.select(q.id,c);render()}else if(e.key==='Enter'&&!visit.submitted&&visit.selected){submit(q,r)}else if(e.key==='ArrowRight'&&f.indexOf(q)<f.length-1){ExamPractice.leave();active=f[f.indexOf(q)+1].id;render();updateViewHash()}else if(e.key==='ArrowLeft'&&f.indexOf(q)>0){ExamPractice.leave();active=f[f.indexOf(q)-1].id;render();updateViewHash()}})
+document.addEventListener('keydown',e=>{if(currentView!=='practice'||ExamScratch.isOpen()||ExamLayout.isDrawerOpen()||cloudPanelOpen()||['TEXTAREA','INPUT'].includes(document.activeElement.tagName))return;const f=practiceSequence(),q=f.find(x=>x.id===active);if(!q)return;const r=record(active),visit=ExamPractice.view(active),c=e.key.toUpperCase(),i=letters.indexOf(c);if(i>=0&&i<q.options.length&&!visit.submitted){ExamPractice.select(q.id,c);render()}else if(e.key==='Enter'&&!visit.submitted&&visit.selected){submit(q,r)}else if(e.key==='ArrowRight'&&f.indexOf(q)<f.length-1){ExamPractice.leave();active=f[f.indexOf(q)+1].id;render();updateViewHash()}else if(e.key==='ArrowLeft'&&f.indexOf(q)>0){ExamPractice.leave();active=f[f.indexOf(q)-1].id;render();updateViewHash()}})
 async function boot(){
  ExamSwipe.install({
   getState:()=>{
-   if(currentView!=='practice'||ExamScratch.isOpen()||ExamLayout.isDrawerOpen())return {enabled:false};
+   if(currentView!=='practice'||ExamScratch.isOpen()||ExamLayout.isDrawerOpen()||cloudPanelOpen())return {enabled:false};
    const questions=practiceSequence(),index=questions.findIndex(q=>q.id===active);
    return {enabled:index>=0&&questions.length>1,at:index,ids:questions.map(q=>q.id)};
   },
@@ -1684,7 +1731,7 @@ async function boot(){
  });
  ExamSwipe.installKnowledge({
   getState:()=>{
-   if(currentView!=='knowledge'||ExamScratch.isOpen()||ExamLayout.isDrawerOpen()||ExamKnowledgeSheet.isOpen()||!KNOWLEDGE||
+   if(currentView!=='knowledge'||ExamScratch.isOpen()||ExamLayout.isDrawerOpen()||ExamKnowledgeSheet.isOpen()||cloudPanelOpen()||!KNOWLEDGE||
       !$('knowledgeCard').querySelector('.kb-heading'))return {enabled:false};
    // Match the existing ← 上一节 / 下一节 → buttons exactly: course order
    // covers all real topics, including transitions across chapter boundaries.
@@ -1723,6 +1770,6 @@ boot().catch(error=>{
  $('questionList').textContent='题库未加载';
  $('knowledgeNav').textContent='题库未加载';
  $('knowledgeCard').textContent='请先检查题库是否正确发布。';
- setStatus('题库加载失败，登录与同步未启动','bad');
+ authRestoring=false;setStatus('题库加载失败，登录与同步未启动','bad');renderCloudEntry();
 });
 </script></body></html>
