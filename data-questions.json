@@ -921,5 +921,29 @@
       "trap": ""
     },
     "knowledgeNodeId": "share-special-two-period-partial-difference"
+  },
+  {
+    "id": "data-forest-inventory-first-ninth-coverage-change",
+    "materialId": "data-material-forest-inventory-area-volume",
+    "type": "两期比重差",
+    "difficulty": "未知",
+    "ask": "相比第1次森林资源清查，第9次森林资源清查时，我国森林覆盖率提高了约（ ）个百分点。（本材料中森林覆盖率为森林面积占国土面积的百分比）",
+    "options": [
+      "10",
+      "15",
+      "20",
+      "25"
+    ],
+    "answer": "A",
+    "analysis": {
+      "identify": "比重转化。国土面积作为分母不变。",
+      "locate": "第一次森林资源清查的森林面积为18.28亿亩，第九次为33.07亿亩，森林覆盖率为23.04%。",
+      "formulaTitle": "步骤一 · 估算第一次森林覆盖率",
+      "formula": "分母不变，森林面积之比等于森林覆盖率之比。18约为33的50%多一点，因此第一次的森林覆盖率略高于：\n\\[23.04\\%\\div2=11.52\\%\\]",
+      "quickTitle": "步骤二 · 估算比重变化量",
+      "quick": "\\[23.04\\%-11.52\\%=11.52\\text{个百分点}\\]\n第一次森林覆盖率略高于11.52%，所以实际提高不到12个百分点，选A。",
+      "trap": ""
+    },
+    "knowledgeNodeId": "share-special-ratio-conversion"
   }
 ]

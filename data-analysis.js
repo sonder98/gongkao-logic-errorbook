@@ -178,7 +178,7 @@
         else if(b.type==='table'){
           if(!Array.isArray(b.columns)||!b.columns.length||!Array.isArray(b.rows)||!b.rows.every(row=>Array.isArray(row)))throw Error('统计表格错误：'+m.id);
         }else if(b.type==='image'){
-          if(!imagePath.test(b.src)||!b.alt)throw Error('图片必须使用 assets/data-analysis 下的相对路径并提供 alt：'+m.id);
+          if(!(imagePath.test(b.src)||(/^assets\/data-analysis\/(?!.*(?:^|\/)\.\.\/)[\w\-./]+\.svg$/i).test(b.src))||!b.alt)throw Error('图片必须使用 assets/data-analysis 下的相对路径并提供 alt：'+m.id);
         }else if(b.type==='chart'){
           if(!['bar','line'].includes(b.chartType)||!Array.isArray(b.data)||b.data.length<1||b.data.length>12||
             !b.data.every(it=>it&&typeof it.label==='string'&&(!('shortLabel' in it)||typeof it.shortLabel==='string')&&Number.isFinite(it.value)&&it.value>=0))throw Error('图表数据不合法：'+m.id);

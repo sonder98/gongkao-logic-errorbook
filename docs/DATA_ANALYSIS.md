@@ -327,7 +327,7 @@
 ]
 ~~~
 
-blocks 支持：paragraph、table、chart（bar / line 单序列）、image。一份材料可以混合多类 blocks，按原文顺序呈现。table 单元格可以是字符串，或 { "text": "...", "colspan": 2, "rowspan": 1 } 对象。图片只允许引用 assets/data-analysis/ 下的 .webp、.png、.jpg、.jpeg，不支持远程 URL、Data URI 和 Base64。
+blocks 支持：paragraph、table、chart（bar / line 单序列）、image。一份材料可以混合多类 blocks，按原文顺序呈现。table 单元格可以是字符串，或 { "text": "...", "colspan": 2, "rowspan": 1 } 对象。图片只允许引用 assets/data-analysis/ 下的 .webp、.png、.jpg、.jpeg；经用户授权重绘的材料图可使用独立静态 SVG（不得包含脚本、事件属性或外部引用），不支持远程 URL、Data URI 和 Base64。
 
 简单单序列统计图可以通过数字渲染 SVG；复杂组合图、双坐标轴、堆积/多系列若无法可靠结构化应使用经过压缩的原图，不得为迁就渲染器擅自修改统计数据。
 
