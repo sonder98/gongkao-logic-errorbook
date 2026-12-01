@@ -1,5 +1,13 @@
 # 验收清单使用说明
 
+## 第五阶段回归
+
+- [ ] 样式级联顺序、废弃选择器不复活、新 stylesheet 离线缓存：`node tests/validate-css-governance.cjs`。
+- [ ] 在同一实际 DOM 中以重构前 CSS 和新 CSS 比较 320/390/768/1024/1280/1500px 下计算样式、可见性、几何位置、伪元素；覆盖四模块练习、三模块知识、解析、云弹窗、手写、手机抽屉。`CSS_BASELINE_REF=<重构前提交> node tests/css-parity-browser.cjs`，通过 HTTP 服务。
+- [ ] 全部原静态及浏览器用例、离线重载；核对学习数据、历史档案、资源与数据库 blob 无变更。
+- [ ] 人工 iPad/PWA 与真实账号同步另行验收，未实测如实记录。
+
+
 ## 第四阶段回归
 
 - [ ] `node tests/validate-phase4.cjs` 验证新增模块依赖、加载顺序、独立业务行为、锁定解析保护和 RPC 参数。

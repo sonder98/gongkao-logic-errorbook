@@ -2,10 +2,7 @@
 .da-layout{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:start;gap:23px}
 .da-material-column,.da-question-column{min-width:0}
 .da-material{border:1px solid #dce7e5;border-radius:12px;overflow:hidden;background:#fcfefd}
-.da-material-header{color:#1b2935;display:flex;align-items:flex-start;justify-content:space-between;gap:9px;padding:13px;background:#f0f8f5;border-bottom:1px solid #dce7e5}
-.da-material-header h3{font-size:15px;line-height:1.45;margin:2px 0 3px}
-.da-overline{font-size:11px;color:#117d78;font-weight:750}
-.da-material-header button{flex:none;border:1px solid #b8d8d1;border-radius:8px;background:white;color:#137469;padding:5px 8px;font-size:11px}
+
 .da-material-body{padding:13px;max-height:68vh;overflow-y:auto;overscroll-behavior:contain}
 .da-paragraph{font-size:14px;line-height:1.85;white-space:pre-line;margin:4px 0 13px}
 .da-figure{margin:10px 0 18px;max-width:100%}
@@ -26,7 +23,7 @@
 .da-inline-math{white-space:nowrap}
 .da-explanation .da-equation{font-size:13px}
 @media(max-width:1060px){.da-layout{grid-template-columns:minmax(0,1fr)}.da-material-body{max-height:380px}}
-@media(max-width:800px){.da-material-body{max-height:300px}.da-material-header{padding:10px}.da-figure table{font-size:12px}}
+@media(max-width:800px){.da-material-body{max-height:300px}.da-figure table{font-size:12px}}
 
 /* Knowledge topics may supply structured, reusable math conversion tables. */
 .kb-table-scroll{border:1px solid #dce7e5;border-radius:11px;margin-top:12px}

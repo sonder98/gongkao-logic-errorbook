@@ -141,7 +141,6 @@ function renderKnowledge(directoryOnly=false){
   if(ctx.currentView==='knowledge')ExamScratch.unmount();
   return;
  }
- const group=ctx.KNOWLEDGE.sections.find(section=>section.topics.some(item=>item.id===topic.id));
  const methods=(topic.strengthen?.length||topic.weaken?.length)?'<div class="kb-two-cols">'+
   (topic.strengthen?.length?'<section class="kb-method"><h3>＋ 加强方向</h3>'+listHtml(topic.strengthen)+'</section>':'')+
   (topic.weaken?.length?'<section class="kb-method weak"><h3>－ 削弱方向</h3>'+listHtml(topic.weaken)+'</section>':'')+

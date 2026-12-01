@@ -1,5 +1,27 @@
 # AGENTS.md — 公考学习系统的 AI 入口
 
+## 第五阶段：CSS 治理与历史代码清理（2026-12-01）
+
+现行页面保持已经批准的 Academic Edition / Compact Editorial 视觉与原交互，不在工程重构中重新设计。
+
+### 样式职责与级联顺序（固定）
+
+| 加载顺序 | 文件 | 唯一职责 |
+|---|---|---|
+| 1 | `styles/scratch-overlay.css` | 全屏手写、画布、笔工具条及入口基础样式 |
+| 2 | `styles/base.css` | 通用 token 默认值、基础组件、原始导航和响应式默认样式 |
+| 3 | `styles/data-analysis.css` | 材料、表格、图表、公式及结构化知识正文 |
+| 4 | `styles/academic-theme.css` | 已批准的学术视觉、语义色彩、文字层级和知识阅读布局 |
+| 5 | `styles/single-scroll.css` | 最终响应式布局、练习目录、紧凑排版、抽屉及交互状态 |
+
+- HTML 不再包含全局内联 stylesheet。局部运行时测量和必要动态样式仍可使用，不引入 CSS 预处理器或构建依赖。
+- 优先修改所属文件中的现有规则，不在文件末尾叠加临时覆盖层；同名规则处在不同 media/specificity/state 时不等于冗余。跨层移动、合并或删除前须检查级联、回退值、伪元素、断点、触屏及无障碍。
+- 删除废弃 UI 前搜索所有 HTML、源码、学习数据、动态 class 和测试。仅删除无运行时引用的旧选择器，或同选择器、同媒体上下文中已有后续完全相同声明的冗余项；不得单凭搜索不到静态 class 删除动态样式。此次不删除仍兼容的历史图片、归档 HTML、资源或存储字段。
+- 不恢复旧材料头部/收起按钮、旧设置区、旧知识关联入口或重复题库统计；保留当前用户授权的导航与笔记锁定规则。任何清理不得改变题库、知识内容、稳定 ID、Supabase 数据结构、个人记录和 URL。
+- 新 stylesheet 必须同步加入 `sw.js` shell cache、递增版本、更新 `tests/validate-repo-layout.cjs` 和离线回归。运行 `node tests/validate-css-governance.cjs` 及全部原测试。视觉保持型重构可使用 `CSS_BASELINE_REF=<提交> node tests/css-parity-browser.cjs` 在已运行 HTTP 服务下比较实际计算样式与位置。
+- 发布候选 PWA v52；五阶段的正式验收以 PR、main CI、Pages 同一提交的成功记录为准。真实 iPad Safari/PWA、Apple Pencil 及真实账号仍需人工验证，不以模拟代替。
+
+
 ## 第四阶段：业务模块解耦（2026-12-01）
 
 - `src/core/app.js` 为唯一应用组合根，持有路由、模块选择、账号进度、待同步队列与跨模块状态；其他模块通过显式依赖及受控 getter/setter 读取/请求更新，不复制权威状态。
@@ -8,7 +30,7 @@
 - `src/core/progress-repository.js` 封装既有存储 key、记录、序列化、备份导入规范化和草稿；锁定解析保护仍使用 ExamCloudSync 原规则。不得绕过仓储直接改写账号记录。
 - `src/sync/cloud-gateway.js` 封装 Supabase 进度表读取、删除和带预期版本的 RPC；`src/sync/cloud-service.js` 负责队列、上传、拉取、访客迁移、账号切换、生命周期和冲突处理。普通进度与专用解析替换 RPC 边界不变。
 - `index.html` 保留页面结构、样式与按序加载经典脚本；PWA v51 缓存所有新增模块。禁止为模块拆分改变可见文案、内容数据、ID、存储结构、路由或交互语义。
-- 回归需执行 `node tests/validate-phase4.cjs`、全部数据校验和浏览器检查。第四阶段在 PR 与 main CI、Pages 部署成功后方可验收；第五阶段不在本次范围。
+- 回归需执行 `node tests/validate-phase4.cjs`、全部数据校验和浏览器检查。第四阶段在 PR 与 main CI、Pages 部署成功后方可验收；第五阶段见上方现行 CSS 规范。
 
 
 ## 当前工程目录（2026-12-01，第三阶段）

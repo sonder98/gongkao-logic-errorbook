@@ -120,7 +120,7 @@ function pullCloud(quiet=false){
   if(ctx.user?.id!==uid)return;
   if(error){setSyncStatus('读取云端失败，当前进度仍保存在本机：'+error.message,'bad');return}
   const rows=data||[],seen=new Set();
-  let changes=false,legacyConflicts=0;
+  let changes=false;
   for(const row of rows){
    const id=row.question_id;seen.add(id);
    const cached=ctx.cloudMeta[id];
@@ -138,14 +138,14 @@ function pullCloud(quiet=false){
    // silently choosing the cloud and erasing possible offline answers.
    if(current&&hasMeaningfulProgress(current)&&!cached?.baseData&&!ExamCloudSync.eq(cloudRecord(current),cloudRecord(row.data))){
     ctx.state[id]._syncConflict={cloudData:row.data,cloudVersion:row.version,cloudUpdatedAt:row.updated_at};
-    legacyConflicts++;changes=true;
+    changes=true;
     continue;
    }
    const remoteRecord=cloudRecord(row.data);
    const protectedChoice=ExamCloudSync.resolveProtectedAnalysis(current||{},remoteRecord,cached?.baseData);
    if(!protectedChoice){
     ctx.state[id]={...(current||{}),_syncConflict:{cloudData:row.data,cloudVersion:row.version,cloudUpdatedAt:row.updated_at}};
-    legacyConflicts++;changes=true;continue;
+    changes=true;continue;
    }
    if(protectedChoice.source==='local'||protectedChoice.source==='baseline'){
     ctx.state[id]=ExamCloudSync.applyProtectedAnalysis(remoteRecord,protectedChoice.fields);

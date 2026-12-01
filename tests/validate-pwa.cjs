@@ -33,6 +33,8 @@ assert.ok(practice.includes('lastSubmittedAt'),'Practice records retain the cros
 assert.match(sw,/const CACHE_VERSION = 'v\d+'/,'PWA shell cache is versioned');
 
 assert.ok(html.includes('href="styles/academic-theme.css"'));
+assert.ok(html.includes('href="styles/base.css"'));
+assert.ok(sw.includes("'./styles/base.css'"));
 assert.ok(sw.includes("'./styles/academic-theme.css'"));
 assert.ok(academic.includes('.academic-topbar'));
 assert.ok(academic.includes('.kb-structured-jump'));

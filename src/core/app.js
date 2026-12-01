@@ -36,7 +36,6 @@ let noteDrafts=readJSON(KEY+'_note_drafts');
 let state=readJSON(KEY), guestStartState=clone(readJSON(KEY)), active=null,category='全部',wrongOnly=false,reviewOnly=false,importantOnly=false,searchTerm='',lastNavActive=null;
 // UI-only collapsed state; do not add a field to the question progress cloud schema.
 // Practice selection and immediate feedback are visit-only. Nothing is saved or synced.
-const collapsedAnalysis=new Set(); // Deprecated UI compatibility only; not part of the progress schema.
 function noteText(id,r){
  return Object.prototype.hasOwnProperty.call(noteDrafts,id)?noteDrafts[id]:(r.note||'');
 }
@@ -254,6 +253,7 @@ function renderKnowledge(directoryOnly=false){return knowledgeController.renderK
 function activateModule(next){
  if(next===currentModule)return;
  flushDeviceReading();
+ releaseReadingRestore();
  pendingModuleNavigation=true;
  moduleStates[currentModule]={
   active,selectedTopic,category,wrongOnly,reviewOnly,importantOnly,searchTerm,knowledgeQuery,
@@ -346,18 +346,25 @@ function flushDeviceReading(){
   if(restored.pending)return;
   const height=document.documentElement.scrollHeight;
   if(height!==restored.height){
-   restored.height=height;restored.y=window.scrollY;
+   restored.schedule();
    return;
   }
   if(Math.abs(window.scrollY-restored.y)<=1)return;
-  readingRestore=null;
+  releaseReadingRestore();
  }
  const reading=currentDeviceReading();
  if(reading)devicePosition.updateReading(currentModule,selectedTopic,reading);
 }
-function releaseReadingRestore(){readingRestore=null}
+function releaseReadingRestore(){
+ const restored=readingRestore;
+ readingRestore=null;
+ restored?.dispose?.();
+}
 window.addEventListener('wheel',releaseReadingRestore,{passive:true});
 window.addEventListener('touchmove',releaseReadingRestore,{passive:true});
+window.addEventListener('pointerdown',event=>{
+ if(event.clientX>=document.documentElement.clientWidth)releaseReadingRestore();
+},{passive:true});
 window.addEventListener('keydown',event=>{
  if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key)&&
     !['INPUT','TEXTAREA','BUTTON'].includes(event.target?.tagName))releaseReadingRestore();
@@ -373,11 +380,19 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',flushDeviceReading);
 function restoreDeviceReading(bookmark){
  if(!bookmark?.reading||currentView!=='knowledge'||bookmark.id!==selectedTopic)return;
- const module=currentModule,id=selectedTopic,reading=bookmark.reading;
- const restored=readingRestore={module,id,pending:true,y:window.scrollY,height:document.documentElement.scrollHeight};
- requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  if(readingRestore!==restored||currentView!=='knowledge'||currentModule!==module||selectedTopic!==id)return;
-  const card=$('knowledgeCard');
+ releaseReadingRestore();
+ const module=currentModule,id=selectedTopic,reading=bookmark.reading,card=$('knowledgeCard');
+ let frame=0,observer=null;
+ const restored=readingRestore={module,id,pending:true,y:window.scrollY,height:document.documentElement.scrollHeight,schedule,dispose};
+ const valid=()=>readingRestore===restored&&currentView==='knowledge'&&currentModule===module&&selectedTopic===id;
+ function dispose(){
+  if(frame)cancelAnimationFrame(frame);
+  frame=0;observer?.disconnect();
+ }
+ function apply(){
+  frame=0;
+  if(!valid()){dispose();return}
+  if(ExamKnowledgeSheet.isOpen()){restored.pending=false;return}
   const section=reading.sectionId?Array.from(card.querySelectorAll('.kb-structured-group'))
    .find(el=>el.id==='kb-structured-'+reading.sectionId):null;
   const target=section||card;
@@ -385,8 +400,23 @@ function restoreDeviceReading(bookmark){
   const offset=section||!reading.sectionId?reading.offset:0;
   window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-header-17+offset),behavior:'instant'});
   restored.y=window.scrollY;restored.height=document.documentElement.scrollHeight;restored.pending=false;
- }));
+ }
+ function schedule(){
+  if(!valid()||frame||ExamKnowledgeSheet.isOpen())return;
+  restored.pending=true;
+  frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(apply)});
+ }
+ // Formula rendering, image decoding and web fonts may change the lesson
+ // height after the initial scroll. Keep the saved anchor until real reading
+ // input, then disconnect immediately so it never fights the reader.
+ if(typeof ResizeObserver==='function'){
+  observer=new ResizeObserver(()=>{if(!valid()){dispose();return}schedule()});
+  observer.observe(card);
+ }
+ schedule();
+ document.fonts?.ready.then(()=>{if(valid())schedule()}).catch(()=>{});
 }
+
 function restoreDeviceLastPage(){
  hydrateDevicePosition();
  // Explicit valid URLs have priority over local preferences.
@@ -724,7 +754,6 @@ function initQuestionListWheel(){
 }
 initQuestionListWheel();
 const practiceCard=ExamPracticeCard.create({safe,DataAnalysis});
-const renderVerbalAnalysis=practiceCard.renderVerbalAnalysis;
 function render(){if(ExamLayout.isWide())category='全部';const f=filtered();if(!f.some(q=>q.id===active)&&f.length)active=f[0].id;
 const verbalMode=currentModule==='verbal',hasTitle=hasPracticeTitle();
 const directoryCategories=verbalMode&&!searchTerm.trim()&&!wrongOnly&&!reviewOnly&&!importantOnly?VERBAL_CATEGORIES:[];
@@ -762,7 +791,7 @@ if(activeChanged){
  }
 }
 lastNavActive=active;
-const {practiced,totals,need,accuracy}=practiceModel.statistics();
+const {practiced,need,accuracy}=practiceModel.statistics();
 $('stats').innerHTML=`<div class="practice-pill-group" role="group" aria-label="练习统计"><span class="practice-pill" title="已练题数" aria-label="已练题数 ${practiced} / ${QUESTIONS.length}">${practiceIcon('progress',QUESTIONS.length?practiced/QUESTIONS.length*100:0)}<span class="num">${practiced}<small> / ${QUESTIONS.length}</small></span></span><span id="practiceResume"></span><span class="practice-pill" title="累计正确率" aria-label="累计正确率 ${accuracy}">${practiceIcon('target')}<span class="num">${accuracy}</span></span></div><div class="practice-pill-group" role="group" aria-label="练习筛选">${practiceFilterButton('review','待复习',reviewOnly,need)}${practiceFilterButton('wrong','错题',wrongOnly)}${practiceFilterButton('important','重点',importantOnly)}</div>`;
 renderPracticeResumeAction();
 if(!f.length){$('card').innerHTML='<div class="empty">'+safe(emptyMessage)+'</div>';if(currentView==='practice')ExamScratch.unmount();ExamLayout.onRender(null,f,QUESTIONS,currentModule,KNOWLEDGE,directoryCategories);return}
@@ -829,7 +858,7 @@ const noteField=$('note');
   render();
   if(user&&navigator.onLine!==false){clearTimeout(syncTimer);await pushCloud()}
  };
-if($('toggleImage'))if($('toggleImage'))$('toggleImage').onclick=async()=>{
+if($('toggleImage'))$('toggleImage').onclick=async()=>{
  const img=$('shot');
  if(img.classList.contains('open')){img.classList.remove('open');return}
  img.classList.add('open');
