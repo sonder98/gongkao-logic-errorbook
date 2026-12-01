@@ -333,3 +333,10 @@
 
 - [ ] PC/iPad/手机与两个学习模式均可打开/关闭单一浮窗；外部点击及 Esc 关闭，手机不溢出，学习快捷键与手势不误触。
 - [ ] 未登录、恢复/上传中、确认同步成功、读写失败/冲突、离线五种状态 SVG 均可见；有待上传记录时不得显示成功。成功时间只在确认后更新，登录切换不串账号。验证原登录及自动同步、访客恢复、跨设备进度和手写保护。
+
+## Cloud sync failure backoff (2026-12-01)
+
+- [ ] If a progress upload fails, the exact RPC/network error remains visible after subsequent cloud pulls.
+- [ ] Automatic focus/visibility/interval pulls must not schedule another upload while a prior upload failure is latched.
+- [ ] The explicit “刷新云端” action clears the failure latch and allows one deliberate retry.
+- [ ] A failed upload must never clear the local pending record or rewrite its cloud baseline.

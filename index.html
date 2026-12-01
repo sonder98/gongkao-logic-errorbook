@@ -277,7 +277,7 @@ function readJSON(key,fall={}){try{return JSON.parse(localStorage.getItem(key)||
 function clone(value){return JSON.parse(JSON.stringify(value))}
 function cloudRecord(value){const copy=ExamPractice.cleanLegacy(clone(value||{}));delete copy._syncConflict;delete copy._pendingAnalysisReplacementNote;return ExamCloudSync.protectRecord(copy)}
 let user=null, db=null, pending=new Set(), cloudMeta={}, syncQueue=Promise.resolve(), syncTimer=null, lastAutoPull=0;
-let syncTasks=0,syncProblem=false,localSaveProblem=false,lastSyncSuccess=null,authRestoring=true;
+let syncTasks=0,syncProblem=false,syncFailureMessage='',localSaveProblem=false,lastSyncSuccess=null,authRestoring=true;
 let noteDrafts=readJSON(KEY+'_note_drafts');
 let state=readJSON(KEY), guestStartState=clone(readJSON(KEY)), active=null,category='全部',wrongOnly=false,reviewOnly=false,importantOnly=false,searchTerm='',lastNavActive=null;
 // UI-only collapsed state; do not add a field to the question progress cloud schema.
@@ -357,7 +357,10 @@ function renderCloudEntry(){
  $('cloudPendingCount').textContent='待同步：'+pending.size+' 条';
 }
 function setSyncStatus(message,kind=''){
- syncProblem=kind==='bad';setStatus(message,kind);
+ syncProblem=kind==='bad';
+ if(syncProblem)syncFailureMessage=message;
+ else if(kind==='good')syncFailureMessage='';
+ setStatus(message,kind);
  if(kind==='good'&&user&&!pending.size&&!cloudBlocked()&&!localSaveProblem&&navigator.onLine!==false)lastSyncSuccess=Date.now();
  renderCloudEntry();
 }
@@ -580,11 +583,16 @@ function pullCloud(){
   uiAuth();
   const stranded=readJSON(guestPendingKey,[]).length;
   const unresolved=Object.values(state).filter(r=>r?._syncConflict).length;
-  setSyncStatus(unresolved?'已有 '+unresolved+' 条同题差异已保留，请在对应题目选择版本':
-   stranded?'云端已读取，另有 '+stranded+' 条访客记录保存在本机等待恢复':
-   '已登录 · 自动读取 '+rows.length+' 条云端记录'+(pending.size?'，本机 '+pending.size+' 条修改继续上传':' · 已是最新'),
-   unresolved||stranded?'bad':pending.size?'':'good');
-  if(pending.size)scheduleSync();
+  if(syncProblem&&pending.size){
+   // Preserve the real upload/RPC error and stop pull->push retry loops.
+   setStatus(syncFailureMessage||'云端上传失败，自动重试已暂停；点击「刷新云端」可手动重试','bad');
+  }else{
+   setSyncStatus(unresolved?'已有 '+unresolved+' 条同题差异已保留，请在对应题目选择版本':
+    stranded?'云端已读取，另有 '+stranded+' 条访客记录保存在本机等待恢复':
+    '已登录 · 自动读取 '+rows.length+' 条云端记录'+(pending.size?'，本机 '+pending.size+' 条修改继续上传':' · 已是最新'),
+    unresolved||stranded?'bad':pending.size?'':'good');
+   if(pending.size)scheduleSync();
+  }
  });
 }
 function promoteGuestChanges(){
@@ -692,7 +700,7 @@ $('logoutBtn').onclick=async()=>{
  if(error)return setStatus('退出失败：'+error.message,'bad');
  await applyUser(null);
 };
-$('refreshCloud').onclick=async()=>{await pullCloud()};
+$('refreshCloud').onclick=async()=>{syncProblem=false;syncFailureMessage='';await pullCloud()};
 $('importLegacy').onclick=async()=>{
  if(!user)return;
  const legacy=readJSON(KEY), keys=Object.keys(legacy).filter(k=>ARGUMENT_QUESTIONS.some(q=>q.id===k));

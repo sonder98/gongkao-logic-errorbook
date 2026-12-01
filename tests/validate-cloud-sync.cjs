@@ -81,6 +81,9 @@ assert.match(html,/仍有待同步记录，请检查同步状态或稍后重试/
 assert.match(html,/autoMerged&&retryDepth<1/,'an automatically merged conflict gets only one bounded retry');
 assert.match(html,/function pushCloud\(retryDepth=0\)/,'cloud retry depth is explicitly bounded');
 assert.match(html,/function refreshCloudAutomatically/);
+assert.match(html,/if\(syncProblem&&pending\.size\)/,'a failed upload must not be retried by the next automatic pull');
+assert.match(html,/syncFailureMessage\|\|'云端上传失败/,'automatic pulls must preserve the actual upload error');
+assert.match(html,/refreshCloud.*syncProblem=false/s,'manual refresh explicitly re-enables one retry');
 assert.match(html,/KEY\+'_guest_pending'/);
 assert.match(html,/ExamCloudSync\.merge/);
 assert.match(html,/lastSubmittedAt/);
