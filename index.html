@@ -499,10 +499,11 @@ function pushCloud(){
   refreshRenderedProgress();
   if(conflicts||cloudBlocked())setSyncStatus('存在尚未处理的同步记录，请检查对应题目或访客记录','bad');
   else if(!failed)setSyncStatus(pending.size?'本机修改正在继续自动同步…':'已登录 · 云端进度已自动同步',pending.size?'':'good');
-  if(pending.size&&!failed){
-   if(autoMerged)scheduleSync();
-   else if(ids.length) scheduleSync();
-  }
+  // Do not immediately retry unresolved rows: a version conflict or a
+  // database guard rejection must stop here instead of creating a tight
+  // automatic-sync loop. Future edits, explicit sync, or the next lifecycle
+  // refresh can safely retry after the underlying state has changed.
+  if(pending.size&&!failed&&!conflicts)setSyncStatus('仍有待同步记录，请检查同步状态或稍后重试','bad');
  });
 }
 function pullCloud(){
