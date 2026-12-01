@@ -1,3 +1,15 @@
+# Phase 2：核心 JavaScript 架构拆分（2026-12-01）
+
+- 当前 PR：[#52 — extract knowledge content renderer](https://github.com/sonder98/gongkao-logic-errorbook/pull/52)。
+- 架构基线与后续顺序见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。`index.html` 仍是应用组合根；本阶段采用小步、单一职责、独立测试的渐进式拆分，不迁移框架/构建系统。
+- 首个已拆边界：`knowledge-renderer.js`，只负责知识正文 HTML 字符串生成；由主页面注入 `safe`、`rich`、`isData`。DOM 更新、目录事件、路由、阅读位置、关联题跳转与手写挂载仍归主页面。
+- 当前主内联脚本由审查基线约 89.7 KB 降至约 82.1 KB。新脚本已加入页面加载顺序、Service Worker shell cache v42、PWA 校验和 CI。
+- 本次不修改题库/知识 JSON、题目与知识点 ID、存储 key、个人进度、Supabase schema 或同步语义。
+- PR 分支提交 `626e17f` 的自动化验证：13 项静态/数据校验全部通过；10 项 Chromium 浏览器回归全部通过。PR 合并后的 main CI、Pages 部署及线上核验仍需以合并后 Actions 为准。
+- 下一批拆分前先核对 main 最新代码与本文档；建议顺序为数据加载边界、知识页面控制器、练习纯视图模型/渲染、进度仓储与云端网关。高耦合模块不得整块搬移，必须先定义输入/输出和状态所有权。
+
+---
+
 # 当前项目基线（2026-12-01）
 
 - 仓库：`sonder98/gongkao-logic-errorbook`；正式站点：<https://sonder98.github.io/gongkao-logic-errorbook/>。
