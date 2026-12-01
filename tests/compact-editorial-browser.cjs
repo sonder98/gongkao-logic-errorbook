@@ -57,11 +57,12 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8000/';
     await page.locator('#'+tab).click();
     await page.locator('#examRelatedList .exam-category-toggle').first().waitFor({state:'visible'});
     await page.evaluate(()=>document.querySelector('#examPracticeSide').scrollTop=0);
-    const gaps=await page.evaluate(()=>{
+    const gaps=await page.evaluate(isData=>{
      const rect=s=>document.querySelector(s).getBoundingClientRect();
-     const heading=rect('.exam-side-heading>span'),search=rect('#questionSearch'),first=rect('#examRelatedList .exam-category-toggle');
+     const heading=rect('.exam-side-heading>span'),search=rect('#questionSearch');
+     const first=rect(isData?'#examRelatedList .exam-taxonomy-chapter':'#examRelatedList .exam-category-toggle');
      return {headingSearch:search.top-heading.bottom,searchList:first.top-search.bottom};
-    });
+    },tab==='tabDataPractice');
     assert.ok(gaps.headingSearch>=0&&gaps.headingSearch<=32&&gaps.searchList>=0&&gaps.searchList<=24,
       'Directory rows must stay compact for '+tab+' at '+width+': '+JSON.stringify(gaps));
    }
