@@ -1011,3 +1011,31 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
 .exam-taxonomy-leaf .exam-category-toggle{padding-left:10px;font-size:13px}
 .exam-taxonomy-leaf .exam-category-questions{margin-left:10px}
 @media(max-width:767px){.exam-taxonomy-chapter{gap:7px;margin-bottom:13px}.exam-taxonomy-course-title{font-size:14px;padding-top:8px}.exam-taxonomy-leaf .exam-category-toggle{min-height:44px}}
+
+/* Practice chrome stays in view while the document scrolls. Keep the window
+   scroll model (including Pencil and swipes); only the catalog scrolls independently. */
+:root{--exam-header-height:calc(74px + env(safe-area-inset-top,0px));--exam-practice-tabs-height:0px;--exam-practice-bar-height:52px}
+body{overflow-x:clip}
+#practiceView>main .exam-practice-bar{
+ position:sticky;top:var(--exam-header-height);z-index:30;align-self:start;
+ box-shadow:0 -8px 0 var(--exam-warm);
+}
+html:has(#practiceView:not([hidden])){scroll-padding-top:calc(var(--exam-header-height) + var(--exam-practice-bar-height) + 12px)}
+@media(min-width:768px){
+ #practiceView.shell{margin-bottom:0;padding-bottom:0}
+ #practiceView>main{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+ #practiceView>aside{
+  top:calc(var(--exam-header-height) + 14px);
+  height:calc(100dvh - var(--exam-header-height) - 26px);
+  max-height:calc(100dvh - var(--exam-header-height) - 26px);
+ }
+}
+@media(max-width:800px){
+ :root{--exam-header-height:calc(65px + env(safe-area-inset-top,0px))}
+ body:has(#practiceView:not([hidden]))>.site-tabs{
+  position:sticky;top:var(--exam-header-height);z-index:35;background:var(--exam-warm);
+ }
+ #practiceView>main .exam-practice-bar{top:calc(var(--exam-header-height) + var(--exam-practice-tabs-height))}
+ html:has(#practiceView:not([hidden])){scroll-padding-top:calc(var(--exam-header-height) + var(--exam-practice-tabs-height) + var(--exam-practice-bar-height) + 12px)}
+ #practiceView>aside{top:calc(var(--exam-header-height) + var(--exam-practice-tabs-height) + 10px);height:calc(100dvh - var(--exam-header-height) - var(--exam-practice-tabs-height) - 22px);max-height:calc(100dvh - var(--exam-header-height) - var(--exam-practice-tabs-height) - 22px)}
+}

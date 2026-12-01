@@ -340,3 +340,8 @@
 - [ ] Automatic focus/visibility/interval pulls must not schedule another upload while a prior upload failure is latched.
 - [ ] The explicit “刷新云端” action clears the failure latch and allows one deliberate retry.
 - [ ] A failed upload must never clear the local pending record or rewrite its cloud baseline.
+
+## 练习固定导航（2026-12-01）
+
+- [ ] 在 1500、1024、768、390px 宽度下滚动长题中部和页面底部，顶栏、模块选择和练习统计栏始终可见且可点击；手机各栏不重叠、平板/桌面题库目录独立滚动。
+- [ ] 切题、续刷、材料定位避让完整固定栏；云同步浮窗、目录抽屉、手写遮罩和知识体系阅读位置不受影响。运行 `tests/compact-editorial-browser.cjs` 及完整浏览器回归。

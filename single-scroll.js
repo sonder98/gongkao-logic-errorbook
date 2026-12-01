@@ -75,6 +75,20 @@
   const bar=node('div','exam-practice-bar');
   main.prepend(bar);
   bar.append(introBox,$('stats'));
+  // Measure wrapped controls instead of assuming a fixed mobile row height.
+  const tabs=document.querySelector('.site-tabs');
+  const measureChrome=()=>{
+   const style=document.documentElement.style;
+   style.setProperty('--exam-practice-bar-height',bar.getBoundingClientRect().height+'px');
+   style.setProperty('--exam-practice-tabs-height',(tabs?.parentElement===document.body?tabs.getBoundingClientRect().height:0)+'px');
+  };
+  if(typeof ResizeObserver==='function'){
+   const observer=new ResizeObserver(measureChrome);
+   observer.observe(bar);
+   if(tabs)observer.observe(tabs);
+  }
+  root.addEventListener('resize',measureChrome);
+  measureChrome();
   drawerBackdrop.onclick=closeLibrary;
   closeBtn.onclick=closeLibrary;
   mobileButton.onclick=openLibrary;
@@ -238,12 +252,15 @@
   directoryData={question,filtered,all,module,knowledge,categories};
   renderDirectory();
  }
- function jumpToMaterial(){
-  const target=$('card')?.querySelector('.da-material');
-  if(target){
-   const stickyHeight=document.querySelector('header.academic-topbar')?.getBoundingClientRect().height||0;
-   root.scrollTo({top:Math.max(0,root.scrollY+target.getBoundingClientRect().top-stickyHeight-12),behavior:'smooth'});
-  }
+ function scrollToPracticeTarget(target,behavior='smooth'){
+  if(!target)return;
+  const header=document.querySelector('header.academic-topbar');
+  const tabs=document.querySelector('body > .site-tabs');
+  const bar=$('practiceView')?.querySelector('.exam-practice-bar');
+  const height=el=>el?.getBoundingClientRect().height||0;
+  const stickyHeight=height(header)+height(tabs)+height(bar);
+  root.scrollTo({top:Math.max(0,root.scrollY+target.getBoundingClientRect().top-stickyHeight-12),behavior});
  }
- root.ExamLayout={init,onRender,openLibrary,closeLibrary,isDrawerOpen:()=>drawerOpen,jumpToMaterial,isInitialized:()=>ready,isWide};
+ function jumpToMaterial(){scrollToPracticeTarget($('card')?.querySelector('.da-material'))}
+ root.ExamLayout={init,onRender,openLibrary,closeLibrary,isDrawerOpen:()=>drawerOpen,jumpToMaterial,scrollToPracticeTarget,isInitialized:()=>ready,isWide};
 })(window);
