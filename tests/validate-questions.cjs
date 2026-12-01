@@ -184,7 +184,7 @@ assert.ok(vegetarian.reason.includes('经常光顾素食餐馆')&&vegetarian.rea
 assert.ok(vegetarian.trap.includes('相关性直接推出因果关系'),'共同原因题须保留因果推断辨析');
 const commonCauseTopic=topicById.get('direction-confounding');
 assert.ok(commonCauseTopic.questionIds.includes(vegetarian.id),'共同原因知识点须反向关联素食与智商题');
-assert.ok(commonCauseTopic.patterns.some(pattern=>pattern.includes('C→A')&&pattern.includes('C→B')&&pattern.includes('共现或相关关系')),'共同原因知识点须明确因果证据要求');
+assert.ok(commonCauseTopic.patterns.some(pattern=>pattern.includes('C→A')&&pattern.includes('C→B')&&pattern.includes('共现或相关不够格')),'共同原因知识点须明确因果证据要求');
 assert.equal(q.length,72,'argument catalog count');
 const formal=JSON.parse(fs.readFileSync(path.join(root,'formal-questions.json'),'utf8'));
 assert.ok(Array.isArray(formal),'形式逻辑题库应是数组');
