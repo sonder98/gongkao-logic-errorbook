@@ -258,6 +258,10 @@ if ('serviceWorker' in navigator) {
  navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(error=>console.warn('PWA service worker registration failed',error));
 }
 </script>
+<script src="src/knowledge/knowledge-controller.js"></script>
+<script src="src/practice/practice-view-model.js"></script>
+<script src="src/practice/practice-card.js"></script>
+<script src="src/core/progress-repository.js"></script>
 <script>
 let QUESTIONS=[];
 let ARGUMENT_QUESTIONS=[],FORMAL_QUESTIONS=[],DATA_QUESTIONS=[],DATA_MATERIALS=[],ARGUMENT_KNOWLEDGE=null,FORMAL_KNOWLEDGE=null,DATA_KNOWLEDGE=null,currentModule='argument';
@@ -283,9 +287,13 @@ let devicePositionReady=false,lastRenderedKnowledgeId=null,positionScrollTimer=n
 let pendingModuleNavigation=false;
 const $=id=>document.getElementById(id), letters='ABCDE';
 const studyDataLoader=ExamDataLoader.create({fetchImpl:window.fetch.bind(window),dataAnalysis:DataAnalysis});
-function readJSON(key,fall={}){try{return JSON.parse(localStorage.getItem(key)||'null')||fall}catch(e){return fall}}
-function clone(value){return JSON.parse(JSON.stringify(value))}
-function cloudRecord(value){const copy=ExamPractice.cleanLegacy(clone(value||{}));delete copy._syncConflict;delete copy._pendingAnalysisReplacementNote;return ExamCloudSync.protectRecord(copy)}
+const progressRepository=ExamProgressRepository.create({ctx:{get user(){return user},
+ get state(){return state},
+ get pending(){return pending},
+ get cloudMeta(){return cloudMeta},
+ get localSaveProblem(){return localSaveProblem},set localSaveProblem(value){localSaveProblem=value},
+ get noteDrafts(){return noteDrafts},set noteDrafts(value){noteDrafts=value}},storage:localStorage,KEY,ExamPractice,ExamCloudSync,setStatus,renderCloudEntry});
+const {readJSON,clone,cloudRecord,record,hasMeaningfulProgress,normalizeImportedRecord,persistUserState,loadNoteDrafts,persistNoteDrafts,userKey,pendingKey,guestPendingKey,guestBaselineKey,guestOwnerKey,lastAccountKey,metaKey,noteDraftKey}=progressRepository;
 let user=null, db=null, pending=new Set(), cloudMeta={}, syncQueue=Promise.resolve(), syncTimer=null, lastAutoPull=0;
 let syncTasks=0,syncProblem=false,syncFailureMessage='',localSaveProblem=false,lastSyncSuccess=null,authRestoring=true;
 let noteDrafts=readJSON(KEY+'_note_drafts');
@@ -293,24 +301,6 @@ let state=readJSON(KEY), guestStartState=clone(readJSON(KEY)), active=null,categ
 // UI-only collapsed state; do not add a field to the question progress cloud schema.
 // Practice selection and immediate feedback are visit-only. Nothing is saved or synced.
 const collapsedAnalysis=new Set(); // Deprecated UI compatibility only; not part of the progress schema.
-const userKey=()=>KEY+'_user_'+user.id;
-const pendingKey=()=>userKey()+'_pending';
-const guestPendingKey=KEY+'_guest_pending';
-const guestBaselineKey=KEY+'_guest_baselines';
-const guestOwnerKey=KEY+'_guest_account';
-const lastAccountKey=KEY+'_last_account';
-const metaKey=()=>userKey()+'_cloud_meta';
-const noteDraftKey=()=>(user?userKey():KEY)+'_note_drafts';
-function loadNoteDrafts(){
- const value=readJSON(noteDraftKey());
- noteDrafts=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
-}
-function persistNoteDrafts(){
- try{
-  if(Object.keys(noteDrafts).length)localStorage.setItem(noteDraftKey(),JSON.stringify(noteDrafts));
-  else localStorage.removeItem(noteDraftKey());
- }catch(e){}
-}
 function noteText(id,r){
  return Object.prototype.hasOwnProperty.call(noteDrafts,id)?noteDrafts[id]:(r.note||'');
 }
@@ -387,17 +377,6 @@ document.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&cloudPanelOpen()){event.preventDefault();event.stopImmediatePropagation();toggleCloudPanel(false)}
 },true);
 function uiAuth(){const logged=!!user;$('guestAuth').style.display=logged?'none':'block';$('memberAuth').style.display=logged?'block':'none';$('memberEmail').textContent=logged?'已登录：'+(user.email||user.id):'';renderCloudEntry()}
-function persistUserState(){
- try{
-  localStorage.setItem(user?userKey():KEY,JSON.stringify(state));
-  if(user){
-   localStorage.setItem(pendingKey(),JSON.stringify([...pending]));
-   localStorage.setItem(metaKey(),JSON.stringify(cloudMeta));
-  }
-  localSaveProblem=false;
- }catch(e){localSaveProblem=true;setStatus('本机保存失败，请检查浏览器存储空间','bad')}
- renderCloudEntry();
-}
 function markDirty(id){
  if(!id)return;
  if(user){pending.add(id);if(!syncProblem&&!cloudBlocked())setStatus(navigator.onLine===false?'当前离线 · 修改保存在本机':'本机修改等待自动同步…');renderCloudEntry()}
@@ -415,11 +394,6 @@ function markDirty(id){
    localStorage.setItem(guestPendingKey,JSON.stringify([...queue]));
   }catch(e){setStatus('本机无法保存离线记录','bad')}
  }
-}
-function hasMeaningfulProgress(r){
- if(!r)return false;
- return ExamPractice.totals(r).attempts>0||!!r.wrong||!!r.review||
-  !!r.note||!!r.analysisOverride||!!ExamPractice.cleanLegacy(r).lastSubmittedAt;
 }
 function save(){
  if(state[active])state[active]=ExamPractice.cleanLegacy(state[active]);
@@ -832,8 +806,6 @@ async function getLegacyImage(id){
  return value;
 }
 
-function record(id){return state[id]||(state[id]={wrong:false,review:false,note:'',practiceAttempts:0,practiceCorrect:0})}
-
 let knowledgeCatalog=ExamKnowledgeCatalog.create(null);
 function knowledgeTopic(id){return knowledgeCatalog.findTopic(id)}
 function knowledgeSectionForTopic(id){return knowledgeCatalog.findSectionForTopic(id)}
@@ -841,191 +813,18 @@ function expandKnowledgeSectionForTopic(id){
  const section=knowledgeSectionForTopic(id);
  if(section)knowledgeExpanded=new Set([section.id]);
 }
-const knowledgeMarkup=ExamKnowledgeRenderer.create({
- safe,
- rich:value=>currentModule==='data'?DataAnalysis.rich(value):safe(value),
- isData:()=>currentModule==='data'
-});
-const {listHtml,sectionHtml,knowledgeTablesHtml,structuredKnowledgeHtml}=knowledgeMarkup;
-// Right-hand academic reading guide is derived from the current real lesson, never hard-coded.
-function renderAcademicReadingRail(topic,position){
- const rail=$('academicReadingRail');
- if(!rail)return;
- rail.textContent='';
- if(!topic)return;
- const root=$('knowledgeCard');
- const sections=Array.from(root.querySelectorAll('.kb-structured-group,.kb-article-section'));
- const label=document.createElement('div');
- label.className='academic-rail-label';
- label.textContent='ON THIS PAGE / 本节目录';
- rail.append(label);
- const links=document.createElement('div');
- links.className='academic-rail-links';
- sections.forEach((section,index)=>{
-  if(!section.id)section.id='academic-reading-section-'+index;
-  const title=section.querySelector('h3')?.textContent||'知识内容';
-  const button=document.createElement('button');
-  button.type='button';
-  button.className='academic-rail-link'+(index===0?' is-active':'');
-  button.setAttribute('aria-label','跳转到 '+title);
-  const count=document.createElement('span');
-  count.className='academic-rail-num';
-  count.textContent=String(index+1).padStart(2,'0');
-  button.append(count,document.createTextNode(title));
-  button.onclick=()=>{
-   links.querySelectorAll('button').forEach(link=>link.classList.remove('is-active'));
-   button.classList.add('is-active');
-   releaseReadingRestore();
-   section.scrollIntoView({behavior:'smooth',block:'start'});
-  };
-  links.append(button);
- });
- rail.append(links);
- const meta=document.createElement('div');
- meta.className='academic-rail-label';
- meta.textContent='当前位置';
- rail.append(meta);
- const stats=document.createElement('div');
- stats.className='academic-reading-stats';
- const total=knowledgeTopics.length;
- stats.innerHTML='<div class="academic-reading-stats-head"><span>知识点位置</span><strong>'+(position+1)+' / '+total+'</strong></div>';
- rail.append(stats);
- if(root.querySelector('.kb-related-link')){
-  const related=document.createElement('button');
-  related.type='button';
-  related.className='academic-related-btn';
-  related.textContent='前往配套真题 ↗';
-  related.onclick=()=>{releaseReadingRestore();root.querySelector('.kb-footer')?.scrollIntoView({behavior:'smooth',block:'start'})};
-  rail.append(related);
- }
-}
-function renderKnowledge(directoryOnly=false){
- if(!KNOWLEDGE){
-  $('knowledgeCount').textContent='—';
-  $('knowledgeNav').textContent='知识目录加载中…';
-  $('knowledgeCard').innerHTML='<div class="kb-load-state">当前模块的知识体系加载中…</div>';
-  lastRenderedKnowledgeId=null;
-  if(currentView==='knowledge')ExamScratch.unmount();
-  return;
- }
- const searching=Boolean(knowledgeQuery.trim());
- const groups=KNOWLEDGE.sections.map(section=>({section,topics:section.topics.filter(topic=>knowledgeCatalog.matches(topic,section,knowledgeQuery))}))
-  .filter(g=>g.topics.length||(!searching&&currentModule==='formal'&&!g.section.topics.length));
- const allVisible=groups.flatMap(g=>g.topics);
- const emptyExpanded=!searching&&currentModule==='formal'&&KNOWLEDGE.sections.find(s=>!s.topics.length&&knowledgeExpanded.has(s.id));
- if(!directoryOnly){
-  if(emptyExpanded)selectedTopic=null;
-  else if(!allVisible.some(topic=>topic.id===selectedTopic))selectedTopic=allVisible[0]?.id||null;
- }
- $('knowledgeCount').textContent=allVisible.length+' / '+knowledgeTopics.length;
- let lastChapter='',navHtml='';
- for(const {section,topics} of groups){
-  // 资料分析每个大类就是一个章节，直接用章节作为可展开的目录项，避免同名标题重复。
-  const flatDataChapter=currentModule==='data';
-  if(!flatDataChapter&&lastChapter!==section.chapter){
-   navHtml+='<div class="kb-chapter">'+safe(section.chapter)+'</div>';
-   lastChapter=section.chapter;
-  }
-  const sectionLabel=flatDataChapter?section.chapter:section.title;
-  const chapterClass=flatDataChapter?' kb-data-chapter':'';
-  const expanded=searching||knowledgeExpanded.has(section.id);
-  if(searching){
-   navHtml+='<div class="kb-group kb-group-search'+chapterClass+'"><span class="kb-group-title">'+safe(sectionLabel)+'</span><span class="kb-group-count">'+topics.length+' 项</span></div>';
-  }else{
-   navHtml+='<button type="button" class="kb-group'+chapterClass+'" data-knowledge-section="'+safe(section.id)+'" aria-expanded="'+expanded+'" title="'+safe(sectionLabel)+'"><span class="kb-group-chevron" aria-hidden="true">›</span><span class="kb-group-title">'+safe(sectionLabel)+'</span><span class="kb-group-count">'+section.topics.length+' 项</span></button>';
-  }
-  if(expanded){
-   navHtml+='<div class="kb-topic-list">';
-   for(const topic of topics){
-    navHtml+='<button type="button" class="kb-nav-item '+(selectedTopic===topic.id?'current':'')+'" data-knowledge-topic="'+safe(topic.id)+'" title="'+safe(topic.title)+'" aria-current="'+(selectedTopic===topic.id?'true':'false')+'"><span>'+safe(topic.title)+'</span></button>';
-   }
-   navHtml+='</div>';
-  }
- }
- const nav=$('knowledgeNav'),scroll=nav.scrollTop;
- nav.innerHTML=navHtml||'<div class="kb-nav-empty">没有找到知识点，试试其他关键词。</div>';
- nav.scrollTop=scroll;
- nav.querySelectorAll('[data-knowledge-section]').forEach(button=>button.onclick=()=>{
-  const id=button.dataset.knowledgeSection;
-  const opening=!knowledgeExpanded.has(id);
-  if(ExamKnowledgeSheet.isOpen()){
-   if(opening)knowledgeExpanded.add(id);else knowledgeExpanded.delete(id);
-   ExamKnowledgeSheet.preserveArticle(()=>renderKnowledge(true));
-   return;
-  }
-  const group=KNOWLEDGE.sections.find(section=>section.id===id);
-  const target=opening?group?.topics[0]?.id:null;
-  if(currentView==='knowledge'&&target&&target!==selectedTopic)flushDeviceReading();
-  if(opening&&target!==selectedTopic)releaseReadingRestore();
-  knowledgeExpanded=opening?new Set([id]):new Set();
-  if(opening){
-   if(target)selectedTopic=target;
-   else if(currentModule==='formal')selectedTopic=null;
-  }
-  renderKnowledge();
-  if(opening&&currentView==='knowledge'){
-   updateViewHash();
-   const saved=target?devicePosition.readingFor(currentModule,target):null;
-   if(saved?.reading)restoreDeviceReading(saved);
-   else if(target)$('knowledgeCard').scrollIntoView({block:'start',behavior:'instant'});
-  }
- });
- nav.querySelectorAll('[data-knowledge-topic]').forEach(button=>button.onclick=()=>openKnowledge(button.dataset.knowledgeTopic));
- if(directoryOnly)return;
- const topic=knowledgeTopic(selectedTopic);
- if(!topic){
-  const emptySection=currentModule==='formal'&&!searching&&KNOWLEDGE.sections.find(s=>!s.topics.length&&knowledgeExpanded.has(s.id));
-  $('knowledgeCard').innerHTML='<div class="kb-load-state">'+(emptySection?'暂无内容':'没有符合条件的知识点，请调整搜索词。')+'</div>';
-  lastRenderedKnowledgeId=null;
-  if(currentView==='knowledge')ExamScratch.unmount();
-  return;
- }
- const group=KNOWLEDGE.sections.find(section=>section.topics.some(item=>item.id===topic.id));
- const methods=(topic.strengthen?.length||topic.weaken?.length)?'<div class="kb-two-cols">'+
-  (topic.strengthen?.length?'<section class="kb-method"><h3>＋ 加强方向</h3>'+listHtml(topic.strengthen)+'</section>':'')+
-  (topic.weaken?.length?'<section class="kb-method weak"><h3>－ 削弱方向</h3>'+listHtml(topic.weaken)+'</section>':'')+
-  '</div>':'';
- const examples=topic.examples?.length?'<section class="kb-article-section"><h3>典型例子</h3>'+
-  topic.examples.map(ex=>'<div class="kb-example"><strong>'+safe(ex.title)+'</strong><p>'+(currentModule==='data'?DataAnalysis.rich(ex.body):safe(ex.body))+'</p></div>').join('')+'</section>':'';
- const topicIndex=knowledgeTopics.findIndex(item=>item.id===topic.id);
- const previousTopic=knowledgeTopics[topicIndex-1]||null;
- const nextTopic=knowledgeTopics[topicIndex+1]||null;
- const knowledgeFooterNav='<nav class="footer-nav kb-footer-nav" aria-label="知识点顺序导航">'+
-  '<button type="button" class="btn" data-kb-prev="'+safe(previousTopic?.id||'')+'" title="'+safe(previousTopic?.title||'已经是第一节')+'" '+(previousTopic?'':'disabled')+'>← 上一节</button>'+
-  '<span class="pill" aria-label="当前知识点序号">'+(topicIndex+1)+' / '+knowledgeTopics.length+'</span>'+
-  '<button type="button" class="btn" data-kb-next="'+safe(nextTopic?.id||'')+'" title="'+safe(nextTopic?.title||'已经是最后一节')+'" '+(nextTopic?'':'disabled')+'>下一节 →</button>'+
-  '</nav>';
- const mindmapHtml=(currentModule==='data'&&topic.mindmapImage)?'<figure class="kb-lesson-mindmap"><a href="'+safe(topic.mindmapImage)+'" target="_blank" rel="noopener noreferrer" aria-label="查看第6课拉平增长率思维导图大图"><img src="'+safe(topic.mindmapImage)+'" alt="第6课拉平增长率思维导图：基期比、基期比较、增量比较、基期和差四大知识分支及公式、计算方法" width="1440" height="1120" decoding="async" loading="eager"></a></figure>':'';
- const related=ExamPractice.catalogOrder(QUESTIONS).filter(q=>(topic.questionIds||[]).includes(q.id));
- const relatedHtml=related.length?'<section class="kb-footer"><div class="kb-breadcrumb">配套真题 · '+related.length+' 道</div><div class="kb-related-list">'+
-   related.map(q=>'<button type="button" class="kb-related-link" data-open-question="'+safe(q.id)+'"><span>'+safe(practiceQuestionLabel(q))+'</span><span class="kb-related-sub" aria-hidden="true">→</span></button>').join('')+
-   '</div></section>':'';
- const summaryHtml=topic.summary==='暂无内容'?'<div class="kb-load-state">暂无内容</div>':'<p class="kb-summary">'+(currentModule==='data'?DataAnalysis.rich(topic.summary):safe(topic.summary))+'</p>';
- $('knowledgeCard').innerHTML='<h2 class="kb-heading">'+safe(topic.title)+'</h2>'+mindmapHtml+summaryHtml+
-  (topic.contentSections?.length?structuredKnowledgeHtml(topic):
-   sectionHtml('快速识别',topic.recognize)+sectionHtml('结构与核心规则',topic.patterns)+
-   knowledgeTablesHtml(topic.tables)+methods+sectionHtml('常见陷阱',topic.pitfalls)+examples)+
-  relatedHtml+knowledgeFooterNav;
- if(currentModule==='data')DataAnalysis.renderMath($('knowledgeCard'));
- $('knowledgeCard').querySelectorAll('[data-kb-structured-jump]').forEach(button=>button.onclick=()=>{
-  const section=$('knowledgeCard').querySelector('#kb-structured-'+button.dataset.kbStructuredJump);
-  if(section){releaseReadingRestore();section.scrollIntoView({behavior:'smooth',block:'start'})}
- });
- $('knowledgeCard').querySelectorAll('[data-open-question]').forEach(button=>button.onclick=()=>openPractice(button.dataset.openQuestion));
- const previousButton=$('knowledgeCard').querySelector('[data-kb-prev]');
- const nextButton=$('knowledgeCard').querySelector('[data-kb-next]');
- if(previousTopic)previousButton.onclick=()=>openKnowledge(previousTopic.id,true);
- if(nextTopic)nextButton.onclick=()=>openKnowledge(nextTopic.id,true);
- const item=Array.from(nav.querySelectorAll('[data-knowledge-topic]')).find(el=>el.dataset.knowledgeTopic===selectedTopic);
- if(item){
-  const rect=item.getBoundingClientRect(),area=nav.getBoundingClientRect();
-  if(rect.top<area.top)nav.scrollTop-=area.top-rect.top+4;
-  else if(rect.bottom>area.bottom)nav.scrollTop+=rect.bottom-area.bottom+4;
- }
- renderAcademicReadingRail(topic,topicIndex);
- lastRenderedKnowledgeId=topic.id;
- if(currentView==='knowledge')ExamScratch.mount(topic.id,user?.id||'guest',{kind:'knowledge',module:currentModule});
-}
+const knowledgeController=ExamKnowledgeController.create({ctx:{get KNOWLEDGE(){return KNOWLEDGE},
+ get QUESTIONS(){return QUESTIONS},
+ get knowledgeTopics(){return knowledgeTopics},
+ get knowledgeCatalog(){return knowledgeCatalog},
+ get knowledgeQuery(){return knowledgeQuery},
+ get currentModule(){return currentModule},
+ get currentView(){return currentView},
+ get knowledgeExpanded(){return knowledgeExpanded},set knowledgeExpanded(value){knowledgeExpanded=value},
+ get selectedTopic(){return selectedTopic},set selectedTopic(value){selectedTopic=value},
+ get lastRenderedKnowledgeId(){return lastRenderedKnowledgeId},set lastRenderedKnowledgeId(value){lastRenderedKnowledgeId=value},
+ get user(){return user}},$,document,safe,ExamPractice,DataAnalysis,ExamScratch,ExamKnowledgeSheet,ExamKnowledgeRenderer,devicePosition,knowledgeTopic,flushDeviceReading,releaseReadingRestore,restoreDeviceReading,updateViewHash,openKnowledge,openPractice,practiceQuestionLabel});
+function renderKnowledge(directoryOnly=false){return knowledgeController.renderKnowledge(directoryOnly)}
 function activateModule(next){
  if(next===currentModule)return;
  flushDeviceReading();
@@ -1397,27 +1196,17 @@ $('knowledgeSearch').oninput=e=>{
 };
 window.addEventListener('hashchange',restoreHashView);
 
-function practiceCategoryKey(q){return currentModule==='data'?(q.knowledgeNodeId||''):q.category}
-function practiceCategoryOrder(){return currentModule==='data'&&DATA_KNOWLEDGE?DataAnalysis.categoryOrder(DATA_KNOWLEDGE):null}
-function filtered(){
- const needle=searchTerm.trim().toLocaleLowerCase();
- return ExamPractice.catalogOrder(QUESTIONS,practiceCategoryOrder()).filter(q=>
-  (category==='全部'||practiceCategoryKey(q)===category)&&
-  (!wrongOnly||record(q.id).wrong)&&
-  (!reviewOnly||record(q.id).review)&&
-  (!importantOnly||q.important===true)&&
-  (!needle||[practiceQuestionLabel(q),q.title,q.stem,q.ask,q.category,q.type].some(value=>String(value||'').toLocaleLowerCase().includes(needle)))
- );
-}
-function practiceQuestionNumber(q){return String(ExamPractice.categoryNumber(QUESTIONS,q)).padStart(2,'0')}
-function hasPracticeTitle(){return currentModule!=='data'&&currentModule!=='verbal'}
-function practiceQuestionLabel(q){return q.category+' · 第'+practiceQuestionNumber(q)+'题'+(hasPracticeTitle()?' · '+q.title:'')}
-function practiceSequence(){return ExamPractice.sequence(filtered(),active)}
-function latestSubmittedPractice(){
- const bookmark=ExamPractice.latestSubmittedQuestion(QUESTIONS,state);
- const position=ExamPractice.catalogPosition(QUESTIONS,bookmark?.id,practiceCategoryOrder());
- return position?{id:bookmark.id,submittedAt:bookmark.submittedAt,...position}:null;
-}
+const practiceModel=ExamPracticeViewModel.create({ctx:{get currentModule(){return currentModule},
+ get DATA_KNOWLEDGE(){return DATA_KNOWLEDGE},
+ get searchTerm(){return searchTerm},
+ get QUESTIONS(){return QUESTIONS},
+ get category(){return category},
+ get wrongOnly(){return wrongOnly},
+ get reviewOnly(){return reviewOnly},
+ get importantOnly(){return importantOnly},
+ get active(){return active},
+ get state(){return state}},ExamPractice,DataAnalysis,record});
+const {practiceCategoryKey,practiceCategoryOrder,filtered,practiceQuestionNumber,hasPracticeTitle,practiceQuestionLabel,practiceSequence,latestSubmittedPractice}=practiceModel;
 function practiceIcon(name,progress=0){
  const paths={progress:'<circle cx="12" cy="12" r="9" opacity=".23"/><circle cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="'+progress+' 100" transform="rotate(-90 12 12)" stroke-width="2.8"/>',resume:'<path d="M4 5h10v14H4zM8 9h3M8 13h3M14 12h7m-3-3 3 3-3 3"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',review:'<path d="M6 4h12v16l-6-4-6 4z"/>',wrong:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',important:'<path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z"/>',arrow:'<path d="M5 12h14m-5-5 5 5-5 5"/>'};
  return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[name]+'</svg>';
@@ -1508,52 +1297,8 @@ function initQuestionListWheel(){
   el.addEventListener('wheel',onWheel,{passive:false}));
 }
 initQuestionListWheel();
-function renderVerbalAnalysis(analysis){
- if(Array.isArray(analysis.sections)){
-  return '<div class="verbal-analysis" aria-label="我的解析">'+analysis.sections.map(section=>
-   '<section><h4>'+safe(section.label)+'</h4>'+section.blocks.map(renderVerbalAnalysisBlock).join('')+'</section>'
-  ).join('')+'</div>';
- }
- const sections=[['文段解析',analysis.passage],['选项分析',analysis.options]];
- return '<div class="verbal-analysis" aria-label="我的解析">'+sections.filter(([,lines])=>lines.length).map(([label,lines])=>
-  '<section><h4>'+label+'</h4>'+lines.map(line=>Array.isArray(line)
-   ?'<ol type="a">'+line.map(item=>'<li>'+safe(item)+'</li>').join('')+'</ol>'
-   :'<p>'+safe(line)+'</p>').join('')+'</section>'
- ).join('')+'</div>';
-}
-function renderVerbalRuns(runs){
- return runs.map(run=>{
-    let text=safe(run.text);
-    if(run.bold)text='<strong>'+text+'</strong>';
-    if(run.underline)text='<u>'+text+'</u>';
-    if(run.italic)text='<em>'+text+'</em>';
-    return text;
-   }).join('');
-}
-function renderVerbalCell(cell){
- return Array.isArray(cell)?renderVerbalRuns(cell):safe(cell);
-}
-function renderVerbalAnalysisBlock(block){
- switch(block.type){
-  case 'heading':
-   return '<h5>'+renderVerbalRuns(block.runs)+'</h5>';
-  case 'paragraph':
-   return '<p>'+renderVerbalRuns(block.runs)+'</p>';
-  case 'list': {
-   const tag=block.ordered?'ol':'ul';
-   const style=block.ordered&&block.numberStyle==='a'?' type="a"':'';
-   return '<'+tag+style+'>'+block.items.map(item=>'<li>'+item.map(renderVerbalAnalysisBlock).join('')+'</li>').join('')+'</'+tag+'>';
-  }
-  case 'table':
-   return '<div class="verbal-analysis-table"><table><thead><tr>'+block.headers.map(cell=>'<th scope="col">'+renderVerbalCell(cell)+'</th>').join('')+
-    '</tr></thead><tbody>'+block.rows.map(row=>'<tr>'+row.map(cell=>'<td>'+renderVerbalCell(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
-  case 'image':
-   return '<figure><a href="'+safe(block.src)+'" target="_blank" rel="noopener"><img src="'+safe(block.src)+
-    '" alt="'+safe(block.alt)+'" loading="lazy" decoding="async"></a></figure>';
-  default:
-   return '';
- }
-}
+const practiceCard=ExamPracticeCard.create({safe,DataAnalysis});
+const renderVerbalAnalysis=practiceCard.renderVerbalAnalysis;
 function render(){if(ExamLayout.isWide())category='全部';const f=filtered();if(!f.some(q=>q.id===active)&&f.length)active=f[0].id;
 const verbalMode=currentModule==='verbal',hasTitle=hasPracticeTitle();
 const directoryCategories=verbalMode&&!searchTerm.trim()&&!wrongOnly&&!reviewOnly&&!importantOnly?VERBAL_CATEGORIES:[];
@@ -1591,61 +1336,18 @@ if(activeChanged){
  }
 }
 lastNavActive=active;
-const practiced=QUESTIONS.filter(q=>ExamPractice.totals(record(q.id)).attempts>0).length;
-const totals=QUESTIONS.reduce((sum,q)=>{
- const n=ExamPractice.totals(record(q.id));
- sum.attempts+=n.attempts;sum.correct+=n.correct;return sum;
-},{attempts:0,correct:0});
-const need=QUESTIONS.filter(q=>record(q.id).review).length;
-const accuracy=totals.attempts?Math.round(totals.correct/totals.attempts*100)+'%':'—';
+const {practiced,totals,need,accuracy}=practiceModel.statistics();
 $('stats').innerHTML=`<div class="practice-pill-group" role="group" aria-label="练习统计"><span class="practice-pill" title="已练题数" aria-label="已练题数 ${practiced} / ${QUESTIONS.length}">${practiceIcon('progress',QUESTIONS.length?practiced/QUESTIONS.length*100:0)}<span class="num">${practiced}<small> / ${QUESTIONS.length}</small></span></span><span id="practiceResume"></span><span class="practice-pill" title="累计正确率" aria-label="累计正确率 ${accuracy}">${practiceIcon('target')}<span class="num">${accuracy}</span></span></div><div class="practice-pill-group" role="group" aria-label="练习筛选">${practiceFilterButton('review','待复习',reviewOnly,need)}${practiceFilterButton('wrong','错题',wrongOnly)}${practiceFilterButton('important','重点',importantOnly)}</div>`;
 renderPracticeResumeAction();
 if(!f.length){$('card').innerHTML='<div class="empty">'+safe(emptyMessage)+'</div>';if(currentView==='practice')ExamScratch.unmount();ExamLayout.onRender(null,f,QUESTIONS,currentModule,KNOWLEDGE,directoryCategories);return}
 const q=f.find(q=>q.id===active),r=record(q.id),sequence=ExamPractice.sequence(f,active),ix=sequence.findIndex(q=>q.id===active);
  const position=ExamPractice.categoryNumber(QUESTIONS,q)+' / '+ExamPractice.categoryTotal(QUESTIONS,q);
-const visit=ExamPractice.view(q.id);
-const accuracyHistory=ExamPractice.totals(r);
-const analysisExpanded=visit.expanded;
-const answerKnown=q.answer!==null;
-const answerPending=q.sourceIncomplete?'原图选项不全，答案待核对':'答案待核对';
-const resultTitle=!answerKnown?answerPending:visit.submitted&&visit.correct?'✓ 答对了':
- visit.submitted?'✕ 答错了 · 正确答案 '+q.answer:'解析 · 正确答案 '+q.answer;
+const visit=ExamPractice.view(q.id),accuracyHistory=ExamPractice.totals(r);
 const dataMode=currentModule==='data';
 const previousMaterialScroll=$('card').querySelector('.da-material-body')?.scrollTop||0;
 const material=dataMode?DATA_MATERIALS.find(m=>m.id===q.materialId):null;
-const dataStart=dataMode?'<div class="da-layout"><div class="da-material-column">'+DataAnalysis.materialHtml(material)+'</div><div class="da-question-column">':'';
-const dataEnd=dataMode?'</div></div>':'';
-const originalAnalysisContent=dataMode?DataAnalysis.explanationHtml(q):verbalMode?renderVerbalAnalysis(q.analysis):[
- '<p><b>逻辑结构：</b>'+safe(q.structure)+'</p>',
- '<p><b>为什么选 '+safe(q.answer)+'：</b>'+safe(q.reason)+'</p>',
- '<p><b>易错陷阱：</b>'+safe(q.trap)+'</p>',
- ...(typeof q.rule==='string'&&q.rule.trim()?['<p><b>可迁移方法：</b>'+safe(q.rule.trim())+'</p>']:[])
-].join('');
-// Personal overrides live in per-question progress; source JSON explanations stay untouched.
-const pendingPersonalAnalysis=typeof r._pendingAnalysisReplacementNote==='string'&&r._pendingAnalysisReplacementNote.trim();
-const hasPersonalAnalysis=!!pendingPersonalAnalysis||(typeof r.analysisOverride==='string'&&r.analysisOverride.length>0);
-const analysisContent=pendingPersonalAnalysis?
- '<div class="personal-analysis-label">我的解析 · 等待云端锁定</div><div class="personal-analysis-body">'+safe(r._pendingAnalysisReplacementNote)+'</div>':
- hasPersonalAnalysis?'<div class="personal-analysis-label">我的解析 · 已锁定</div><div class="personal-analysis-body">'+safe(r.analysisOverride)+'</div>':
- originalAnalysisContent;
-
-$('card').innerHTML=`${dataStart}<div class="scratch-zone" id="scratchZone"><div class="qtop">${q.important===true?'<span class="tag important">★ 重点题</span>':''}<span class="subtle" aria-label="当前分类题目序号">${position}</span>${dataMode?'<button class="exam-material-jump" type="button" id="examJumpMaterial">↑ 查看资料</button>':''}</div>
-${hasTitle?`<h2 class="title">${safe(q.title)}</h2>`:''}<div class="practice-accuracy" aria-label="本题练习统计"><span>练习 <strong>${accuracyHistory.attempts}</strong> 次</span><span>答对 <strong>${accuracyHistory.correct}</strong> 次</span><span>正确率 <strong>${accuracyHistory.rate===null?'—':accuracyHistory.rate+'%'}</strong></span></div>${dataMode?'':`<p class="label">原始题干</p><div class="stem">${safe(q.stem)}</div>`}${q.ask?`<p class="ask">${safe(q.ask)}</p>`:''}
-${dataMode&&q.optionImage?`<figure class="da-option-image"><img src="${safe(q.optionImage)}" alt="${safe(q.optionImageAlt||'原题图形选项')}" decoding="async" loading="eager"></figure>`:''}
-<div class="choices">${q.options.map((opt,i)=>{let l=letters[i],cls=visit.selected===l?'chosen':'';if(visit.submitted&&l===q.answer)cls+=' correct';if(visit.submitted&&visit.selected===l&&l!==q.answer)cls+=' incorrect';return `<button type="button" class="choice ${cls}" data-answer="${l}" ${visit.submitted?'disabled':''}><span class="letter">${l}</span><span>${safe(opt)}</span></button>`}).join('')}</div>
-</div>
- <div class="actions row practice-actions">
-   <div class="practice-action-controls"><button id="submit" class="btn primary" ${(!answerKnown||!visit.selected||visit.submitted)?'disabled':''}>提交答案</button><button id="show" class="btn" type="button" aria-expanded="${analysisExpanded}">${analysisExpanded?'收起解析':'查看解析'}</button><label class="switch muted"><input type="checkbox" id="review" ${r.review?'checked':''}> 加入待复习</label></div>
-   <nav class="practice-inline-nav" aria-label="练习题目导航"><button id="prev" class="btn" ${ix===0?'disabled':''}>← 上一题</button><span class="pill" aria-label="当前分类题号">${position}</span><button id="next" class="btn" ${ix===sequence.length-1?'disabled':''}>下一题 →</button></nav>
-  </div>
- ${answerKnown&&q.sourceIncomplete?'<p class="muted verbal-answer-status">原图仅显示 A–C 三项</p>':''}
- ${!answerKnown&&!analysisExpanded?`<p class="muted verbal-answer-status">${answerPending}</p>`:''}
- ${analysisExpanded?`<section class="result ${visit.submitted?(visit.correct?'good':'bad'):''}"><h3>${resultTitle}</h3>${analysisContent}<div class="result-analysis-actions"><button type="button" class="btn" id="replaceAnalysis" ${!noteText(q.id,r).trim()?'disabled':''}>${hasPersonalAnalysis?'用新笔记覆盖解析':'笔记替换解析'}</button><button id="retry" class="btn" type="button">重做本题</button></div></section>`:''}
- ${r._syncConflict?`<section class="sync-conflict"><h3>这道题在另一台设备也被修改过</h3><p>为了避免静默覆盖，请选择保留当前本机版本，或采用云端版本。</p><div class="actions"><button id="keepLocal" class="btn primary">保留本机并覆盖云端</button><button id="useCloud" class="btn">采用云端版本</button></div></section>`:''}
- <p class="label">个人复盘笔记</p><textarea id="note" class="note" maxlength="20000" placeholder="记录：我当时为什么会选错？下次怎么避免？">${safe(noteText(q.id,r))}</textarea>
- <div class="note-toolbar"><span id="noteStatus" class="muted note-status" role="status" aria-live="polite"></span><button type="button" id="saveNote" class="btn primary">${user?'保存并同步':'保存笔记'}</button></div>
-${q.image?`${q.image?`<button class="outline" id="toggleImage">查看 / 隐藏原题截图</button><img class="shot" id="shot" alt="题目原始截图">`:``}`:``}
-${dataEnd}`;
+const {html:cardHtml,hasPersonalAnalysis}=practiceCard.render({q,r,position,visit,accuracyHistory,dataMode,verbalMode,hasTitle,material,user,sequence,ix,letters,noteText});
+$('card').innerHTML=cardHtml;
 if(dataMode){
  const body=$('card').querySelector('.da-material-body');
  if(body)body.scrollTop=previousMaterialScroll;
@@ -1739,19 +1441,6 @@ function downloadBackup(label=''){
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  const suffix=label?'_'+label:'';
  a.href=url;a.download='公考错题记录备份'+suffix+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
-}
-function normalizeImportedRecord(item,current){
- const totals=ExamPractice.totals(item),clean=ExamPractice.cleanLegacy(item);
- const result={
-  wrong:!!item.wrong,
-  review:!!item.review,
-  note:typeof item.note==='string'?item.note.slice(0,20000):'',
-  practiceAttempts:totals.attempts,
-  practiceCorrect:totals.correct
- };
- if(clean.lastSubmittedAt)result.lastSubmittedAt=clean.lastSubmittedAt;
- // Imported backups are never an authorized source for changing protected explanations.
- return ExamCloudSync.applyProtectedAnalysis(result,current||{});
 }
 $('academicKnowledgeMode').onclick=()=>{
  if(currentModule==='verbal')activateModule(lastKnowledgeModule);
