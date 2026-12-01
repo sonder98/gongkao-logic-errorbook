@@ -587,8 +587,11 @@ function pullCloud(quiet=false){
     cloudMeta[id]={version:row.version,updatedAt:row.updated_at,baseData:remoteRecord};
     pending.add(id);changes=true;continue;
    }
-   if(!ExamCloudSync.eq(current,remoteRecord))changes=true;
-   state[id]=remoteRecord;
+   // Preserve the live record reference on unchanged pulls; no render is needed.
+   if(!ExamCloudSync.eq(current,remoteRecord)){
+    changes=true;
+    state[id]=remoteRecord;
+   }
    cloudMeta[id]={version:row.version,updatedAt:row.updated_at,baseData:remoteRecord};
   }
   // If a record was deliberately deleted on another device, remove its old
@@ -1635,12 +1638,12 @@ if(dataMode){
 }
 ExamScratch.mount(q.id,user?.id||'guest');
 $('card').querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{ExamPractice.select(q.id,b.dataset.answer);render()});
- $('submit').onclick=()=>submit(q,r);
+ $('submit').onclick=()=>submit(q,record(q.id));
  $('show').onclick=()=>{
   ExamPractice.toggleAnalysis(q.id);
   render();
  };
-$('review').onchange=e=>{r.review=e.target.checked;save();render()};
+$('review').onchange=e=>{record(q.id).review=e.target.checked;save();render()};
 const noteField=$('note');
  resizeNoteField(noteField);
  updateNoteControls(q.id);
@@ -1655,7 +1658,8 @@ const noteField=$('note');
  $('saveNote').onclick=()=>submitNote(q.id);
  const replaceAnalysisButton=$('replaceAnalysis');
  if(replaceAnalysisButton)replaceAnalysisButton.onclick=async()=>{
-  const text=noteText(q.id,r);
+  const r=record(q.id);
+   const text=noteText(q.id,r);
   if(!text.trim()||r._pendingAnalysisReplacementNote)return;
   const conflict=r._syncConflict;
   if(!confirm(hasPersonalAnalysis?'确定用当前笔记覆盖已锁定的个人解析吗？\\n\\n新笔记会先保存，再通过专用流程更新锁定解析。':'确定用当前个人复盘笔记替换本题解析吗？\\n\\n新笔记会先保存，再锁定为个人解析。'))return;
