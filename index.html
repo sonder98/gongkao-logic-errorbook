@@ -1546,7 +1546,7 @@ const need=QUESTIONS.filter(q=>record(q.id).review).length;
 const accuracy=totals.attempts?Math.round(totals.correct/totals.attempts*100)+'%':'—';
 $('stats').innerHTML=`<div class="practice-pill-group" role="group" aria-label="练习统计"><span class="practice-pill" title="已练题数" aria-label="已练题数 ${practiced} / ${QUESTIONS.length}">${practiceIcon('progress',QUESTIONS.length?practiced/QUESTIONS.length*100:0)}<span class="num">${practiced}<small> / ${QUESTIONS.length}</small></span></span><span id="practiceResume"></span><span class="practice-pill" title="累计正确率" aria-label="累计正确率 ${accuracy}">${practiceIcon('target')}<span class="num">${accuracy}</span></span></div><div class="practice-pill-group" role="group" aria-label="练习筛选">${practiceFilterButton('review','待复习',reviewOnly,need)}${practiceFilterButton('wrong','错题',wrongOnly)}${practiceFilterButton('important','重点',importantOnly)}</div>`;
 renderPracticeResumeAction();
-if(!f.length){$('card').innerHTML='<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无练习题。'):'没有符合条件的题目，请调整搜索词或筛选条件。')+'</div>';if(currentView==='practice')ExamScratch.unmount();ExamLayout.onRender(null,f,QUESTIONS,currentModule);return}
+if(!f.length){$('card').innerHTML='<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无练习题。'):'没有符合条件的题目，请调整搜索词或筛选条件。')+'</div>';if(currentView==='practice')ExamScratch.unmount();ExamLayout.onRender(null,f,QUESTIONS,currentModule,KNOWLEDGE);return}
 const q=f.find(q=>q.id===active),r=record(q.id),sequence=ExamPractice.sequence(f,active),ix=sequence.findIndex(q=>q.id===active);
  const position=ExamPractice.categoryNumber(QUESTIONS,q)+' / '+ExamPractice.categoryTotal(QUESTIONS,q);
 const visit=ExamPractice.view(q.id);

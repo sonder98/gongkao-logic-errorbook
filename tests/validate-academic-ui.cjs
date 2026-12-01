@@ -21,9 +21,8 @@ assert.ok(sw.includes("'./single-scroll.js'")&&sw.includes("'./single-scroll.css
   'Offline app shell must include the practice reading layout');
 assert.ok(layout.includes('knowledge.sections')&&layout.includes('topic.contentSections')&&layout.includes('exam-taxonomy-course-title'),'Data-analysis directory must render chapter/course/topic hierarchy from the knowledge source');
 assert.ok(html.includes('ExamLayout.onRender(q,f,QUESTIONS,currentModule,KNOWLEDGE)'),'The single-scroll directory must receive the active knowledge tree');
-assert.ok(layout.includes('knowledge.sections')&&layout.includes('topic.contentSections')&&layout.includes('exam-taxonomy-course-title'),'Data-analysis directory must render chapter/course/topic hierarchy from the knowledge source');
-assert.ok(html.includes('ExamLayout.onRender(q,f,QUESTIONS,currentModule)'),
-  'Practice render must update the material-relative sidebar');
+assert.ok(html.includes('ExamLayout.onRender(q,f,QUESTIONS,currentModule,KNOWLEDGE)'),
+  'Practice render must update the material-relative sidebar using the active knowledge tree');
 assert.ok(html.includes('DataAnalysis.setTableView'),'Grouped data table selection must work');
 
 assert.match(html,/academic-brand-name/);
