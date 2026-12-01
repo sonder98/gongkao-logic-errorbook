@@ -6,7 +6,7 @@
 
 ## 自动化验证
 
-<badge>静态与数据校验：通过</badge>
+### 静态与数据校验：通过
 
 - GitHub Actions：<https://github.com/sonder98/gongkao-logic-errorbook/actions/runs/46604086308>
 - 12 项校验全部通过：
@@ -23,7 +23,7 @@
   - 左右滑动导航；
   - 设备阅读进度。
 
-<badge>Chromium 浏览器回归：通过</badge>
+### Chromium 浏览器回归：通过
 
 - GitHub Actions：<https://github.com/sonder98/gongkao-logic-errorbook/actions/runs/46604086230>
 - 10 个浏览器测试脚本全部通过：
