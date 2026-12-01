@@ -1,3 +1,14 @@
+# 当前架构进度（2026-12-01，第二阶段进行中）
+
+- 当前主分支基线：第二阶段开始前为 `960b83f41336f84d7c2efbc1cf1000d51eae6266`；本轮正在独立分支 `refactor/phase2-knowledge-catalog-20261201` 开发只读知识目录索引拆分。
+- 已合并的独立模块：`knowledge-renderer.js`（纯知识正文 HTML）、`data-loader.js`（七份学习 JSON 的读取与校验）。
+- 本轮新增候选模块：`knowledge-catalog.js`，只负责知识点扁平索引、稳定 ID 查找、所属章节查找和纯搜索匹配；不拥有任何页面交互状态。
+- 主页面仍持有知识目录选中项、搜索词、展开状态、阅读位置、DOM 事件、手写和路由。不得把这些状态复制到 catalog。
+- 当前 PWA shell cache 候选版本 v44。只有 PR 的静态/数据校验、浏览器回归、Pages 部署和线上核验全部完成后，才可把本轮记录为已上线。
+- 详细模块边界、脚本加载顺序和测试约束以 `docs/ARCHITECTURE.md` 为准；本文件后续日期条目仅为历史。
+
+---
+
 # Phase 2：核心 JavaScript 架构拆分（2026-12-01）
 
 - 当前批次：[#53 — extract read-only study data loader](https://github.com/sonder98/gongkao-logic-errorbook/pull/54)（进行中）。
