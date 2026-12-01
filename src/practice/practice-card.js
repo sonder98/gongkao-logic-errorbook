@@ -49,6 +49,43 @@ function renderVerbalAnalysisBlock(block){
  }
 }
 
+
+ // Render the supported Markdown subset for authored question explanations.
+ // Escape all text before inserting markup; never accept raw HTML.
+ function renderMarkdown(source){
+  const lines=source.split(/\r?\n/);
+  const inline=s=>s.split(/(\*\*[^*]+\*\*)/g).map(t=>t.startsWith('**')&&t.endsWith('**')?'<strong>'+safe(t.slice(2,-2))+'</strong>':safe(t)).join('');
+  const item=s=>s.match(/^(\s*)([*+-]|\d+\.)\s+(.+)$/);
+  let i=0;
+  function list(indent,ordered){
+   const tag=ordered?'ol':'ul';let out='<'+tag+'>';
+   while(i<lines.length){
+    const m=item(lines[i]);if(!m||m[1].length!==indent||(/\d+\./.test(m[2]))!==ordered)break;
+    i++;out+='<li>'+inline(m[3]);
+    while(i<lines.length){const next=item(lines[i]);if(!next||next[1].length<=indent)break;out+=list(next[1].length,/\d+\./.test(next[2]));}
+    out+='</li>';
+   }
+   return out+'</'+tag+'>';
+  }
+  const cells=s=>s.trim().replace(/^\||\|$/g,'').split('|').map(t=>inline(t.trim()));
+  let out='';
+  while(i<lines.length){
+   const line=lines[i],m=item(line);
+   if(!line.trim()){i++;continue;}
+   if(/^---+$/.test(line.trim())){out+='<hr>';i++;continue;}
+   const heading=line.match(/^(#{1,6})\s+(.+)$/);
+   if(heading){out+='<h4>'+inline(heading[2])+'</h4>';i++;continue;}
+   if(/^\s*\|/.test(line)&&/^\s*\|[\s:|-]+\|\s*$/.test(lines[i+1]||'')){
+    out+='<div class="verbal-analysis-table"><table><thead><tr>'+cells(line).map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>';i+=2;
+    while(i<lines.length&&/^\s*\|/.test(lines[i])){out+='<tr>'+cells(lines[i++]).map(c=>'<td>'+c+'</td>').join('')+'</tr>';}
+    out+='</tbody></table></div>';continue;
+   }
+   if(m){out+=list(m[1].length,/\d+\./.test(m[2]));continue;}
+   out+='<p>'+inline(line)+'</p>';i++;
+  }
+  return '<div class="verbal-analysis markdown-analysis">'+out+'</div>';
+ }
+
  function render({q,r,position,visit,accuracyHistory,dataMode,verbalMode,hasTitle,material,user,sequence,ix,letters,noteText}){
 
 
@@ -59,7 +96,7 @@ const resultTitle=!answerKnown?answerPending:visit.submitted&&visit.correct?'✓
  visit.submitted?'✕ 答错了 · 正确答案 '+q.answer:'解析 · 正确答案 '+q.answer;
 const dataStart=dataMode?'<div class="da-layout"><div class="da-material-column">'+DataAnalysis.materialHtml(material)+'</div><div class="da-question-column">':'';
 const dataEnd=dataMode?'</div></div>':'';
-const originalAnalysisContent=dataMode?DataAnalysis.explanationHtml(q):verbalMode?renderVerbalAnalysis(q.analysis):[
+const originalAnalysisContent=dataMode?DataAnalysis.explanationHtml(q):verbalMode?renderVerbalAnalysis(q.analysis):q.analysisFormat==='markdown'?renderMarkdown(q.reason):[
  '<p><b>逻辑结构：</b>'+safe(q.structure)+'</p>',
  '<p><b>为什么选 '+safe(q.answer)+'：</b>'+safe(q.reason)+'</p>',
  '<p><b>易错陷阱：</b>'+safe(q.trap)+'</p>',
@@ -93,7 +130,7 @@ ${dataEnd}`;
 
  return {html,hasPersonalAnalysis};
  }
- return Object.freeze({render,renderVerbalAnalysis});
+ return Object.freeze({render,renderVerbalAnalysis,renderMarkdown});
  }
  const api={create};
  root.ExamPracticeCard=api;
