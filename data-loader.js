@@ -100,7 +100,28 @@
    return {materials,questions,knowledge:book};
   }
 
-  return Object.freeze({loadArgumentQuestions,loadArgumentKnowledge,loadFormalData,loadDataAnalysis});
+  async function loadVerbalData(){
+   const {categories,questions}=await fetchJson('verbal-questions.json');
+  if(!Array.isArray(categories)||!categories.length||!Array.isArray(questions)||
+    new Set(categories).size!==categories.length||categories.some(name=>typeof name!=='string'||!name.trim())){
+   throw new Error('言语理解题库分类无效');
+  }
+  const ids=new Set();
+  for(const q of questions){
+   if(!q||typeof q.id!=='string'||!q.id.startsWith('verbal-')||ids.has(q.id)||
+     !categories.includes(q.category)||typeof q.stem!=='string'||!q.stem.trim()||
+     typeof q.ask!=='string'||!Array.isArray(q.options)||q.options.length<2||
+     q.options.length>5||q.options.some(option=>typeof option!=='string'||!option.trim())||
+     (q.answer!==null&&(typeof q.answer!=='string'||q.answer.length!==1||!'ABCDE'.slice(0,q.options.length).includes(q.answer)))||
+     !(Array.isArray(q.analysis?.sections)||[q.analysis?.passage,q.analysis?.options].every(Array.isArray))){
+    throw new Error('言语理解题目格式错误或 ID 重复');
+   }
+   ids.add(q.id);
+  }
+   return {categories,questions};
+  }
+
+  return Object.freeze({loadArgumentQuestions,loadArgumentKnowledge,loadFormalData,loadDataAnalysis,loadVerbalData});
  }
 
  return Object.freeze({create});

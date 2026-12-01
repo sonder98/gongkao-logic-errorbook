@@ -11,6 +11,8 @@ on:
       - 'tests/academic-ui-browser.cjs'
       - 'tests/compact-editorial-browser.cjs'
       - 'tests/repeat-practice-browser.cjs'
+      - 'tests/verbal-practice-browser.cjs'
+      - 'verbal-questions.json'
       - 'practice-session.js'
       - 'cloud-sync.js'
       - 'tests/cloud-sync-browser.cjs'
@@ -96,6 +98,7 @@ jobs:
           run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/academic-ui-browser.cjs
           run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/compact-editorial-browser.cjs
           run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/repeat-practice-browser.cjs
+          run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/verbal-practice-browser.cjs
           run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/mobile-gestures-browser.cjs
           run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/knowledge-swipe-browser.cjs
           run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/knowledge-sheet-browser.cjs

@@ -148,14 +148,14 @@
  }
  function renderDirectory(){
   if(!directoryData)return;
-  const {question,filtered,all,module,knowledge}=directoryData;
+  const {question,filtered,all,module,knowledge,categories}=directoryData;
   const list=$('examRelatedList');
   const scrollPane=$('examPracticeSide');
   const oldScroll=scrollPane.scrollTop;
   const isData=module==='data'&&Array.isArray(knowledge?.sections);
   const groups=[];
   if(isData){
-   const byNode=new Map();
+   const byNode=new Map(categories.map(label=>[label,[]]));
    for(const q of filtered){const key=q.knowledgeNodeId;if(!byNode.has(key))byNode.set(key,[]);byNode.get(key).push(q)}
    for(const section of knowledge.sections){
     const courses=[];
@@ -167,7 +167,7 @@
     if(courses.length)groups.push({chapter:section.chapter,courses});
    }
   }else{
-   const byCategory=new Map();
+   const byCategory=new Map(categories.map(label=>[label,[]]));
    for(const q of filtered){if(!byCategory.has(q.category))byCategory.set(q.category,[]);byCategory.get(q.category).push(q)}
    for(const [label,questions] of byCategory)groups.push({key:label,label,questions});
   }
@@ -191,13 +191,17 @@
    toggle.append(node('span','exam-category-chevron','›'),node('span','exam-category-name',label),node('span','exam-category-count',String(questions.length)));
    toggle.onclick=()=>{state.expanded=state.expanded===key?null:key;renderDirectory();const next=Array.from(list.querySelectorAll('.exam-category-toggle')).find(el=>el.dataset.category===key);next?.focus({preventScroll:true})};
    const panel=node('div','exam-category-questions');panel.id=panelId;panel.hidden=!expanded;
+   if(expanded&&!questions.length)panel.append(node('p','exam-directory-empty','暂无题目'));
    if(expanded)for(const q of questions){
     const source=sources.get(q.id),button=node('button','exam-related-entry'+(q.id===question?.id?' active':''));
     button.type='button';button.dataset.questionId=q.id;
     const number=String(root.ExamPractice.categoryNumber(all,q)).padStart(2,'0');
-    if(module!=='data')button.append(node('span','exam-related-number',number));
-    button.append(node('span','exam-related-title',module==='data'?'第'+number+'题':q.title));
-    if(source){button.setAttribute('aria-label',source.getAttribute('aria-label'));for(const mark of source.querySelectorAll('.nav-pin,.nav-status'))button.append(mark.cloneNode(true))}
+    if(q.title&&module!=='data')button.append(node('span','exam-related-number',number));
+    button.append(node('span','exam-related-title',q.title&&module!=='data'?q.title:'第'+number+'题'));
+    if(source){
+     button.setAttribute('aria-label',source.getAttribute('aria-label'));
+     for(const mark of source.querySelectorAll('.nav-pin,.nav-status'))button.append(mark.cloneNode(true));
+    }
     button.setAttribute('aria-current',q.id===question?.id?'true':'false');
     button.onclick=()=>{if(q.id!==question?.id&&typeof root.navigatePracticeQuestion==='function')root.navigatePracticeQuestion(q.id,'directory')};
     panel.append(button);
@@ -223,15 +227,15 @@
    if(selected){const a=scrollPane.getBoundingClientRect(),b=selected.getBoundingClientRect();if(b.top<a.top)scrollPane.scrollTop+=b.top-a.top-4;else if(b.bottom>a.bottom)scrollPane.scrollTop+=b.bottom-a.bottom+4}
   }
  }
- function onRender(question,filtered,all,module,knowledge,answerState){
+ function onRender(question,filtered,all,module,knowledge,categories=[]){
   if(!ready)init();
   if(!ready)return;
-  const names={argument:'论证逻辑',formal:'形式逻辑',data:'资料分析'};
+  const names={argument:'论证逻辑',formal:'形式逻辑',data:'资料分析',verbal:'言语理解'};
   $('examPageTitle').textContent=(names[module]||'专题练习')+' / 专题练习';
   $('examPageIntro').dataset.module=module;
   const at=root.ExamPractice.categoryNumber(all,question);
   $('examPageIntro').querySelector('.exam-page-caption').textContent=module==='data'||!question?'':at+' / '+root.ExamPractice.categoryTotal(all,question)+' · 按知识类别连续练习';
-  directoryData={question,filtered,all,module,knowledge};
+  directoryData={question,filtered,all,module,knowledge,categories};
   renderDirectory();
  }
  function jumpToMaterial(){

@@ -169,7 +169,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
      paneMax:pane.scrollHeight-pane.clientHeight,asideScroll:aside.scrollTop,
      tabCount:tabs.querySelectorAll('.module-group').length};
   });
-  assert.equal(railScroll.tabCount,3,'All three module switches remain in the fixed upper region');
+  assert.equal(railScroll.tabCount,4,'All four practice module switches remain in the fixed upper region');
   assert.ok(railScroll.paneMax>0&&railScroll.paneTop>0,'Question directory has its own scroll range');
   assert.equal(railScroll.asideScroll,0,'Scrolling the directory must not scroll the sidebar shell');
   assert.ok(Math.abs(railScroll.before-railScroll.after)<1,'Study Library and module switches stay stationary while the directory scrolls');
@@ -177,7 +177,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   if(scrollModes.table!=='none')assert.equal(scrollModes.table,'visible','Material tables must not scroll horizontally');
   assert.equal(scrollModes.drawerClosed,true,'Full catalog is closed by default');
   await page.locator('#tabFormalPractice').click();
-  assert.equal(await page.locator('#practiceView>aside>.site-tabs .module-group').count(),3);
+  assert.equal(await page.locator('#practiceView>aside>.site-tabs .module-group').count(),4);
   const tabsAfterSwitch=await page.locator('#practiceView>aside>.site-tabs').boundingBox();
   assert.ok(Math.abs(tabsAfterSwitch.y-railScroll.before)<1,'Module switching must not move the fixed upper region');
   await page.locator('#tabDataPractice').click();

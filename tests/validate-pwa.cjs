@@ -108,7 +108,8 @@ for (const file of [
   'formal-knowledge.json',
   'data-materials.json',
   'data-questions.json',
-  'data-knowledge.json'
+  'data-knowledge.json',
+  'verbal-questions.json'
 ]) {
   assert.ok(sw.includes('./' + file), 'Service Worker should precache ' + file);
   assert.ok(dataLoader.includes("'" + file + "'"), 'Data loader must request ' + file);

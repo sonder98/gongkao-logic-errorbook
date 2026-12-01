@@ -1,0 +1,149 @@
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const { categories, questions } = require('../verbal-questions.json');
+
+const base = process.env.TEST_URL || 'http://127.0.0.1:8000/';
+const firstFive = questions.slice(0, 5);
+const questionUrl = question => new URL('#verbal/practice/' + question.id, base).href;
+
+async function open(page, url = base) {
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30_000 });
+  await page.waitForFunction(() => typeof devicePositionReady !== 'undefined' && devicePositionReady,
+    null, { timeout: 30_000 });
+}
+
+async function testDesktop(page) {
+  await open(page);
+  await page.locator('#tabVerbalPractice').click();
+  assert.equal(await page.locator('#examPageTitle').textContent(), '言语理解 / 专题练习');
+  assert.equal(await page.locator('#tabVerbalPractice').getAttribute('aria-selected'), 'true');
+  assert.deepEqual(await page.locator('#examRelatedList .exam-category-name').allTextContents(), categories);
+  assert.equal(await page.locator('#examRelatedList .exam-related-entry').count(),
+    questions.filter(question => question.category === firstFive[0].category).length);
+  assert.deepEqual(firstFive.map(question => question.answer), ['C', 'D', 'C', 'C', 'B']);
+  assert.equal(await page.locator('.verbal-analysis').count(), 0);
+  if (process.env.VERBAL_DESKTOP_SCREENSHOT) {
+    await page.screenshot({ path: process.env.VERBAL_DESKTOP_SCREENSHOT });
+  }
+
+  for (const question of firstFive) {
+    await page.locator(`#examRelatedList [data-question-id="${question.id}"]`).click();
+    assert.ok(page.url().endsWith('#verbal/practice/' + question.id));
+    assert.equal(await page.locator('#card .stem').textContent(), question.stem);
+    assert.deepEqual(await page.locator('#card .choice span:last-child').allTextContents(), question.options);
+    await page.locator(`#card [data-answer="${question.answer}"]`).click();
+    await page.locator('#submit').click();
+    assert.match(await page.locator('#card .result h3').textContent(), /答对了/);
+    const sections = Object.values(question.analysis).filter(lines => lines.length > 0);
+    assert.deepEqual(await page.locator('.verbal-analysis section').evaluateAll(elements =>
+      elements.map(element => [...element.querySelectorAll('p,li')].map(line => line.textContent))),
+    sections.map(lines => lines.flat()));
+  }
+  if (process.env.VERBAL_ANALYSIS_SCREENSHOT) {
+    await page.screenshot({ path: process.env.VERBAL_ANALYSIS_SCREENSHOT, fullPage: true });
+  }
+
+  await page.locator('#prev').click();
+  await page.locator('#next').click();
+  assert.equal(await page.locator('.verbal-analysis').count(), 0);
+  assert.equal(await page.locator('.choice.chosen').count(), 0);
+  assert.match(await page.locator('#resumeLastPractice').getAttribute('aria-label'), /言语理解.*第5题/);
+  await page.locator('#questionSearch').fill('不存在的检索词XYZ');
+  assert.equal(await page.locator('#examRelatedList .exam-related-entry').count(), 0);
+  await page.locator('#questionSearch').fill('土豆');
+  assert.equal(await page.locator('#examRelatedList .exam-related-entry').count(), 1);
+  await page.locator('#questionSearch').fill('');
+  await page.locator('#academicKnowledgeMode').click();
+  assert.equal(await page.locator('#verbalModuleTab').isVisible(), false);
+  assert.equal(await page.locator('#knowledgeView').isVisible(), true);
+  await page.locator('#academicPracticeMode').click();
+  for (const [id, name] of [['tabFormalPractice', '形式逻辑'], ['tabDataPractice', '资料分析'],
+    ['tabPractice', '论证逻辑']]) {
+    await page.locator('#' + id).click();
+    assert.equal(await page.locator('#examPageTitle').textContent(), name + ' / 专题练习');
+    assert.ok(await page.locator('#card .choice').count() >= 2);
+  }
+}
+
+async function testFullBank(page) {
+  await open(page, questionUrl(firstFive[0]));
+  const groups = await page.locator('#examRelatedList .exam-category-toggle').evaluateAll(elements =>
+    elements.map(element => [element.dataset.category, Number(element.querySelector('.exam-category-count').textContent)]));
+  assert.deepEqual(groups, categories.map(category => [category,
+    questions.filter(question => question.category === category).length]));
+  const tableQuestion = questions.find(question => question.id === 'verbal-4bf4d6cd00e2b349');
+  if (tableQuestion) {
+    await page.evaluate(id => openPractice(id), tableQuestion.id);
+    await page.locator('#show').click();
+    assert.equal(await page.locator('.verbal-analysis table tbody tr').count(), 2);
+    assert.equal(await page.locator('.verbal-analysis table thead th').count(), 4);
+    assert.match(await page.locator('.verbal-analysis table strong').first().textContent(), /前半部分/);
+  }
+  const pending = questions.find(question => question.sourceIncomplete);
+  if (pending) {
+    await page.evaluate(id => openPractice(id), pending.id);
+    assert.equal(await page.locator('#card .choice').count(), 3);
+    assert.match(await page.locator('#card .verbal-answer-status').textContent(), /仅显示/);
+    await page.locator(`#card [data-answer="${pending.answer}"]`).click();
+    await page.locator('#submit').click();
+    assert.match(await page.locator('#card .result h3').textContent(), /答对了/);
+  }
+  const imageQuestion = questions.find(question =>
+    question.analysis.sections?.some(section => section.blocks.some(block => block.type === 'image')));
+  if (imageQuestion) {
+    await page.evaluate(id => openPractice(id), imageQuestion.id);
+    await page.locator('#show').click();
+    const image = page.locator('.verbal-analysis figure img').first();
+    await image.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('.verbal-analysis figure img')?.naturalWidth > 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  }
+}
+
+async function testMobile(page) {
+  await open(page, questionUrl(firstFive[2]));
+  assert.equal(await page.locator('#tabVerbalPractice').getAttribute('aria-selected'), 'true');
+  assert.equal(await page.locator('#card .stem').textContent(), firstFive[2].stem);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  assert.ok(await page.locator('#verbalModuleTab').evaluate(group => {
+    const {left,right} = group.getBoundingClientRect();
+    const bar = group.parentElement.getBoundingClientRect();
+    return left >= bar.left - 1 && right <= bar.right + 1;
+  }), 'The selected verbal module is fully visible in the mobile tab bar');
+  await page.locator('#examMobileLibrary').click();
+  assert.deepEqual(await page.locator('#filters [data-cat]').allTextContents(), ['全部', ...categories]);
+  await page.locator(`#questionList [data-id="${firstFive[0].id}"]`).click();
+  assert.equal(await page.locator('#examLibraryDrawer').isVisible(), false);
+  if (process.env.VERBAL_MOBILE_SCREENSHOT) {
+    await page.screenshot({ path: process.env.VERBAL_MOBILE_SCREENSHOT });
+  }
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof devicePositionReady !== 'undefined' && devicePositionReady);
+  assert.equal(await page.locator('#card .stem').textContent(), firstFive[0].stem);
+}
+
+(async () => {
+  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', headless: true });
+  const errors = [];
+  try {
+    for (const [options, test] of [
+      [{ viewport: { width: 1440, height: 1060 } }, async page => { await testDesktop(page); await testFullBank(page); }],
+      [{ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, testMobile],
+    ]) {
+      const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
+      await context.route('**/*', route => new URL(route.request().url()).origin === new URL(base).origin
+        ? route.continue() : route.abort());
+      const page = await context.newPage();
+      page.on('pageerror', error => errors.push(error.message));
+      await test(page);
+      await context.close();
+    }
+    assert.deepEqual(errors, []);
+    console.log('Verbal practice: five transcriptions, grading, analyses, search, category navigation, module switching and mobile deep links OK');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

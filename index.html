@@ -198,6 +198,10 @@ button,a{-webkit-tap-highlight-color:transparent}
   <button type="button" class="site-tab" id="tabDataKnowledge" role="tab" aria-selected="false" aria-controls="knowledgeView">知识</button>
   <button type="button" class="site-tab" id="tabDataPractice" role="tab" aria-selected="false" aria-controls="practiceView">练习</button>
  </div>
+  <div class="module-group" id="verbalModuleTab" aria-label="言语理解">
+   <strong class="module-label">言语理解</strong>
+   <button type="button" class="site-tab" id="tabVerbalPractice" role="tab" aria-label="言语理解练习" aria-selected="false" aria-controls="practiceView">练习</button>
+  </div>
 </nav>
 <div class="shell" id="practiceView" role="tabpanel" aria-labelledby="tabPractice"><aside>
 
@@ -257,11 +261,16 @@ if ('serviceWorker' in navigator) {
 <script>
 let QUESTIONS=[];
 let ARGUMENT_QUESTIONS=[],FORMAL_QUESTIONS=[],DATA_QUESTIONS=[],DATA_MATERIALS=[],ARGUMENT_KNOWLEDGE=null,FORMAL_KNOWLEDGE=null,DATA_KNOWLEDGE=null,currentModule='argument';
+let VERBAL_QUESTIONS=[],VERBAL_CATEGORIES=[],verbalLoadFailed=false;
 let KNOWLEDGE=null,knowledgeTopics=[],selectedTopic=null,knowledgeQuery='',currentView='practice',knowledgeExpanded=new Set(['foundation']);
+const moduleNames={argument:'论证逻辑',formal:'形式逻辑',data:'资料分析',verbal:'言语理解'};
+const moduleTabs={argument:'',formal:'Formal',data:'Data',verbal:'Verbal'};
+let lastKnowledgeModule='argument';
 const moduleStates={
  argument:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,searchTerm:'',knowledgeQuery:'',knowledgeExpanded:new Set(['foundation']),lastNavActive:null},
  formal:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,searchTerm:'',knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
- data:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,searchTerm:'',knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null}
+ data:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,searchTerm:'',knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
+ verbal:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,searchTerm:'',knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null}
 };
 const KEY='gongkao_logic_errorbook_v1';
 const APP_SCHEMA_VERSION=3;
@@ -1023,10 +1032,7 @@ function activateModule(next){
  currentModule=next;
  ExamScratch.close();
  ExamPractice.leave();
- QUESTIONS=next==='formal'?FORMAL_QUESTIONS:next==='data'?DATA_QUESTIONS:ARGUMENT_QUESTIONS;
- KNOWLEDGE=next==='formal'?FORMAL_KNOWLEDGE:next==='data'?DATA_KNOWLEDGE:ARGUMENT_KNOWLEDGE;
- knowledgeCatalog=ExamKnowledgeCatalog.create(KNOWLEDGE);
- knowledgeTopics=knowledgeCatalog.topics;
+ bindModuleResources(next);
  const saved=moduleStates[next];
  active=saved.active&&QUESTIONS.some(q=>q.id===saved.active)?saved.active:QUESTIONS[0]?.id||null;
  selectedTopic=saved.selectedTopic&&knowledgeTopics.some(t=>t.id===saved.selectedTopic)?saved.selectedTopic:knowledgeTopics[0]?.id||null;
@@ -1042,26 +1048,32 @@ function activateModule(next){
 // Rebind freshly loaded module resources only if that module is currently selected.
 function refreshLoadedModule(module){
  if(currentModule!==module)return;
- QUESTIONS=module==='formal'?FORMAL_QUESTIONS:module==='data'?DATA_QUESTIONS:ARGUMENT_QUESTIONS;
- KNOWLEDGE=module==='formal'?FORMAL_KNOWLEDGE:module==='data'?DATA_KNOWLEDGE:ARGUMENT_KNOWLEDGE;
- knowledgeCatalog=ExamKnowledgeCatalog.create(KNOWLEDGE);
- knowledgeTopics=knowledgeCatalog.topics;
+ bindModuleResources(module);
  if(!QUESTIONS.some(q=>q.id===active))active=QUESTIONS[0]?.id||null;
  if(!knowledgeTopics.some(topic=>topic.id===selectedTopic))selectedTopic=knowledgeTopics[0]?.id||null;
  if(selectedTopic&&!knowledgeExpanded.size)expandKnowledgeSectionForTopic(selectedTopic);
  if(currentView==='knowledge')renderKnowledge();else render();
 }
-// Device-local bookmarks are independent of cloud-synced question progress.
-function deviceModuleResources(module){
- return {
-  questions:module==='formal'?FORMAL_QUESTIONS:module==='data'?DATA_QUESTIONS:ARGUMENT_QUESTIONS,
-  topics:(module==='formal'?FORMAL_KNOWLEDGE:module==='data'?DATA_KNOWLEDGE:ARGUMENT_KNOWLEDGE)
-   ?.sections?.flatMap(section=>section.topics)||[]
- };
+function moduleResources(module){
+ const [questions,knowledge]={
+  argument:[ARGUMENT_QUESTIONS,ARGUMENT_KNOWLEDGE],
+  formal:[FORMAL_QUESTIONS,FORMAL_KNOWLEDGE],
+  data:[DATA_QUESTIONS,DATA_KNOWLEDGE],
+  verbal:[VERBAL_QUESTIONS,null]
+ }[module];
+ return {questions,knowledge,topics:knowledge?.sections.flatMap(section=>section.topics)||[]};
 }
+function bindModuleResources(module){
+ const resources=moduleResources(module);
+ QUESTIONS=resources.questions;
+ KNOWLEDGE=resources.knowledge;
+ knowledgeCatalog=ExamKnowledgeCatalog.create(KNOWLEDGE);
+ knowledgeTopics=knowledgeCatalog.topics;
+}
+// Device-local bookmarks are independent of cloud-synced question progress.
 function hydrateDevicePosition(){
- for(const module of ['argument','formal','data']){
-  const resources=deviceModuleResources(module),saved=moduleStates[module];
+ for(const module of Object.keys(moduleStates)){
+  const resources=moduleResources(module),saved=moduleStates[module];
   const question=devicePosition.bookmark(module,'practice');
   const topic=devicePosition.bookmark(module,'knowledge');
   if(question&&resources.questions.some(q=>q.id===question.id))saved.active=question.id;
@@ -1129,7 +1141,7 @@ function restoreDeviceLastPage(){
  const explicit=restoreHashView();
  if(!explicit){
   const last=devicePosition.last();
-  const resources=last?deviceModuleResources(last.module):null;
+  const resources=last?moduleResources(last.module):null;
   const validLast=last&&(last.view==='knowledge'?resources.topics:resources.questions)
    .some(item=>item.id===last.id);
   if(validLast){
@@ -1151,7 +1163,7 @@ function restoreDeviceLastPage(){
 
 function updateViewHash(){
  const id=currentView==='knowledge'?selectedTopic:active;
- const prefix=currentModule==='formal'?'formal/':currentModule==='data'?'data/':'';
+ const prefix=currentModule==='argument'?'':currentModule+'/';
  history.replaceState(null,'','#'+prefix+currentView+(id?'/'+encodeURIComponent(id):''));
  rememberDevicePage();
 }
@@ -1166,6 +1178,13 @@ function academicPlaceTabs(){
   if(host&&tabs.parentElement!==host)host.prepend(tabs);
  }else{
   if(tabs.nextElementSibling!==practice||tabs.parentElement!==document.body)document.body.insertBefore(tabs,practice);
+  const selectedTab=$('tab'+moduleTabs[currentModule]+(currentView==='knowledge'?'Knowledge':'Practice'));
+  const group=selectedTab?.closest('.module-group');
+  if(group){
+   const bar=tabs.getBoundingClientRect(),item=group.getBoundingClientRect();
+   if(item.left<bar.left)tabs.scrollLeft+=item.left-bar.left;
+   else if(item.right>bar.right)tabs.scrollLeft+=item.right-bar.right;
+  }
  }
 }
 window.addEventListener('resize',academicPlaceTabs);
@@ -1180,16 +1199,18 @@ function switchView(view,updateHash=true,restoreReading=true){
   devicePosition.bookmark(currentModule,'knowledge'):null;
  if(nextView!==currentView)ExamPractice.leave();
  currentView=nextView;
+ if(currentView==='knowledge')lastKnowledgeModule=currentModule;
+ $('verbalModuleTab').hidden=currentView==='knowledge';
  $('knowledgeDirectoryFab')?.classList.toggle('is-visible',currentView==='knowledge');
  if(currentView==='knowledge'){ExamLayout.closeLibrary();ExamScratch.close();}
  $('knowledgeView').hidden=currentView!=='knowledge';
  $('practiceView').hidden=currentView!=='practice';
  academicPlaceTabs();
- const selected=currentModule==='formal'?'Formal':currentModule==='data'?'Data':'';
- for(const key of ['Knowledge','Practice','FormalKnowledge','FormalPractice','DataKnowledge','DataPractice']){
+ const selected=moduleTabs[currentModule];
+ for(const key of ['Knowledge','Practice','FormalKnowledge','FormalPractice','DataKnowledge','DataPractice','VerbalPractice']){
   $('tab'+key).setAttribute('aria-selected',String(key===selected+(currentView==='knowledge'?'Knowledge':'Practice')));
  }
- $('knowledgeView').setAttribute('aria-labelledby','tab'+selected+'Knowledge');
+ $('knowledgeView').setAttribute('aria-labelledby','tab'+moduleTabs[lastKnowledgeModule]+'Knowledge');
  $('practiceView').setAttribute('aria-labelledby','tab'+selected+'Practice');
  $('academicKnowledgeMode').setAttribute('aria-pressed',String(currentView==='knowledge'));
  $('academicPracticeMode').setAttribute('aria-pressed',String(currentView==='practice'));
@@ -1236,18 +1257,19 @@ function openPractice(id){
 }
 function restoreHashView(){
  let route;
- try{route=decodeURIComponent(location.hash.slice(1)).match(/^(?:(formal|data)\/)?(knowledge|practice)(?:\/(.+))?$/)}
+ try{route=decodeURIComponent(location.hash.slice(1)).match(/^(?:(formal|data|verbal)\/)?(knowledge|practice)(?:\/(.+))?$/)}
  catch(_){return false}
  if(!route)return false;
- const module=route[1]==='formal'?'formal':route[1]==='data'?'data':'argument';
- const resources=deviceModuleResources(module),id=route[3],view=route[2];
+ const module=route[1]||'argument',id=route[3],view=route[2];
+ if(module==='verbal'&&view==='knowledge')return false;
+ const resources=moduleResources(module);
  // Ignore stale or unknown IDs. A valid shared URL always wins over the
  // device bookmark, but a broken link must not strand the reader.
  if(id&&!(view==='knowledge'?resources.topics:resources.questions).some(item=>item.id===id)){
   if(devicePositionReady){
    // A broken hash can also arrive via an in-page navigation, without a
    // full reload. Restore the device's last valid page and repair the URL.
-   const last=devicePosition.last(),available=last?deviceModuleResources(last.module):null;
+   const last=devicePosition.last(),available=last?moduleResources(last.module):null;
    if(last&&(last.view==='knowledge'?available.topics:available.questions).some(item=>item.id===last.id)){
     activateModule(last.module);
     if(last.view==='knowledge'){selectedTopic=last.id;expandKnowledgeSectionForTopic(last.id)}
@@ -1313,12 +1335,25 @@ async function loadDataAnalysis(){
  $('questionCount').textContent=ARGUMENT_QUESTIONS.length+FORMAL_QUESTIONS.length+DATA_QUESTIONS.length;
  refreshLoadedModule('data');
 }
+async function loadVerbalData(){
+ try{
+  const {categories,questions}=await studyDataLoader.loadVerbalData();
+  VERBAL_CATEGORIES=categories;
+  VERBAL_QUESTIONS=categories.flatMap(name=>questions.filter(q=>q.category===name));
+  $('questionCount').textContent=ARGUMENT_QUESTIONS.length+FORMAL_QUESTIONS.length+DATA_QUESTIONS.length+questions.length;
+ }catch(error){
+  verbalLoadFailed=true;
+  console.warn('言语理解题库加载失败',error);
+ }
+ refreshLoadedModule('verbal');
+}
 $('tabKnowledge').onclick=()=>{activateModule('argument');switchView('knowledge')};
 $('tabPractice').onclick=()=>{activateModule('argument');switchView('practice')};
 $('tabFormalKnowledge').onclick=()=>{activateModule('formal');switchView('knowledge')};
 $('tabFormalPractice').onclick=()=>{activateModule('formal');switchView('practice')};
 $('tabDataKnowledge').onclick=()=>{activateModule('data');switchView('knowledge')};
 $('tabDataPractice').onclick=()=>{activateModule('data');switchView('practice')};
+$('tabVerbalPractice').onclick=()=>{activateModule('verbal');switchView('practice')};
 $('knowledgeSearch').oninput=e=>{
  if(ExamKnowledgeSheet.isOpen()){
   knowledgeQuery=e.target.value;
@@ -1346,7 +1381,8 @@ function filtered(){
  );
 }
 function practiceQuestionNumber(q){return String(ExamPractice.categoryNumber(QUESTIONS,q)).padStart(2,'0')}
-function practiceQuestionLabel(q){return q.category+' · 第'+practiceQuestionNumber(q)+'题'+(currentModule==='data'?'':' · '+q.title)}
+function hasPracticeTitle(){return currentModule!=='data'&&currentModule!=='verbal'}
+function practiceQuestionLabel(q){return q.category+' · 第'+practiceQuestionNumber(q)+'题'+(hasPracticeTitle()?' · '+q.title:'')}
 function practiceSequence(){return ExamPractice.sequence(filtered(),active)}
 function latestSubmittedPractice(){
  const bookmark=ExamPractice.latestSubmittedQuestion(QUESTIONS,state);
@@ -1365,7 +1401,7 @@ function renderPracticeResumeAction(){
  if(!host)return;
  const bookmark=latestSubmittedPractice();
  if(!bookmark){host.innerHTML='';host.hidden=true;return;}host.hidden=false;
- const moduleName=currentModule==='formal'?'形式逻辑':currentModule==='data'?'资料分析':'论证逻辑';
+ const moduleName=moduleNames[currentModule];
  host.innerHTML='<button type="button" class="stats-resume practice-pill" id="resumeLastPractice" data-resume-question="'+safe(bookmark.id)+'" aria-label="'+moduleName+'：上次提交第'+bookmark.number+'题，直接跳转" title="直接跳转到上次提交的题目">'+
   practiceIcon('resume')+'<span>第'+bookmark.number+'题</span>'+practiceIcon('arrow')+'</button>';
  }
@@ -1445,9 +1481,61 @@ function initQuestionListWheel(){
   el.addEventListener('wheel',onWheel,{passive:false}));
 }
 initQuestionListWheel();
+function renderVerbalAnalysis(analysis){
+ if(Array.isArray(analysis.sections)){
+  return '<div class="verbal-analysis" aria-label="我的解析">'+analysis.sections.map(section=>
+   '<section><h4>'+safe(section.label)+'</h4>'+section.blocks.map(renderVerbalAnalysisBlock).join('')+'</section>'
+  ).join('')+'</div>';
+ }
+ const sections=[['文段解析',analysis.passage],['选项分析',analysis.options]];
+ return '<div class="verbal-analysis" aria-label="我的解析">'+sections.filter(([,lines])=>lines.length).map(([label,lines])=>
+  '<section><h4>'+label+'</h4>'+lines.map(line=>Array.isArray(line)
+   ?'<ol type="a">'+line.map(item=>'<li>'+safe(item)+'</li>').join('')+'</ol>'
+   :'<p>'+safe(line)+'</p>').join('')+'</section>'
+ ).join('')+'</div>';
+}
+function renderVerbalRuns(runs){
+ return runs.map(run=>{
+    let text=safe(run.text);
+    if(run.bold)text='<strong>'+text+'</strong>';
+    if(run.underline)text='<u>'+text+'</u>';
+    if(run.italic)text='<em>'+text+'</em>';
+    return text;
+   }).join('');
+}
+function renderVerbalCell(cell){
+ return Array.isArray(cell)?renderVerbalRuns(cell):safe(cell);
+}
+function renderVerbalAnalysisBlock(block){
+ switch(block.type){
+  case 'heading':
+   return '<h5>'+renderVerbalRuns(block.runs)+'</h5>';
+  case 'paragraph':
+   return '<p>'+renderVerbalRuns(block.runs)+'</p>';
+  case 'list': {
+   const tag=block.ordered?'ol':'ul';
+   const style=block.ordered&&block.numberStyle==='a'?' type="a"':'';
+   return '<'+tag+style+'>'+block.items.map(item=>'<li>'+item.map(renderVerbalAnalysisBlock).join('')+'</li>').join('')+'</'+tag+'>';
+  }
+  case 'table':
+   return '<div class="verbal-analysis-table"><table><thead><tr>'+block.headers.map(cell=>'<th scope="col">'+renderVerbalCell(cell)+'</th>').join('')+
+    '</tr></thead><tbody>'+block.rows.map(row=>'<tr>'+row.map(cell=>'<td>'+renderVerbalCell(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  case 'image':
+   return '<figure><a href="'+safe(block.src)+'" target="_blank" rel="noopener"><img src="'+safe(block.src)+
+    '" alt="'+safe(block.alt)+'" loading="lazy" decoding="async"></a></figure>';
+  default:
+   return '';
+ }
+}
 function render(){if(ExamLayout.isWide())category='全部';const f=filtered();if(!f.some(q=>q.id===active)&&f.length)active=f[0].id;
+const verbalMode=currentModule==='verbal',hasTitle=hasPracticeTitle();
+const directoryCategories=verbalMode&&!searchTerm.trim()&&!wrongOnly&&!reviewOnly&&!importantOnly?VERBAL_CATEGORIES:[];
+const emptyMessage=verbalMode&&verbalLoadFailed?'言语理解题库暂时无法加载，请刷新页面重试。':
+ verbalMode&&(!QUESTIONS.length||category!=='全部'&&!QUESTIONS.some(q=>q.category===category))?'暂无题目':
+ !QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无练习题。'):'没有符合条件的题目，请调整搜索词或筛选条件。';
 const categoryItems=[],seenCategoryKeys=new Set();
-for(const q of ExamPractice.catalogOrder(QUESTIONS,practiceCategoryOrder())){const key=practiceCategoryKey(q);if(!seenCategoryKeys.has(key)){seenCategoryKeys.add(key);categoryItems.push({key,label:q.category})}}
+if(verbalMode)categoryItems.push(...VERBAL_CATEGORIES.map(label=>({key:label,label})));
+else for(const q of ExamPractice.catalogOrder(QUESTIONS,practiceCategoryOrder())){const key=practiceCategoryKey(q);if(!seenCategoryKeys.has(key)){seenCategoryKeys.add(key);categoryItems.push({key,label:q.category})}}
 const cats=[{key:'全部',label:'全部'},...categoryItems];$('filters').innerHTML=cats.map(item=>`<button class="${category===item.key?'active':''}" data-cat="${safe(item.key)}">${safe(item.label)}</button>`).join('');
 $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{category=b.dataset.cat;render();if(currentView==='practice')updateViewHash()});
 $('navCount').textContent=f.length+' / '+QUESTIONS.length+' 题';
@@ -1459,8 +1547,9 @@ list.innerHTML=f.length?f.map((q,i)=>{
  const statusName=r.review?'待复习':practiced?'已练习':'未练习';
  const pin=q.important===true?'<span class="nav-pin" aria-hidden="true">★</span>':'';
  const groupHeading=(category==='全部'&&(i===0||practiceCategoryKey(f[i-1])!==practiceCategoryKey(q)))?'<div class="exam-mobile-category-heading">'+safe(q.category)+'</div>':'';
- return groupHeading+`<button type="button" class="nav-item ${active===q.id?'active':''}" data-id="${safe(q.id)}" title="${safe(practiceQuestionLabel(q))}" aria-current="${active===q.id?'true':'false'}" aria-label="${safe(practiceQuestionLabel(q)+'，'+(q.important===true?'重点题，':'')+statusName)}">${currentModule==='data'?'':`<span class="nav-index">${practiceQuestionNumber(q)}</span>`}<span class="nav-title">${safe(currentModule==='data'?'第'+practiceQuestionNumber(q)+'题':q.title)}</span>${pin}<span class="nav-status ${statusClass}" aria-hidden="true">${status}</span></button>`;
-}).join(''):'<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无题目。'):'未找到匹配的题目，请调整搜索或筛选条件')+'</div>';
+ return groupHeading+`<button type="button" class="nav-item ${active===q.id?'active':''}" data-id="${safe(q.id)}" title="${safe(practiceQuestionLabel(q))}" aria-current="${active===q.id?'true':'false'}" aria-label="${safe(practiceQuestionLabel(q)+'，'+(q.important===true?'重点题，':'')+statusName)}">${hasTitle?`<span class="nav-index">${practiceQuestionNumber(q)}</span>`:''}<span class="nav-title">${safe(hasTitle?q.title:'第'+practiceQuestionNumber(q)+'题')}</span>${pin}<span class="nav-status ${statusClass}" aria-hidden="true">${status}</span></button>`;
+}).join(''):verbalMode?'<div class="empty">'+safe(emptyMessage)+'</div>':
+ '<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无题目。'):'未找到匹配的题目，请调整搜索或筛选条件')+'</div>';
 list.scrollTop=oldScroll;
 list.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{if(active!==b.dataset.id)ExamPractice.leave();active=b.dataset.id;render();if(currentView==='practice')updateViewHash()});
 if(activeChanged){
@@ -1481,18 +1570,22 @@ const need=QUESTIONS.filter(q=>record(q.id).review).length;
 const accuracy=totals.attempts?Math.round(totals.correct/totals.attempts*100)+'%':'—';
 $('stats').innerHTML=`<div class="practice-pill-group" role="group" aria-label="练习统计"><span class="practice-pill" title="已练题数" aria-label="已练题数 ${practiced} / ${QUESTIONS.length}">${practiceIcon('progress',QUESTIONS.length?practiced/QUESTIONS.length*100:0)}<span class="num">${practiced}<small> / ${QUESTIONS.length}</small></span></span><span id="practiceResume"></span><span class="practice-pill" title="累计正确率" aria-label="累计正确率 ${accuracy}">${practiceIcon('target')}<span class="num">${accuracy}</span></span></div><div class="practice-pill-group" role="group" aria-label="练习筛选">${practiceFilterButton('review','待复习',reviewOnly,need)}${practiceFilterButton('wrong','错题',wrongOnly)}${practiceFilterButton('important','重点',importantOnly)}</div>`;
 renderPracticeResumeAction();
-if(!f.length){$('card').innerHTML='<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无练习题。'):'没有符合条件的题目，请调整搜索词或筛选条件。')+'</div>';if(currentView==='practice')ExamScratch.unmount();ExamLayout.onRender(null,f,QUESTIONS,currentModule,KNOWLEDGE);return}
+if(!f.length){$('card').innerHTML='<div class="empty">'+safe(emptyMessage)+'</div>';if(currentView==='practice')ExamScratch.unmount();ExamLayout.onRender(null,f,QUESTIONS,currentModule,KNOWLEDGE,directoryCategories);return}
 const q=f.find(q=>q.id===active),r=record(q.id),sequence=ExamPractice.sequence(f,active),ix=sequence.findIndex(q=>q.id===active);
  const position=ExamPractice.categoryNumber(QUESTIONS,q)+' / '+ExamPractice.categoryTotal(QUESTIONS,q);
 const visit=ExamPractice.view(q.id);
 const accuracyHistory=ExamPractice.totals(r);
 const analysisExpanded=visit.expanded;
+const answerKnown=q.answer!==null;
+const answerPending=q.sourceIncomplete?'原图选项不全，答案待核对':'答案待核对';
+const resultTitle=!answerKnown?answerPending:visit.submitted&&visit.correct?'✓ 答对了':
+ visit.submitted?'✕ 答错了 · 正确答案 '+q.answer:'解析 · 正确答案 '+q.answer;
 const dataMode=currentModule==='data';
 const previousMaterialScroll=$('card').querySelector('.da-material-body')?.scrollTop||0;
 const material=dataMode?DATA_MATERIALS.find(m=>m.id===q.materialId):null;
 const dataStart=dataMode?'<div class="da-layout"><div class="da-material-column">'+DataAnalysis.materialHtml(material)+'</div><div class="da-question-column">':'';
 const dataEnd=dataMode?'</div></div>':'';
-const originalAnalysisContent=dataMode?DataAnalysis.explanationHtml(q):[
+const originalAnalysisContent=dataMode?DataAnalysis.explanationHtml(q):verbalMode?renderVerbalAnalysis(q.analysis):[
  '<p><b>逻辑结构：</b>'+safe(q.structure)+'</p>',
  '<p><b>为什么选 '+safe(q.answer)+'：</b>'+safe(q.reason)+'</p>',
  '<p><b>易错陷阱：</b>'+safe(q.trap)+'</p>',
@@ -1507,15 +1600,17 @@ const analysisContent=pendingPersonalAnalysis?
  originalAnalysisContent;
 
 $('card').innerHTML=`${dataStart}<div class="scratch-zone" id="scratchZone"><div class="qtop">${q.important===true?'<span class="tag important">★ 重点题</span>':''}<span class="subtle" aria-label="当前分类题目序号">${position}</span>${dataMode?'<button class="exam-material-jump" type="button" id="examJumpMaterial">↑ 查看资料</button>':''}</div>
-${dataMode?'':`<h2 class="title">${safe(q.title)}</h2>`}<div class="practice-accuracy" aria-label="本题练习统计"><span>练习 <strong>${accuracyHistory.attempts}</strong> 次</span><span>答对 <strong>${accuracyHistory.correct}</strong> 次</span><span>正确率 <strong>${accuracyHistory.rate===null?'—':accuracyHistory.rate+'%'}</strong></span></div>${dataMode?'':`<p class="label">原始题干</p><div class="stem">${safe(q.stem)}</div>`}<p class="ask">${safe(q.ask)}</p>
+${hasTitle?`<h2 class="title">${safe(q.title)}</h2>`:''}<div class="practice-accuracy" aria-label="本题练习统计"><span>练习 <strong>${accuracyHistory.attempts}</strong> 次</span><span>答对 <strong>${accuracyHistory.correct}</strong> 次</span><span>正确率 <strong>${accuracyHistory.rate===null?'—':accuracyHistory.rate+'%'}</strong></span></div>${dataMode?'':`<p class="label">原始题干</p><div class="stem">${safe(q.stem)}</div>`}${q.ask?`<p class="ask">${safe(q.ask)}</p>`:''}
 ${dataMode&&q.optionImage?`<figure class="da-option-image"><img src="${safe(q.optionImage)}" alt="${safe(q.optionImageAlt||'原题图形选项')}" decoding="async" loading="eager"></figure>`:''}
 <div class="choices">${q.options.map((opt,i)=>{let l=letters[i],cls=visit.selected===l?'chosen':'';if(visit.submitted&&l===q.answer)cls+=' correct';if(visit.submitted&&visit.selected===l&&l!==q.answer)cls+=' incorrect';return `<button type="button" class="choice ${cls}" data-answer="${l}" ${visit.submitted?'disabled':''}><span class="letter">${l}</span><span>${safe(opt)}</span></button>`}).join('')}</div>
 </div>
  <div class="actions row practice-actions">
-   <div class="practice-action-controls"><button id="submit" class="btn primary" ${(!visit.selected||visit.submitted)?'disabled':''}>提交答案</button><button id="show" class="btn" type="button" aria-expanded="${analysisExpanded}">${analysisExpanded?'收起解析':'查看解析'}</button><label class="switch muted"><input type="checkbox" id="review" ${r.review?'checked':''}> 加入待复习</label></div>
+   <div class="practice-action-controls"><button id="submit" class="btn primary" ${(!answerKnown||!visit.selected||visit.submitted)?'disabled':''}>提交答案</button><button id="show" class="btn" type="button" aria-expanded="${analysisExpanded}">${analysisExpanded?'收起解析':'查看解析'}</button><label class="switch muted"><input type="checkbox" id="review" ${r.review?'checked':''}> 加入待复习</label></div>
    <nav class="practice-inline-nav" aria-label="练习题目导航"><button id="prev" class="btn" ${ix===0?'disabled':''}>← 上一题</button><span class="pill" aria-label="当前分类题号">${position}</span><button id="next" class="btn" ${ix===sequence.length-1?'disabled':''}>下一题 →</button></nav>
   </div>
- ${analysisExpanded?`<section class="result ${visit.submitted?(visit.correct?'good':'bad'):''}"><h3>${visit.submitted&&visit.correct?'✓ 答对了':visit.submitted?'✕ 答错了 · 正确答案 '+q.answer:'解析 · 正确答案 '+q.answer}</h3>${analysisContent}<div class="result-analysis-actions"><button type="button" class="btn" id="replaceAnalysis" ${!noteText(q.id,r).trim()?'disabled':''}>${hasPersonalAnalysis?'用新笔记覆盖解析':'笔记替换解析'}</button><button id="retry" class="btn" type="button">重做本题</button></div></section>`:''}
+ ${answerKnown&&q.sourceIncomplete?'<p class="muted verbal-answer-status">原图仅显示 A–C 三项</p>':''}
+ ${!answerKnown&&!analysisExpanded?`<p class="muted verbal-answer-status">${answerPending}</p>`:''}
+ ${analysisExpanded?`<section class="result ${visit.submitted?(visit.correct?'good':'bad'):''}"><h3>${resultTitle}</h3>${analysisContent}<div class="result-analysis-actions"><button type="button" class="btn" id="replaceAnalysis" ${!noteText(q.id,r).trim()?'disabled':''}>${hasPersonalAnalysis?'用新笔记覆盖解析':'笔记替换解析'}</button><button id="retry" class="btn" type="button">重做本题</button></div></section>`:''}
  ${r._syncConflict?`<section class="sync-conflict"><h3>这道题在另一台设备也被修改过</h3><p>为了避免静默覆盖，请选择保留当前本机版本，或采用云端版本。</p><div class="actions"><button id="keepLocal" class="btn primary">保留本机并覆盖云端</button><button id="useCloud" class="btn">采用云端版本</button></div></section>`:''}
  <p class="label">个人复盘笔记</p><textarea id="note" class="note" maxlength="20000" placeholder="记录：我当时为什么会选错？下次怎么避免？">${safe(noteText(q.id,r))}</textarea>
  <div class="note-toolbar"><span id="noteStatus" class="muted note-status" role="status" aria-live="polite"></span><button type="button" id="saveNote" class="btn primary">${user?'保存并同步':'保存笔记'}</button></div>
@@ -1592,9 +1687,10 @@ $('next').onclick=()=>{if(ix<sequence.length-1)navigatePracticeQuestion(sequence
  if($('retry'))$('retry').onclick=()=>{ExamPractice.restart(q.id);render()};
  if($('keepLocal'))$('keepLocal').onclick=()=>useLocalConflict(q.id);
  if($('useCloud'))$('useCloud').onclick=()=>useCloudConflict(q.id);
- ExamLayout.onRender(q,f,QUESTIONS,currentModule,KNOWLEDGE);
+ ExamLayout.onRender(q,f,QUESTIONS,currentModule,KNOWLEDGE,directoryCategories);
 }
 function submit(q,r){
+ if(q.answer===null)return;
  const outcome=ExamPractice.submit(q.id,q.answer,r);
  if(!outcome.accepted)return;
  if(outcome.counted)r.wrong=!outcome.correct;
@@ -1626,7 +1722,10 @@ function normalizeImportedRecord(item,current){
  // Imported backups are never an authorized source for changing protected explanations.
  return ExamCloudSync.applyProtectedAnalysis(result,current||{});
 }
-$('academicKnowledgeMode').onclick=()=>switchView('knowledge');
+$('academicKnowledgeMode').onclick=()=>{
+ if(currentModule==='verbal')activateModule(lastKnowledgeModule);
+ switchView('knowledge');
+};
 $('academicPracticeMode').onclick=()=>switchView('practice');
 $('exportBackup').onclick=()=>downloadBackup();
 $('importBackup').onchange=async e=>{
@@ -1635,7 +1734,7 @@ $('importBackup').onchange=async e=>{
  try{payload=JSON.parse(await file.text())}catch(err){setStatus('不是有效 JSON 文件','bad');return}
  const items=payload.progress||payload;
  if(!items||Array.isArray(items)||typeof items!=='object'){setStatus('备份结构不正确','bad');return}
- const ids=Object.keys(items).filter(id=>[...ARGUMENT_QUESTIONS,...FORMAL_QUESTIONS,...DATA_QUESTIONS].some(q=>q.id===id)&&items[id]&&typeof items[id]==='object');
+ const ids=Object.keys(items).filter(id=>[...ARGUMENT_QUESTIONS,...FORMAL_QUESTIONS,...DATA_QUESTIONS,...VERBAL_QUESTIONS].some(q=>q.id===id)&&items[id]&&typeof items[id]==='object');
  if(!ids.length)return setStatus('备份中没有当前题库的有效记录','bad');
  if(!confirm('导入 '+ids.length+' 道题的记录？答题记录和普通笔记将按备份更新；已锁定的个人解析保持不变。'+(user?'导入后同步到云端。':'')))return;
  ids.forEach(id=>{state[id]=normalizeImportedRecord(items[id],state[id]);delete noteDrafts[id];markDirty(id)});
@@ -1645,7 +1744,7 @@ $('importBackup').onchange=async e=>{
  render();if(user)await pushCloud();setStatus('已导入 '+ids.length+' 道题的记录','good');
 };
 $('reset').onclick=async()=>{
- const moduleName=currentModule==='formal'?'形式逻辑':currentModule==='data'?'资料分析':'论证逻辑';
+ const moduleName=moduleNames[currentModule];
  const ids=QUESTIONS.map(q=>q.id);
  if(!ids.length){setStatus('当前模块暂无题目记录需要清空','good');return}
  if(!confirm(user?'确定清空此账号「'+moduleName+'」模块的答题记录、复习标记及普通笔记吗？已锁定的个人解析会保留。':'确定清空本地「'+moduleName+'」模块的答题记录、复习标记及普通笔记吗？已锁定的个人解析会保留。'))return;
@@ -1742,6 +1841,7 @@ async function boot(){
  await loadKnowledge();
  await loadFormalData();
  await loadDataAnalysis();
+ await loadVerbalData();
  restoreDeviceLastPage();
 }
 boot().catch(error=>{

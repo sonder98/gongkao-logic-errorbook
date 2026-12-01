@@ -31,6 +31,18 @@ header.academic-topbar{height:calc(74px + env(safe-area-inset-top,0px));min-heig
 .module-group .site-tab{min-height:34px;margin:0!important;border:0;border-radius:7px;padding:6px 12px;background:transparent;color:#828e85;font-size:11px;font-weight:750;box-shadow:none}
 .module-group .site-tab[aria-selected="true"]{background:var(--academic-green);color:white;box-shadow:0 1px 4px rgba(36,73,57,.12)}
 .module-group .site-tab:hover:not([aria-selected="true"]){background:#edf2eb;color:var(--academic-green-dark)}
+#verbalModuleTab[hidden]{display:none!important}
+.verbal-analysis section+section{margin-top:16px}
+.verbal-analysis h4{margin:0 0 6px;color:var(--academic-green-dark);font-size:14px}
+.verbal-analysis ol{margin:4px 0 8px;padding-inline-start:1.65em}
+.verbal-analysis p{white-space:pre-wrap}
+.verbal-analysis li>p{margin:0}
+.verbal-analysis figure{margin:12px 0;max-width:100%}
+.verbal-analysis img{display:block;max-width:100%;height:auto}
+.verbal-analysis-table{overflow-x:auto;margin:12px 0}
+.verbal-analysis-table table{width:100%;min-width:34rem;border-collapse:collapse}
+.verbal-analysis-table th,.verbal-analysis-table td{padding:8px 10px;border:1px solid var(--line);text-align:left;vertical-align:top}
+.verbal-answer-status{margin:8px 0 0}
 .shell,.knowledge-shell{max-width:1510px;margin:0 auto 80px;padding:20px clamp(20px,3.2vw,52px) 60px;grid-template-columns:254px minmax(0,1fr);gap:36px;align-items:start}
 .knowledge-shell{grid-template-columns:254px minmax(0,1fr) 205px;gap:32px}
 .shell>aside:not(.academic-reading-rail){position:sticky;top:105px;max-height:calc(100dvh - 126px);overflow-y:auto;overflow-x:hidden;background:transparent;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;padding:13px 18px 22px 0;scrollbar-width:thin;scrollbar-color:#d8e0d9 transparent}

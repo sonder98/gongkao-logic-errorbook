@@ -39,7 +39,7 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8000/';
   await page.locator('#wrongFilter').click();
   await page.locator('#importantFilter').click();
   assert.notEqual(chrome.aside,'none','iPad landscape must retain a usable subject list');
-  assert.equal(chrome.subjectGroups,3,'All subject rows remain present');
+ assert.equal(chrome.subjectGroups,4,'All four practice subject rows remain present');
   assert.equal(chrome.knowledgeButtonHidden,'none','Hide duplicate Knowledge button in practice rail');
   assert.notEqual(chrome.practiceButtonVisible,'none','Keep clickable subject Practice button');
   assert.ok(chrome.mainWidth>chrome.asideWidth*3,

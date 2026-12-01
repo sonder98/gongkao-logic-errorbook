@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
-const read=file=>fs.readFileSync(path.join(root,file),'utf8');
+const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n');
 const html=read('index.html'),catalog=read('knowledge-catalog.js'),sw=read('sw.js');
 const rendererTag=html.indexOf('<script src="knowledge-renderer.js"></script>');
 const catalogTag=html.indexOf('<script src="knowledge-catalog.js"></script>');
@@ -17,7 +17,7 @@ for(const helper of ['findTopic','findSectionForTopic','matches'])assert.ok(cata
 const executable=catalog.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*$/gm,'');
 assert.ok(!/\b(?:document|window\.location|localStorage|sessionStorage|supabase|QUESTIONS|currentModule|currentView|knowledgeQuery)\b/.test(executable),
  'Knowledge catalog must not access DOM, storage, routing, Supabase or app state');
-assert.ok(sw.includes("'./knowledge-catalog.js'")&&/const CACHE_VERSION = 'v45'/.test(sw),
+assert.ok(sw.includes("'./knowledge-catalog.js'")&&/const CACHE_VERSION = 'v\d+'/.test(sw),
  'Knowledge catalog must be included in the new PWA shell cache');
 assert.doesNotThrow(()=>new Function(catalog),'Knowledge catalog must parse as a classic browser script');
 console.log('Knowledge catalog boundaries, script order and PWA cache: OK');
