@@ -27,7 +27,7 @@ function persistUserState(){
  try{
   storage.setItem(ctx.user?userKey():KEY,JSON.stringify(ctx.state));
   if(ctx.user){
-   storage.setItem(pendingKey(),JSON.stringify([...pending]));
+   storage.setItem(pendingKey(),JSON.stringify([...ctx.pending]));
    storage.setItem(metaKey(),JSON.stringify(ctx.cloudMeta));
   }
   ctx.localSaveProblem=false;
@@ -55,7 +55,7 @@ function normalizeImportedRecord(item,current){
  return ExamCloudSync.applyProtectedAnalysis(result,current||{});
 }
 
- return Object.freeze({readJSON,clone,cloudRecord,record,hasMeaningfulProgress,normalizeImportedRecord,persistUserState,loadNoteDrafts,persistNoteDrafts,userKey,pendingKey,guestPendingKey,guestBaselineKey,guestOwnerKey,lastAccountKey,metaKey,noteDraftKey});
+ return Object.freeze({getItem:key=>storage.getItem(key),setItem:(key,value)=>storage.setItem(key,value),removeItem:key=>storage.removeItem(key),readJSON,clone,cloudRecord,record,hasMeaningfulProgress,normalizeImportedRecord,persistUserState,loadNoteDrafts,persistNoteDrafts,userKey,pendingKey,guestPendingKey,guestBaselineKey,guestOwnerKey,lastAccountKey,metaKey,noteDraftKey});
  }
  const api={create};
  root.ExamProgressRepository=api;

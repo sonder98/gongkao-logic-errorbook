@@ -262,6 +262,8 @@ if ('serviceWorker' in navigator) {
 <script src="src/practice/practice-view-model.js"></script>
 <script src="src/practice/practice-card.js"></script>
 <script src="src/core/progress-repository.js"></script>
+<script src="src/sync/cloud-gateway.js"></script>
+<script src="src/sync/cloud-service.js"></script>
 <script>
 let QUESTIONS=[];
 let ARGUMENT_QUESTIONS=[],FORMAL_QUESTIONS=[],DATA_QUESTIONS=[],DATA_MATERIALS=[],ARGUMENT_KNOWLEDGE=null,FORMAL_KNOWLEDGE=null,DATA_KNOWLEDGE=null,currentModule='argument';
@@ -387,11 +389,11 @@ function markDirty(id){
    const baselines=readJSON(guestBaselineKey);
    if(!Object.prototype.hasOwnProperty.call(baselines,id)){
     baselines[id]=cloudRecord(guestStartState[id]||{});
-    localStorage.setItem(guestBaselineKey,JSON.stringify(baselines));
+    progressRepository.setItem(guestBaselineKey,JSON.stringify(baselines));
    }
-   if(localStorage.getItem(guestOwnerKey)===null)
-    localStorage.setItem(guestOwnerKey,localStorage.getItem(lastAccountKey)||'');
-   localStorage.setItem(guestPendingKey,JSON.stringify([...queue]));
+   if(progressRepository.getItem(guestOwnerKey)===null)
+    progressRepository.setItem(guestOwnerKey,progressRepository.getItem(lastAccountKey)||'');
+   progressRepository.setItem(guestPendingKey,JSON.stringify([...queue]));
   }catch(e){setStatus('本机无法保存离线记录','bad')}
  }
 }
@@ -401,277 +403,32 @@ function save(){
  persistUserState();
  if(user&&pending.size)scheduleSync();
 }
-function scheduleSync(retryDepth=0){
- clearTimeout(syncTimer);
- syncTimer=setTimeout(()=>{syncTimer=null;pushCloud(retryDepth)},700);
-}
-function queueCloud(task,quiet=false){
- // Never fetch a stale snapshot while a previous upload is in flight.
- if(!quiet)syncTasks++;renderCloudEntry();
- const next=syncQueue.catch(()=>{}).then(task).catch(error=>{console.error('Cloud sync failed',error);setSyncStatus('自动同步暂时失败，本机记录已保留：'+error.message,'bad');throw error}).finally(()=>{if(!quiet)syncTasks--;renderCloudEntry()});
- syncQueue=next.catch(()=>{});
- return next;
-}
+const cloudGateway=ExamCloudGateway.create({getClient:()=>db});
+const cloudService=ExamCloudService.create({ctx:{get user(){return user},set user(value){user=value},
+ get db(){return db},set db(value){db=value},
+ get pending(){return pending},set pending(value){pending=value},
+ get cloudMeta(){return cloudMeta},set cloudMeta(value){cloudMeta=value},
+ get syncQueue(){return syncQueue},set syncQueue(value){syncQueue=value},
+ get syncTimer(){return syncTimer},set syncTimer(value){syncTimer=value},
+ get lastAutoPull(){return lastAutoPull},set lastAutoPull(value){lastAutoPull=value},
+ get syncTasks(){return syncTasks},set syncTasks(value){syncTasks=value},
+ get syncProblem(){return syncProblem},set syncProblem(value){syncProblem=value},
+ get syncFailureMessage(){return syncFailureMessage},set syncFailureMessage(value){syncFailureMessage=value},
+ get localSaveProblem(){return localSaveProblem},set localSaveProblem(value){localSaveProblem=value},
+ get lastSyncSuccess(){return lastSyncSuccess},set lastSyncSuccess(value){lastSyncSuccess=value},
+ get authRestoring(){return authRestoring},set authRestoring(value){authRestoring=value},
+ get state(){return state},set state(value){state=value},
+ get guestStartState(){return guestStartState},set guestStartState(value){guestStartState=value}},$,window,document,navigator,repository:progressRepository,gateway:cloudGateway,KEY,CFG_KEY,CLOUD_URL,CLOUD_PUBLIC_KEY,ExamPractice,ExamCloudSync,readJSON,clone,cloudRecord,hasMeaningfulProgress,userKey,pendingKey,metaKey,guestPendingKey,guestBaselineKey,guestOwnerKey,lastAccountKey,persistUserState,persistNoteDrafts,loadNoteDrafts,setStatus,setSyncStatus,renderCloudEntry,cloudBlocked,uiAuth,refreshRenderedProgress,render});
+const {scheduleSync,queueCloud,pushCloud,pullCloud,promoteGuestChanges,applyUser,setupCloud,refreshCloudAutomatically,loadSupabaseWhenOnline,useLocalConflict,useCloudConflict,installLifecycle}=cloudService;
 function refreshRenderedProgress(){
  // Do not replace the note editor or interrupt a Pencil stroke during syncing.
  if(document.activeElement?.id==='note')updateNoteControls(active);
  else if(!ExamScratch.isDrawing())render();
 }
-function pushCloud(retryDepth=0){
- return queueCloud(async()=>{
-  if(!user||!db||pending.size===0||navigator.onLine===false)return;
-  setStatus('正在自动上传本机进度…');
-  const uid=user.id,ids=[...pending].filter(id=>state[id]&&!state[id]._syncConflict);
-  let failed=false,conflicts=0,autoMerged=0;
-  for(const id of ids){
-   if(user?.id!==uid)return;
-   let pendingAnalysisNote=state[id]._pendingAnalysisReplacementNote;
-   const expected=cloudMeta[id]?.version??null;
-   // Upgrade a locally locked legacy explanation through the same note-backed RPC.
-   if(!(typeof pendingAnalysisNote==='string'&&pendingAnalysisNote.trim())&&expected===null&&
-      typeof state[id].analysisOverride==='string'&&state[id].analysisOverride.trim()){
-    pendingAnalysisNote=state[id].analysisOverride;
-    state[id]._pendingAnalysisReplacementNote=pendingAnalysisNote;
-    state[id].note=pendingAnalysisNote;
-   }
-   let snapshot=cloudRecord(state[id]);
-   // A stale queue marker must not cause a needless UPDATE. Confirm the exact
-   // current server row/version first; only then clear the marker without
-   // changing the data or incrementing its version.
-   if(expected!==null&&cloudMeta[id]?.baseData&&
-      !(typeof pendingAnalysisNote==='string'&&pendingAnalysisNote.trim())&&
-      ExamCloudSync.eq(snapshot,cloudMeta[id].baseData)){
-    const {data:serverRow,error:verifyError}=await db.from('question_progress')
-     .select('data,version').eq('user_id',uid).eq('question_id',id).maybeSingle();
-    if(user?.id!==uid)return;
-    if(verifyError){
-     failed=true;setSyncStatus('核对云端记录失败，本机修改已保留：'+verifyError.message,'bad');break;
-    }
-    if(serverRow&&Number(serverRow.version)===Number(expected)&&
-       ExamCloudSync.eq(cloudRecord(serverRow.data),snapshot)){
-     pending.delete(id);
-     persistUserState();
-     continue;
-    }
-   }
-   if(typeof pendingAnalysisNote==='string'&&pendingAnalysisNote.trim()){
-    // Ordinary progress writes may carry forward only the last cloud lock.
-    snapshot=ExamCloudSync.applyProtectedAnalysis(snapshot,cloudMeta[id]?.baseData||{});
-    snapshot.note=pendingAnalysisNote;
-   }
-   const {data,error}=await db.rpc('save_question_progress',{
-    p_question_id:id,p_data:snapshot,p_expected_version:expected
-   });
-   if(user?.id!==uid)return;
-   if(error){failed=true;setSyncStatus('云端上传失败，本机修改已保留：'+error.message,'bad');break}
-   const row=Array.isArray(data)?data[0]:data;
-   if(!row){failed=true;setSyncStatus('云端上传未返回结果，记录已保存在本机','bad');break}
-   if(row.conflict){
-    const merged=ExamCloudSync.merge(cloudMeta[id]?.baseData,cloudRecord(state[id]),cloudRecord(row.data));
-    if(merged){
-     state[id]=merged;
-     if(typeof pendingAnalysisNote==='string'&&pendingAnalysisNote.trim())state[id]._pendingAnalysisReplacementNote=pendingAnalysisNote;
-     cloudMeta[id]={version:row.version,updatedAt:row.updated_at,baseData:cloudRecord(row.data)};
-     pending.add(id);autoMerged++;
-    }else{
-     state[id]._syncConflict={cloudData:row.data,cloudVersion:row.version,cloudUpdatedAt:row.updated_at};
-     pending.delete(id);conflicts++;
-    }
-    persistUserState();
-    continue;
-   }
-   cloudMeta[id]={version:row.version,updatedAt:row.updated_at,baseData:cloudRecord(row.data)};
-   if(typeof pendingAnalysisNote==='string'&&pendingAnalysisNote.trim()){
-    const {data:replacementData,error:replacementError}=await db.rpc('replace_question_analysis',{
-     p_question_id:id,p_note:pendingAnalysisNote,p_expected_version:row.version
-    });
-    if(user?.id!==uid)return;
-    if(replacementError){failed=true;setSyncStatus('锁定解析上传失败，本机笔记已保留：'+replacementError.message,'bad');break}
-    const replacementRow=Array.isArray(replacementData)?replacementData[0]:replacementData;
-    if(!replacementRow){failed=true;setSyncStatus('锁定解析上传未返回结果，本机笔记已保留','bad');break}
-    if(replacementRow.conflict){
-     state[id]._syncConflict={cloudData:replacementRow.data,cloudVersion:replacementRow.version,cloudUpdatedAt:replacementRow.updated_at};
-     pending.delete(id);conflicts++;persistUserState();continue;
-    }
-    state[id]=ExamCloudSync.applyProtectedAnalysis(state[id],replacementRow.data);
-    if(state[id]._pendingAnalysisReplacementNote===pendingAnalysisNote){
-     delete state[id]._pendingAnalysisReplacementNote;
-     if(state[id].note===pendingAnalysisNote)state[id].note='';
-    }
-    cloudMeta[id]={version:replacementRow.version,updatedAt:replacementRow.updated_at,baseData:cloudRecord(replacementRow.data)};
-   }
-   if(ExamCloudSync.eq(cloudRecord(state[id]),cloudMeta[id].baseData))pending.delete(id);
-   persistUserState();
-  }
-  if(user?.id!==uid)return;
-  refreshRenderedProgress();
-  if(conflicts||cloudBlocked())setSyncStatus('存在尚未处理的同步记录，请检查对应题目或访客记录','bad');
-  else if(!failed)setSyncStatus(pending.size?'本机修改正在继续自动同步…':'已登录 · 云端进度已自动同步',pending.size?'':'good');
-  // Do not immediately retry unresolved rows: a version conflict or a
-  // database guard rejection must stop here instead of creating a tight
-  // automatic-sync loop. Future edits, explicit sync, or the next lifecycle
-  // refresh can safely retry after the underlying state has changed.
-  if(pending.size&&!failed&&!conflicts&&autoMerged&&retryDepth<1){
-   // A successful three-way merge gets exactly one bounded retry using the
-   // freshly confirmed cloud version. Repeated conflicts never spin forever.
-   scheduleSync(retryDepth+1);
-  }else if(pending.size&&!failed){
-   setSyncStatus('仍有待同步记录，请检查同步状态或稍后重试','bad');
-  }
- });
-}
-function pullCloud(quiet=false){
- return queueCloud(async()=>{
-  if(!user||!db||navigator.onLine===false)return;
-  const uid=user.id;
-  if(!quiet)setStatus('正在自动检查云端进度…');
-  const {data,error}=await db.from('question_progress').select('question_id,data,version,updated_at').eq('user_id',uid);
-  if(user?.id!==uid)return;
-  if(error){setSyncStatus('读取云端失败，当前进度仍保存在本机：'+error.message,'bad');return}
-  const rows=data||[],seen=new Set();
-  let changes=false,legacyConflicts=0;
-  for(const row of rows){
-   const id=row.question_id;seen.add(id);
-   const cached=cloudMeta[id];
-   const current=state[id];
-   if(current?._syncConflict)continue;
-   if(pending.has(id))continue;
-   // A previous crash may have saved state but not marked pending. Detect it
-   // against the last confirmed baseline before accepting the remote version.
-   if(current&&cached?.baseData&&!ExamCloudSync.eq(cloudRecord(current),cached.baseData)){
-    pending.add(id);
-    continue;
-   }
-   // Older app versions did not keep a confirmed baseline. If their saved
-   // record differs, keep both versions for explicit recovery instead of
-   // silently choosing the cloud and erasing possible offline answers.
-   if(current&&hasMeaningfulProgress(current)&&!cached?.baseData&&!ExamCloudSync.eq(cloudRecord(current),cloudRecord(row.data))){
-    state[id]._syncConflict={cloudData:row.data,cloudVersion:row.version,cloudUpdatedAt:row.updated_at};
-    legacyConflicts++;changes=true;
-    continue;
-   }
-   const remoteRecord=cloudRecord(row.data);
-   const protectedChoice=ExamCloudSync.resolveProtectedAnalysis(current||{},remoteRecord,cached?.baseData);
-   if(!protectedChoice){
-    state[id]={...(current||{}),_syncConflict:{cloudData:row.data,cloudVersion:row.version,cloudUpdatedAt:row.updated_at}};
-    legacyConflicts++;changes=true;continue;
-   }
-   if(protectedChoice.source==='local'||protectedChoice.source==='baseline'){
-    state[id]=ExamCloudSync.applyProtectedAnalysis(remoteRecord,protectedChoice.fields);
-    cloudMeta[id]={version:row.version,updatedAt:row.updated_at,baseData:remoteRecord};
-    pending.add(id);changes=true;continue;
-   }
-   // Preserve the live record reference on unchanged pulls; no render is needed.
-   if(!ExamCloudSync.eq(current,remoteRecord)){
-    changes=true;
-    state[id]=remoteRecord;
-   }
-   cloudMeta[id]={version:row.version,updatedAt:row.updated_at,baseData:remoteRecord};
-  }
-  // If a record was deliberately deleted on another device, remove its old
-  // confirmed local copy; never remove an unsynced draft.
-  for(const id of Object.keys(cloudMeta)){
-   if(!seen.has(id)&&!pending.has(id)&&!state[id]?._syncConflict){
-    delete state[id];delete cloudMeta[id];changes=true;
-   }
-  }
-  // A record stored under the account but absent on the server is safe to
-  // create. Do not drop it merely because older versions forgot its queue.
-  for(const id of Object.keys(state)){
-   if(!seen.has(id)&&!cloudMeta[id]&&!pending.has(id)&&!state[id]?._syncConflict&&hasMeaningfulProgress(state[id]))pending.add(id);
-  }
-  if(user?.id!==uid)return;
-  // Account is now up to date: apply only newly-made guest edits, not stale
-  // full guest records. Conflicting note changes remain in guest storage.
-  if(promoteGuestChanges())changes=true;
-  persistUserState();
-  if(changes)refreshRenderedProgress();
-  uiAuth();
-  const stranded=readJSON(guestPendingKey,[]).length;
-  const unresolved=Object.values(state).filter(r=>r?._syncConflict).length;
-  if(syncProblem&&pending.size){
-   // Preserve the real upload/RPC error and stop pull->push retry loops.
-   setStatus(syncFailureMessage||'云端上传失败，自动重试已暂停；点击「刷新云端」可手动重试','bad');
-  }else{
-   setSyncStatus(unresolved?'已有 '+unresolved+' 条同题差异已保留，请在对应题目选择版本':
-    stranded?'云端已读取，另有 '+stranded+' 条访客记录保存在本机等待恢复':
-    '已登录 · 自动读取 '+rows.length+' 条云端记录'+(pending.size?'，本机 '+pending.size+' 条修改继续上传':' · 已是最新'),
-    unresolved||stranded?'bad':pending.size?'':'good');
-   if(pending.size)scheduleSync();
-  }
- },quiet);
-}
-function promoteGuestChanges(){
- const dirty=readJSON(guestPendingKey,[]);
- if(!dirty.length)return false;
- const owner=localStorage.getItem(guestOwnerKey);
- if(owner&&owner!==user.id)return false;
- const guest=readJSON(KEY),baselines=readJSON(guestBaselineKey),left=[];
- let moved=false;
- for(const id of dirty){
-  if(!guest[id]){delete baselines[id];continue}
-  if(state[id]?._syncConflict){left.push(id);continue}
-  const pendingAnalysisNote=guest[id]._pendingAnalysisReplacementNote;
-  if(!state[id]&&!cloudMeta[id]){
-   state[id]=cloudRecord(guest[id]);
-   if(typeof pendingAnalysisNote==='string'&&pendingAnalysisNote.trim())state[id]._pendingAnalysisReplacementNote=pendingAnalysisNote;
-   pending.add(id);delete baselines[id];moved=true;continue;
-  }
-  const rebased=ExamCloudSync.rebaseGuest(baselines[id],cloudRecord(guest[id]),cloudRecord(state[id]||{}));
-  if(!rebased){left.push(id);continue}
-  state[id]=rebased;
-  if(typeof pendingAnalysisNote==='string'&&pendingAnalysisNote.trim())state[id]._pendingAnalysisReplacementNote=pendingAnalysisNote;
-  pending.add(id);
-  delete baselines[id];
-  moved=true;
- }
- localStorage.setItem(guestPendingKey,JSON.stringify(left));
- localStorage.setItem(guestBaselineKey,JSON.stringify(baselines));
- if(!left.length)localStorage.removeItem(guestOwnerKey);
- return moved;
-}
-async function applyUser(next){
- if(next?.id&&next.id===user?.id)return;
- const accountChanged=(next?.id||null)!==(user?.id||null);
- if(accountChanged){ExamPractice.leave();persistNoteDrafts();clearTimeout(syncTimer)}
- user=next;
- if(accountChanged){lastSyncSuccess=null;syncProblem=false;localSaveProblem=false;loadNoteDrafts()}
- authRestoring=false;
- if(user){
-  state=readJSON(userKey());
-  pending=new Set(readJSON(pendingKey(),[]));
-  cloudMeta=readJSON(metaKey());
-  localStorage.setItem(lastAccountKey,user.id);
-  uiAuth();render();
-  await pullCloud();
- }else{
-  pending=new Set();cloudMeta={};state=readJSON(KEY);guestStartState=clone(state);
-  uiAuth();render();
-  setStatus(db?'未登录 · 本机自动保存，可登录同步':'云端未连接 · 本机自动保存');
- }
-}
-async function setupCloud(){
- authRestoring=true;renderCloudEntry();
- const saved=readJSON(CFG_KEY);
- const url=(CLOUD_URL||saved.url||'').trim(),key=(CLOUD_PUBLIC_KEY||saved.key||'').trim();
- $('cloudUrl').value=url;$('cloudKey').value=key;
- if(!url||!key){authRestoring=false;setStatus('未配置 Supabase，当前仅本地保存');renderCloudEntry();return}
- if(!window.supabase||!window.supabase.createClient){authRestoring=false;setStatus('云端模块未加载，离线记录已保存在本机；联网后请刷新','bad');renderCloudEntry();return}
- try{
-  db=window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  const {data,error}=await db.auth.getSession();if(error)throw error;
-  await applyUser(data.session?.user||null);
-  db.auth.onAuthStateChange((_event,session)=>{
-   const next=session?.user||null;
-   if((next?.id||null)!==(user?.id||null))setTimeout(()=>{applyUser(next)},0);
-  });
- }catch(e){setSyncStatus('云端登录恢复失败，本机记录仍保留：'+e.message,'bad')}
- finally{authRestoring=false;renderCloudEntry()}
-}
 $('saveCloudConfig').onclick=()=>{
  const url=$('cloudUrl').value.trim(),key=$('cloudKey').value.trim();
  if(!/^https:\/\/.+/.test(url)||!key){setStatus('请输入有效 HTTPS Project URL 和公开 key','bad');return}
- localStorage.setItem(CFG_KEY,JSON.stringify({url,key}));
+ progressRepository.setItem(CFG_KEY,JSON.stringify({url,key}));
  setStatus('配置已保存，请刷新页面再注册或登录。','good');
 };
 $('loginBtn').onclick=async()=>{
@@ -722,72 +479,7 @@ $('importLegacy').onclick=async()=>{
  persistUserState();
  render();await pushCloud();
 };
-function refreshCloudAutomatically(){
- if(!db||!user||navigator.onLine===false)return;
- const now=Date.now();
- if(now-lastAutoPull<5000)return;
- if(syncTasks||syncTimer&&pending.size)return;
- lastAutoPull=now;
- pullCloud(!!lastSyncSuccess&&!pending.size&&!syncProblem&&!cloudBlocked());
-}
-let sdkRetryPromise=null;
-function loadSupabaseWhenOnline(){
- if(window.supabase?.createClient)return Promise.resolve();
- if(sdkRetryPromise)return sdkRetryPromise;
- sdkRetryPromise=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');
-  script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
-  script.onload=resolve;
-  script.onerror=()=>reject(new Error('Supabase SDK 无法加载'));
-  document.head.appendChild(script);
- }).finally(()=>{sdkRetryPromise=null});
- return sdkRetryPromise;
-}
-window.addEventListener('offline',()=>{setStatus('当前离线 · 修改保存在本机');renderCloudEntry()});
-window.addEventListener('online',()=>{
- lastAutoPull=0;if(!user)setStatus('未登录 · 本机自动保存，可登录同步');renderCloudEntry();
- if(!db){
-  loadSupabaseWhenOnline().then(()=>setupCloud())
-   .catch(error=>setStatus('网络恢复但云端连接失败，本机记录仍保留：'+error.message,'bad'));
- }else if(user)refreshCloudAutomatically();
- else db.auth.getSession().then(({data})=>{if(data.session?.user)applyUser(data.session.user)})
-  .catch(error=>setStatus('会话恢复失败：'+error.message,'bad'));
-});
-window.addEventListener('focus',refreshCloudAutomatically);
-document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='visible')refreshCloudAutomatically();
-});
-setInterval(refreshCloudAutomatically,60000);
-
-function useLocalConflict(id){
- const r=state[id],conflict=r?._syncConflict;if(!conflict)return;
- const choice=ExamCloudSync.resolveProtectedAnalysis(r,conflict.cloudData,cloudMeta[id]?.baseData);
- if(!choice){setStatus('两端的个人解析版本不一致，请先用新的笔记覆盖解析，再同步。','bad');return}
- const localProtected=ExamCloudSync.protectedAnalysis(r);
- const remoteProtected=ExamCloudSync.protectedAnalysis(conflict.cloudData);
- state[id]=ExamCloudSync.applyProtectedAnalysis(r,choice.fields);
- if(choice.source==='local'&&localProtected.text&&
-    (localProtected.text!==remoteProtected.text||localProtected.revision>remoteProtected.revision)){
-  state[id]._pendingAnalysisReplacementNote=localProtected.text;
-  state[id].note=localProtected.text;
- }
- delete state[id]._syncConflict;
- cloudMeta[id]={version:conflict.cloudVersion,updatedAt:conflict.cloudUpdatedAt,baseData:cloudRecord(conflict.cloudData)};
- pending.add(id);persistUserState();render();pushCloud();
-}
-function useCloudConflict(id){
- const r=state[id],conflict=r?._syncConflict;if(!conflict)return;
- const choice=ExamCloudSync.resolveProtectedAnalysis(r,conflict.cloudData,cloudMeta[id]?.baseData);
- if(!choice){setStatus('两端的个人解析版本不一致，请先用新的笔记覆盖解析，再同步。','bad');return}
- const remote=cloudRecord(conflict.cloudData);
- state[id]=ExamCloudSync.applyProtectedAnalysis(remote,choice.fields);
- delete state[id]._pendingAnalysisReplacementNote;
- cloudMeta[id]={version:conflict.cloudVersion,updatedAt:conflict.cloudUpdatedAt,baseData:remote};
- if(choice.source!=='remote')pending.add(id);else pending.delete(id);
- persistUserState();render();
- if(choice.source!=='remote')pushCloud();else{setStatus('已采用云端版本','good');pullCloud()}
-}
-
+installLifecycle();
 let historicBankPromise=null;
 async function getLegacyImage(id){
  if(!historicBankPromise){
@@ -823,7 +515,7 @@ const knowledgeController=ExamKnowledgeController.create({ctx:{get KNOWLEDGE(){r
  get knowledgeExpanded(){return knowledgeExpanded},set knowledgeExpanded(value){knowledgeExpanded=value},
  get selectedTopic(){return selectedTopic},set selectedTopic(value){selectedTopic=value},
  get lastRenderedKnowledgeId(){return lastRenderedKnowledgeId},set lastRenderedKnowledgeId(value){lastRenderedKnowledgeId=value},
- get user(){return user}},$,document,safe,ExamPractice,DataAnalysis,ExamScratch,ExamKnowledgeSheet,ExamKnowledgeRenderer,devicePosition,knowledgeTopic,flushDeviceReading,releaseReadingRestore,restoreDeviceReading,updateViewHash,openKnowledge,openPractice,practiceQuestionLabel});
+ get user(){return user}},$,document,safe,ExamPractice,DataAnalysis,ExamScratch,ExamKnowledgeSheet,ExamKnowledgeRenderer,devicePosition,knowledgeTopic,flushDeviceReading,releaseReadingRestore,restoreDeviceReading,updateViewHash,openKnowledge,openPractice,practiceQuestionLabel:q=>practiceQuestionLabel(q)});
 function renderKnowledge(directoryOnly=false){return knowledgeController.renderKnowledge(directoryOnly)}
 function activateModule(next){
  if(next===currentModule)return;
@@ -1471,7 +1163,7 @@ $('reset').onclick=async()=>{
  downloadBackup('清空前备份');
  let remoteRows=[];
  if(user){
-  const response=await queueCloud(()=>db.from('question_progress').select('question_id,data,version,updated_at').eq('user_id',user.id).in('question_id',ids));
+  const response=await queueCloud(()=>cloudGateway.listIds(user.id,ids));
   if(response?.error){setSyncStatus('读取云端记录失败，未清空任何内容：'+response.error.message,'bad');return}
   remoteRows=response?.data||[];
  }
@@ -1491,7 +1183,7 @@ $('reset').onclick=async()=>{
  }
  const protectedSet=new Set(protectedIds),deleteIds=ids.filter(id=>!protectedSet.has(id));
  if(user&&deleteIds.length){
-  const {error}=await queueCloud(()=>db.from('question_progress').delete().eq('user_id',user.id).in('question_id',deleteIds));
+  const {error}=await queueCloud(()=>cloudGateway.deleteIds(user.id,deleteIds));
   if(error){setSyncStatus('云端清空失败，本机记录未清空：'+error.message,'bad');return}
  }
  for(const id of deleteIds){
@@ -1514,9 +1206,9 @@ $('reset').onclick=async()=>{
   protectedIds.forEach(id=>{
    if(!Object.prototype.hasOwnProperty.call(bases,id))bases[id]=cloudRecord(guestStartState[id]||{});
   });
-  localStorage.setItem(guestPendingKey,JSON.stringify(keep));
-  localStorage.setItem(guestBaselineKey,JSON.stringify(bases));
-  if(!keep.length)localStorage.removeItem(guestOwnerKey);
+  progressRepository.setItem(guestPendingKey,JSON.stringify(keep));
+  progressRepository.setItem(guestBaselineKey,JSON.stringify(bases));
+  if(!keep.length)progressRepository.removeItem(guestOwnerKey);
  }
  ExamPractice.leave();
  ExamScratch.clearQuestions(ids,user?.id||'guest');

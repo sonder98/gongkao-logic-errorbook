@@ -28,6 +28,8 @@ const SHELL_FILES = [
   './src/practice/practice-view-model.js',
   './src/practice/practice-card.js',
   './src/core/progress-repository.js',
+  './src/sync/cloud-gateway.js',
+  './src/sync/cloud-service.js',
   './styles/scratch-overlay.css',
   './src/interaction/scratch-overlay.js',
   './manifest.webmanifest',
