@@ -58,7 +58,36 @@ async function test(startSignedIn,initialRows,injectConflict){
     signOut:async()=>{signedIn=false;if(listener)listener('SIGNED_OUT',null);return {error:null}}
    },
    from:()=>({
-    select:()=>({eq:async()=>{const result=await window.__cloudRequest({type:'list'});return result.mockError?{data:null,error:{message:result.mockError}}:{data:result,error:null}}})
+    select:()=>{
+     const filters={};
+     const query={
+      eq(key,value){filters[key]=value;return this},
+      in(key,values){filters[key]=values;return this},
+      async maybeSingle(){
+       const result=await window.__cloudRequest({type:'read',id:filters.question_id});
+       return result?.mockError?{data:null,error:{message:result.mockError}}:{data:result,error:null};
+      },
+      then(resolve,reject){
+       return window.__cloudRequest({type:'list'}).then(result=>{
+        if(result?.mockError)return {data:null,error:{message:result.mockError}};
+        const rows=result.filter(row=>
+         (!filters.user_id||filters.user_id===account.id)&&
+         (!filters.question_id||row.question_id===filters.question_id)&&
+         (!filters.question_id||!Array.isArray(filters.question_id)||filters.question_id.includes(row.question_id))&&
+         (!filters.question_id||true)&&
+         (!filters.question_id||typeof filters.question_id==='string')&&
+         (!filters.question_id||row.question_id===filters.question_id)&&
+         (!filters.question_id||!Array.isArray(filters.question_id))
+        ).filter(row=>!filters.question_id||row.question_id===filters.question_id);
+        const filtered=rows.filter(row=>!filters.question_id||row.question_id===filters.question_id)
+         .filter(row=>!filters.question_id||typeof filters.question_id!=='string'||row.question_id===filters.question_id)
+         .filter(row=>!filters.question_id||!Array.isArray(filters.question_id)||filters.question_id.includes(row.question_id));
+        return {data:filtered,error:null};
+       }).then(resolve,reject);
+      }
+     };
+     return query;
+    }
    }),
    rpc:async(_name,params)=>({data:await window.__cloudRequest({type:'save',id:params.p_question_id,
      expected:params.p_expected_version,data:params.p_data}),error:null})
