@@ -151,7 +151,7 @@
 ```text
 .
 ├─ index.html / sw.js / manifest.webmanifest
-├─ *.js                         # 云同步、答题、目录、手写、手势、设备进度等模块
+├─ *.js                         # 云同步、答题、目录、知识渲染、手写、手势、设备进度等模块
 ├─ *.css                        # 学术主题、练习布局、资料分析、手写样式
 ├─ questions.json / knowledge.json
 ├─ formal-questions.json / formal-knowledge.json
@@ -161,8 +161,8 @@
 ├─ CLAUDE.md / GEMINI.md / LOGIC_KNOWLEDGE_BASE.md
 ├─ assets/                      # 资料分析图表与图片
 ├─ icons/                       # PWA 图标
-├─ docs/                        # 内容规范、资料分析、PWA 与草稿文档
-├─ tests/                       # 24 个静态校验与浏览器回归脚本
+├─ docs/                        # 内容规范、架构、资料分析、PWA 与草稿文档
+├─ tests/                       # 25 个静态校验与浏览器回归脚本
 ├─ .github/                     # Agent 指令与 Actions 工作流
 ├─ supabase/                    # schema 与数据库迁移
 └─ legacy/                      # 只读历史版本与原题图片档案
