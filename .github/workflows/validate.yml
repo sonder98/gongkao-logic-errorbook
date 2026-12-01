@@ -7,22 +7,31 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Validate logic and data analysis
+      - name: Run all static and data validators
+        shell: bash
         run: |
-          node tests/validate-content-copy.cjs
-          node tests/validate-questions.cjs
-          node tests/validate-knowledge.cjs
-          node tests/validate-data-analysis.cjs
-          node tests/validate-pwa.cjs
-          node tests/validate-academic-ui.cjs
-          node tests/validate-single-scroll.cjs
-          node tests/validate-scratch.cjs
-          node tests/validate-repeat-practice.cjs
-          node tests/validate-cloud-sync.cjs
-          node tests/validate-swipe-navigation.cjs
-          node tests/validate-device-position.cjs
+          status=0
+          run_check() {
+            echo "::group::$*"
+            "$@" || status=1
+            echo "::endgroup::"
+          }
+          run_check node tests/validate-content-copy.cjs
+          run_check node tests/validate-questions.cjs
+          run_check node tests/validate-knowledge.cjs
+          run_check node tests/validate-data-analysis.cjs
+          run_check node tests/validate-pwa.cjs
+          run_check node tests/validate-academic-ui.cjs
+          run_check node tests/validate-single-scroll.cjs
+          run_check node tests/validate-scratch.cjs
+          run_check node tests/validate-repeat-practice.cjs
+          run_check node tests/validate-cloud-sync.cjs
+          run_check node tests/validate-swipe-navigation.cjs
+          run_check node tests/validate-device-position.cjs
+          exit "$status"
