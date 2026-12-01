@@ -43,7 +43,7 @@ BEGIN
   END IF;
 
   v_old_text := COALESCE(OLD.data ->> 'analysisOverride', '');
-  v_old_revision := COALESCE(NULLIF(OLD.data ->> 'analysisOverrideRevision', '')::integer, 1);
+  v_old_revision := GREATEST(COALESCE(NULLIF(OLD.data ->> 'analysisOverrideRevision', '')::integer, 1), 1);
 
   IF v_old_text <> '' THEN
     IF v_new_text = '' THEN
@@ -116,7 +116,7 @@ BEGIN
   END IF;
 
   v_revision := CASE WHEN COALESCE(v_row.data->>'analysisOverride','')=''
-    THEN 0 ELSE COALESCE(NULLIF(v_row.data->>'analysisOverrideRevision','')::integer,1) END + 1;
+    THEN 1 ELSE GREATEST(COALESCE(NULLIF(v_row.data->>'analysisOverrideRevision','')::integer,1),1)+1 END;
   v_data := v_row.data || jsonb_build_object('analysisOverride',p_note,
     'analysisOverrideLocked',true,'analysisOverrideRevision',v_revision,'note','');
   PERFORM set_config('app.note_analysis_replace',v_user_id::text||':'||p_question_id,true);
