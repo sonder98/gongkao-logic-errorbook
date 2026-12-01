@@ -23,7 +23,8 @@ for(const resource of ['questions.json','knowledge.json','formal-questions.json'
  assert.ok(loader.includes("'"+resource+"'"),'Missing read-only data resource '+resource);
 }
 assert.match(loader,/cache:\s*'no-cache'/,'All JSON requests must keep the existing no-cache behavior');
-assert.ok(!/\b(?:document|localStorage|sessionStorage|supabase|Supabase|window\.location)\b/.test(loader),
+const executable=loader.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*$/gm,'');
+assert.ok(!/\b(?:document|localStorage|sessionStorage|supabase|Supabase|window\.location)\b/.test(executable),
  'The data loader must not own DOM, browser storage, Supabase or routing');
 assert.ok(!/\b(?:QUESTIONS|KNOWLEDGE|currentModule|currentView|state)\s*=/.test(loader),
  'The data loader must not mutate application state');
