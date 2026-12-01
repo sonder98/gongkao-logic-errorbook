@@ -1,0 +1,50 @@
+const assert=require('node:assert/strict');
+const {create}=require('../knowledge-renderer.js');
+
+const escape=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;')
+ .replaceAll('>','&gt;').replaceAll('"','&quot;');
+let dataMode=true;
+const renderer=create({
+ safe:escape,
+ rich:value=>'<rich>'+escape(value)+'</rich>',
+ isData:()=>dataMode
+});
+
+assert.equal(renderer.listHtml(['A < B']),
+ '<ul class="kb-list"><li><rich>A &lt; B</rich></li></ul>');
+assert.equal(renderer.sectionHtml('规则 <一>',['内容']),
+ '<section class="kb-article-section"><h3>规则 &lt;一&gt;</h3>'+
+ '<ul class="kb-list"><li><rich>内容</rich></li></ul></section>');
+assert.equal(renderer.knowledgeTablesHtml([{
+ title:'速查表',headers:['项目'],rows:[['增长率']],note:'表格说明'
+}]).includes('<rich>增长率</rich>'),true);
+
+const structured=renderer.structuredKnowledgeHtml({
+ methodComparison:{title:'方法对比',headers:['方法'],rows:[['甲']]},
+ contentSections:[{
+  id:'section-1',title:'第一节',description:'章节说明',
+  items:[{title:'条目',description:'条目说明',list:{items:['要点']},
+   subitems:[{title:'子项',description:'子项说明'}]}],
+  subtopics:[{id:'subtopic-1',title:'子主题',items:[{title:'子主题条目'}]}]
+ }]
+});
+for(const fragment of [
+ '<nav class="kb-structured-jump"',
+ 'data-kb-structured-jump="section-1"',
+ 'id="kb-structured-section-1"',
+ '<h3>第一节</h3>',
+ '<h4>条目</h4>',
+ '<h5>子项</h5>',
+ 'id="kb-structured-subtopic-subtopic-1"',
+ '<rich>章节说明</rich>',
+ '<rich>子项说明</rich>'
+])assert.ok(structured.includes(fragment),'Missing structured markup: '+fragment);
+
+dataMode=false;
+assert.equal(renderer.knowledgeTablesHtml([{title:'不应出现'}]),'');
+assert.equal(renderer.structuredKnowledgeHtml({contentSections:[{id:'x',title:'X'}]}),'');
+assert.equal(renderer.listHtml(['A < B']),
+ '<ul class="kb-list"><li>A &lt; B</li></ul>');
+assert.equal(renderer.sectionHtml('规则',['内容']).includes('<rich>'),false);
+
+console.log('Knowledge renderer unit checks: escaping, module-aware rich text, tables and nested structure OK');
