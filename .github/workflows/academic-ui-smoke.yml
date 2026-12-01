@@ -83,7 +83,13 @@ jobs:
           status=0
           run_check() {
             echo "::group::$*"
-            "$@" || status=1
+            if "$@"; then
+              echo "::notice::PASS $*"
+            else
+              code=$?
+              echo "::error::FAIL (exit $code) $*"
+              status=1
+            fi
             echo "::endgroup::"
           }
           run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/cloud-sync-browser.cjs
