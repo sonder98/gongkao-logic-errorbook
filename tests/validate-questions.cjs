@@ -185,7 +185,7 @@ assert.ok(vegetarian.trap.includes('相关性直接推出因果关系'),'共同�
 const commonCauseTopic=topicById.get('direction-confounding');
 assert.ok(commonCauseTopic.questionIds.includes(vegetarian.id),'共同原因知识点须反向关联素食与智商题');
 assert.ok(commonCauseTopic.patterns.some(pattern=>pattern.includes('C→A')&&pattern.includes('C→B'))&&commonCauseTopic.patterns.some(pattern=>pattern.includes('共现或相关不够格')),'共同原因知识点须明确因果证据要求');
-assert.equal(q.length,72,'argument catalog count');
+assert.equal(q.length,74,'argument catalog count');
 const formal=JSON.parse(fs.readFileSync(path.join(root,'data/formal/formal-questions.json'),'utf8'));
 assert.ok(Array.isArray(formal),'形式逻辑题库应是数组');
 const allIds=new Set(q.map(item=>item.id));
@@ -298,3 +298,5 @@ console.log('题库校验通过：论证'+q.length+'道、形式'+formal.length+
  assert.ok(rendered.includes('避坑口诀'));
  assert.ok(!renderer.renderMarkdown('<script>alert(1)</script>').includes('<script>'));
 }
+
+{const entry=q.find(item=>item.id==='unknown-spring-music-festival-orchestra-ticket-price');assert.equal(entry.answer,'D');assert.equal(entry.primaryTopicId,'match-target');assert.equal(entry.analysisFormat,'markdown');assert.ok(entry.reason.includes('偷换受众范围'));}
