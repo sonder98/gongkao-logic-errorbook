@@ -5,17 +5,17 @@
 
 **iPhone / iOS PWA（应用名称：Exam）：** 本站可在 iPhone Safari 中通过「分享 → 添加到主屏幕」安装为独立应用窗口。支持最近成功加载的页面、题库与知识库离线兜底；联网时始终优先获取 GitHub Pages 最新 JSON。安装与离线说明见 [iOS PWA 使用指南](docs/PWA_IOS.md)。PWA 只负责应用外壳与缓存，不改变各模块 Agent 维护 JSON 的方式。
 
-**2026-11-07 新增资料分析模块：** 顶部增加“资料分析 → 知识体系 / 错题练习”。按用户真实学习逐题录入：data-materials.json 与 data-questions.json 当前分别有5份材料和5道题；data-knowledge.json 按实际课程体系建立第2至13课共12个节点，其中第2、3、4课统一归入「速算」；其余按课程主题分组，暂不预设未核实的公式和技巧。资料分析支持多题共用材料、JSON 统计表格、简单 SVG 图表、独立懒加载图片、LaTeX/KaTeX 公式和分步解题解析。手机端材料优先纵向排列；桌面端使用材料/题目双栏。完整数据格式见 [资料分析开发说明](docs/DATA_ANALYSIS.md)。
+**资料分析模块：** 与论证逻辑、形式逻辑并列，包含知识体系和错题练习。当前有 34 道正式题目、33 份共用材料；知识体系包含 5 个一级章节、12 门课程和 25 个三级知识节点。每道题通过 `materialId` 关联材料、通过 `knowledgeNodeId` 关联三级知识节点；题目和材料共用关系以 JSON 数据为准。支持结构化统计表格、SVG 图表、独立懒加载图片、LaTeX/KaTeX 公式和分步解题解析。完整数据格式见 [资料分析开发说明](docs/DATA_ANALYSIS.md)。
 
 第4课「快速估算」现包含**化除为乘**和**份数思想**：前者保留增速提前修正表，后者增加常用分数与增长量占现期比例的6列表格（原生公式渲染，不保存讲义截图）。
 
-**性能约束：** 题目/知识更新不重新上传图片。新材料表格优先结构化，必须使用图片时独立存到 assets/data-analysis/，优先 WebP，禁止 Base64。现有 Supabase 同步表和旧逻辑题原始 ID 完全复用；新题以 data- 前缀隔离。测试新增 `node tests/validate-data-analysis.cjs`，GitHub Actions 会在推送后执行三组数据校验。公式资源按需从固定版本 KaTeX CDN 加载。
+**性能约束：** 题目/知识更新不重新上传图片。新材料表格优先结构化，必须使用图片时独立存到 assets/data-analysis/，优先 WebP，禁止 Base64。现有 Supabase 同步表和旧逻辑题原始 ID 完全复用；新题以 data- 前缀隔离。测试由 GitHub Actions 在 PR 和 main 推送时执行：静态/数据校验覆盖三个模块、PWA、同步、手写、导航与设备进度；涉及 UI 的改动还会运行 Chromium 浏览器回归。公式资源按需从固定版本 KaTeX CDN 加载。
 
 **网站入口：** <https://sonder98.github.io/gongkao-logic-errorbook/>（默认进入错题练习；点击顶部「知识体系」阅读笔记）。
 
 **所有 Agent 开始任务前必须先读 [AGENTS.md](AGENTS.md) 和 [用户可见文案写作规范](docs/CONTENT_WRITING_RULES.md)**；接续历史工作再读 [AI_HANDOFF.md](AI_HANDOFF.md)、[STUDY_FRAMEWORK.md](STUDY_FRAMEWORK.md)。旧知识库仅历史归档。
 
-一个可通过 GitHub Pages 或本地 HTTP 服务使用、支持 Supabase 登录同步的错题本。目前论证逻辑收录 63 道题、形式逻辑收录 30 道题，包含完整题干、选项和解析；旧题保留已有原图，新题不再保存截图。
+一个可通过 GitHub Pages 或本地 HTTP 服务使用、支持 Supabase 登录同步的公考学习系统。目前论证逻辑收录 72 道题、形式逻辑收录 34 道题、资料分析收录 34 道题；三套题库、知识体系和资料分析材料分别维护，旧题保留已有原图，新题不再保存整页截图。
 
 **题目出处政策（2026-11-14）：** 论证、形式与资料分析练习不再显示考试年份、省份、考试出处，后续新题和材料也无需填写 `year/exam`。历史 JSON 字段保留兼容，但不参与搜索或渲染；材料本身用于解题的统计年份和地域保留。
 
@@ -150,30 +150,22 @@
 
 ```text
 .
-├─ index.html
-├─ questions.json                 # 论证逻辑题库
-├─ knowledge.json                 # 论证逻辑知识库
-├─ formal-questions.json          # 形式逻辑题库
-├─ formal-knowledge.json          # 形式逻辑知识库
-├─ AGENTS.md
-├─ AI_HANDOFF.md
-├─ STUDY_FRAMEWORK.md
-├─ LOGIC_KNOWLEDGE_BASE.md  # 历史存档
-├─ tests/
-│  ├─ validate-questions.cjs
-│  ├─ validate-knowledge.cjs
-│  └─ smoke.cjs
-├─ README.md
-├─ SUPABASE_SETUP.md
-├─ TESTING.md
-├─ TEST_REPORT.md
-├─ .nojekyll
-├─ supabase/
-│  └─ schema.sql
-└─ legacy/
-   ├─ questions-with-original-images-20261028.html
-   ├─ 公考逻辑判断_交互错题本_V1.html
-   └─ 公考逻辑判断_云同步错题本_V2_原版.html
+├─ index.html / sw.js / manifest.webmanifest
+├─ *.js                         # 云同步、答题、目录、手写、手势、设备进度等模块
+├─ *.css                        # 学术主题、练习布局、资料分析、手写样式
+├─ questions.json / knowledge.json
+├─ formal-questions.json / formal-knowledge.json
+├─ data-questions.json / data-knowledge.json / data-materials.json
+├─ AGENTS.md / AI_HANDOFF.md / STUDY_FRAMEWORK.md
+├─ README.md / TESTING.md / TEST_REPORT.md / SUPABASE_SETUP.md
+├─ CLAUDE.md / GEMINI.md / LOGIC_KNOWLEDGE_BASE.md
+├─ assets/                      # 资料分析图表与图片
+├─ icons/                       # PWA 图标
+├─ docs/                        # 内容规范、资料分析、PWA 与草稿文档
+├─ tests/                       # 24 个静态校验与浏览器回归脚本
+├─ .github/                     # Agent 指令与 Actions 工作流
+├─ supabase/                    # schema 与数据库迁移
+└─ legacy/                      # 只读历史版本与原题图片档案
 ```
 
 
@@ -188,13 +180,13 @@
 
 ## 知识体系与错题练习
 
-网站顶部现有**两组模块、四个 Tab**：「论证逻辑 → 知识体系 / 错题练习」和「形式逻辑 → 知识体系 / 错题练习」。**根网址默认打开论证逻辑·错题练习**；旧深链 `#knowledge/<topic-id>`、`#practice/<question-id>` 保持兼容。形式逻辑使用 `#formal/knowledge[/<topic-id>]` 和 `#formal/practice[/<question-id>]`。左侧知识目录按章节折叠（默认仅展开当前章节）、限高纵向滚动（桌面400px、移动端210px），搜索自动展开匹配结果。知识体系采用纯静态的 `knowledge.json`，已按「论证基础 → 题型与方法（由因推果、由果推因、相关性推因果、两句式推理）→ 选项陷阱」整理。每个知识点独立维护，加强与削弱放在同一个方法下，方便持续补充。
+网站顶部现有**三组模块、六个 Tab**：「论证逻辑」「形式逻辑」「资料分析」，每个模块均提供「知识体系 / 错题练习」。**根网址默认打开论证逻辑·错题练习**；旧深链 `#knowledge/<topic-id>`、`#practice/<question-id>` 保持兼容。形式逻辑使用 `#formal/knowledge[/<topic-id>]` 和 `#formal/practice[/<question-id>]`。左侧知识目录按章节折叠（默认仅展开当前章节）、限高纵向滚动（桌面400px、移动端210px），搜索自动展开匹配结果。知识体系采用纯静态的 `knowledge.json`，已按「论证基础 → 题型与方法（由因推果、由果推因、相关性推因果、两句式推理）→ 选项陷阱」整理。每个知识点独立维护，加强与削弱放在同一个方法下，方便持续补充。
 
-- 知识正文仅维护 `knowledge.json`；`LOGIC_KNOWLEDGE_BASE.md` 仍作内部讨论归档，不在页面直接展示。
+- 三个模块的知识正文分别维护在 `knowledge.json`、`formal-knowledge.json`、`data-knowledge.json`；`LOGIC_KNOWLEDGE_BASE.md` 仅作内部讨论归档，不在页面直接展示。
 - `knowledge.json` 中各 `sections[].topics[]` 必须有稳定唯一的 `id`、`title`、`summary`；可选字段包括 `recognize`、`patterns`、`strengthen`、`weaken`、`pitfalls`（字符串数组）、`examples`（标题与正文数组）、`questionIds`（题目 ID 数组）。
 - 为现有知识点增补内容时保持 `id` 不变；`questionIds` 必须对应 `questions.json` 中真实存在的 ID。知识页和答题页自动生成双向跳转链接。
 - 知识库无需注册账号即可阅读；答题记录、笔记和待复习状态仍由原有 Supabase / 本地逻辑保存，旧数据不迁移。
-- 快速检查：`node tests/validate-knowledge.cjs`、`node tests/validate-questions.cjs`；浏览器测试：`node tests/smoke.cjs`（需要 Playwright 环境）。
+- 快速检查：按 `TESTING.md` 执行对应静态校验与浏览器回归；CI 会运行完整静态校验套件，浏览器测试需要 Playwright 与 Chromium 环境。
 
 
 ## 重点题标记和筛选
