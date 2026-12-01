@@ -6,6 +6,7 @@ const readJson=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
 const clone=value=>JSON.parse(JSON.stringify(value));
 
 require('../data-analysis.js');
+require('../data-loader.js');
 const DataAnalysis=globalThis.DataAnalysis;
 const source={
  'questions.json':readJson('questions.json'),
