@@ -28,7 +28,7 @@ const formalBook=JSON.parse(fs.readFileSync(path.join(root,'formal-knowledge.jso
 assert.ok(DA.validate(materials,questions,book,
   [...argument,...formal].map(q=>q.id),
   [...argumentBook.sections,...formalBook.sections].flatMap(s=>s.topics.map(t=>t.id))));
-const expectedKnowledgeMap={"data-2022-g-legal-aid-average-q1":"division","data-2018-q-passenger-average-distance":"division","data-2017-jiangsu-neighbors-unaware-count":"multiplication","data-2015-hebei-2013-highway-passengers":"division-to-multiplication","data-2020-fujian-2018-industrial-profits":"division-to-multiplication","data-2015-2016-micro-service-quarterly-average":"add-sub","data-2018-export-cross-border-b2c-growth-rate":"multiplication","data-2020-national-disposable-income-2019-base":"division-to-multiplication","data-manufacturing-profit-2010-from-high-tech-share":"scaling-fallback","data-2014-civil-aviation-turnover-growth-jan-nov":"division-to-multiplication","data-2020-poverty-alleviated-counties-rural-income-base":"division","data-2022-chemical-api-monthly-growth-over-three":"parts-method","data-2020-rural-income-growth-amount-6p9":"division-to-multiplication","data-2018-tea-export-value-growth-rate":"compound-interval-growth","data-2012-surveying-services-2006-multiple":"compound-interval-growth","data-2018-social-retail-sales-2015-multiple":"compound-interval-growth","data-2016-national-cotton-yield-per-area-growth":"growth-rate-decomposition","data-2020-real-estate-development-funding-2019-increase":"growth-rate-decomposition","data-2008-autumn-grain-share-of-total":"flatten-growth-basics","data-2016-may-imported-drug-mom-growth":"growth-quick-calculation","data-2022-q4-iron-ore-monthly-mom-trend":"growth-quick-calculation","data-2012-jiangsu-export-regions-base-comparison":"flatten-growth-base-comparison","data-2020-industrial-enterprise-profit-smallest-by-type":"flatten-growth-base-comparison","data-2019-city-congestion-highest-from-2020":"flatten-growth-base-comparison","data-2019-tier-one-city-congestion-ranking-from-2020":"flatten-growth-base-comparison","data-2016-s-city-processing-vs-special-customs-mobile-export-multiple":"flatten-growth-basics","data-2021-s-city-wholesale-retail-vs-accommodation-increase-multiple":"flatten-growth-increment-comparison","data-2020-g-province-import-commodity-unit-price-decline":"flatten-growth-increment-comparison","data-2019-express-nonlocal-vs-intracity-base-ratio":"flatten-growth-basics","data-2019-telecom-revenue-increase-under-1000":"fraction-mix-flexible-recognition","data-2017-a-province-telecom-postal-total-growth-range":"fraction-mix-quantitative","data-2022-s-city-primary-secondary-fdi-growth-range":"fraction-mix-quantitative","data-2008-industrial-new-product-sales-share":"flatten-growth-basics","data-2023-q1-eastern-trade-share-change":"share-special-two-period-difference"};
+const expectedKnowledgeMap={"data-2022-g-legal-aid-average-q1":"division","data-2018-q-passenger-average-distance":"division","data-2017-jiangsu-neighbors-unaware-count":"multiplication","data-2015-hebei-2013-highway-passengers":"division-to-multiplication","data-2020-fujian-2018-industrial-profits":"division-to-multiplication","data-2015-2016-micro-service-quarterly-average":"add-sub","data-2018-export-cross-border-b2c-growth-rate":"multiplication","data-2020-national-disposable-income-2019-base":"division-to-multiplication","data-manufacturing-profit-2010-from-high-tech-share":"scaling-fallback","data-2014-civil-aviation-turnover-growth-jan-nov":"division-to-multiplication","data-2020-poverty-alleviated-counties-rural-income-base":"division","data-2022-chemical-api-monthly-growth-over-three":"parts-method","data-2020-rural-income-growth-amount-6p9":"division-to-multiplication","data-2018-tea-export-value-growth-rate":"compound-interval-growth","data-2012-surveying-services-2006-multiple":"compound-interval-growth","data-2018-social-retail-sales-2015-multiple":"compound-interval-growth","data-2016-national-cotton-yield-per-area-growth":"growth-rate-decomposition","data-2020-real-estate-development-funding-2019-increase":"growth-rate-decomposition","data-2008-autumn-grain-share-of-total":"flatten-growth-basics","data-2016-may-imported-drug-mom-growth":"growth-quick-calculation","data-2022-q4-iron-ore-monthly-mom-trend":"growth-quick-calculation","data-2012-jiangsu-export-regions-base-comparison":"flatten-growth-base-comparison","data-2020-industrial-enterprise-profit-smallest-by-type":"flatten-growth-base-comparison","data-2019-city-congestion-highest-from-2020":"flatten-growth-base-comparison","data-2019-tier-one-city-congestion-ranking-from-2020":"flatten-growth-base-comparison","data-2016-s-city-processing-vs-special-customs-mobile-export-multiple":"flatten-growth-basics","data-2021-s-city-wholesale-retail-vs-accommodation-increase-multiple":"flatten-growth-increment-comparison","data-2020-g-province-import-commodity-unit-price-decline":"flatten-growth-increment-comparison","data-2019-express-nonlocal-vs-intracity-base-ratio":"flatten-growth-basics","data-2019-telecom-revenue-increase-under-1000":"fraction-mix-flexible-recognition","data-2017-a-province-telecom-postal-total-growth-range":"fraction-mix-quantitative","data-2022-s-city-primary-secondary-fdi-growth-range":"fraction-mix-quantitative","data-2008-industrial-new-product-sales-share":"flatten-growth-basics","data-2023-q1-eastern-trade-share-change":"share-special-two-period-difference","data-2021-china-digital-economy-global-share":"division"};
 assert.equal(Object.keys(expectedKnowledgeMap).length,questions.length,'全部正式题目均须映射到三级知识点');
 for(const q of questions){assert.equal(q.knowledgeNodeId,expectedKnowledgeMap[q.id],'题目映射到既有知识节点：'+q.id);assert.equal(Object.hasOwn(q,'category'),false,'题库不再独立维护 category：'+q.id)}
 const runtimeQuestions=DA.applyKnowledgeCategories(questions.map(q=>({...q})),book);
@@ -893,10 +893,10 @@ assert.ok(newExample.formula.includes('576\\times\\frac49'),'须保留576乘4/9�
 assert.ok(newExample.formula.includes('=256'),'576×4/9正确结果是256');
 assert.ok(!newExample.formula.includes('2534')&&!newExample.formula.includes('2559'),'不得保留错误乘积与补偿');
 assert.ok(!newExample.note,'删除学生正文中的旧笔误与额外精度辩护');
-assert.deepEqual(scaling.questionIds,['data-2022-g-legal-aid-average-q1','data-2018-q-passenger-average-distance','data-2017-jiangsu-neighbors-unaware-count','data-2015-2016-micro-service-quarterly-average','data-2018-export-cross-border-b2c-growth-rate','data-2020-poverty-alleviated-counties-rural-income-base'],'第3课应关联六道正式题');
+assert.deepEqual(scaling.questionIds,['data-2022-g-legal-aid-average-q1','data-2018-q-passenger-average-distance','data-2017-jiangsu-neighbors-unaware-count','data-2015-2016-micro-service-quarterly-average','data-2018-export-cross-border-b2c-growth-rate','data-2020-poverty-alleviated-counties-rural-income-base','data-2021-china-digital-economy-global-share'],'第3课应关联七道正式题');
 assert.ok(division.items.some(item=>item.title==='精度与量级判断'&&item.example.includes('连续两个步骤')),'应保留有效数字、量级判断连续两步');
-assert.equal(materials.length,33,'材料共33份');
-assert.equal(questions.length,34,'正式习题共34道');
+assert.equal(materials.length,34,'材料共34份');
+assert.equal(questions.length,35,'正式习题共35道');
 const povertyMaterial=materials.find(m=>m.id==='data-material-2021-poverty-alleviated-counties-rural-income');
 const povertyQuestion=questions.find(q=>q.id==='data-2020-poverty-alleviated-counties-rural-income-base');
 assert.ok(povertyMaterial&&povertyQuestion,'脱贫县人均收入基期量习题与材料必须存在');
@@ -1509,7 +1509,7 @@ assert.ok(DA.explanationHtml(expressBaseQuestion).includes('data-da-tex'),'快�
 const exactExpressBaseRatio=(693.6/(1+.359))/(121.7/(1+.102));
 assert.ok(exactExpressBaseRatio>4.6&&exactExpressBaseRatio<4.65,'快递基期比约4.62，对应C选项4.6');
 assert.equal(lesson06.questionIds.filter(x=>x==='data-2020-g-province-import-commodity-unit-price-decline'||x==='data-2019-express-nonlocal-vs-intracity-base-ratio').length,2,'两道题各关联第6课一次');
-assert.equal(materials.length,33,'材料共33份');
+assert.equal(materials.length,34,'材料共34份');
 // Lesson 7 after-class exercise: telecom revenue change, direct component-increment strategy.
 const telecomQid='data-2019-telecom-revenue-increase-under-1000';
 const telecomMid='data-material-2019-telecom-fixed-mobile-revenue';
@@ -1670,3 +1670,16 @@ assert.equal(easternTradeShare.knowledgeNodeId,'share-special-two-period-differe
 assert.deepEqual(easternTradeShare.options,["上升了5个百分点以上","上升了不到5个百分点","下降了5个百分点以上","下降了不到5个百分点"]);
 assert.ok(lesson09.questionIds.includes(easternTradeShare.id));
 assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTradeShare.analysis.quick.includes('排除C'));
+
+// 第3课除法放缩：数字经济比重。
+{
+ const q=questions.find(x=>x.id==="data-2021-china-digital-economy-global-share");
+ const m=materials.find(x=>x.id==="data-material-2021-global-china-digital-economy");
+ assert.equal(q.knowledgeNodeId,'division');
+ assert.equal(q.materialId,m.id);
+ assert.deepEqual(q.options,['16.8%','17.5%','18.4%','21.6%']);
+ assert.equal(q.answer,'C');
+ assert.equal(m.blocks[0].text,"2021年全球47个国家数字经济市场规模达到38.1万亿美元，同比增长15.6%，高于GDP增速2.5个百分点，占GDP比重为45.0%。我国数字经济市场规模达45.5万亿元，同比增长16.2%，高于GDP增速3.4个百分点，占GDP比重达到39.8%。其中，数字产业化规模为8.35万亿元，同比增长11.9%，占GDP比重为7.3%。产业数字化规模达到37.2万亿元，同比增长17.2%，占GDP比重为32.5%。");
+ assert.equal(q.analysis.formula,"\\[\\frac{45.5}{38.1\\times6.5}\\]\n分子、分母同乘以2，再约分：\n\\[\\frac{91}{38.1\\times13}=\\frac{7}{38.1}=\\frac{700}{381}\\]");
+ assert.equal(q.analysis.quick,"分母加19凑整至400，分子约为分母的两倍不到，分子加30。\n\\[\\frac{700}{381}\\approx\\frac{700+30}{381+19}=\\frac{730}{400}=18.25\\%\\]\n选C。");
+}
