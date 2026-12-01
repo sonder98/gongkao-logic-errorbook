@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const {merge,rebaseGuest}=require('../cloud-sync.js');
+const {merge,rebaseGuest,resolveProtectedAnalysis,protectRecord}=require('../cloud-sync.js');
 const base={practiceAttempts:3,practiceCorrect:2,review:false,note:'base'};
 const local={...base,practiceAttempts:5,practiceCorrect:3};
 const cloud={...base,practiceAttempts:4,practiceCorrect:3,review:true};
@@ -42,6 +42,30 @@ const rebasedSubmit=rebaseGuest(
  submitBase,{...submitLocal,lastSubmittedAt:'2026-11-30T10:00:04.000Z'},submitCloud);
 assert.equal(rebasedSubmit.lastSubmittedAt,'2026-11-30T10:00:04.000Z',
  'Guest-to-account recovery keeps the latest submitted timestamp');
+const lockedBase={analysisOverride:'first note',analysisOverrideLocked:true,analysisOverrideRevision:1,note:'',practiceAttempts:1,practiceCorrect:1};
+const lockedEmpty={...lockedBase};delete lockedEmpty.analysisOverride;delete lockedEmpty.analysisOverrideLocked;delete lockedEmpty.analysisOverrideRevision;
+assert.equal(resolveProtectedAnalysis(lockedBase,lockedEmpty).source,'local',
+ 'A protected explanation must survive an empty or stale cloud record');
+assert.equal(resolveProtectedAnalysis(lockedEmpty,lockedBase).source,'remote',
+ 'A protected explanation from another device must be accepted when no local copy exists');
+const lockedNewer={...lockedBase,analysisOverride:'second note',analysisOverrideRevision:2};
+assert.equal(resolveProtectedAnalysis(lockedBase,lockedNewer).source,'remote',
+ 'A newer explicit note-replacement revision may update the protected explanation');
+assert.equal(resolveProtectedAnalysis(lockedNewer,lockedBase).source,'local',
+ 'A newer local note-replacement revision must survive an older cloud copy');
+assert.equal(resolveProtectedAnalysis(lockedBase,{...lockedBase,analysisOverride:'unversioned edit'}),null,
+ 'Same-revision explanation changes must never be silently accepted');
+assert.equal(merge(lockedBase,lockedBase,lockedEmpty).analysisOverride,'first note',
+ 'Three-way sync must not erase a protected explanation');
+assert.equal(merge(lockedBase,lockedNewer,lockedBase).analysisOverride,'second note',
+ 'Three-way sync may propagate a newer note replacement');
+assert.equal(rebaseGuest(lockedBase,lockedBase,lockedEmpty).analysisOverride,'first note',
+ 'Guest recovery must not erase a protected explanation');
+assert.equal(rebaseGuest(lockedBase,lockedNewer,lockedBase).analysisOverride,'second note',
+ 'A newer guest note replacement must propagate during account recovery');
+assert.equal(protectRecord({analysisOverride:'legacy note'}).analysisOverrideRevision,1,
+ 'Legacy personal overrides must be locked and assigned revision 1');
+assert.equal(protectRecord({analysisOverride:'legacy note'}).analysisOverrideLocked,true);
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 assert.match(html,/cloud-sync\.js/);
 assert.match(html,/autoRefreshToken:true/);
@@ -52,4 +76,12 @@ assert.match(html,/KEY\+'_guest_pending'/);
 assert.match(html,/ExamCloudSync\.merge/);
 assert.match(html,/lastSubmittedAt/);
 assert.doesNotMatch(html,/service_role.*(?:['"][A-Za-z0-9_-]{20,})/i);
+assert.match(html,/ExamCloudSync\\.protectRecord\\(copy\\)/,'cloud serialization must normalize protected explanations');
+assert.match(html,/analysisOverrideRevision=currentRevision\\+1/,'only note replacement advances the protected revision');
+assert.match(html,/用新笔记覆盖解析/,'protected explanations must expose note-only replacement');
+assert.match(html,/已锁定/,'the UI must identify protected personal explanations');
+assert.doesNotMatch(html,/restoreAnalysis|恢复原解析/,'there must be no action that removes a protected explanation');
+assert.match(html,/normalizeImportedRecord\\(item,current\\)/,'backup import must preserve the current protected explanation');
+assert.match(html,/normalizeImportedRecord\\(items\\[id\\],state\\[id\\]\\)/,'backup import must pass the current record into protection');
+assert.match(html,/保留 '\\+protectedIds\\.length\\+' 条已锁定解析/,'module reset must preserve locked explanations');
 console.log('Automatic cloud sync: conflict-safe merge, login persistence and lifecycle checks OK');
