@@ -1,6 +1,6 @@
 # Phase 2：核心 JavaScript 架构拆分（2026-12-01）
 
-- 当前批次：[#53 — extract read-only study data loader](https://github.com/sonder98/gongkao-logic-errorbook/pull/53)（进行中）。
+- 当前批次：[#53 — extract read-only study data loader](https://github.com/sonder98/gongkao-logic-errorbook/pull/54)（进行中）。
 - 架构基线与模块边界见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。`index.html` 仍是应用组合根；本阶段采用小步、单一职责、独立测试的渐进式拆分，不迁移框架/构建系统。
 - 第一批已合并：`knowledge-renderer.js` 只负责知识正文 HTML 字符串生成，由主页面注入 `safe`、`rich`、`isData`。
 - 第二批正在拆分：`data-loader.js` 通过注入 `fetchImpl` 与 `DataAnalysis`，读取并校验论证题库/知识树、形式逻辑题库/知识树、资料分析材料/题库/知识树；不访问 DOM、存储、Supabase 或路由。主页面仍负责加载时机、当前模块状态和 UI 刷新。
