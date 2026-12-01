@@ -144,9 +144,28 @@
       (q.longDivision?'<section class="da-explain-section da-long-division"><h4>竖式除法</h4><pre aria-label="竖式除法步骤">'+esc(q.longDivision)+'</pre></section>':'')+
       (typeof q.rule==='string'&&q.rule.trim()?'<div class="da-rule"><b>可迁移方法：</b>'+rich(q.rule.trim())+'</div>':'')+'</div>';
   }
+  function knowledgeLeafIndex(book){
+    const index=new Map();
+    for(const chapter of book.sections||[])for(const topic of chapter.topics||[])for(const leaf of topic.contentSections||[])
+      if(leaf&&typeof leaf.id==='string'&&leaf.title)index.set(leaf.id,{leaf,topic,chapter});
+    return index;
+  }
+  function categoryOrder(book){
+    return (book.sections||[]).flatMap(chapter=>(chapter.topics||[]).flatMap(topic=>(topic.contentSections||[]).map(leaf=>leaf.id)));
+  }
+  function applyKnowledgeCategories(questions,book){
+    const index=knowledgeLeafIndex(book);
+    for(const q of questions||[]){
+      const entry=index.get(q.knowledgeNodeId);
+      if(!entry)throw Error('题目知识目录关联不存在：'+(q&&q.id));
+      q.category=entry.leaf.title;
+      q.categoryPath=[entry.chapter.chapter,entry.topic.title,entry.leaf.title].join(' / ');
+    }
+    return questions;
+  }
   function validate(materials,questions,book,externalQuestionIds=[],externalTopicIds=[]){
     if(!Array.isArray(materials)||!Array.isArray(questions)||!book||!Array.isArray(book.sections))throw Error('资料分析 JSON 根结构错误');
-    const seenM=new Set(),seenQ=new Set(externalQuestionIds),seenT=new Set(externalTopicIds);
+    const seenM=new Set(),seenQ=new Set(externalQuestionIds),seenT=new Set(externalTopicIds),leafIndex=knowledgeLeafIndex(book);
     const imagePath=/^assets\/data-analysis\/(?!.*(?:^|\/)\.\.\/)[\w\-./]+\.(?:webp|png|jpe?g)$/i;
     for(const m of materials){
       if(!m||!/^data-material-[\w-]+$/.test(m.id)||seenM.has(m.id)||!Array.isArray(m.blocks))throw Error('材料 ID、标题或 blocks 不合法');
@@ -170,10 +189,11 @@
     }
     for(const q of questions){
       if(!q||!/^data-[\w-]+$/.test(q.id)||seenQ.has(q.id)||!seenM.has(q.materialId)||
-        !q.category||!q.ask||!Array.isArray(q.options)||q.options.length<2||q.options.length>5||
+        !q.knowledgeNodeId||!leafIndex.has(q.knowledgeNodeId)||Object.hasOwn(q,'category')||!q.ask||!Array.isArray(q.options)||q.options.length<2||q.options.length>5||
         !q.options.every(opt=>typeof opt==='string'&&opt.trim())||
         !'ABCDE'.slice(0,q.options.length).includes(q.answer)||
         !q.analysis||!['identify','locate','formula','quick','trap'].every(k=>typeof q.analysis[k]==='string'))throw Error('资料分析题目格式或关联无效：'+(q&&q.id));
+      if(!leafIndex.get(q.knowledgeNodeId).topic.questionIds.includes(q.id))throw Error('题目未关联到所属课程知识节点：'+q.id);
       if(q.important!==undefined&&typeof q.important!=='boolean')throw Error('重点题标记不合法：'+q.id);
       if(q.optionImage!==undefined&&(!imagePath.test(q.optionImage)||typeof q.optionImageAlt!=='string'||!q.optionImageAlt.trim()))throw Error('题目选项图片须使用 assets/data-analysis 下的图片并注明内容：'+q.id);
       if(q.longDivision!==undefined&&(typeof q.longDivision!=='string'||q.longDivision.length>10000))throw Error('竖式内容格式错误：'+q.id);
@@ -190,5 +210,5 @@
     }
     return true;
   }
-  root.DataAnalysis={rich,renderMath,materialHtml,setTableView,explanationHtml,validate};
+  root.DataAnalysis={rich,renderMath,materialHtml,setTableView,explanationHtml,validate,categoryOrder,applyKnowledgeCategories};
 })(globalThis);

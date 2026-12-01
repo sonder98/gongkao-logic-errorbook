@@ -5,7 +5,6 @@
     "year": "未知",
     "exam": "未知",
     "title": "G省平均每件法律援助案件帮助受援群众",
-    "category": "除法放缩",
     "type": "平均数",
     "difficulty": "未知",
     "ask": "2022年，G省平均每件法律援助案件帮助受援群众（ ）。",
@@ -26,7 +25,8 @@
       "trap": "方法一放缩后得到1.09，接近1.1；用直接与选项比的方法再次确认。"
     },
     "rule": "放缩后贴近选项分界值时，直接与选项比较核对。",
-    "image": ""
+    "image": "",
+    "knowledgeNodeId": "division"
   },
   {
     "id": "data-2018-q-passenger-average-distance",
@@ -34,7 +34,6 @@
     "year": "未知",
     "exam": "未知",
     "title": "Q省2018年客运平均运输距离",
-    "category": "除法放缩",
     "type": "平均数",
     "difficulty": "未知",
     "ask": "2018年，Q省客运平均运输距离约为（ ）。",
@@ -54,7 +53,8 @@
       "quick": "选项C为1170公里，D为117公里；有效数字相近，因此回到原式，只判断结果是三位数还是四位数：\n\\[\\frac{1768.2\\text{亿人公里}}{151080.5\\text{万人}}\\approx\\frac{1768}{15}\\text{公里}\\]\n结果是一百多公里，不是一千多公里，所以选D（117公里）。",
       "trap": "1176只表示有效数字；回到原式判断数量级，结果约117公里，再与选项核对。"
     },
-    "rule": "先放缩求有效数字；当选项体现数量级差异时，再回到原式判断位数。"
+    "rule": "先放缩求有效数字；当选项体现数量级差异时，再回到原式判断位数。",
+    "knowledgeNodeId": "division"
   },
   {
     "id": "data-2017-jiangsu-neighbors-unaware-count",
@@ -62,7 +62,6 @@
     "year": "2017",
     "exam": "2017江苏",
     "title": "受访市民中不了解邻居的人数",
-    "category": "乘法放缩",
     "type": "比重求量",
     "difficulty": "未知",
     "ask": "受访市民中，“不了解”邻居的有：",
@@ -82,7 +81,8 @@
       "quick": "同时调整：945→940，44.2%→44%；先把44%拆成40%+4%，用错位相加算乘法。\n\\[\\begin{aligned}940\\times44\\%&=940\\times40\\%+940\\times4\\%\\\\&=376+37.6\\\\&=413.6\\end{aligned}\\]\n两边都略微缩小，合计使结果约小1%，因此再补约4。按心算取整约413+4=417；保留刚才的413.6，则结果约417.6，最接近D（418人）。\n\\[413.6+4\\approx417.6\\approx418\\]",
       "trap": "方法一将44.2%近似为44.4%，结果偏大，需回减。方法二的945→940和44.2%→44%均向下调整，使结果偏小约1%，需要回补；错位相加只负责拆项计算。"
     },
-    "rule": "乘法可将两边小幅反方向调整以保持积接近；若两边同时缩小，估算结果通常偏小，需根据合计误差补偿。"
+    "rule": "乘法可将两边小幅反方向调整以保持积接近；若两边同时缩小，估算结果通常偏小，需根据合计误差补偿。",
+    "knowledgeNodeId": "multiplication"
   },
   {
     "id": "data-2015-hebei-2013-highway-passengers",
@@ -90,7 +90,6 @@
     "year": "2015",
     "exam": "2015河北",
     "title": "2013年全国公路运输总量",
-    "category": "化除为乘",
     "type": "基期量",
     "difficulty": "未知",
     "ask": "2013年全国公路运输总量是（  ）亿人次？",
@@ -110,7 +109,8 @@
       "quick": "增长量进行一次修正：\n\\[\\begin{aligned}\n\\Delta&\\approx5.33-5.33\\times2.8\\%\\\\\n&\\approx5.33-0.149\\\\\n&\\approx5.18\n\\end{aligned}\\]\n再由现期量减去增长量：\n\\[\\text{基期量}\\approx190.5-5.18=185.32\\]\n因此选择C（185.31亿人次）。",
       "trap": "B、C两项基期量只差0.15。先求约5.33的增长量，再修正到约5.18，最后用现期减增长量判断选项。"
     },
-    "rule": "选项中的基期量很接近时，可先化除为乘估算增长量，按精度需要修正后，再用现期减增长量判断。"
+    "rule": "选项中的基期量很接近时，可先化除为乘估算增长量，按精度需要修正后，再用现期减增长量判断。",
+    "knowledgeNodeId": "division-to-multiplication"
   },
   {
     "id": "data-2020-fujian-2018-industrial-profits",
@@ -118,7 +118,6 @@
     "year": "2020",
     "exam": "2020福建",
     "title": "2018年前三季度规模以上工业企业利润总额",
-    "category": "化除为乘",
     "type": "基期量",
     "difficulty": "未知",
     "ask": "2018年前三季度，该省规模以上工业企业实现利润总额约为（  ）亿元。",
@@ -138,7 +137,8 @@
       "quick": "既然把增长率略调大到8%，就把965.9顺手调小至960：\n\\[\\begin{aligned}\n960\\times8\\%&=76.8\n\\end{aligned}\\]\n然后用现期量加回估算的减少量：\n\\[\\begin{aligned}\n966+76.8&=1042.8\\\\\n&\\approx1043\n\\end{aligned}\\]\n因此选择C（1043.1亿元）。",
       "trap": "同一次计算按两步完成：先修正增长率，再小幅缩小现期以补偿；966＋76.8＝1042.8，约1043亿元，选C。"
     },
-    "rule": "提前修正时，先比较现期量和增长率谁更容易调整；若修正后的增长率便于凑整，再用另一乘数小幅反向补偿。"
+    "rule": "提前修正时，先比较现期量和增长率谁更容易调整；若修正后的增长率便于凑整，再用另一乘数小幅反向补偿。",
+    "knowledgeNodeId": "division-to-multiplication"
   },
   {
     "id": "data-2015-2016-micro-service-quarterly-average",
@@ -146,7 +146,6 @@
     "year": "未知",
     "exam": "未知",
     "title": "2015—2016年小微服务业经营平稳面平均占比",
-    "category": "加减法放缩",
     "type": "平均数",
     "difficulty": "未知",
     "ask": "2015—2016年，平均每季度大约有多少企业认为自身综合经营状况良好或稳定？",
@@ -166,7 +165,8 @@
       "quick": "平均数的偏差是8个季度的总偏差除以8：\n\\[\\begin{aligned}\n\\text{平均占比}\n&=78\\%+\\frac{6.3-4.2}{8}\\text{个百分点}\\\\[4pt]\n&=78\\%+0.2625\\text{个百分点}\\\\\n&=78.2625\\%\\approx78.3\\%\n\\end{aligned}\\]\n因此选B（78.3%）。",
       "trap": "八个季度的偏差先求和6.3−4.2＝2.1，再除以8得到平均偏差0.2625个百分点；2014年第四季度不属于计算范围。"
     },
-    "image": ""
+    "image": "",
+    "knowledgeNodeId": "add-sub"
   },
   {
     "id": "data-2018-export-cross-border-b2c-growth-rate",
@@ -174,7 +174,6 @@
     "year": "未知",
     "exam": "未知",
     "title": "2018年出口跨境B2C电商交易规模同比增长率",
-    "category": "乘法放缩",
     "type": "增长率",
     "difficulty": "未知",
     "ask": "2018年，我国出口跨境B2C电商交易规模同比约增长了：",
@@ -194,13 +193,13 @@
       "quick": "\\[\\begin{aligned}\n\\text{增长率}&\\approx\\frac{14-12}{12}\\\\\n&=\\frac2{12}=\\frac16\\approx16.7\\%\n\\end{aligned}\\]\n选择B（17%）。",
       "trap": "要先由整体规模与B2B占比得到B2C占比；增长率的分母是2017年B2C规模。两次乘法均反向小幅调整乘数以凑整；“14”和“12”是舍零后的有效数字，比较增长率时量级一致。"
     },
-    "image": ""
+    "image": "",
+    "knowledgeNodeId": "multiplication"
   },
   {
     "id": "data-2020-national-disposable-income-2019-base",
     "materialId": "data-material-2020-national-disposable-income",
     "title": "2019年全国居民人均可支配收入",
-    "category": "化除为乘",
     "type": "基期量",
     "difficulty": "未知",
     "ask": "2019年全国居民人均可支配收入为（  ）。",
@@ -220,13 +219,13 @@
       "quick": "\\[\\begin{aligned}\n\\text{基期量}\n&\\approx32189-1600\\\\\n&=30589\\text{元}\n\\end{aligned}\\]\n据此选择B（30744元）。",
       "trap": "需要核对估算误差：直接用1600元代替实际增长量约1445元，偏大约155元；据此估出的基期30589元也比实际约30744元偏小155元。这里是百元级误差，并非十几元。B与其余选项至少相差783元，仍可明确选择B。"
     },
-    "image": ""
+    "image": "",
+    "knowledgeNodeId": "division-to-multiplication"
   },
   {
     "id": "data-manufacturing-profit-2010-from-high-tech-share",
     "materialId": "data-material-high-tech-manufacturing-profit-2015",
     "title": "根据高技术制造业利润推算2010年制造业利润总额",
-    "category": "放缩法",
     "type": "基期量与比重",
     "difficulty": "未知",
     "ask": "2010年，我国制造业实现利润总额约多少万亿元？",
@@ -245,13 +244,13 @@
       "quickTitle": "步骤二、三 · 放缩求基期利润，再用比重反推总额",
       "quick": "步骤二：2010年高技术制造业利润总额\n\\[\\frac{7233.7}{1+165.5\\%}=\\frac{7233.7}{2.655}\\]\n先不管位数，只看有效数字：\n\\[\\begin{aligned}\n\\frac{723}{265}\n&\\xrightarrow[\\text{分子}-45]{\\text{分母}-15}\n\\frac{678}{250}\\\\\n678\\times4&=2712\\quad(\\text{恢复量级})\n\\end{aligned}\\]\n分母由265缩小15到250；分子约是分母的3倍，因此由723缩小约45到678。2010年高技术制造业利润总额约2712亿元。\n\n步骤三：由12.6%的占比反推2010年制造业利润总额\n\\[\\begin{aligned}\n\\text{制造业利润总额}\n&\\approx\\frac{2712}{12.6\\%}\\\\\n&\\approx2712\\times8\\\\\n&=21696\\ \\text{亿元}\\\\\n&\\approx2.17\\ \\text{万亿元}\n\\end{aligned}\\]\n因此选C（2.2万亿元）。",
       "trap": "心算中先忽略位数，最后须恢复单位。由于12.6%近似为12.5%=1/8，因此2712/12.6%可粗估为2712×8。分子723约为分母265的3倍；分母减少15时分子相应减少约45。"
-    }
+    },
+    "knowledgeNodeId": "scaling-fallback"
   },
   {
     "id": "data-2014-civil-aviation-turnover-growth-jan-nov",
     "materialId": "data-material-2014-cargo-transport-jan-nov",
     "title": "2014年1—11月民航货物周转量同比增长量",
-    "category": "化除为乘",
     "type": "增长量",
     "difficulty": "未知",
     "ask": "2014年1月—11月中，民航货物周转总量同比增加（  ）亿吨公里。",
@@ -270,13 +269,13 @@
       "quickTitle": "方法二 · 增长率提前修正",
       "quick": "按照此前的提前修正方法，观察8.8%：整数部分8的平方为64，小数位8对应80。将8.8%提前调整为8%，不再重复做延后修正。\n\\[\\begin{aligned}\n168\\times8\\%&=13.44\n\\end{aligned}\\]\n计算有效数字也可先记168×8＝1344，再恢复百分数的量级为13.44，选A（13.65）。",
       "trap": "方法一的修正乘积应为14.4×9%=1.296（忽略小数位先记144×9%=12.96），不能误写为144×9%=12.6。方法二已提前调整增长率为8%，不重复进行同一轮修正。"
-    }
+    },
+    "knowledgeNodeId": "division-to-multiplication"
   },
   {
     "id": "data-2020-poverty-alleviated-counties-rural-income-base",
     "materialId": "data-material-2021-poverty-alleviated-counties-rural-income",
     "title": "2020年脱贫县农村居民人均可支配收入",
-    "category": "除法放缩",
     "type": "基期量",
     "difficulty": "未知",
     "ask": "2020年，脱贫县农村居民人均可支配收入约为（  ）元。",
@@ -295,13 +294,13 @@
       "quickTitle": "步骤二 · 凑成1111后错位相减，恢复量级",
       "quick": "用\\(\\frac{1}{1.111}\\approx\\frac9{10}\\)，直接错位相减：\n\\[\\begin{aligned}\n\\frac{14051}{1.116}\n&\\approx10\\times\\frac{1399}{1.111}\\\\[4pt]\n&\\approx10\\times\\left(1399-139.9\\right)\\\\\n&=10\\times1259.1\\\\\n&=\\boxed{12591\\text{元}}\n\\end{aligned}\\]\n选C（12591元）。",
       "trap": "错位相减为1399−139.9；从14051暂记为1405后需恢复量级。本题选项较密，如果将11.6%粗略按1/9估算份数法，结果容易落到D附近，故优先小幅除法放缩。"
-    }
+    },
+    "knowledgeNodeId": "division"
   },
   {
     "id": "data-2022-chemical-api-monthly-growth-over-three",
     "materialId": "data-material-2021-2022-chemical-api-monthly-output",
     "title": "2022年3—10月化学药品原药月同比增量超过3万吨的月份数",
-    "category": "份数思想",
     "type": "增长量比较",
     "difficulty": "未知",
     "ask": "2022年3—10月，我国化学药品原药产量当月同比增量超过3万吨的月份有几个？",
@@ -320,13 +319,13 @@
       "quickTitle": "步骤二 · 根据增长率的相对误差修正，确定月份数",
       "quick": "真实增长率\\(13.5\\%\\)，份数法估算为\\(12.5\\%\\)，增长率少估1个百分点；相对少估约：\n\\[\\frac{13.5\\%-12.5\\%}{12.5\\%}=8\\%\\]\n根据「增量与增长率近似同比」进行修正：\n\\[\\begin{aligned}\n\\Delta_{\\text{修正}}\n&\\approx2.99\\times(1+8\\%)\\\\\n&\\approx3.23\\text{万吨}\\\\\n&>3\\text{万吨}\n\\end{aligned}\\]\n因此7月份也超过3万吨。符合条件的月份为**5月、6月、7月、9月**，共**4个月**，选B。",
       "trap": "7月份份数法粗估为2.99万吨，恰好靠近3万吨的判断界限。由于13.5%近似为12.5%时增长率估小了约8%（相对比例），必须上修估算增长量，不能直接因为2.99小于3而排除7月。"
-    }
+    },
+    "knowledgeNodeId": "parts-method"
   },
   {
     "id": "data-2020-rural-income-growth-amount-6p9",
     "materialId": "data-material-2020-rural-disposable-income-growth",
     "title": "2020年农村居民人均可支配收入同比增长量",
-    "category": "化除为乘",
     "type": "增长量",
     "difficulty": "未知",
     "ask": "2020年农村居民人均可支配收入比上年增长了（  ）。",
@@ -345,13 +344,13 @@
       "quickTitle": "步骤二 · 化除为乘的误差修正",
       "quick": "化除为乘先得到的\\(1190\\)相对实际增长量偏大约\\(7\\%\\)，再减去一次“增量×增长率”：\n\\[\\begin{aligned}\n\\Delta&\\approx\\text{现期}\\times r-\n(\\text{现期}\\times r)\\times r\\\\[3pt]\n&\\approx1190-1190\\times7\\%\\\\\n&=1190-83.3\\\\\n&=1106.7\\approx1107\\text{元}\n\\end{aligned}\\]\n最接近A（1106元），选A。",
       "trap": "乘法放缩与化除为乘的误差修正是连续两步：先得到1190，再减去1190×7%=83.3，结果约1107元。"
-    }
+    },
+    "knowledgeNodeId": "division-to-multiplication"
   },
   {
     "id": "data-2018-tea-export-value-growth-rate",
     "materialId": "data-material-2013-2018-tea-export-quantity-price",
     "title": "2018年中国茶叶出口总额同比增长率",
-    "category": "乘积增长率",
     "type": "增长率",
     "difficulty": "未知",
     "ask": "资料中“（？）”处应当填入的数值最可能是以下哪一个？",
@@ -370,13 +369,13 @@
       "quickTitle": "方法二 · 增长率范围速判",
       "quick": "列式：\n\\[R=2.8\\%+r+2.8\\%\\times r\\]\n图中出口均价\\(4.5\\rightarrow4.9\\)，故：\n\\[0<r<10\\%\\]\n\\[\\begin{aligned}\n2.8\\%+r&<12.8\\%\\\\\n2.8\\%\\times r&<2.8\\%\\times10\\%=0.28\\%\\\\\nR&<13.08\\%\n\\end{aligned}\\]\n排除B（16%）、C（20%）、D（24%），选A。",
       "trap": "方法二的0.28%是交叉乘积的上界，13.08%是总增长率的上界。"
-    }
+    },
+    "knowledgeNodeId": "compound-interval-growth"
   },
   {
     "id": "data-2012-surveying-services-2006-multiple",
     "materialId": "data-material-2007-2012-surveying-services-value-growth",
     "title": "2012年测绘服务总值相当于2006年的倍数",
-    "category": "乘积增长率",
     "type": "倍数",
     "difficulty": "未知",
     "ask": "2012年测绘服务总值约是2006年的（  ）倍。",
@@ -395,13 +394,13 @@
       "quickTitle": "步骤二 · 两段倍数直接相乘",
       "quick": "\\[\\begin{aligned}\n\\frac{\\text{2012年总值}}{\\text{2006年总值}}\n&\\approx2.4\\times1.11\\\\\n&=2.664\\\\\n&\\approx2.7\\text{倍}\n\\end{aligned}\\]\n选C（2.7倍）。",
       "trap": ""
-    }
+    },
+    "knowledgeNodeId": "compound-interval-growth"
   },
   {
     "id": "data-2018-social-retail-sales-2015-multiple",
     "materialId": "data-material-2016-2018-social-retail-sales-monthly-cumulative",
     "title": "2018年社会消费品零售总额相当于2015年的倍数",
-    "category": "间隔增长率",
     "type": "倍数",
     "difficulty": "未知",
     "ask": "该地区2018年完成社会消费品零售总额约是2015年的（  ）倍。",
@@ -420,13 +419,13 @@
       "quickTitle": "步骤二 · 2018年相对于2015年的间隔增长率",
       "quick": "\\[\\begin{aligned}\nr_{18/15}\n&\\approx23.9\\%+10\\%+23.9\\%\\times10\\%\\\\\n&\\approx33.9\\%+2.4\\%\\\\\n&=36.3\\%\n\\end{aligned}\\]\n\\[\\begin{aligned}\n\\text{倍数}&\\approx1+36.3\\%\\\\\n&=1.363\\approx1.4\n\\end{aligned}\\]\n选C。",
       "trap": ""
-    }
+    },
+    "knowledgeNodeId": "compound-interval-growth"
   },
   {
     "id": "data-2016-national-cotton-yield-per-area-growth",
     "materialId": "data-material-2016-national-cotton-output-sowing-area",
     "title": "2016年全国棉花单位面积产量同比变化",
-    "category": "平均数增长率",
     "type": "增长率",
     "difficulty": "未知",
     "ask": "2016年，全国棉花单位面积产量比上年约：",
@@ -445,13 +444,13 @@
       "quickTitle": "步骤二 · 计算平均数增长率",
       "quick": "\\[\n\\begin{aligned}\nr_{\\text{单位面积}}\n&=\\frac{r_{\\text{产量}}-r_{\\text{面积}}}{1+r_{\\text{面积}}}\\\\\n&\\approx\\frac{-5\\%+11\\%}{1-11\\%}\\\\\n&=\\frac{6\\%}{0.89}\\\\\n&\\approx6.7\\%\n\\end{aligned}\n\\]\n最接近D（上升7.2%），选D。",
       "trap": ""
-    }
+    },
+    "knowledgeNodeId": "growth-rate-decomposition"
   },
   {
     "id": "data-2020-real-estate-development-funding-2019-increase",
     "materialId": "data-material-2021-real-estate-development-funding",
     "title": "2020年房地产开发企业到位资金同比增长量",
-    "category": "增速的拆分",
     "type": "增长量",
     "difficulty": "未知",
     "ask": "2020年房地产开发企业到位资金比2019年约多（  ）亿元。",
@@ -471,13 +470,13 @@
       "quickTitle": "步骤二 · 借用2021年的数值，按偏大比例修正",
       "quick": "先用2021年的201132亿元代替2019年的数值，估算2019—2020年的增长量：\n\\[\n\\begin{aligned}\n\\Delta_{\\text{暂估}}\n&\\approx201132\\times8\\%\\\\\n&\\approx201100\\times8\\%\\\\\n&=16088\\text{亿元}\n\\end{aligned}\n\\]\n2021年的数值比2019年偏大12.6%，所以暂估增长量也相应偏大。直接将选项放大约12.6%，找接近16088的数。检验C：\n\\[\n\\begin{aligned}\n14399.8\\times(1+12.6\\%)\n&\\approx16214\\\\\n&\\approx16088\n\\end{aligned}\n\\]\n选C（14399.8亿元）。",
       "trap": ""
-    }
+    },
+    "knowledgeNodeId": "growth-rate-decomposition"
   },
   {
     "id": "data-2008-autumn-grain-share-of-total",
     "materialId": "data-material-2009-grain-output-summer-autumn",
     "title": "2008年秋粮产量占粮食总产量的比重",
-    "category": "拉平增长率",
     "type": "基期比重",
     "difficulty": "未知",
     "ask": "2008年，该省秋粮产量占当年粮食总产量的比重为：",
@@ -496,13 +495,13 @@
       "quickTitle": "步骤三 · 除法放缩：分母凑整、分子补偿、乘9错位相减",
       "quick": "拉平增长率的分母补正已经完成。现在计算：\n\\[\n\\frac{2268}{4346}\n\\]\n分母加98凑成4444，利用 \\(4444=4\\times1111\\) 和 \\(1/1111\\approx9/10000\\) 简化除法。\n\\[\n4346+98=4444\n\\]\n选项在52%—53%之间，取52%作为商的近似值，估算除法放缩时分子需要同步补偿的数量：\n\\[\n\\begin{aligned}\n\\Delta A&\\approx98\\times52\\%\\approx51\\\\\n\\frac{2268}{4346}\n&\\approx\\frac{2268+51}{4346+98}\\\\\n&=\\frac{2319}{4444}\n\\end{aligned}\n\\]\n按已有的乘9错位相减：\n\\[\n\\begin{aligned}\n\\frac{2319}{4444}\n&=\\frac{2319/4}{1111}\\\\\n&\\approx\\frac{(2319\\div4)\\times9}{10000}\\\\\n&=\\frac{579.75\\times9}{10000}\\\\\n&=\\frac{5797.5-579.75}{10000}\\\\\n&\\approx52.2\\%\n\\end{aligned}\n\\]\n选D（52.2%）。",
       "trap": ""
-    }
+    },
+    "knowledgeNodeId": "flatten-growth-basics"
   },
   {
     "id": "data-2016-may-imported-drug-mom-growth",
     "materialId": "data-material-2017-2018-imported-drug-amount-yoy",
     "title": "2016年5月全国进口药品金额环比增速范围",
-    "category": "拉平增长率",
     "type": "环比增长率",
     "difficulty": "未知",
     "ask": "2016年5月，全国进口药品金额环比增速：",
@@ -522,13 +521,13 @@
       "quickTitle": "步骤二 · 补正分母，环比倍数减1",
       "quick": "\\[\n\\begin{aligned}\nr_{\\text{补}}\n&=\\frac{54.5\\%-12.2\\%}{1+12.2\\%}\\\\\n&=\\frac{42.3\\%}{1.122}\\\\\n&\\approx38\\%\\quad(\\text{略低于}40\\%)\n\\end{aligned}\n\\]\n\\[\n\\begin{aligned}\n\\frac{a}{b}\n&\\approx\\frac{1.5}{1+38\\%}\\\\\n&\\approx\\frac{1.5}{1.4^{-}}\\\\\n&\\approx1.1\\\\[6pt]\n\\text{2016年5月环比增速}\n&\\approx1.1-1\\\\\n&\\approx10\\%\n\\end{aligned}\n\\]\n选C（在0%～40%之间）。",
       "trap": ""
-    }
+    },
+    "knowledgeNodeId": "growth-quick-calculation"
   },
   {
     "id": "data-2022-q4-iron-ore-monthly-mom-trend",
     "materialId": "data-material-2023-iron-ore-monthly-output-yoy",
     "title": "2022年第四季度各月铁矿石产量环比增速的变化趋势",
-    "category": "拉平增长率",
     "type": "环比增速趋势",
     "difficulty": "未知",
     "ask": "以下折线图中，能准确反映2022年第四季度各月全国铁矿石的环比增长率变化趋势的是：",
@@ -549,13 +548,13 @@
       "quickTitle": "步骤二 · 比较补正项，直接确定趋势",
       "quick": "10月：补正分母。10月同比29.8%高于9月同比-0.9%，因此2022年10月的环比倍数约为：\n\\[\nR_{10}^{(2022)}\\approx\n\\frac{1}{1+\\frac{29.8\\%-(-0.9\\%)}{1-0.9\\%}}<1\n\\]\n11月：补正分子。11月同比6.6%低于10月同比29.8%：\n\\[\nR_{11}^{(2022)}\n\\approx1+\\frac{29.8\\%-6.6\\%}{1+6.6\\%}\n=1+\\frac{23.2\\%}{1+6.6\\%}\n\\approx1.22\n\\]\n12月：补正分子。12月同比0.4%低于11月同比6.6%：\n\\[\nR_{12}^{(2022)}\n\\approx1+\\frac{6.6\\%-0.4\\%}{1+0.4\\%}\n=1+\\frac{6.2\\%}{1+0.4\\%}\n\\approx1.06\n\\]\n比较可知：11月最大，12月次之，10月最小。因此2022年第四季度各月环比增速呈先上升、后下降的趋势，选A。",
       "trap": ""
-    }
+    },
+    "knowledgeNodeId": "growth-quick-calculation"
   },
   {
     "id": "data-2012-jiangsu-export-regions-base-comparison",
     "materialId": "data-material-2013-jiangsu-exports-destinations",
     "title": "2012年江苏省主要地区出口额从大到小排序",
-    "category": "拉平增长率",
     "type": "基期比较",
     "difficulty": "未知",
     "ask": "2012年江苏省对欧盟、美国、日本、中国香港出口额由大到小排序正确的是：",
@@ -574,13 +573,13 @@
       "quickTitle": "步骤二 · 美国与欧盟：补正欧盟",
       "quick": "欧盟现期约571、同比-9.7%；美国现期约654、同比2.6%。欧盟增速较低，补正欧盟：\n\\[\n\\begin{aligned}\nr_{\\text{补}}\n&=\\frac{2.6\\%-(-9.7\\%)}{1-9.7\\%}\\\\\n&=\\frac{12.3\\%}{1-9.7\\%}\\\\\n&\\approx12.3\\%\\times(1+9.7\\%)\\\\\n&\\approx13.5\\%\n\\end{aligned}\n\\]\n将13.5%拆成12.5%与1%，直接用八分之一计算：\n\\[\n\\begin{aligned}\n571\\times13.5\\%\n&=571\\times(12.5\\%+1\\%)\\\\\n&=\\frac{571}{8}+571\\times1\\%\\\\\n&\\approx71+6=77\\\\[4pt]\n571+77&=648<654\n\\end{aligned}\n\\]\n因此基期美国大于基期欧盟。结合中国香港大于日本，排序为：\n\\[\n\\boxed{\\text{美国}>\\text{欧盟}>\\text{中国香港}>\\text{日本}}\n\\]\n选A。",
       "trap": ""
-    }
+    },
+    "knowledgeNodeId": "flatten-growth-base-comparison"
   },
   {
     "id": "data-2020-industrial-enterprise-profit-smallest-by-type",
     "materialId": "data-material-2021-industrial-profit-economic-type",
     "title": "2020年各经济类型工业企业利润最低的是哪类",
-    "category": "拉平增长率",
     "type": "基期比较",
     "difficulty": "未知",
     "ask": "2020年，分经济类型看，我国企业利润最低的企业类型为（ ）。",
@@ -599,13 +598,13 @@
       "quickTitle": "确定答案",
       "quick": "国有控股企业同时具备现期利润最小、同比增长率最大的两个条件，所以2020年利润最小的是国有控股企业，选A。",
       "trap": ""
-    }
+    },
+    "knowledgeNodeId": "flatten-growth-base-comparison"
   },
   {
     "id": "data-2019-city-congestion-highest-from-2020",
     "materialId": "data-material-2020-major-cities-congestion-traffic",
     "title": "2019年通勤高峰最拥堵的城市",
-    "category": "拉平增长率",
     "type": "基期比较",
     "difficulty": "未知",
     "ask": "2019年，通勤高峰最拥堵的城市是：",
@@ -624,13 +623,13 @@
       "quickTitle": "步骤二 · 北京与重庆：估算补正幅度是否足够",
       "quick": "重庆现期2.260、增长4.40%；北京现期2.063、增长1.15%。重庆现期更大、增速也更大，给增速较低的北京补正：\n\\[\n\\begin{aligned}\nr_{\\text{补}}\n&=\\frac{4.40\\%-1.15\\%}{1+1.15\\%}\\\\\n&=\\frac{3.25\\%}{1.0115}\\\\\n&\\approx3.2\\%\n\\end{aligned}\n\\]\n再看现期差距：北京约2.06，重庆约2.26。从2.06追上2.26，需要增加约10%；北京补正约3.2%，远远不够：\n\\[\n2.06\\times(1+3.2\\%)<2.26\n\\]\n因此2019年重庆的通勤高峰拥堵指数仍然最大，选C。",
       "trap": ""
-    }
+    },
+    "knowledgeNodeId": "flatten-growth-base-comparison"
   },
   {
     "id": "data-2019-tier-one-city-congestion-ranking-from-2020",
     "materialId": "data-material-2020-major-cities-congestion-traffic",
     "title": "2019年四个一线城市通勤高峰拥堵程度排序",
-    "category": "拉平增长率",
     "type": "基期比较",
     "difficulty": "未知",
     "ask": "比较一线城市（北京、上海、广州、深圳），2019年通勤高峰交通拥堵程度由重到轻依次是：",
@@ -649,13 +648,13 @@
       "quickTitle": "步骤二 · 补正广州，估算现期差距",
       "quick": "上海：现期1.932，增长率11.08%；广州：现期1.887，增长率8.24%。上海现期更大、增速也更大，需要给增速较低的广州补正：\n\\[\n\\begin{aligned}\nr_{\\text{补}}\n&=\\frac{11.08\\%-8.24\\%}{1+8.24\\%}\\\\\n&=\\frac{2.84\\%}{1.0824}\\\\\n&\\approx2.6\\%\n\\end{aligned}\n\\]\n由于两城现期非常接近，进一步算广州现期追上上海所需的增幅。先把金额差去掉小数，再化为百分数，分子分母同步放缩凑整：\n\\[\n\\begin{aligned}\n\\frac{1932-1887}{1887}\\times100\\%\n&=\\frac{45}{1887}\\times100\\%\\\\\n&\\approx\\frac{450}{189}\\%\\\\\n&\\approx\\frac{450+25}{189+11}\\%\\\\\n&=\\frac{475}{200}\\%\\\\\n&\\approx2.37\\%\n\\end{aligned}\n\\]\n补正幅度约2.6%，大于现期差距所需增幅约2.37%，所以广州补正后超过上海，2019年广州的拥堵指数大于上海。\n\n北京已确定最大，深圳排在最后，因此从重到轻为：\n\\[\n\\boxed{\\text{北京}>\\text{广州}>\\text{上海}>\\text{深圳}}\n\\]\n选D。",
       "trap": ""
-    }
+    },
+    "knowledgeNodeId": "flatten-growth-base-comparison"
   },
   {
     "id": "data-2016-s-city-processing-vs-special-customs-mobile-export-multiple",
     "materialId": "data-material-2017-s-city-mobile-export-trade-types",
     "title": "加工贸易方式出口手机的基期倍数",
-    "category": "拉平增长率",
     "type": "基期比",
     "difficulty": "未知",
     "ask": "2016年上半年，S市以加工贸易方式出口手机数量约是以海关特殊监管方式出口的（ ）倍。",
@@ -674,13 +673,13 @@
       "quickTitle": "步骤二 · 补正分母后直接除法",
       "quick": "\\[\n\\begin{aligned}\n245\\times(1+10\\%)&\\approx270\\\\[5pt]\n\\frac{700}{270}&\\approx2.6\n\\end{aligned}\n\\]\n基期倍数约为2.6，选B。",
       "trap": ""
-    }
+    },
+    "knowledgeNodeId": "flatten-growth-basics"
   },
   {
     "id": "data-2021-s-city-wholesale-retail-vs-accommodation-increase-multiple",
     "materialId": "data-material-2021-s-city-retail-sales-by-sector",
     "title": "批发零售业同比增量约为住宿餐饮业的多少倍",
-    "category": "拉平增长率",
     "type": "增长量比较",
     "difficulty": "未知",
     "ask": "2021年上半年，S市批发和零售业零售额同比增量约是住宿和餐饮业的多少倍？",
@@ -699,13 +698,13 @@
       "quickTitle": "步骤二 · 补正分子，得到增长量之比",
       "quick": "批发和零售业增速较低，所以给基期比的分子补正：\n\\[\n\\begin{aligned}\nr_{\\text{补}}\n&=\\frac{54\\%-28.4\\%}{1+28.4\\%}\\\\\n&\\approx\\frac{54\\%-28\\%}{1.28}\\\\\n&=\\frac{26\\%}{1.28}\\\\\n&\\approx20\\%\n\\end{aligned}\n\\]\n沿用前面的粗估结果：\n\\[\n\\begin{aligned}\n\\frac{\\text{批发零售业同比增量}}{\\text{住宿餐饮业同比增量}}\n&\\approx 5.5\\times(1+20\\%)\\\\\n&=5.5\\times1.2\\\\\n&=6.6\n\\end{aligned}\n\\]\n与选项比较，最接近7倍，选C。",
       "trap": ""
-    }
+    },
+    "knowledgeNodeId": "flatten-growth-increment-comparison"
   },
   {
     "id": "data-2020-g-province-import-commodity-unit-price-decline",
     "materialId": "data-material-2020-g-province-import-commodity-prices",
     "title": "2020年G省进口商品中单价下跌最多的是哪项",
-    "category": "拉平增长率",
     "type": "增长量比较",
     "difficulty": "未知",
     "ask": "与上年相比，2020年G省进口商品中单价下跌最多的是（ ）。",
@@ -724,13 +723,13 @@
       "quickTitle": "步骤二 · 算单价增长率，再比较下降量",
       "quick": "单价增长率沿用平均数增长率公式：\n\\[\nr_{\\text{单价}}=\\frac{r_{\\text{金额}}-r_{\\text{数量}}}{1+r_{\\text{数量}}}\n\\]\n分别估算：\n\\[\n\\begin{aligned}\n\\text{原油}&:\\ \\frac{-26.8\\%-7.3\\%}{1+7.3\\%}\n\\approx-32\\%\\\\[4pt]\n\\text{成品油}&:\\ \\frac{-30.4\\%-(-7.2\\%)}{1-7.2\\%}\n\\approx-25\\%\\\\[4pt]\n\\text{天然气}&:\\ \\frac{-19.4\\%-5.3\\%}{1+5.3\\%}\n\\approx-23.5\\%\\\\[4pt]\n\\text{铜材}&:\\ \\frac{19.8\\%-64.4\\%}{1+64.4\\%}\n\\approx-27\\%\n\\end{aligned}\n\\]\n四项单价的下降率都处于20%～30%左右。铜材现期单价约0.58万元/吨，比其他三项的现期单价（约0.23、0.29、0.23）高得多。在下降率处于相近范围的情况下，铜材的单价下降量最大。\n\n选择C（铜材）。",
       "trap": ""
-    }
+    },
+    "knowledgeNodeId": "flatten-growth-increment-comparison"
   },
   {
     "id": "data-2019-express-nonlocal-vs-intracity-base-ratio",
     "materialId": "data-material-2020-national-express-service-business",
     "title": "2019年异地快递业务量是同城业务量的多少倍",
-    "category": "拉平增长率",
     "type": "基期比",
     "difficulty": "未知",
     "ask": "2019年，全国快递服务企业中异地快递业务量约是同城业务量的（ ）倍。",
@@ -749,13 +748,13 @@
       "quickTitle": "步骤二 · 补正分母并直接除法",
       "quick": "将分母121补正约23%，可凑成150；分子693近似为700：\n\\[\n\\begin{aligned}\n\\frac{693.6}{121.7(1+r_{\\text{补}})}\n&\\approx\\frac{700}{121(1+23\\%)}\\\\[5pt]\n&\\approx\\frac{700}{150}\\\\[4pt]\n&\\approx4.6\n\\end{aligned}\n\\]\n选择C（4.6倍）。",
       "trap": ""
-    }
+    },
+    "knowledgeNodeId": "flatten-growth-basics"
   },
   {
     "id": "data-2019-telecom-revenue-increase-under-1000",
     "materialId": "data-material-2019-telecom-fixed-mobile-revenue",
     "title": "2019年电信业务收入较2018年增减是否达到1000亿元",
-    "category": "分式混合",
     "type": "增长量",
     "difficulty": "未知",
     "ask": "2019年电信业务收入比2018年（ ）。",
@@ -774,13 +773,13 @@
       "quickTitle": "步骤二 · 两部分增长量相加",
       "quick": "\\[\n\\begin{aligned}\n\\Delta_{\\text{整体}}\n&=\\Delta_{\\text{固定}}+\\Delta_{\\text{移动}}\\\\\n&\\approx380-270\\\\\n&=110\\text{亿元}\n\\end{aligned}\n\\]\n整体收入增加，且增加量不到1000亿元，选A。",
       "trap": "计算陷阱：先求固定、移动通信业务的基期比，再求整体混合增长率，最后利用整体现期和增长率估计增长量，计算步骤较多。本题直接算两部分的增长量并相加更省计算。"
-    }
+    },
+    "knowledgeNodeId": "fraction-mix-flexible-recognition"
   },
   {
     "id": "data-2017-a-province-telecom-postal-total-growth-range",
     "materialId": "data-material-2017-a-province-telecom-postal-business",
     "title": "2017年A省邮电业务总量同比增速范围",
-    "category": "分式混合",
     "type": "混合增长率",
     "difficulty": "未知",
     "ask": "2017年A省邮电业务总量同比增速在以下哪个范围之内？",
@@ -799,13 +798,13 @@
       "quickTitle": "步骤二 · 拉平增长率，判断基期大小并选项",
       "quick": "电信与邮政的现期比粗估：\n\\[\n\\frac{3575.86}{2489.85}\\approx\\frac{36}{24}\\approx1.5\n\\]\n电信增速较高，将邮政业务现期由32%补到约76%的水平：\n\\[\n\\begin{aligned}\nr_{\\text{补}}\n&=\\frac{75.8\\%-32.0\\%}{1+32.0\\%}\\\\\n&\\approx\\frac{76\\%-32\\%}{1.3}\\\\\n&\\approx34\\%\n\\end{aligned}\n\\]\n\\[\n2489.85\\times(1+34\\%)\\approx3336<3576\n\\]\n邮政补正后仍略小于电信，说明电信业务基期较大，但二者基期接近。因此混合增长率略高于中间值53.9%，处于50%～75%之间，选C。",
       "trap": "本题只问混合增长率的范围。比较基期大小、判断偏向即可，无需逐项计算基期量及精确混合增长率。"
-    }
+    },
+    "knowledgeNodeId": "fraction-mix-quantitative"
   },
   {
     "id": "data-2022-s-city-primary-secondary-fdi-growth-range",
     "materialId": "data-material-2022-s-city-fdi-industry",
     "title": "2022年S市第一、二产业实际使用外资同比变化范围",
-    "category": "分式混合",
     "type": "混合增长率",
     "difficulty": "未知",
     "ask": "2022年1—12月，S市第一、第二产业实际使用外资金额同比（ ）。",
@@ -824,12 +823,12 @@
       "quickTitle": "步骤二 · 代入−2%临界值，比较距离比",
       "quick": "选项只剩C、D，代入临界值−2%最快。若第一、二产业增长率为−2%，则按分式混合的距离比：\n\\[\n\\frac{0.4\\%-(-2\\%)}{1\\%-0.4\\%}\n=\\frac{2.4\\%}{0.6\\%}=4\n\\]\n这要求第三产业基期约为第一、二产业基期的4倍。但两部分的现期比已经有230/9，即20多倍；若按−2%还原基期，两者的基期比仍远大于4倍。因此−2%不足以使混合增长率降至0.4%，第一、二产业增长率需要比−2%更小。\n\n选择D（减少了2%以上）。",
       "trap": "选项只剩“减少不到2%”和“减少2%以上”时，直接代入−2%这个分界值比较距离比与基期比，比求精确增长率更快。"
-    }
+    },
+    "knowledgeNodeId": "fraction-mix-quantitative"
   },
   {
     "id": "data-2008-industrial-new-product-sales-share",
     "materialId": "data-material-2013-industrial-new-product-sales",
-    "category": "拉平增长率",
     "type": "基期比",
     "difficulty": "未知",
     "ask": "2008年，计算机、通信和其他电子设备制造，汽车制造业，电气机械和器材制造业等3个行业的新产品销售收入约占我国规模以上工业企业新产品销售收入的比重约为：",
@@ -848,12 +847,12 @@
       "quickTitle": "步骤二 · 补正现期比重",
       "quick": "\\[\n\\begin{aligned}\n\\text{基期比重}&=41.3\\%\\times(1+r_{\\text{补}})\\\\\n&\\approx41.3\\%\\times1.065\\\\\n&\\approx41.3\\%+2.7\\%=44\\%\n\\end{aligned}\n\\]\n选D。",
       "trap": ""
-    }
+    },
+    "knowledgeNodeId": "flatten-growth-basics"
   },
   {
     "id": "data-2023-q1-eastern-trade-share-change",
     "materialId": "data-material-2023-q1-national-regional-trade",
-    "category": "比重特殊问题",
     "type": "两期比重差",
     "difficulty": "未知",
     "ask": "2023年一季度，东部地区外贸进出口额占我国外贸进出口总额比重比上年同期：",
@@ -872,6 +871,7 @@
       "quickTitle": "步骤二 · 判断增减方向与差值范围",
       "quick": "\\[\nr_1-r_2\\approx2.9\\%-5\\%=-2.1\\%\n\\]\n比重下降，排除A、B。\n\\[\n\\text{两期比重差}\n=\\frac{(r_1-r_2)\\times\\text{现期比重}}{1+r_1}\n\\approx\\frac{-2.1\\%\\times\\frac{7.75}{9.89}}{1+2.9\\%}\n\\]\n现期比重小于1，且分母大于1，最终结果的绝对值小于2.1个百分点，不可能超过5个百分点，排除C，选D。",
       "trap": ""
-    }
+    },
+    "knowledgeNodeId": "share-special-two-period-difference"
   }
 ]

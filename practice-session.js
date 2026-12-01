@@ -69,19 +69,23 @@
   }
   return latest;
  }
- // Display numbers derive from the unfiltered source order within each category.
+ // Data-analysis categories use stable knowledge-node IDs; other modules retain their existing labels.
+ const categoryKey=q=>q?.knowledgeNodeId||q?.category||'';
+ // Display numbers derive from the unfiltered source order within each mapped knowledge node.
  function categoryNumber(all,q){
   if(!q)return 0;
-  return all.filter(item=>item.category===q.category).findIndex(item=>item.id===q.id)+1;
+  const key=categoryKey(q);
+  return all.filter(item=>categoryKey(item)===key).findIndex(item=>item.id===q.id)+1;
  }
- function categoryTotal(all,q){return q?all.filter(item=>item.category===q.category).length:0}
- function catalogOrder(all){
+ function categoryTotal(all,q){if(!q)return 0;const key=categoryKey(q);return all.filter(item=>categoryKey(item)===key).length}
+ function catalogOrder(all,orderedCategoryIds){
   const groups=new Map();
-  for(const q of all){
-   if(!groups.has(q.category))groups.set(q.category,[]);
-   groups.get(q.category).push(q);
-  }
-  return Array.from(groups.values()).flat();
+  for(const q of all){const key=categoryKey(q);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(q)}
+  if(!Array.isArray(orderedCategoryIds))return Array.from(groups.values()).flat();
+  const ordered=[],seen=new Set();
+  for(const id of orderedCategoryIds){if(groups.has(id)){ordered.push(...groups.get(id));seen.add(id)}}
+  for(const [id,items] of groups)if(!seen.has(id))ordered.push(...items);
+  return ordered;
  }
  // Category controls grouping and local numbering, not the practice boundary.
  // Navigate through the complete visible catalog order; active filters still apply.
@@ -89,8 +93,8 @@
   const q=filtered.find(item=>item.id===active);
   return q?filtered:[];
  }
- function catalogPosition(all,id){
-  const ordered=catalogOrder(all);
+ function catalogPosition(all,id,orderedCategoryIds){
+  const ordered=catalogOrder(all,orderedCategoryIds);
   const index=ordered.findIndex(item=>item.id===id);
   return index<0?null:{number:index+1,total:ordered.length};
  }

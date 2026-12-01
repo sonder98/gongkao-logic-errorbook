@@ -1055,7 +1055,9 @@ function activateModule(next){
  const saved=moduleStates[next];
  active=saved.active&&QUESTIONS.some(q=>q.id===saved.active)?saved.active:QUESTIONS[0]?.id||null;
  selectedTopic=saved.selectedTopic&&knowledgeTopics.some(t=>t.id===saved.selectedTopic)?saved.selectedTopic:knowledgeTopics[0]?.id||null;
- category=saved.category;wrongOnly=saved.wrongOnly;reviewOnly=saved.reviewOnly;importantOnly=saved.importantOnly;
+ category=saved.category;
+ if(next==='data'&&category!=='全部'){const match=DATA_QUESTIONS.find(q=>q.knowledgeNodeId===category||q.category===category);category=match?.knowledgeNodeId||'全部'}
+ wrongOnly=saved.wrongOnly;reviewOnly=saved.reviewOnly;importantOnly=saved.importantOnly;
  searchTerm=saved.searchTerm;knowledgeQuery=saved.knowledgeQuery;
  knowledgeExpanded=new Set(saved.knowledgeExpanded);lastNavActive=saved.lastNavActive;
  if(selectedTopic&&!knowledgeExpanded.size)expandKnowledgeSectionForTopic(selectedTopic);
@@ -1371,6 +1373,7 @@ async function loadDataAnalysis(){
  DataAnalysis.validate(materials,questions,book,
   [...ARGUMENT_QUESTIONS,...FORMAL_QUESTIONS].map(q=>q.id),
   [...ARGUMENT_KNOWLEDGE.sections,...FORMAL_KNOWLEDGE.sections].flatMap(s=>s.topics.map(t=>t.id)));
+ DataAnalysis.applyKnowledgeCategories(questions,book);
  DATA_MATERIALS=materials;DATA_QUESTIONS=questions;DATA_KNOWLEDGE=book;
  $('questionCount').textContent=ARGUMENT_QUESTIONS.length+FORMAL_QUESTIONS.length+DATA_QUESTIONS.length;
  refreshLoadedModule('data');
@@ -1395,10 +1398,12 @@ $('knowledgeSearch').oninput=e=>{
 };
 window.addEventListener('hashchange',restoreHashView);
 
+function practiceCategoryKey(q){return currentModule==='data'?(q.knowledgeNodeId||''):q.category}
+function practiceCategoryOrder(){return currentModule==='data'&&DATA_KNOWLEDGE?DataAnalysis.categoryOrder(DATA_KNOWLEDGE):null}
 function filtered(){
  const needle=searchTerm.trim().toLocaleLowerCase();
- return ExamPractice.catalogOrder(QUESTIONS).filter(q=>
-  (category==='全部'||q.category===category)&&
+ return ExamPractice.catalogOrder(QUESTIONS,practiceCategoryOrder()).filter(q=>
+  (category==='全部'||practiceCategoryKey(q)===category)&&
   (!wrongOnly||record(q.id).wrong)&&
   (!reviewOnly||record(q.id).review)&&
   (!importantOnly||q.important===true)&&
@@ -1410,7 +1415,7 @@ function practiceQuestionLabel(q){return q.category+' · 第'+practiceQuestionNu
 function practiceSequence(){return ExamPractice.sequence(filtered(),active)}
 function latestSubmittedPractice(){
  const bookmark=ExamPractice.latestSubmittedQuestion(QUESTIONS,state);
- const position=ExamPractice.catalogPosition(QUESTIONS,bookmark?.id);
+ const position=ExamPractice.catalogPosition(QUESTIONS,bookmark?.id,practiceCategoryOrder());
  return position?{id:bookmark.id,submittedAt:bookmark.submittedAt,...position}:null;
 }
 function practiceIcon(name,progress=0){
@@ -1506,7 +1511,9 @@ function initQuestionListWheel(){
 }
 initQuestionListWheel();
 function render(){if(ExamLayout.isWide())category='全部';const f=filtered();if(!f.some(q=>q.id===active)&&f.length)active=f[0].id;
-let cats=['全部',...new Set(QUESTIONS.map(q=>q.category))];$('filters').innerHTML=cats.map(c=>`<button class="${category===c?'active':''}" data-cat="${safe(c)}">${safe(c)}</button>`).join('');
+const categoryItems=[],seenCategoryKeys=new Set();
+for(const q of ExamPractice.catalogOrder(QUESTIONS,practiceCategoryOrder())){const key=practiceCategoryKey(q);if(!seenCategoryKeys.has(key)){seenCategoryKeys.add(key);categoryItems.push({key,label:q.category})}}
+const cats=[{key:'全部',label:'全部'},...categoryItems];$('filters').innerHTML=cats.map(item=>`<button class="${category===item.key?'active':''}" data-cat="${safe(item.key)}">${safe(item.label)}</button>`).join('');
 $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{category=b.dataset.cat;render();if(currentView==='practice')updateViewHash()});
 $('navCount').textContent=f.length+' / '+QUESTIONS.length+' 题';
 const list=$('questionList'),oldScroll=list.scrollTop,activeChanged=lastNavActive!==active;
@@ -1516,7 +1523,7 @@ list.innerHTML=f.length?f.map((q,i)=>{
  const statusClass=r.review?'review':practiced?'practiced':'';
  const statusName=r.review?'待复习':practiced?'已练习':'未练习';
  const pin=q.important===true?'<span class="nav-pin" aria-hidden="true">★</span>':'';
- const groupHeading=(category==='全部'&&(i===0||f[i-1].category!==q.category))?'<div class="exam-mobile-category-heading">'+safe(q.category)+'</div>':'';
+ const groupHeading=(category==='全部'&&(i===0||practiceCategoryKey(f[i-1])!==practiceCategoryKey(q)))?'<div class="exam-mobile-category-heading">'+safe(q.category)+'</div>':'';
  return groupHeading+`<button type="button" class="nav-item ${active===q.id?'active':''}" data-id="${safe(q.id)}" title="${safe(practiceQuestionLabel(q))}" aria-current="${active===q.id?'true':'false'}" aria-label="${safe(practiceQuestionLabel(q)+'，'+(q.important===true?'重点题，':'')+statusName)}">${currentModule==='data'?'':`<span class="nav-index">${practiceQuestionNumber(q)}</span>`}<span class="nav-title">${safe(currentModule==='data'?'第'+practiceQuestionNumber(q)+'题':q.title)}</span>${pin}<span class="nav-status ${statusClass}" aria-hidden="true">${status}</span></button>`;
 }).join(''):'<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无题目。'):'未找到匹配的题目，请调整搜索或筛选条件')+'</div>';
 list.scrollTop=oldScroll;

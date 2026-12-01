@@ -26,6 +26,14 @@ const formalBook=JSON.parse(fs.readFileSync(path.join(root,'formal-knowledge.jso
 assert.ok(DA.validate(materials,questions,book,
   [...argument,...formal].map(q=>q.id),
   [...argumentBook.sections,...formalBook.sections].flatMap(s=>s.topics.map(t=>t.id))));
+const expectedKnowledgeMap={"data-2022-g-legal-aid-average-q1":"division","data-2018-q-passenger-average-distance":"division","data-2017-jiangsu-neighbors-unaware-count":"multiplication","data-2015-hebei-2013-highway-passengers":"division-to-multiplication","data-2020-fujian-2018-industrial-profits":"division-to-multiplication","data-2015-2016-micro-service-quarterly-average":"add-sub","data-2018-export-cross-border-b2c-growth-rate":"multiplication","data-2020-national-disposable-income-2019-base":"division-to-multiplication","data-manufacturing-profit-2010-from-high-tech-share":"scaling-fallback","data-2014-civil-aviation-turnover-growth-jan-nov":"division-to-multiplication","data-2020-poverty-alleviated-counties-rural-income-base":"division","data-2022-chemical-api-monthly-growth-over-three":"parts-method","data-2020-rural-income-growth-amount-6p9":"division-to-multiplication","data-2018-tea-export-value-growth-rate":"compound-interval-growth","data-2012-surveying-services-2006-multiple":"compound-interval-growth","data-2018-social-retail-sales-2015-multiple":"compound-interval-growth","data-2016-national-cotton-yield-per-area-growth":"growth-rate-decomposition","data-2020-real-estate-development-funding-2019-increase":"growth-rate-decomposition","data-2008-autumn-grain-share-of-total":"flatten-growth-basics","data-2016-may-imported-drug-mom-growth":"growth-quick-calculation","data-2022-q4-iron-ore-monthly-mom-trend":"growth-quick-calculation","data-2012-jiangsu-export-regions-base-comparison":"flatten-growth-base-comparison","data-2020-industrial-enterprise-profit-smallest-by-type":"flatten-growth-base-comparison","data-2019-city-congestion-highest-from-2020":"flatten-growth-base-comparison","data-2019-tier-one-city-congestion-ranking-from-2020":"flatten-growth-base-comparison","data-2016-s-city-processing-vs-special-customs-mobile-export-multiple":"flatten-growth-basics","data-2021-s-city-wholesale-retail-vs-accommodation-increase-multiple":"flatten-growth-increment-comparison","data-2020-g-province-import-commodity-unit-price-decline":"flatten-growth-increment-comparison","data-2019-express-nonlocal-vs-intracity-base-ratio":"flatten-growth-basics","data-2019-telecom-revenue-increase-under-1000":"fraction-mix-flexible-recognition","data-2017-a-province-telecom-postal-total-growth-range":"fraction-mix-quantitative","data-2022-s-city-primary-secondary-fdi-growth-range":"fraction-mix-quantitative","data-2008-industrial-new-product-sales-share":"flatten-growth-basics","data-2023-q1-eastern-trade-share-change":"share-special-two-period-difference"};
+assert.equal(Object.keys(expectedKnowledgeMap).length,questions.length,'全部正式题目均须映射到三级知识点');
+for(const q of questions){assert.equal(q.knowledgeNodeId,expectedKnowledgeMap[q.id],'题目映射到既有知识节点：'+q.id);assert.equal(Object.hasOwn(q,'category'),false,'题库不再独立维护 category：'+q.id)}
+const runtimeQuestions=DA.applyKnowledgeCategories(questions.map(q=>({...q})),book);
+assert.equal(runtimeQuestions.find(q=>q.id==='data-2022-g-legal-aid-average-q1').category,'除法放缩');
+assert.equal(runtimeQuestions.find(q=>q.id==='data-2023-q1-eastern-trade-share-change').category,'9.1 两期比重差');
+assert.deepEqual(DA.categoryOrder(book).slice(0,6),['add-sub','division','multiplication','division-to-multiplication','parts-method','scaling-fallback']);
+
 const courseTopics=book.sections.flatMap(section=>section.topics);
 assert.equal(courseTopics.length,12,'资料分析课程节点应覆盖第2至13课');
 assert.equal(book.sections[0].chapter,'一、速算');
@@ -517,7 +525,7 @@ assert.ok(!mindmapSvg.includes('<script'),'SVG必须保持静态不包含脚本'
 
 assert.ok(lesson06,'第6课知识ID保持稳定');
 assert.equal(lesson06.title,'第6课 · 拉平增长率');
-assert.deepEqual(lesson06.questionIds,['data-2008-autumn-grain-share-of-total','data-2016-may-imported-drug-mom-growth','data-2022-q4-iron-ore-monthly-mom-trend','data-2012-jiangsu-export-regions-base-comparison','data-2020-industrial-enterprise-profit-smallest-by-type','data-2019-city-congestion-highest-from-2020','data-2019-tier-one-city-congestion-ranking-from-2020','data-2016-s-city-processing-vs-special-customs-mobile-export-multiple','data-2021-s-city-wholesale-retail-vs-accommodation-increase-multiple','data-2020-g-province-import-commodity-unit-price-decline','data-2019-express-nonlocal-vs-intracity-base-ratio'],'第6课应包含基期比较正式习题');
+assert.deepEqual(lesson06.questionIds,['data-2008-autumn-grain-share-of-total','data-2016-may-imported-drug-mom-growth','data-2022-q4-iron-ore-monthly-mom-trend','data-2012-jiangsu-export-regions-base-comparison','data-2020-industrial-enterprise-profit-smallest-by-type','data-2019-city-congestion-highest-from-2020','data-2019-tier-one-city-congestion-ranking-from-2020','data-2016-s-city-processing-vs-special-customs-mobile-export-multiple','data-2021-s-city-wholesale-retail-vs-accommodation-increase-multiple','data-2020-g-province-import-commodity-unit-price-decline','data-2019-express-nonlocal-vs-intracity-base-ratio','data-2008-industrial-new-product-sales-share'],'第6课应包含基期比较正式习题');
 assert.equal(lesson06.patterns,undefined,'第6课必须采用结构化课程而非扁平规则列表');
 assert.deepEqual(lesson06.contentSections.map(x=>x.id),['flatten-growth-basics','flatten-growth-base-comparison','flatten-growth-increment-comparison','flatten-growth-base-sum-difference'],'原前三节合并成一级基期比，其余三节顺延');
 assert.deepEqual(lesson06.contentSections.map(x=>x.title),['基期比','基期比较','增量比较','基期和差']);
@@ -800,7 +808,7 @@ assert.deepEqual(teaMaterial.blocks[1].rows[4],['2017年','35.5','4.5']);
 assert.deepEqual(teaMaterial.blocks[1].rows[5],['2018年','36.5','4.9']);
 assert.equal(teaQuestion.answer,'A');
 assert.deepEqual(teaQuestion.options,['12%','16%','20%','24%']);
-assert.equal(teaQuestion.category,'乘积增长率');
+assert.equal(teaQuestion.knowledgeNodeId,'compound-interval-growth');
 assert.equal(teaQuestion.rule,undefined,'不编造新规律');
 assert.equal(teaQuestion.materialId,teaMaterial.id);
 assert.equal(teaQuestion.analysis.formulaTitle,'方法一 · 乘积增长率估算');
@@ -824,7 +832,7 @@ assert.deepEqual(mappingMaterial.blocks[0].rows[0],['2007年','30.93','11.0']);
 assert.deepEqual(mappingMaterial.blocks[0].rows[5],['2012年','74.92','15.6']);
 assert.equal(mappingQuestion.answer,'C');
 assert.deepEqual(mappingQuestion.options,['2.2','2.4','2.7','3.3']);
-assert.equal(mappingQuestion.category,'乘积增长率');
+assert.equal(mappingQuestion.knowledgeNodeId,'compound-interval-growth');
 assert.equal(mappingQuestion.type,'倍数');
 assert.equal(mappingQuestion.rule,undefined,'不能额外自编方法');
 assert.equal(mappingQuestion.materialId,mappingMaterial.id);
@@ -897,7 +905,7 @@ assert.match(povertyMaterial.blocks[0].text,/11.6%/);
 assert.match(povertyMaterial.blocks[0].text,/1.1个百分点/);
 assert.deepEqual(povertyQuestion.options,['12450','12483','12591','12638']);
 assert.equal(povertyQuestion.answer,'C');
-assert.equal(povertyQuestion.category,'除法放缩');
+assert.equal(povertyQuestion.knowledgeNodeId,'division');
 assert.equal(povertyQuestion.type,'基期量');
 assert.equal(povertyQuestion.rule,undefined,'不编造新的通用规则');
 assert.equal(povertyQuestion.materialId,povertyMaterial.id);
@@ -922,7 +930,7 @@ assert.equal(meanChart.yMax,82);
 assert.equal(meanChart.data.length,9,'原折线图9个季度均应保留');
 assert.deepEqual(meanChart.data.map(d=>d.value),[76.7,79.5,77.2,78.2,76.2,77.9,76.5,81.1,79.5]);
 assert.equal(meanQuestion.materialId,meanMaterial.id);
-assert.equal(meanQuestion.category,'加减法放缩');
+assert.equal(meanQuestion.knowledgeNodeId,'add-sub');
 assert.equal(meanQuestion.type,'平均数');
 assert.equal(meanQuestion.answer,'B');
 assert.deepEqual(meanQuestion.options,['77.2%','78.3%','79.6%','82.8%']);
@@ -939,7 +947,7 @@ const ecommerceQuestion=questions.find(q=>q.id==='data-2018-export-cross-border-
 assert.ok(ecommerceMaterial&&ecommerceQuestion,'跨境电商乘法放缩习题及材料须入库');
 assert.equal(ecommerceMaterial.blocks.length,2,'原图不需要保存');
 assert.deepEqual(ecommerceMaterial.blocks[1].rows,[['2017年','6.3','81%'],['2018年','7.1','80.3%']]);
-assert.equal(ecommerceQuestion.category,'乘法放缩');
+assert.equal(ecommerceQuestion.knowledgeNodeId,'multiplication');
 assert.equal(ecommerceQuestion.type,'增长率');
 assert.equal(ecommerceQuestion.answer,'B');
 assert.deepEqual(ecommerceQuestion.options,['14%','17%','20%','23%']);
@@ -1006,7 +1014,7 @@ assert.equal(incomeMaterial.blocks[0].text,'2020年全国居民人均可支配�
 assert.equal(incomeQuestion.materialId,incomeMaterial.id);
 assert.deepEqual(incomeQuestion.options,['31527元','30744元','32189元','27540元']);
 assert.equal(incomeQuestion.answer,'B');
-assert.equal(incomeQuestion.category,'化除为乘');
+assert.equal(incomeQuestion.knowledgeNodeId,'division-to-multiplication');
 assert.equal(incomeQuestion.type,'基期量');
 assert.equal(incomeQuestion.rule,undefined,'不应额外发明规则');
 assert.ok(incomeQuestion.analysis.formula.includes('32189\\times4.7\\%'));
@@ -1025,7 +1033,7 @@ assert.match(manufacturerMaterial.blocks[0].text,/7233\.7亿元/);
 assert.match(manufacturerMaterial.blocks[0].text,/165\.5%/);
 assert.match(manufacturerMaterial.blocks[0].text,/13\.1%/);
 assert.match(manufacturerMaterial.blocks[0].text,/0\.5个百分点/);
-assert.equal(manufacturerQuestion.category,'放缩法');
+assert.equal(manufacturerQuestion.knowledgeNodeId,'scaling-fallback');
 assert.equal(manufacturerQuestion.type,'基期量与比重');
 assert.equal(manufacturerQuestion.answer,'C');
 assert.deepEqual(manufacturerQuestion.options,['1.3','1.7','2.2','2.8']);
@@ -1049,7 +1057,7 @@ assert.equal(cargoMaterial.blocks.length,1,'材料只包含结构化统计表');
 assert.equal(cargoMaterial.blocks[0].type,'table');
 assert.equal(cargoMaterial.blocks[0].rows.length,10,'保留原图10行数据');
 assert.deepEqual(cargoMaterial.blocks[0].rows[9],['民航（亿吨公里）','17.6','8.5','168.7','8.8']);
-assert.equal(cargoQuestion.category,'化除为乘');
+assert.equal(cargoQuestion.knowledgeNodeId,'division-to-multiplication');
 assert.equal(cargoQuestion.type,'增长量');
 assert.equal(cargoQuestion.answer,'A');
 assert.deepEqual(cargoQuestion.options,['13.65','15.21','12.17','20.08']);
@@ -1077,7 +1085,7 @@ assert.equal(chemicalMaterial.blocks[0].rows.length,11,'原图11行月度数据�
 assert.deepEqual(chemicalMaterial.blocks[0].rows[6],['2022年6月','30.6','171.0','18.6','12.6']);
 assert.deepEqual(chemicalMaterial.blocks[0].rows[7],['2022年7月','26.9','197.1','13.5','12.9']);
 assert.deepEqual(chemicalMaterial.blocks[0].rows[9],['2022年9月','29.3','250.5','12.7','12.8']);
-assert.equal(chemicalQuestion.category,'份数思想');
+assert.equal(chemicalQuestion.knowledgeNodeId,'parts-method');
 assert.equal(chemicalQuestion.type,'增长量比较');
 assert.deepEqual(chemicalQuestion.options,['3','4','5','6']);
 assert.equal(chemicalQuestion.answer,'B');
@@ -1098,7 +1106,7 @@ const ruralIncomeQuestion=questions.find(q=>q.id==='data-2020-rural-income-growt
 assert.ok(ruralIncomeMaterial&&ruralIncomeQuestion,'2020年农村居民收入增长量题及材料必须入库');
 assert.equal(ruralIncomeMaterial.blocks.length,1,'材料为原文段落，不上传截图');
 assert.equal(ruralIncomeMaterial.blocks[0].text,'2020年，农村居民人均可支配收入17131元，比上年增长6.9%。');
-assert.equal(ruralIncomeQuestion.category,'化除为乘');
+assert.equal(ruralIncomeQuestion.knowledgeNodeId,'division-to-multiplication');
 assert.equal(ruralIncomeQuestion.type,'增长量');
 assert.equal(ruralIncomeQuestion.answer,'A');
 assert.deepEqual(ruralIncomeQuestion.options,['1106元','1182元','651元','1927元']);
@@ -1202,11 +1210,11 @@ const fixtures=[{
 }];
 const fixtureQuestions=[{
   id:'data-fixture-question',materialId:'data-material-fixture',title:'测试题',stem:'根据材料',
-  category:'增长率',ask:'2024 年的增长率是多少？',options:['10%','20%','25%','30%'],answer:'C',
+  knowledgeNodeId:'fixture-leaf',ask:'2024 年的增长率是多少？',options:['10%','20%','25%','30%'],answer:'C',
   analysis:{identify:'增长率',locate:'2023 和 2024 年',formula:'\\[\\frac{150-120}{120}=25\\%\\]',quick:'30÷120',trap:'分母取基期'},rule:'分母取基期'
 }];
 const fixtureBook={sections:[{id:'fixture',chapter:'测试',title:'测试',topics:[{
- id:'data-topic-fixture',title:'基础',summary:'基础',questionIds:['data-fixture-question']
+ id:'data-topic-fixture',title:'基础',summary:'基础',questionIds:['data-fixture-question'],contentSections:[{id:'fixture-leaf',title:'增长率'}]
 }]}]};
 assert.ok(DA.validate(fixtures,fixtureQuestions,fixtureBook,argument.map(x=>x.id)));
 const content=DA.materialHtml(fixtures[0]);
@@ -1257,7 +1265,7 @@ assert.ok(Math.abs((201132/1.126)*((1.126/1.042)-1)-14399.8)<1,'房地产题真�
 const autumnGrainQuestion=questions.find(q=>q.id==='data-2008-autumn-grain-share-of-total');
 const autumnGrainMaterial=materials.find(m=>m.id==='data-material-2009-grain-output-summer-autumn');
 assert.ok(autumnGrainQuestion&&autumnGrainMaterial,'秋粮基期比重习题及完整材料均已收录');
-assert.equal(autumnGrainQuestion.category,'拉平增长率');
+assert.equal(autumnGrainQuestion.knowledgeNodeId,'flatten-growth-basics');
 assert.equal(autumnGrainQuestion.answer,'D');
 assert.deepEqual(autumnGrainQuestion.options,['53.4%','53.1%','52.5%','52.2%']);
 assert.equal(autumnGrainMaterial.blocks.length,1);
@@ -1332,7 +1340,7 @@ assert.ok(mom2022[1]>mom2022[2]&&mom2022[2]>mom2022[0],'10月低、11月高、12
 const jiangsuBaseQuestion=questions.find(q=>q.id==='data-2012-jiangsu-export-regions-base-comparison');
 const jiangsuBaseMaterial=materials.find(m=>m.id==='data-material-2013-jiangsu-exports-destinations');
 assert.ok(jiangsuBaseQuestion&&jiangsuBaseMaterial,'江苏省基期出口额比较正式习题与材料必须存在');
-assert.equal(jiangsuBaseQuestion.category,'拉平增长率');
+assert.equal(jiangsuBaseQuestion.knowledgeNodeId,'flatten-growth-base-comparison');
 assert.equal(jiangsuBaseQuestion.type,'基期比较');
 assert.equal(jiangsuBaseQuestion.answer,'A');
 assert.deepEqual(jiangsuBaseQuestion.options,['美国、欧盟、中国香港、日本','美国、欧盟、日本、中国香港','欧盟、美国、中国香港、日本','欧盟、美国、日本、中国香港']);
@@ -1354,7 +1362,7 @@ const industryBaseMaterial=materials.find(m=>m.id==='data-material-2021-industri
 assert.ok(industryBaseQuestion&&industryBaseMaterial,'工业利润基期比较题目及材料必须存在');
 assert.equal(industryBaseQuestion.answer,'A');
 assert.equal(industryBaseQuestion.type,'基期比较');
-assert.equal(industryBaseQuestion.category,'拉平增长率');
+assert.equal(industryBaseQuestion.knowledgeNodeId,'flatten-growth-base-comparison');
 assert.deepEqual(industryBaseQuestion.options,['国有控股企业','股份制企业','外商及港澳台商投资企业','私营企业']);
 assert.equal(industryBaseMaterial.blocks[0].type,'paragraph');
 for(const value of ['87092','34.3%','22770','56.0%','62702','40.2%','22846','21.1%','29150','27.6%'])
@@ -1391,7 +1399,7 @@ assert.equal(cityRankingQuestion.materialId,'data-material-2020-major-cities-con
 assert.equal(cityRankingQuestion.materialId,congestionBaseQuestion.materialId,'第24、25题引用同一份交通状况材料');
 assert.equal(materials.filter(m=>m.id==='data-material-2020-major-cities-congestion-traffic').length,1,'共用材料只能存在一份');
 assert.equal(materials.filter(m=>m.id===congestionBaseMaterial.id).length,1,'第24和25题共享交通材料，不重复');
-assert.equal(cityRankingQuestion.category,'拉平增长率');
+assert.equal(cityRankingQuestion.knowledgeNodeId,'flatten-growth-base-comparison');
 assert.equal(cityRankingQuestion.type,'基期比较');
 assert.equal(cityRankingQuestion.answer,'D');
 assert.deepEqual(cityRankingQuestion.options,['北京、上海、广州、深圳','上海、北京、深圳、广州','深圳、北京、上海、广州','北京、广州、上海、深圳']);
@@ -1412,7 +1420,7 @@ const mobileTradeMaterial=materials.find(m=>m.id==='data-material-2017-s-city-mo
 assert.ok(mobileTradeQ&&mobileTradeMaterial,'手机出口基期比题目和材料必须完整录入');
 assert.equal(mobileTradeQ.materialId,mobileTradeMaterial.id);
 assert.equal(mobileTradeQ.type,'基期比');
-assert.equal(mobileTradeQ.category,'拉平增长率');
+assert.equal(mobileTradeQ.knowledgeNodeId,'flatten-growth-basics');
 assert.equal(mobileTradeQ.answer,'B','按核对的原始题面，2.6位于B项');
 assert.deepEqual(mobileTradeQ.options,['2.1','2.6','2.9','3.5'],'依据完整原题选项录入，不得推测为C');
 assert.equal(mobileTradeMaterial.blocks.length,1);
@@ -1431,7 +1439,7 @@ const retailerIncreaseQ=questions.find(q=>q.id==='data-2021-s-city-wholesale-ret
 const retailerIncreaseM=materials.find(m=>m.id==='data-material-2021-s-city-retail-sales-by-sector');
 assert.ok(retailerIncreaseQ&&retailerIncreaseM,'第27题与材料均需存在');
 assert.equal(retailerIncreaseQ.materialId,retailerIncreaseM.id);
-assert.equal(retailerIncreaseQ.category,'拉平增长率');
+assert.equal(retailerIncreaseQ.knowledgeNodeId,'flatten-growth-increment-comparison');
 assert.equal(retailerIncreaseQ.type,'增长量比较');
 assert.equal(retailerIncreaseQ.answer,'C');
 assert.deepEqual(retailerIncreaseQ.options,['3','5','7','9']);
@@ -1508,7 +1516,7 @@ const telecomMaterial=materials.find(m=>m.id===telecomMid);
 assert.ok(telecomQuestion&&telecomMaterial,'第7课电信业务增长量课后习题与完整材料已入库');
 assert.equal(telecomQuestion.materialId,telecomMid);
 assert.equal(telecomQuestion.type,'增长量');
-assert.equal(telecomQuestion.category,'分式混合');
+assert.equal(telecomQuestion.knowledgeNodeId,'fraction-mix-flexible-recognition');
 assert.equal(telecomQuestion.answer,'A');
 assert.deepEqual(telecomQuestion.options,['增加了不到1000亿元','增加了1000亿元以上','减少了不到1000亿元','减少了1000亿元以上']);
 assert.equal(telecomMaterial.blocks.length,1);
@@ -1536,8 +1544,8 @@ const foreignM=materials.find(x=>x.id==='data-material-2022-s-city-fdi-industry'
 assert.ok(postalQ&&foreignQ&&postalM&&foreignM,'两道混合增速习题及完整统计资料均已入库');
 assert.equal(postalQ.materialId,postalM.id);
 assert.equal(foreignQ.materialId,foreignM.id);
-assert.equal(postalQ.category,'分式混合');
-assert.equal(foreignQ.category,'分式混合');
+assert.equal(postalQ.knowledgeNodeId,'fraction-mix-quantitative');
+assert.equal(foreignQ.knowledgeNodeId,'fraction-mix-quantitative');
 assert.equal(postalQ.type,'混合增长率');
 assert.equal(foreignQ.type,'混合增长率');
 assert.equal(postalQ.answer,'C');
@@ -1656,7 +1664,7 @@ assert.ok(Math.abs(41.3*2.253/2.116-44)<0.1);
 
 const easternTradeShare=questions.find(q=>q.id==='data-2023-q1-eastern-trade-share-change');
 assert.equal(easternTradeShare.answer,'D');
-assert.equal(easternTradeShare.category,'比重特殊问题');
+assert.equal(easternTradeShare.knowledgeNodeId,'share-special-two-period-difference');
 assert.deepEqual(easternTradeShare.options,["上升了5个百分点以上","上升了不到5个百分点","下降了5个百分点以上","下降了不到5个百分点"]);
 assert.ok(lesson09.questionIds.includes(easternTradeShare.id));
 assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTradeShare.analysis.quick.includes('排除C'));
