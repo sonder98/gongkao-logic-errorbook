@@ -509,7 +509,7 @@ function pullCloud(){
     state[id]={...(current||{}),_syncConflict:{cloudData:row.data,cloudVersion:row.version,cloudUpdatedAt:row.updated_at}};
     legacyConflicts++;changes=true;continue;
    }
-   if(protectedChoice.source==='local'){
+   if(protectedChoice.source!=='remote'){
     state[id]=ExamCloudSync.applyProtectedAnalysis(remoteRecord,protectedChoice.fields);
     cloudMeta[id]={version:row.version,updatedAt:row.updated_at,baseData:remoteRecord};
     pending.add(id);changes=true;continue;
