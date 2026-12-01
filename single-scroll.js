@@ -161,7 +161,7 @@
     const courses=[];
     for(const topic of section.topics||[]){
      const leaves=[];
-     for(const leaf of topic.contentSections||[]){const questions=byNode.get(leaf.id)||[];if(questions.length)leaves.push({key:leaf.id,label:leaf.title.replace(/^\\d+(?:\\.\\d+)+\\s*/,''),questions})}
+     for(const leaf of topic.contentSections||[]){const questions=byNode.get(leaf.id)||[];if(questions.length)leaves.push({key:leaf.id,label:leaf.title.replace(/^\d+(?:\.\d+)+\s*/,''),questions})}
      if(leaves.length)courses.push({title:topic.title,leaves});
     }
     if(courses.length)groups.push({chapter:section.chapter,courses});
