@@ -15,8 +15,8 @@ assert.match(css,/\.exam-drawer-close\{[^}]*min-width:44px;min-height:44px/,'Acc
 assert.ok(css.includes('.exam-library-drawer'),'Full library drawer style missing');
 assert.ok(css.includes('body.exam-drawer-open'),'Drawer background scroll-lock missing');
 assert.ok(script.includes("wideMedia=root.matchMedia('(min-width:768px)')"));
-assert.ok(script.includes('for(const [category,questions] of groups)'));
-assert.ok(script.includes('state.expanded=state.expanded===category?null:category'));
+assert.ok(script.includes('for(const [label,questions] of byCategory)')&&script.includes('for(const group of groups)'));
+assert.ok(script.includes('state.expanded=state.expanded===key?null:key'));
 assert.ok(!script.includes('selected.slice(0,5)'),'Directory must not truncate category questions');
 assert.ok(!script.includes('examOpenLibrary'),'Wide directory does not open a modal');
 assert.match(css,/@media\(min-width:768px\)\{\s*#practiceView>aside\{[^}]*overflow-y:auto/);
