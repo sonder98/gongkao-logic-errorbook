@@ -21,7 +21,7 @@ assert.ok(!script.includes('selected.slice(0,5)'),'Directory must not truncate c
 assert.ok(!script.includes('examOpenLibrary'),'Wide directory does not open a modal');
 assert.match(css,/@media\(min-width:768px\)\{\s*#practiceView>aside\{[^}]*overflow-y:auto/);
 assert.ok(index.includes("if(ExamLayout.isWide())category='全部'"));
-assert.ok(index.includes('ExamLayout.onRender(q,f,QUESTIONS,currentModule)'));
+assert.match(index,/ExamLayout\.onRender\(\s*q\s*,\s*f\s*,\s*QUESTIONS\s*,\s*currentModule\s*,\s*KNOWLEDGE\s*\)/,'Practice directory must receive the knowledge tree for data-analysis hierarchy');
 assert.ok(index.includes('ExamLayout.closeLibrary()'));
 assert.ok(index.includes('ExamScratch.mount(q.id'),'Pencil pad must remain');
 assert.ok(index.includes("$('saveNote').onclick"),'Manual note save must remain');

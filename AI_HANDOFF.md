@@ -1,3 +1,15 @@
+# 当前项目基线（2026-12-01）
+
+- 仓库：`sonder98/gongkao-logic-errorbook`；正式站点：<https://sonder98.github.io/gongkao-logic-errorbook/>。
+- 当前题库：论证逻辑 72 题、形式逻辑 34 题、资料分析 34 题；资料分析材料 33 份。
+- 知识数据：论证逻辑 6 个一级章节 / 31 个二级知识点；形式逻辑 4 个一级章节 / 12 个知识点；资料分析 5 个一级章节 / 12 门课程 / 25 个三级知识节点。
+- 当前数据源：论证逻辑 `questions.json` / `knowledge.json`；形式逻辑 `formal-questions.json` / `formal-knowledge.json`；资料分析 `data-questions.json` / `data-knowledge.json` / `data-materials.json`。
+- 资料分析正式题通过 `knowledgeNodeId` 指向 `data-knowledge.json` 的三级 `contentSections[].id`；不持久化 `category`。编号和分组规则以 `AGENTS.md` 及 `docs/DATA_ANALYSIS.md` 的当前有效规则为准。
+- 本文件后续按日期排列的内容是工作历史。若历史记录与现行规则、当前 JSON 或源码冲突，以 `AGENTS.md`、对应模块数据文件和当前源码为准；不要把历史题数、旧 UI 方案或旧测试结果当作当前状态。
+- 开发与发布验收：先读 `AGENTS.md`、`docs/CONTENT_WRITING_RULES.md`、`TESTING.md`；以当前 GitHub Actions 结果为准，不能用过期的 `TEST_REPORT.md` 代替最新验证。
+
+---
+
 > **2026-12-01 笔记替换解析保护：** 三模块个人笔记写入 analysisOverride 后锁定；旧非空值自动版本化为1。只有练习页明确点击「笔记替换解析／用新笔记覆盖解析」并确认，才能递增 analysisOverrideRevision。普通笔记保存、备份导入、模块清空、云端拉取、访客恢复与冲突选择均不得清除或静默覆盖；跨设备更高版本允许同步，同版本不同内容保留冲突。移除「恢复原解析」入口。实现位于 cloud-sync.js、index.html；回归 node tests/validate-cloud-sync.cjs。数据库层迁移文件为 supabase/migrations/20261201_protect_note_derived_analysis.sql，需用户在 Supabase SQL Editor 执行后才启用；未执行前仅应用层生效。
 > **2026-12-01 资料分析题库导航层级修复：** 资料分析练习侧栏由 `ExamLayout.onRender` 接收当前模块 `KNOWLEDGE`，按 `sections → topics → contentSections` 生成章节、课程、知识点三级导航；仅显示有题目的知识点，顺序完全沿用知识体系；导航标签去掉知识点标题中重复的课程编号前缀，源 JSON 不变。叶节点仍按稳定 `knowledgeNodeId` 聚合，分类内题目顺序与动态题号不变；论证/形式目录逻辑不变。PWA v39。
 

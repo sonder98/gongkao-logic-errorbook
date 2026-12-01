@@ -24,12 +24,12 @@
 
 - 材料区仅显示原始资料及真实图表标题、单位、注释；禁止显示 AI 自拟材料标题、共用资料标签、录入过程说明或宽表行列数量。保留 `materialId` 的内部关联与原始表格完整数据。
 - 答题区直接呈现原始 `ask` 与选项；不得添加自拟题目标题、题目补充信息、重复材料或解题提示。真实题目独有条件须完整并入 `ask`，资料事实归入材料 blocks。新增题目不要求 `title` 或 `stem`，禁止为满足模板编造；旧 `title` 可仅供内部检索兼容。
-- 目录、完整题库、关联习题及其无障碍名称采用所属 `category` 内从 01 开始的连续题号；筛选不重新编号，跨分类场景同时显示分类以区分相同题号。不得改动既有题目 ID、答案、解析、材料关系与个人进度。
+- 论证逻辑、形式逻辑按各题 `category` 分组并在分类内从 01 编号；资料分析不得使用持久化 `category`，必须以 `knowledgeNodeId` 对应的三级知识节点分组并在节点内从 01 编号。三模块筛选均不重新编号，跨分类场景显示足以区分题目的所属分类/知识点。不得改动既有题目 ID、答案、解析、材料关系与个人进度。
 
 ## 分类独立题号与连续练习（2026-11-30，所有 Agent 强制）
 
-- 三个模块所有题目以原题 `category` 为编号单位，各分类按 JSON 中的原有相对顺序从 01 开始；题号为动态展示编号，不新增序号字段，不重排 JSON，不改变稳定 ID。搜索、重点/复习筛选不改变编号。
-- 新题入库前先依据用户确认的分类识别 `category`，追加到对应模块 JSON 末尾，自动成为所属分类的下一号；严禁为了编号重排旧题、改 ID 或擅自重分类。新类别从 01 开始。
+- 论证逻辑、形式逻辑题目以原题 `category` 为编号单位，各分类按题库 JSON 原相对顺序从 01 开始。资料分析题目以 `knowledgeNodeId` 对应的 `data-knowledge.json` 三级 `contentSections[].id` 为编号单位，按知识体系目录顺序排列，节点内按题库 JSON 原相对顺序从 01 开始；资料分析 JSON 不保存 `category`。三模块题号均为动态展示编号，不新增序号字段、不重排 JSON、不改变稳定 ID；搜索、重点/复习筛选不改变编号。
+- 新题入库时，论证逻辑和形式逻辑依据用户确认的分类写入 `category`；资料分析依据用户确认的三级知识点写入 `knowledgeNodeId`，不得写入 `category`。新题追加到对应模块 JSON 末尾，自动成为所属分类/知识节点的下一号；严禁为了编号重排旧题、改 ID 或擅自重分类。新分类/节点从 01 开始。
 - 上一题、下一题、键盘箭头、左右滑动统一按**当前模块的可见题目序列连续切换**，顺序沿用目录分类分组顺序及分类内原题顺序；切到下一分类时自动展开并定位新分类。分类只负责分组与分类内编号，不限制连续练习。搜索、待复习、重点题及用户主动选择的分类筛选仍决定可见序列；仅可见序列首末题禁用对应方向，不循环。题目页位置继续显示该题的分类内编号及分类总题数；跨分类的题库与知识关联链接须可区分同号题。
 - 练习页的「上一题」「下一题」与分类题号指示器放在「提交答案／查看解析／加入待复习」同一操作行，导航组贴齐该行最右侧；窄屏允许自然换行，但仍保持导航组右对齐。不得再把练习切题按钮放到笔记之后的页面底部。
 - 顶部「已练题数」旁提供「上次提交第 X 题 · 直接跳转」入口。每道题首次有效点击「提交答案」后，在该题个人进度记录中写入 `lastSubmittedAt`（UTC ISO 时间）；无论本次是否计入盲练正确率，只要提交被接受就更新。论证逻辑、形式逻辑、资料分析分别在各自题库中找 `lastSubmittedAt` 最新的题目；X 按该模块完整 `ExamPractice.catalogOrder(QUESTIONS)` 顺序从1计数，不使用知识点内分类题号。该字段随现有 `question_progress.data` JSONB 通过 Supabase 同步，同账号不同设备可恢复；未登录时只保存在本机。浏览、切题、滚动、查看解析和编辑笔记不得更新提交时间。现有 `devicePosition` 仍只负责本设备自动恢复最近浏览页面，不再作为续刷入口的数据源。旧记录没有提交时间，不得用浏览书签或 `updated_at` 伪造历史提交；首次新提交后才出现入口。无有效提交记录时隐藏入口。无需修改 Supabase 表结构或题库 JSON。
@@ -231,11 +231,12 @@
 
 ## 新对话首先阅读
 
-1. **[AI_HANDOFF.md](AI_HANDOFF.md)** — 新 AI 接力总览、项目目标、文件职责、工作流、重要限制。
-2. **[STUDY_FRAMEWORK.md](STUDY_FRAMEWORK.md)** — 已确定的知识体系、分类及逻辑边界。
-3. **[knowledge.json](knowledge.json)** 与 **[formal-knowledge.json](formal-knowledge.json)** — 论证与形式知识正文。
-4. **[questions.json](questions.json)** 与 **[formal-questions.json](formal-questions.json)** — 两套独立题库，包含原题、选项、答案和稳定 ID。
-5. 修改工程时再读 `README.md`、`TESTING.md`、`index.html`、`tests/`、必要时 `supabase/schema.sql`。
+1. **[AI_HANDOFF.md](AI_HANDOFF.md)** — 当前项目状态、最近变更、接力说明；其中按日期排列的条目是历史记录，不替代下列现行规则。
+2. **[AGENTS.md](AGENTS.md)** 与 **[docs/CONTENT_WRITING_RULES.md](docs/CONTENT_WRITING_RULES.md)** — 现行强制工程规则和学生可见文案规范。
+3. **[STUDY_FRAMEWORK.md](STUDY_FRAMEWORK.md)** — 论证逻辑与形式逻辑已确认的知识体系、分类及逻辑边界。
+4. **论证逻辑：** `knowledge.json`、`questions.json`；**形式逻辑：** `formal-knowledge.json`、`formal-questions.json`。
+5. **资料分析：** `data-knowledge.json`、`data-questions.json`、`data-materials.json` 及 `docs/DATA_ANALYSIS.md`；三级归属以 `knowledgeNodeId` 为准。
+6. 修改工程时再读 `README.md`、`TESTING.md`、`index.html`、相关源码/测试和必要的 Supabase 迁移文件。
 
 `LOGIC_KNOWLEDGE_BASE.md` **仅历史存档**，包含以前的分类建议、对话复盘与过时工程信息。**不能以该文件覆盖现行规则**。用户当前明确要求优先；理论口径以 `STUDY_FRAMEWORK.md`，论证数据以 `knowledge.json` / `questions.json`、形式数据以 `formal-knowledge.json` / `formal-questions.json` 为准。
 

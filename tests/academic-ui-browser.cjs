@@ -247,7 +247,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
      'Desktop/iPad-width navigation shares the submit-answer line');
     const directory=page.locator('#examRelatedList');
     const toggles=directory.locator('.exam-category-toggle');
-    const original=await page.evaluate(()=>({active,groups:[...new Set(QUESTIONS.map(q=>q.category))].map(c=>({category:c,ids:QUESTIONS.filter(q=>q.category===c).map(q=>q.id)}))}));
+    const original=await page.evaluate(isData=>({active,groups:isData?KNOWLEDGE.sections.flatMap(section=>(section.topics||[]).flatMap(topic=>(topic.contentSections||[]).map(leaf=>({category:leaf.id,ids:QUESTIONS.filter(q=>q.knowledgeNodeId===leaf.id).map(q=>q.id)})).filter(group=>group.ids.length))):[...new Set(QUESTIONS.map(q=>q.category))].map(category=>({category,ids:QUESTIONS.filter(q=>q.category===category).map(q=>q.id)}))}),moduleTab==='#tabDataPractice');
     assert.deepEqual(await toggles.evaluateAll(els=>els.map(el=>el.dataset.category)),original.groups.map(g=>g.category));
     assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
     assert.equal(await page.locator('#examMobileLibrary').isVisible(),false);

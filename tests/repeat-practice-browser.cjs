@@ -94,7 +94,8 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
   assert.equal(back.practiceAttempts,0);
   assert.equal(back.practiceCorrect,0);
   assert.equal(back.note,'导入笔记');
-  assert.equal(back.analysisOverride,'导入的解析');
+  assert.equal(back.analysisOverride,undefined,
+   'Backup import cannot create a new protected personal analysis');
   assert.equal(back.lastSubmittedAt,'2026-11-30T10:00:00.000Z',
    'Backup import preserves the valid last-submitted timestamp');
   assert.equal(Object.hasOwn(back,'attempts'),false);
