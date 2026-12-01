@@ -1,14 +1,16 @@
 # Phase 2：核心 JavaScript 架构拆分（2026-12-01）
 
-- 当前批次：[#53 — extract read-only study data loader](https://github.com/sonder98/gongkao-logic-errorbook/pull/54)（进行中）。
-- 架构基线与模块边界见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。`index.html` 仍是应用组合根；本阶段采用小步、单一职责、独立测试的渐进式拆分，不迁移框架/构建系统。
-- 第一批已合并：`knowledge-renderer.js` 只负责知识正文 HTML 字符串生成，由主页面注入 `safe`、`rich`、`isData`。
-- 第二批正在拆分：`data-loader.js` 通过注入 `fetchImpl` 与 `DataAnalysis`，读取并校验论证题库/知识树、形式逻辑题库/知识树、资料分析材料/题库/知识树；不访问 DOM、存储、Supabase 或路由。主页面仍负责加载时机、当前模块状态和 UI 刷新。
+- 第一批已合并：[#52 — knowledge content renderer](https://github.com/sonder98/gongkao-logic-errorbook/pull/52)。
+- 第二批已合并：[#54 — read-only study data loader](https://github.com/sonder98/gongkao-logic-errorbook/pull/54)，main 提交 `26fff4c`。
+- 架构边界与拆分顺序见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。`index.html` 仍是应用组合根；本阶段坚持小步、单一职责、独立测试，不迁移框架/构建系统。
+- `knowledge-renderer.js` 只负责知识正文 HTML 字符串生成，由主页面注入 `safe`、`rich`、`isData`。
+- `data-loader.js` 通过注入 `fetchImpl` 与 `DataAnalysis`，读取并校验论证题库/知识树、形式逻辑题库/知识树、资料分析材料/题库/知识树；不访问 DOM、存储、Supabase 或路由。主页面仍负责加载时机、当前模块状态和 UI 刷新。
 - 启动顺序保持为：论证题库 → 首屏渲染 → 云同步初始化 → 论证知识树 → 形式逻辑数据 → 资料分析数据 → 恢复设备位置。七份 JSON 的 `no-cache` 请求语义不变。
-- 新增 `tests/data-loader.test.cjs` 与 `tests/validate-data-loader.cjs`，覆盖七份资源、格式校验、跨模块 ID 关联、失败路径、脚本顺序和无副作用边界；PWA shell cache 更新至 v43。
-- 本批次不修改题库/知识 JSON、题目与知识点 ID、存储 key、个人进度、Supabase schema 或同步语义。
-- 第一批已合并 main：`13da7fb`（PR #52）；main 静态校验、10 项 Chromium 回归与 GitHub Pages 部署均已通过，历史记录见下方对应 Actions。
-- 本批次完成后，下一步建议拆分知识页面控制器；练习视图、进度仓储和云端网关仍按低耦合到高耦合顺序推进，不整块搬移。
+- 新增 `tests/data-loader.test.cjs` 与 `tests/validate-data-loader.cjs`，覆盖七份资源、格式校验、跨模块 ID 关联、失败路径、脚本顺序和无副作用边界；PWA shell cache 为 v43。
+- PR #54 未修改题库/知识 JSON、题目与知识点 ID、存储 key、个人进度、Supabase schema 或同步语义。
+- 最新 main 基线：`960b83f`。静态与数据校验 15/15 通过（[Actions](https://github.com/sonder98/gongkao-logic-errorbook/actions/runs/46625689503)）；Chromium 浏览器回归 10 项通过（[Actions](https://github.com/sonder98/gongkao-logic-errorbook/actions/runs/46625689455)）；GitHub Pages 部署成功（[Actions](https://github.com/sonder98/gongkao-logic-errorbook/actions/runs/46625689085)）。
+- main 后续还清理了云同步浏览器测试中的 mock 查询过滤；以 `960b83f` 的当前测试和源码为准。曾出现的浏览器回归失败已在后续主分支验证中排查并恢复全绿，不保留未验证的测试补丁。
+- 下一批建议拆分知识页面控制器：先明确目录、搜索、选中知识点、阅读锚点和设备进度的状态边界，再决定 controller API；不直接整体搬移整段页面代码。
 
 
 # 当前项目基线（2026-12-01）
