@@ -1,6 +1,6 @@
 /* Safe three-way reconciliation of question progress.
- * Uses last confirmed cloud snapshot as the common ancestor. Never guess at a
- * merge when that snapshot is missing or a counter has been reset. */
+ * Note-derived personal explanations are protected, versioned records.
+ * Only the explicit note-replacement UI action may advance their revision. */
 (function(root){
  'use strict';
  const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -14,16 +14,61 @@
   }
   return latest;
  };
+ function protectedAnalysis(record){
+  const text=typeof record?.analysisOverride==='string'?record.analysisOverride:'';
+  if(!text.trim())return {text:'',revision:0,fields:{}};
+  const revision=Number.isSafeInteger(record?.analysisOverrideRevision)&&record.analysisOverrideRevision>0?
+   record.analysisOverrideRevision:1;
+  return {text,revision,fields:{
+   analysisOverride:text,
+   analysisOverrideLocked:true,
+   analysisOverrideRevision:revision
+  }};
+ }
+ function protectRecord(record){
+  const result={...(record||{})},protectedValue=protectedAnalysis(result);
+  delete result.analysisOverride;
+  delete result.analysisOverrideLocked;
+  delete result.analysisOverrideRevision;
+  Object.assign(result,protectedValue.fields);
+  return result;
+ }
+ function applyProtectedAnalysis(target,source){
+  const result={...(target||{})},protectedValue=protectedAnalysis(source);
+  delete result.analysisOverride;
+  delete result.analysisOverrideLocked;
+  delete result.analysisOverrideRevision;
+  Object.assign(result,protectedValue.fields);
+  return result;
+ }
+ // A non-empty protected explanation can never be cleared by sync. Different
+ // text is accepted only when its explicit note-replacement revision is newer.
+ function resolveProtectedAnalysis(local,remote){
+  const l=protectedAnalysis(local),r=protectedAnalysis(remote);
+  if(!l.text&&!r.text)return {source:'same',fields:{}};
+  if(l.text&&!r.text)return {source:'local',fields:l.fields};
+  if(!l.text&&r.text)return {source:'remote',fields:r.fields};
+  if(l.text===r.text)return r.revision>=l.revision?
+   {source:'remote',fields:r.fields}:{source:'local',fields:l.fields};
+  if(l.revision>r.revision)return {source:'local',fields:l.fields};
+  if(r.revision>l.revision)return {source:'remote',fields:r.fields};
+  return null;
+ }
  function normalize(record,key){
   if(key==='review'||key==='wrong')return !!record?.[key];
-  if(key==='note'||key==='analysisOverride')return record?.[key]||'';
+  if(key==='note')return record?.[key]||'';
   return record?.[key];
  }
  function merge(base,local,remote){
   if(!base||typeof base!=='object'||!local||!remote)return null;
-  const merged={...remote}, counters=new Set(['practiceAttempts','practiceCorrect']);
+  const protectedChoice=resolveProtectedAnalysis(local,remote);
+  if(!protectedChoice)return null;
+  const merged={...remote},counters=new Set(['practiceAttempts','practiceCorrect']);
   const keys=new Set([...Object.keys(base),...Object.keys(local),...Object.keys(remote)]);
   keys.delete('_syncConflict');
+  keys.delete('analysisOverride');
+  keys.delete('analysisOverrideLocked');
+  keys.delete('analysisOverrideRevision');
   for(const key of keys){
    if(counters.has(key)||key==='lastSubmittedAt')continue;
    const b=normalize(base,key),l=normalize(local,key),r=normalize(remote,key);
@@ -38,8 +83,6 @@
   const la=count(local.practiceAttempts),lc=count(local.practiceCorrect);
   const ra=count(remote.practiceAttempts),rc=count(remote.practiceCorrect);
   if(la<ba||ra<ba||lc<bc||rc<bc||lc>la||rc>ra)return null;
-  // Both devices can independently complete a question; sum only their new
-  // attempts and correct answers above the same confirmed baseline.
   const attempts=ra+(la-ba),correct=rc+(lc-bc);
   if(correct>attempts||!Number.isSafeInteger(attempts)||!Number.isSafeInteger(correct))return null;
   if(attempts||'practiceAttempts' in base||'practiceAttempts' in local||'practiceAttempts' in remote){
@@ -49,12 +92,12 @@
   const submittedAt=latestTimestamp(base.lastSubmittedAt,local.lastSubmittedAt,remote.lastSubmittedAt);
   if(submittedAt)merged.lastSubmittedAt=submittedAt;
   else delete merged.lastSubmittedAt;
-  return merged;
+  return applyProtectedAnalysis(merged,protectedChoice.fields);
  }
- // Reapply only actions made while logged out, not the guest's potentially old
- // aggregate state. This avoids replacing newer cloud progress with guest data.
  function rebaseGuest(base,guest,current){
   if(!base||!guest||!current)return null;
+  const protectedChoice=resolveProtectedAnalysis(guest,current);
+  if(!protectedChoice)return null;
   const ba=count(base.practiceAttempts),bc=count(base.practiceCorrect);
   const ga=count(guest.practiceAttempts),gc=count(guest.practiceCorrect);
   const ca=count(current.practiceAttempts),cc=count(current.practiceCorrect);
@@ -63,10 +106,10 @@
   if(!Number.isSafeInteger(attempts)||!Number.isSafeInteger(correct)||correct>attempts)return null;
   const result={...current},keys=new Set([...Object.keys(base),...Object.keys(guest)]);
   for(const key of keys){
-   if(key==='_syncConflict'||key==='practiceAttempts'||key==='practiceCorrect'||key==='lastSubmittedAt')continue;
+   if(key==='_syncConflict'||key==='practiceAttempts'||key==='practiceCorrect'||key==='lastSubmittedAt'||
+    key==='analysisOverride'||key==='analysisOverrideLocked'||key==='analysisOverrideRevision')continue;
    const b=normalize(base,key),g=normalize(guest,key),c=normalize(current,key);
    if(eq(g,b))continue;
-   // Guest and cloud both edited an unknown text or flag: ask, never guess.
    if(!eq(c,b)&&!eq(c,g))return null;
    if(Object.prototype.hasOwnProperty.call(guest,key))result[key]=guest[key];
    else delete result[key];
@@ -77,8 +120,8 @@
   const submittedAt=latestTimestamp(base.lastSubmittedAt,guest.lastSubmittedAt,current.lastSubmittedAt);
   if(submittedAt)result.lastSubmittedAt=submittedAt;
   else delete result.lastSubmittedAt;
-  return result;
+  return applyProtectedAnalysis(result,protectedChoice.fields);
  }
- root.ExamCloudSync={merge,rebaseGuest,eq};
+ root.ExamCloudSync={merge,rebaseGuest,eq,protectedAnalysis,protectRecord,applyProtectedAnalysis,resolveProtectedAnalysis};
  if(typeof module==='object'&&module.exports)module.exports=root.ExamCloudSync;
 })(typeof window==='undefined'?globalThis:window);
