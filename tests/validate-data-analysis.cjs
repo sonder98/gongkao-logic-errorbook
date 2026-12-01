@@ -667,7 +667,7 @@ const incrementExample=incrementComparisonSection.items[1].workedExamples?.[0];
 assert.ok(incrementExample,'方法二必须有用户给出的真实教材例题');
 for(const s of ['41.96','28.63','18.77','9.91','1.5','2.75','1.47','1.89','8.1','2.57'])
  assert.ok(incrementExample.formula.includes(s),'教材例题数值缺失：'+s);
-assert.equal(lesson06.questionIds.length,11,'新增进口单价下降量与快递基期比两道正式习题，教材例题仍不计入');
+assert.equal(lesson06.questionIds.length,12,'第6课正式习题共12道');
 const deltaA=41.96*.1877/(1+.1877),deltaB=28.63*.0991/(1+.0991);
 const ratioViaFlatten=((41.96/28.63)/(1+(.1877-.0991)/(1+.0991)))*(.1877/.0991);
 assert.ok(Math.abs(deltaA/deltaB-ratioViaFlatten)<1e-12,'拉平后基期比乘增速比须等于原增长量之比');
@@ -885,8 +885,8 @@ assert.ok(!newExample.formula.includes('2534')&&!newExample.formula.includes('25
 assert.ok(!newExample.note,'删除学生正文中的旧笔误与额外精度辩护');
 assert.deepEqual(scaling.questionIds,['data-2022-g-legal-aid-average-q1','data-2018-q-passenger-average-distance','data-2017-jiangsu-neighbors-unaware-count','data-2015-2016-micro-service-quarterly-average','data-2018-export-cross-border-b2c-growth-rate','data-2020-poverty-alleviated-counties-rural-income-base'],'第3课应关联六道正式题');
 assert.ok(division.items.some(item=>item.title==='精度与量级判断'&&item.example.includes('连续两个步骤')),'应保留有效数字、量级判断连续两步');
-assert.equal(materials.length,31,'新增两道课后习题材料后共三十一份真实材料');
-assert.equal(questions.length,32,'新增两道课后习题后共三十二道真实题目');
+assert.equal(materials.length,32,'材料共32份');
+assert.equal(questions.length,33,'正式习题共33道');
 const povertyMaterial=materials.find(m=>m.id==='data-material-2021-poverty-alleviated-counties-rural-income');
 const povertyQuestion=questions.find(q=>q.id==='data-2020-poverty-alleviated-counties-rural-income-base');
 assert.ok(povertyMaterial&&povertyQuestion,'脱贫县人均收入基期量习题与材料必须存在');
@@ -1499,7 +1499,7 @@ assert.ok(DA.explanationHtml(expressBaseQuestion).includes('data-da-tex'),'快�
 const exactExpressBaseRatio=(693.6/(1+.359))/(121.7/(1+.102));
 assert.ok(exactExpressBaseRatio>4.6&&exactExpressBaseRatio<4.65,'快递基期比约4.62，对应C选项4.6');
 assert.equal(lesson06.questionIds.filter(x=>x==='data-2020-g-province-import-commodity-unit-price-decline'||x==='data-2019-express-nonlocal-vs-intracity-base-ratio').length,2,'两道题各关联第6课一次');
-assert.equal(materials.length,31,'此前二十九份材料及两份新材料完整保留');
+assert.equal(materials.length,32,'材料共32份');
 // Lesson 7 after-class exercise: telecom revenue change, direct component-increment strategy.
 const telecomQid='data-2019-telecom-revenue-increase-under-1000';
 const telecomMid='data-material-2019-telecom-fixed-mobile-revenue';
@@ -1647,3 +1647,9 @@ assert.ok(DA.rich(ratioConversion09.items[0].formula).includes('data-da-tex'),'9
 assert.equal(ratioConversion09.items[1].title,'分子不变时');
 assert.equal(ratioConversion09.items[1].description,'分子不变时，分母越大，分式越小；分母越小，分式越大。也就是说，分子不变时，分母与分式的值成反比。');
 assert.equal(ratioConversion09.items[1].formula,undefined,'该知识点按用户提供的文字录入，不额外编写公式');
+
+const newProductShare=questions.find(q=>q.id==='data-2008-industrial-new-product-sales-share');
+assert.equal(newProductShare.answer,'D');
+assert.ok(lesson06.questionIds.includes(newProductShare.id));
+assert.deepEqual(newProductShare.options,['38%','40%','42%','44%']);
+assert.ok(Math.abs(41.3*2.253/2.116-44)<0.1);
