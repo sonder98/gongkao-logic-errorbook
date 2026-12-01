@@ -25,7 +25,7 @@ const scripts=[
  'src/sync/cloud-service.js',
  'src/core/app.js'
 ];
-const styles=['styles/scratch-overlay.css','styles/data-analysis.css','styles/academic-theme.css','styles/single-scroll.css'];
+const styles=['styles/scratch-overlay.css','styles/base.css','styles/data-analysis.css','styles/academic-theme.css','styles/single-scroll.css'];
 for(const file of [...scripts,...styles,...data]){
  assert.ok(exists(file),'Missing runtime resource: '+file);
  assert.ok(!exists(path.basename(file)),'Do not recreate old root resource: '+path.basename(file));

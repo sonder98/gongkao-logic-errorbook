@@ -32,6 +32,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -68,4 +70,8 @@ jobs:
           run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/fullscreen-scratch-browser.cjs
           run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/knowledge-scratch-browser.cjs
           run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/pwa-layout-browser.cjs
+          # Run the before/after CSS parity audit for this refactor's PR and release only.
+          if [[ "${GITHUB_HEAD_REF:-}" == refactor/phase5-* ]] || git log -1 --format=%B | grep -qi 'phase 5'; then
+            run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome CSS_BASELINE_REF=b2c7f73f8fdf5bb757128a552e9791296b689d3c node tests/css-parity-browser.cjs
+          fi
           exit "$status"
