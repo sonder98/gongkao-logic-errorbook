@@ -80,7 +80,7 @@ assert.ok(!read('data-knowledge.json').includes('不能写成2534'),'不在教�
 assert.ok(!read('data-questions.json').includes('按照用户的判断顺序'),'题解不展示内部编辑口吻');
 assert.ok(!read('questions.json').includes('题库保留B作为待核对'),'争议题不展示维护记录');
 const disputed=argumentQuestions.find(q=>q.id==='unknown-ecigarette-smoking-intention-relative-probability-disputed');
-assert.ok(disputed.reason.includes('B/C答案争议')&&disputed.reason.includes('参考答案为C'),
+assert.ok(disputed.reason.includes('本题存在B/C争议')&&disputed.reason.includes('原题参考答案为C'),
  '争议事实和原参考答案须保留');
 for(const material of materials)for(const block of material.blocks||[]){
  if(block.caption)assert.ok(!/（(?:按原题|按原图|根据原图)/u.test(block.caption),
