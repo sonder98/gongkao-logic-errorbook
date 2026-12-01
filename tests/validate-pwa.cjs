@@ -17,6 +17,8 @@ assert.ok(html.includes('src="swipe-navigation.js"'));
 assert.ok(sw.includes("'./swipe-navigation.js'"));
 assert.ok(html.includes('src="device-position.js"'));
 assert.ok(html.includes('src="knowledge-renderer.js"'));
+assert.ok(html.includes('src="knowledge-catalog.js"'));
+assert.ok(sw.includes("'./knowledge-catalog.js'"),'Knowledge catalog must be available offline');
 assert.ok(html.includes('src="data-loader.js"'),'Study data loader must load before the app entry');
 assert.ok(sw.includes("'./data-loader.js'"),'Study data loader must be available offline');
 assert.ok(sw.includes("'./knowledge-renderer.js'"),'Knowledge renderer must be available offline');
