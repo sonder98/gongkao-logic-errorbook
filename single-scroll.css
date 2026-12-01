@@ -1055,3 +1055,9 @@ html:has(#practiceView:not([hidden])){scroll-padding-top:calc(var(--exam-header-
 .exam-number-grid .nav-pin{position:absolute;left:4px;top:4px;font-size:10px!important;line-height:1}
 .exam-number-grid .nav-review-mark{left:auto;right:3px;top:auto;bottom:3px;color:#376448;display:grid;place-items:center}
 @media(min-width:768px) and (max-width:1024px){#practiceView .exam-category-questions.exam-number-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}}
+
+.exam-number-legend[hidden]{display:none!important}
+.exam-number-legend{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;padding:10px 0 4px;color:var(--exam-muted);font-size:11px;line-height:1.4}
+.exam-legend-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.exam-legend-mark{display:inline-grid;place-items:center;width:12px;height:12px;font-size:16px;line-height:1}
+.exam-legend-mark.correct{color:#168061}.exam-legend-mark.incorrect{color:#b34242}.exam-legend-mark.review{color:#376448}
