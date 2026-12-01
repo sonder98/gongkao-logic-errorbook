@@ -14,6 +14,16 @@
   if(text!==undefined)el.textContent=text;
   return el;
  }
+ function gridLegend(){
+  const el=node('div','exam-number-legend');el.hidden=true;
+  for(const [mark,label,kind] of [['•','答对','correct'],['•','答错','incorrect'],['','待复习','review']]){
+   const item=node('span','exam-legend-item'),icon=node('span','exam-legend-mark '+kind,mark);
+   icon.setAttribute('aria-hidden','true');
+   if(kind==='review')icon.innerHTML='<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 2h8v12l-4-3-4 3z"/></svg>';
+   item.append(icon,document.createTextNode(label));el.append(item);
+  }
+  return el;
+ }
  function init(){
   if(ready)return;
   const view=$('practiceView'),aside=view?.querySelector('aside'),main=view?.querySelector('main');
@@ -46,7 +56,7 @@
   if(searchLabel)searchRegion.append(searchLabel);
   searchRegion.append(search,filters,nav);
   const entries=node('div','exam-drawer-entries');
-  entries.append(list);
+  entries.append(list,gridLegend());
   content.append(searchRegion,entries);
   drawer.append(head,content);
   document.body.append(drawerBackdrop,drawer);
@@ -69,7 +79,7 @@
   relatedList.id='examRelatedList';
   relatedList.setAttribute('role','group');
   relatedList.setAttribute('aria-label','题库分类');
-  moduleAside.append(heading,desktopSearch,relatedList);
+  moduleAside.append(heading,desktopSearch,relatedList,gridLegend());
   aside.append(moduleAside);
   main.prepend(mobileButton,introBox);
   const bar=node('div','exam-practice-bar');
@@ -168,6 +178,7 @@
   const oldScroll=scrollPane.scrollTop;
   const isData=module==='data'&&Array.isArray(knowledge?.sections);
   const numbered=module==='data'||module==='verbal';
+  for(const legend of document.querySelectorAll('.exam-number-legend'))legend.hidden=!numbered;
   const groups=[];
   if(isData){
    const byNode=new Map(categories.map(label=>[label,[]]));
