@@ -23,7 +23,7 @@ async function waitForStore(store,key,check,timeout=12000){
 }
 async function test(startSignedIn,initialRows,injectConflict){
  const store=new Map(Object.entries(initialRows).map(([key,value])=>[key,structuredClone(value)]));
- let conflictOnNext=injectConflict,requests=0,failRead=false;
+ let conflictOnNext=injectConflict,requests=0,writes=0,failRead=false;
  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true,args:['--no-sandbox']});
  const context=await browser.newContext({serviceWorkers:'block'});
  await context.exposeFunction('__cloudRequest',async command=>{
@@ -32,6 +32,7 @@ async function test(startSignedIn,initialRows,injectConflict){
   if(command.type==='list')return [...store].map(([question_id,r])=>({question_id,...jsonbRoundTrip(r)}));
   if(command.type==='read')return store.has(command.id)?jsonbRoundTrip(store.get(command.id)):null;
   if(command.type==='save'){
+   writes++;
    let existing=store.get(command.id);
    if(conflictOnNext){
     conflictOnNext=false;
@@ -115,7 +116,7 @@ async function test(startSignedIn,initialRows,injectConflict){
   await browser.close();
   throw error;
  }
- return {store,browser,context,page,errors,requests:()=>requests,failRead:value=>{failRead=value}};
+ return {store,browser,context,page,errors,requests:()=>requests,writes:()=>writes,failRead:value=>{failRead=value}};
 }
 (async()=>{
  const original={data:{practiceAttempts:2,practiceCorrect:1,wrong:true,review:false,note:''},
@@ -128,6 +129,18 @@ async function test(startSignedIn,initialRows,injectConflict){
    return JSON.parse(localStorage.getItem(key)||'{}')[id]?.practiceAttempts===2;
   },{id},{timeout:12000});
   await first.page.waitForFunction(()=>document.querySelector('#cloudEntry').dataset.cloudState==='synced');
+  // Repeated idle pulls must never enqueue unchanged rows or call save.
+  const idleWrites=first.writes();
+  const idleVersion=first.store.get(id).version;
+  assert.equal(idleWrites,0,'Initial pull without personal analysis must not upload');
+  for(let i=0;i<3;i++){
+   await first.page.evaluate(()=>pullCloud(true));
+   await first.page.waitForTimeout(850);
+   assert.equal(await first.page.evaluate(()=>pending.size),0);
+   assert.equal(first.writes(),idleWrites,'Idle pull must never write');
+   assert.equal(first.store.get(id).version,idleVersion,'Idle pull must not increment cloud version');
+   assert.equal(await first.page.locator('#cloudEntry').getAttribute('data-cloud-state'),'synced');
+  }
   assert.equal(await first.page.locator('#authPanel').isVisible(),false);
   await first.page.locator('#cloudEntry').click();
   assert.equal(await first.page.locator('#authPanel').isVisible(),true);

@@ -17,7 +17,7 @@ for(const helper of ['findTopic','findSectionForTopic','matches'])assert.ok(cata
 const executable=catalog.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*$/gm,'');
 assert.ok(!/\b(?:document|window\.location|localStorage|sessionStorage|supabase|QUESTIONS|currentModule|currentView|knowledgeQuery)\b/.test(executable),
  'Knowledge catalog must not access DOM, storage, routing, Supabase or app state');
-assert.ok(sw.includes("'./knowledge-catalog.js'")&&/const CACHE_VERSION = 'v44'/.test(sw),
+assert.ok(sw.includes("'./knowledge-catalog.js'")&&/const CACHE_VERSION = 'v45'/.test(sw),
  'Knowledge catalog must be included in the new PWA shell cache');
 assert.doesNotThrow(()=>new Function(catalog),'Knowledge catalog must parse as a classic browser script');
 console.log('Knowledge catalog boundaries, script order and PWA cache: OK');

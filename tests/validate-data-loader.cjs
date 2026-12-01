@@ -28,7 +28,7 @@ assert.ok(!/\b(?:document|localStorage|sessionStorage|supabase|Supabase|window\.
  'The data loader must not own DOM, browser storage, Supabase or routing');
 assert.ok(!/\b(?:QUESTIONS|KNOWLEDGE|currentModule|currentView|state)\s*=/.test(loader),
  'The data loader must not mutate application state');
-assert.ok(sw.includes("'./data-loader.js'")&&/const CACHE_VERSION = 'v44'/.test(sw),
+assert.ok(sw.includes("'./data-loader.js'")&&/const CACHE_VERSION = 'v45'/.test(sw),
  'The new loader must be included in the new offline shell cache');
 assert.ok(html.includes("await setupCloud();\n await loadKnowledge();\n await loadFormalData();\n await loadDataAnalysis();\n restoreDeviceLastPage();"),
  'Startup order must remain unchanged around cloud setup and module data loading');

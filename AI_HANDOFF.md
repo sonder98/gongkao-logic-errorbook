@@ -639,3 +639,6 @@ node tests/smoke.cjs       # 浏览器回归，需 Playwright 及浏览器
 修复：ExamCloudSync.eq 改为递归结构比较；对象键顺序不敏感，数组顺序和基本值类型仍严格比较。新增单测覆盖嵌套对象键重排、数组顺序与基本类型；浏览器 mock 将 Supabase JSONB 往返规范化为排序键，覆盖提交新增 lastSubmittedAt 后同步队列必须归零的回归场景。Service Worker cache 升级 v44。
 
 此修复不改题库、个人进度字段、Supabase 表结构、RPC 或数据库触发器，不要求用户再次执行 SQL。真实 Supabase 账号同步仍需线上人工验收。
+
+
+2026-12-01 云同步空闲重复入队修复：resolveProtectedAnalysis 在无个人解析时返回 same，pullCloud 原条件 source!==remote 错误将其加入待上传队列。仅 local/baseline 进入恢复分支；保留定时/焦点云端读取，已同步且无待上传时后台静默读取。浏览器回归检查连续三次读取零写入、零待同步、版本不变。PWA v45。数据库触发器此前由用户临时移除，真实数据库保护尚未重新验收，不得宣称已启用。

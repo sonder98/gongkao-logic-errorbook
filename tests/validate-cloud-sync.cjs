@@ -92,6 +92,9 @@ assert.match(html,/if\(expected!==null&&cloudMeta\[id\]\?\.baseData/,'stale pend
 assert.match(html,/Number\(serverRow\.version\)===Number\(expected\)/,'stale pending markers clear only when server version matches');
 assert.match(html,/pending\.delete\(id\);\s* persistUserState\(\);\s* continue;/,'unchanged server-confirmed rows clear queue without an UPDATE');
 assert.match(html,/function refreshCloudAutomatically/);
+assert.equal(resolveProtectedAnalysis({}, {}, {}).source,'same');
+assert.match(html,/protectedChoice\.source==='local'\|\|protectedChoice\.source==='baseline'/,'Only actual protected local/baseline recovery may enqueue a pulled row');
+assert.doesNotMatch(html,/protectedChoice\.source!=='remote'/,'No-analysis records must not be queued on every pull');
 assert.match(html,/if\(syncProblem&&pending\.size\)/,'a failed upload must not be retried by the next automatic pull');
 assert.match(html,/syncFailureMessage\|\|'云端上传失败/,'automatic pulls must preserve the actual upload error');
 assert.match(html,/refreshCloud.*syncProblem=false/s,'manual refresh explicitly re-enables one retry');

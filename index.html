@@ -420,12 +420,12 @@ function save(){
 }
 function scheduleSync(retryDepth=0){
  clearTimeout(syncTimer);
- syncTimer=setTimeout(()=>{pushCloud(retryDepth)},700);
+ syncTimer=setTimeout(()=>{syncTimer=null;pushCloud(retryDepth)},700);
 }
-function queueCloud(task){
+function queueCloud(task,quiet=false){
  // Never fetch a stale snapshot while a previous upload is in flight.
- syncTasks++;renderCloudEntry();
- const next=syncQueue.catch(()=>{}).then(task).catch(error=>{console.error('Cloud sync failed',error);setSyncStatus('自动同步暂时失败，本机记录已保留：'+error.message,'bad');throw error}).finally(()=>{syncTasks--;renderCloudEntry()});
+ if(!quiet)syncTasks++;renderCloudEntry();
+ const next=syncQueue.catch(()=>{}).then(task).catch(error=>{console.error('Cloud sync failed',error);setSyncStatus('自动同步暂时失败，本机记录已保留：'+error.message,'bad');throw error}).finally(()=>{if(!quiet)syncTasks--;renderCloudEntry()});
  syncQueue=next.catch(()=>{});
  return next;
 }
@@ -537,11 +537,11 @@ function pushCloud(retryDepth=0){
   }
  });
 }
-function pullCloud(){
+function pullCloud(quiet=false){
  return queueCloud(async()=>{
   if(!user||!db||navigator.onLine===false)return;
   const uid=user.id;
-  setStatus('正在自动检查云端进度…');
+  if(!quiet)setStatus('正在自动检查云端进度…');
   const {data,error}=await db.from('question_progress').select('question_id,data,version,updated_at').eq('user_id',uid);
   if(user?.id!==uid)return;
   if(error){setSyncStatus('读取云端失败，当前进度仍保存在本机：'+error.message,'bad');return}
@@ -573,7 +573,7 @@ function pullCloud(){
     state[id]={...(current||{}),_syncConflict:{cloudData:row.data,cloudVersion:row.version,cloudUpdatedAt:row.updated_at}};
     legacyConflicts++;changes=true;continue;
    }
-   if(protectedChoice.source!=='remote'){
+   if(protectedChoice.source==='local'||protectedChoice.source==='baseline'){
     state[id]=ExamCloudSync.applyProtectedAnalysis(remoteRecord,protectedChoice.fields);
     cloudMeta[id]={version:row.version,updatedAt:row.updated_at,baseData:remoteRecord};
     pending.add(id);changes=true;continue;
@@ -613,7 +613,7 @@ function pullCloud(){
     unresolved||stranded?'bad':pending.size?'':'good');
    if(pending.size)scheduleSync();
   }
- });
+ },quiet);
 }
 function promoteGuestChanges(){
  const dirty=readJSON(guestPendingKey,[]);
@@ -740,8 +740,9 @@ function refreshCloudAutomatically(){
  if(!db||!user||navigator.onLine===false)return;
  const now=Date.now();
  if(now-lastAutoPull<5000)return;
+ if(syncTasks||syncTimer&&pending.size)return;
  lastAutoPull=now;
- pullCloud();
+ pullCloud(!!lastSyncSuccess&&!pending.size&&!syncProblem&&!cloudBlocked());
 }
 let sdkRetryPromise=null;
 function loadSupabaseWhenOnline(){
