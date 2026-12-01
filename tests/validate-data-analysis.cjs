@@ -456,8 +456,8 @@ assert.ok(steps75[3].keyPoint.includes("选择C（48%）"),"推导及速算路�
 const applications75=flattenedMix.items[4];
 assert.equal(applications75.title,'五、延伸应用','两道应用题统一归属第五部分');
 assert.deepEqual(applications75.subitems.map(s=>s.title),['（一）多个对象的基期排名','（二）累计量拉平求基期环比','（三）拉平增长率求基期差'],'三个应用均为第五部分内的并列小节');
-assert.ok(htmlSource.includes('function structuredKnowledgeSubitemHtml(sub, titleTag)'),'两层子节必须能正常显示');
-assert.ok(htmlSource.includes('sub.subitems.map(step=>structuredKnowledgeSubitemHtml(step'),'每个应用中的计算步骤继续显示');
+assert.ok(rendererSource.includes('function structuredKnowledgeSubitemHtml(sub, titleTag)'),'两层子节必须能正常显示');
+assert.ok(rendererSource.includes('sub.subitems.map(step=>structuredKnowledgeSubitemHtml(step'),'每个应用中的计算步骤继续显示');
 assert.ok(htmlSource.includes('...(sub.subitems||[]).flatMap(step=>'),'各应用内的步骤能被搜索到');
 assert.ok(dataStyleSource.includes('.kb-structured-substeps>.kb-structured-subitem'),'两层内容有独立排版');
 const ranking75=applications75.subitems[0];
@@ -509,7 +509,7 @@ assert.ok(baseDiff75.subitems[2].keyPoint.includes('B（14610万吨）'),'选择
 assert.ok(!baseDiff75.workedExamples&&!baseDiff75.caution,'与前两应用同为知识正文');
 const exactBaseDiff75=18736/1.07-3289/1.134;
 assert.ok(Math.abs(exactBaseDiff75-14610)<.3,'原始数据独立核算约14610万吨');
-assert.ok(htmlSource.includes('sub.subitems.map(step=>structuredKnowledgeSubitemHtml(step'),'第三应用的三个步骤仍可显示');
+assert.ok(rendererSource.includes('sub.subitems.map(step=>structuredKnowledgeSubitemHtml(step'),'第三应用的三个步骤仍可显示');
 
 const lesson06=courseTopics.find(t=>t.id==='data-topic-course-06-flatten-growth');
 assert.equal(lesson06.mindmapImage,'assets/data-analysis/lesson-06-flatten-growth-mindmap.svg','第6课思维导图应放在原有知识节前');
@@ -786,7 +786,7 @@ assert.ok(aprilJExample.formula.includes('1～2月累计增速2.5%')&&
  '3月单月增速由1～2月2.5%降至1～3月0.2%推得小于0.2%');
 assert.ok(aprilJExample.formula.includes(String.raw`\boxed{\text{20年4月环比倍数}>\text{19年4月环比倍数}}`),
  '按用户的同比倍数对比路线得出最终结论');
-assert.ok(htmlSource.includes('class="kb-example-material"')&&htmlSource.includes('ex.materialImage'),
+assert.ok(rendererSource.includes('class="kb-example-material"')&&rendererSource.includes('ex.materialImage'),
  '教材例题须展示图表材料而不是只有题目文字');
 assert.ok(dataStyleSource.includes('.kb-example-material img{display:block;width:100%;height:auto'),
  '手机与iPad教材图表必须按可用宽度缩放');
