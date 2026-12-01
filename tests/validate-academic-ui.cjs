@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
-const html=read('index.html'),css=read('academic-theme.css'),sw=read('sw.js');
+const html=read('index.html'),css=read('academic-theme.css'),sw=read('sw.js'),layout=read('single-scroll.js');
 const practiceCss=read('single-scroll.css');
 assert.ok(practiceCss.includes('Practice text hierarchy · 2026-11-20'),'Practice type hierarchy must remain enforced');
 for(const selector of ['#practiceView #card .title','#practiceView #card .stem','#practiceView #card .ask','#practiceView #card .choice'])
@@ -54,7 +54,6 @@ for(const [pathName,key] of [['questions.json','id'],['formal-questions.json','i
  assert.ok(Array.isArray(val)||(val&&Array.isArray(val[key])),pathName+' unchanged format');
 }
 // Keep reader-facing pages free of development notes, placeholders and disclaimers.
-const layout=read('single-scroll.js');
 const dataBook=JSON.parse(read('data-knowledge.json'));
 const dataTopics=dataBook.sections.flatMap(section=>section.topics);
 const dataQuestions=JSON.parse(read('data-questions.json'));
