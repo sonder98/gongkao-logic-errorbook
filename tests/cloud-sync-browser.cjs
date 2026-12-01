@@ -160,6 +160,8 @@ async function test(startSignedIn,initialRows,injectConflict){
   await first.context.setOffline(false);
   await first.page.waitForFunction(()=>document.querySelector('#cloudEntry').dataset.cloudState==='synced');
   await first.page.locator('.choice[data-answer="'+answer+'"]').click();
+  // An unchanged pull between selection and submission must not detach the live record.
+  await first.page.evaluate(()=>pullCloud(true));
   await first.page.locator('#submit').click();
   assert.equal(await first.page.locator('#cloudEntry').getAttribute('data-cloud-state'),'syncing','Pending upload cannot show success');
   await waitForStore(first.store,id,row=>row?.version>=3&&
