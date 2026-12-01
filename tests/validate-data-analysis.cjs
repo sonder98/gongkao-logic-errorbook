@@ -1680,6 +1680,6 @@ assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTrade
  assert.deepEqual(q.options,['16.8%','17.5%','18.4%','21.6%']);
  assert.equal(q.answer,'C');
  assert.equal(m.blocks[0].text,"2021年全球47个国家数字经济市场规模达到38.1万亿美元，同比增长15.6%，高于GDP增速2.5个百分点，占GDP比重为45.0%。我国数字经济市场规模达45.5万亿元，同比增长16.2%，高于GDP增速3.4个百分点，占GDP比重达到39.8%。其中，数字产业化规模为8.35万亿元，同比增长11.9%，占GDP比重为7.3%。产业数字化规模达到37.2万亿元，同比增长17.2%，占GDP比重为32.5%。");
- assert.equal(q.analysis.formula,"\\[\\frac{45.5}{38.1\\times6.5}\\]\n分子、分母同乘以2，再约分：\n\\[\\frac{91}{38.1\\times13}=\\frac{7}{38.1}=\\frac{700}{381}\\]");
+ assert.equal(q.analysis.formula,"\\[\\frac{45.5}{38.1\\times6.5}\\]\n分母或分子的尾数是5的，一般都可以考虑先乘以2。\n分子、分母同乘以2，再约分：\n\\[\\frac{91}{38.1\\times13}=\\frac{7}{38.1}=\\frac{700}{381}\\]");
  assert.equal(q.analysis.quick,"分母加19凑整至400，分子约为分母的两倍不到，分子加30。\n\\[\\frac{700}{381}\\approx\\frac{700+30}{381+19}=\\frac{730}{400}=18.25\\%\\]\n选C。");
 }
