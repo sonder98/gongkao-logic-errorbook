@@ -412,9 +412,9 @@ function save(){
  persistUserState();
  if(user&&pending.size)scheduleSync();
 }
-function scheduleSync(){
+function scheduleSync(retryDepth=0){
  clearTimeout(syncTimer);
- syncTimer=setTimeout(()=>{pushCloud()},700);
+ syncTimer=setTimeout(()=>{pushCloud(retryDepth)},700);
 }
 function queueCloud(task){
  // Never fetch a stale snapshot while a previous upload is in flight.
@@ -428,7 +428,7 @@ function refreshRenderedProgress(){
  if(document.activeElement?.id==='note')updateNoteControls(active);
  else if(!ExamScratch.isDrawing())render();
 }
-function pushCloud(){
+function pushCloud(retryDepth=0){
  return queueCloud(async()=>{
   if(!user||!db||pending.size===0||navigator.onLine===false)return;
   setStatus('正在自动上传本机进度…');
@@ -503,7 +503,13 @@ function pushCloud(){
   // database guard rejection must stop here instead of creating a tight
   // automatic-sync loop. Future edits, explicit sync, or the next lifecycle
   // refresh can safely retry after the underlying state has changed.
-  if(pending.size&&!failed&&!conflicts)setSyncStatus('仍有待同步记录，请检查同步状态或稍后重试','bad');
+  if(pending.size&&!failed&&!conflicts&&autoMerged&&retryDepth<1){
+   // A successful three-way merge gets exactly one bounded retry using the
+   // freshly confirmed cloud version. Repeated conflicts never spin forever.
+   scheduleSync(retryDepth+1);
+  }else if(pending.size&&!failed){
+   setSyncStatus('仍有待同步记录，请检查同步状态或稍后重试','bad');
+  }
  });
 }
 function pullCloud(){

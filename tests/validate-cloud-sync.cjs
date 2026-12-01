@@ -78,6 +78,8 @@ assert.match(html,/autoRefreshToken:true/);
 assert.match(html,/persistSession:true/);
 assert.match(html,/function queueCloud/);
 assert.match(html,/仍有待同步记录，请检查同步状态或稍后重试/,'unresolved pending records must be surfaced instead of silently retry-looping');
+assert.match(html,/autoMerged&&retryDepth<1/,'an automatically merged conflict gets only one bounded retry');
+assert.match(html,/function pushCloud\(retryDepth=0\)/,'cloud retry depth is explicitly bounded');
 assert.match(html,/function refreshCloudAutomatically/);
 assert.match(html,/KEY\+'_guest_pending'/);
 assert.match(html,/ExamCloudSync\.merge/);
