@@ -1,7 +1,34 @@
 # 核心 JavaScript 架构与渐进式拆分
 
+## 五阶段工程路线（2026-12-01）
+
+1. 工程规范与 CI 整改：规范已建立；PR #60 修复阅读书签回归并恢复主分支验证。
+2. 基础模块拆分：知识渲染、数据加载、知识索引已独立。
+3. 文件目录重组：将现有文件按职责归位；只修改路径、加载、缓存、测试和开发文档，原学习数据逐字保留。PWA v50。
+4. 剩余业务模块解耦（待用户授权）：知识控制器 → 练习视图模型/渲染 → 进度仓储 → 云端编排 → 入口精简；单一状态所有者、独立测试与独立 PR。
+5. CSS 治理与历史代码清理（待用户授权）：以实际引用及测试证明为准，避免误删历史素材及可用功能。
+
+## 当前工程目录（2026-12-01，第三阶段）
+
+**所有 Agent 必须以当前 main 的目录为准。** 旧根目录的 JS/CSS/学习 JSON 已迁移，不得重新创建同名旧文件或同时维护两份数据。根目录只保留站点入口、PWA 配置、仓库规范等必要文件。
+
+| 职责 | 当前路径 |
+|---|---|
+| 论证逻辑 | `data/argument/questions.json`、`data/argument/knowledge.json` |
+| 形式逻辑 | `data/formal/formal-questions.json`、`data/formal/formal-knowledge.json` |
+| 资料分析 | `data/analysis/data-questions.json`、`data/analysis/data-knowledge.json`、`data/analysis/data-materials.json` |
+| 言语理解 | `data/verbal/verbal-questions.json` |
+| 代码 | `src/core/`、`src/knowledge/`、`src/practice/`、`src/sync/`、`src/interaction/` |
+| 样式 | `styles/` |
+
+- 原学习 JSON 按 Git blob 原样移动；题目/知识 ID、内容、顺序、材料关系、存储 key、URL hash、Supabase schema 和个人记录不变。
+- 历史交接记录中的旧文件名指本表对应新路径；每次修改前确认最新 main。修改学习 JSON 只在对应 `data/` 目录内进行。相对资源链接仍以站点根路径为准，`assets/`、`icons/`、`legacy/` 不迁移。
+- 新增/移动运行时资源同步检查 HTML、数据 loader、SW、测试与 CI 触发路径；执行 `node tests/validate-repo-layout.cjs`。
+- 交付必须以测试通过、合并 main、Pages 正式部署成功和线上资源核验为完成条件；未通过或未部署不得宣称完成。历史记录仅作参考。
+
+
 > 审查基线：`main` / `8536503`（2026-12-01，Phase 1 与首批 renderer 拆分完成后）  
-> 本轮已完成拆分：`knowledge-renderer.js`、`data-loader.js`  
+> 本轮已完成拆分：`src/knowledge/knowledge-renderer.js`、`src/core/data-loader.js`  
 > 本文描述工程边界，不定义或改写任何学习内容。
 
 ## 1. 当前运行方式
@@ -20,17 +47,17 @@
 当前页面的主要加载顺序如下：
 
 1. Supabase UMD SDK（第三方登录/数据库客户端）。
-2. `data-analysis.js`：资料分析材料、表格、图表、公式、解析渲染与数据校验。
-3. `data-loader.js`：三模块 JSON 读取与结构校验；接收 `fetch` 和 `DataAnalysis` API，不持有应用状态。
-4. `scratch-overlay.js`：练习题与知识体系共用的全屏手写层及本地笔迹存储。
-5. `single-scroll.js`：练习页目录、布局与手机完整题库抽屉。
-6. `practice-session.js`：本轮作答状态、提交计数、题库排序与分类题号。
-7. `cloud-sync.js`：个人进度合并、访客迁移及锁定解析保护规则；不负责网络请求。
-8. `swipe-navigation.js`：触控手势识别与切页动画，导航状态由主页面注入。
-9. `device-position.js`：按浏览器/PWA 实例隔离的阅读位置。
-10. `knowledge-sheet.js`：手机端知识目录抽屉。
-11. `knowledge-renderer.js`：知识正文结构化 HTML 生成。
-12. `knowledge-catalog.js`：知识树只读索引、按 ID 查找知识点/所属章节、知识内容搜索匹配。
+2. `src/core/data-analysis.js`：资料分析材料、表格、图表、公式、解析渲染与数据校验。
+3. `src/core/data-loader.js`：四模块学习 JSON 读取与结构校验；接收 `fetch` 和 `DataAnalysis` API，不持有应用状态。
+4. `src/interaction/scratch-overlay.js`：练习题与知识体系共用的全屏手写层及本地笔迹存储。
+5. `src/practice/single-scroll.js`：练习页目录、布局与手机完整题库抽屉。
+6. `src/practice/practice-session.js`：本轮作答状态、提交计数、题库排序与分类题号。
+7. `src/sync/cloud-sync.js`：个人进度合并、访客迁移及锁定解析保护规则；不负责网络请求。
+8. `src/interaction/swipe-navigation.js`：触控手势识别与切页动画，导航状态由主页面注入。
+9. `src/interaction/device-position.js`：按浏览器/PWA 实例隔离的阅读位置。
+10. `src/knowledge/knowledge-sheet.js`：手机端知识目录抽屉。
+11. `src/knowledge/knowledge-renderer.js`：知识正文结构化 HTML 生成。
+12. `src/knowledge/knowledge-catalog.js`：知识树只读索引、按 ID 查找知识点/所属章节、知识内容搜索匹配。
 13. 主页面内联脚本：应用状态、加载时机、模块/视图切换、云端网络编排、知识与练习页面组合、事件绑定和启动。
 
 Service Worker 注册脚本在主应用之前单独执行。
@@ -39,17 +66,17 @@ Service Worker 注册脚本在主应用之前单独执行。
 
 | 模块 | 当前职责 | 状态/依赖边界 |
 |---|---|---|
-| `cloud-sync.js` | 三方进度合并、访客 rebase、锁定个人解析的版本保护 | 数据处理模块；不访问 DOM、Supabase 或 localStorage |
-| `practice-session.js` | 本轮选项/解析展开状态、重复练习统计、分类编号和目录顺序 | 以函数参数接收题库/进度；不直接持久化 |
-| `device-position.js` | 每台设备独立的知识阅读锚点与最近页面 | 自己封装设备本地存储；不写账号进度或 Supabase |
-| `data-analysis.js` | 资料分析材料、表格、图表、数学公式、解析与数据结构校验 | 通过公开 API 提供渲染和校验；不拥有应用路由 |
-| `data-loader.js` | 三模块 JSON 网络读取、结构校验、跨模块 ID 关联校验 | 由主页面注入 `fetch` 与 `DataAnalysis`；只返回数据，不拥有应用状态或启动时机 |
-| `scratch-overlay.js` | 唯一全屏手写画布、笔迹恢复/撤销/清除 | 自己管理笔迹本地存储；不改题库、知识 JSON 或云进度 |
-| `single-scroll.js` | 练习目录、响应式侧栏/抽屉与材料定位 | DOM UI 模块；题目、筛选结果、知识树通过 `onRender` 参数传入；题号查询依赖 `ExamPractice` |
-| `swipe-navigation.js` | 手势识别、拖动/切页动画 | 不决定业务目标；由主页面注入 `getState` / `onNavigate` |
-| `knowledge-sheet.js` | 手机端知识目录抽屉及滚动/焦点管理 | 只负责抽屉交互，复用页面已渲染的目录，不拥有知识数据 |
-| `knowledge-renderer.js` | 知识列表、结构化内容、表格、流程图与嵌套小节的 HTML 字符串 | 纯呈现模块；由主页面注入 `safe`、`rich`、`isData`；不访问 DOM、应用状态或存储 |
-| `knowledge-catalog.js` | 知识树扁平索引、ID 查找、所属章节查找、递归内容搜索匹配 | 只读纯数据模块；接收知识树，不持有搜索词/选中项/展开状态，不访问 DOM 或存储 |
+| `src/sync/cloud-sync.js` | 三方进度合并、访客 rebase、锁定个人解析的版本保护 | 数据处理模块；不访问 DOM、Supabase 或 localStorage |
+| `src/practice/practice-session.js` | 本轮选项/解析展开状态、重复练习统计、分类编号和目录顺序 | 以函数参数接收题库/进度；不直接持久化 |
+| `src/interaction/device-position.js` | 每台设备独立的知识阅读锚点与最近页面 | 自己封装设备本地存储；不写账号进度或 Supabase |
+| `src/core/data-analysis.js` | 资料分析材料、表格、图表、数学公式、解析与数据结构校验 | 通过公开 API 提供渲染和校验；不拥有应用路由 |
+| `src/core/data-loader.js` | 三模块 JSON 网络读取、结构校验、跨模块 ID 关联校验 | 由主页面注入 `fetch` 与 `DataAnalysis`；只返回数据，不拥有应用状态或启动时机 |
+| `src/interaction/scratch-overlay.js` | 唯一全屏手写画布、笔迹恢复/撤销/清除 | 自己管理笔迹本地存储；不改题库、知识 JSON 或云进度 |
+| `src/practice/single-scroll.js` | 练习目录、响应式侧栏/抽屉与材料定位 | DOM UI 模块；题目、筛选结果、知识树通过 `onRender` 参数传入；题号查询依赖 `ExamPractice` |
+| `src/interaction/swipe-navigation.js` | 手势识别、拖动/切页动画 | 不决定业务目标；由主页面注入 `getState` / `onNavigate` |
+| `src/knowledge/knowledge-sheet.js` | 手机端知识目录抽屉及滚动/焦点管理 | 只负责抽屉交互，复用页面已渲染的目录，不拥有知识数据 |
+| `src/knowledge/knowledge-renderer.js` | 知识列表、结构化内容、表格、流程图与嵌套小节的 HTML 字符串 | 纯呈现模块；由主页面注入 `safe`、`rich`、`isData`；不访问 DOM、应用状态或存储 |
+| `src/knowledge/knowledge-catalog.js` | 知识树扁平索引、ID 查找、所属章节查找、递归内容搜索匹配 | 只读纯数据模块；接收知识树，不持有搜索词/选中项/展开状态，不访问 DOM 或存储 |
 | `index.html` 内联脚本 | 作为应用组合根，持有跨模块状态，负责加载时机、路由、事件编排和页面生命周期 | 保留唯一状态所有权；数据请求与结构校验由 `ExamDataLoader` 承担 |
 
 ### 依赖关系图
@@ -57,17 +84,17 @@ Service Worker 注册脚本在主应用之前单独执行。
 ```mermaid
 flowchart TD
   APP["index.html 内联应用入口<br/>状态、路由、事件、启动"]
-  DATA["data-analysis.js<br/>资料分析呈现/校验"]
-  LOADER["data-loader.js<br/>只读 JSON 加载/校验"]
-  KNOW["knowledge-renderer.js<br/>纯知识正文 HTML"]
-  PRACTICE["practice-session.js<br/>本轮作答/题号"]
-  CLOUD["cloud-sync.js<br/>纯进度合并"]
-  DEVICE["device-position.js<br/>设备阅读位置"]
-  LAYOUT["single-scroll.js<br/>练习目录 UI"]
-  SCRATCH["scratch-overlay.js<br/>全屏手写 UI"]
-  SWIPE["swipe-navigation.js<br/>手势 UI"]
-  SHEET["knowledge-sheet.js<br/>手机知识目录"]
-  CATALOG["knowledge-catalog.js<br/>只读知识索引/搜索"]
+  DATA["src/core/data-analysis.js<br/>资料分析呈现/校验"]
+  LOADER["src/core/data-loader.js<br/>只读 JSON 加载/校验"]
+  KNOW["src/knowledge/knowledge-renderer.js<br/>纯知识正文 HTML"]
+  PRACTICE["src/practice/practice-session.js<br/>本轮作答/题号"]
+  CLOUD["src/sync/cloud-sync.js<br/>纯进度合并"]
+  DEVICE["src/interaction/device-position.js<br/>设备阅读位置"]
+  LAYOUT["src/practice/single-scroll.js<br/>练习目录 UI"]
+  SCRATCH["src/interaction/scratch-overlay.js<br/>全屏手写 UI"]
+  SWIPE["src/interaction/swipe-navigation.js<br/>手势 UI"]
+  SHEET["src/knowledge/knowledge-sheet.js<br/>手机知识目录"]
+  CATALOG["src/knowledge/knowledge-catalog.js<br/>只读知识索引/搜索"]
   SUPA["Supabase SDK"]
   APP --> DATA
   APP --> LOADER
@@ -116,7 +143,7 @@ flowchart TD
 
 ## 6. 当前主要耦合点与拆分顺序
 
-首轮迁出知识正文 renderer、第二批迁出 JSON 数据加载与结构校验后，主内联脚本继续保留应用状态、加载时机、网络编排、路由、知识页面控制、练习渲染、备份和启动。它仍是当前主要耦合点，但不再直接请求或校验七份学习 JSON。
+首轮迁出知识正文 renderer、第二批迁出 JSON 数据加载与结构校验后，主内联脚本继续保留应用状态、加载时机、网络编排、路由、知识页面控制、练习渲染、备份和启动。它仍是当前主要耦合点，但不再直接请求或校验八份学习 JSON。
 
 高耦合区域不应直接整块搬走：
 
@@ -128,15 +155,15 @@ flowchart TD
 推荐按低耦合到高耦合逐步推进：
 
 1. **纯呈现函数**：只接收输入并返回 HTML，不读写 DOM/存储、不持有业务状态。当前已先提取知识正文 renderer。
-2. **数据加载与只读知识目录索引：已完成。** `data-loader.js` 集中请求和校验七份 JSON；`knowledge-catalog.js` 提供知识树扁平索引、ID/章节查找与递归搜索匹配。应用入口仍决定启动顺序并持有当前模块引用。
+2. **数据加载与只读知识目录索引：已完成。** `src/core/data-loader.js` 集中请求和校验七份 JSON；`src/knowledge/knowledge-catalog.js` 提供知识树扁平索引、ID/章节查找与递归搜索匹配。应用入口仍决定启动顺序并持有当前模块引用。
 3. **知识页面控制器**：下一批再将目录/正文事件绑定和阅读导航封装成显式 API。
 4. **练习页面视图模型与渲染**：先把筛选、题号、目录分组变为纯函数，再分离卡片 HTML；提交和笔记操作暂留应用服务。
-5. **进度仓储与云端网关**：先封装本地读写，再将 Supabase 网络请求移出页面入口；`cloud-sync.js` 继续只处理合并规则。
+5. **进度仓储与云端网关**：先封装本地读写，再将 Supabase 网络请求移出页面入口；`src/sync/cloud-sync.js` 继续只处理合并规则。
 6. **应用入口瘦身**：入口只组装模块、注册路由/生命周期、启动应用。
 
 ## 7. 本轮已完成的首个拆分
 
-新增 `knowledge-renderer.js`，迁出原主页面中的纯知识正文 HTML 函数：
+新增 `src/knowledge/knowledge-renderer.js`，迁出原主页面中的纯知识正文 HTML 函数：
 
 - 列表与章节 HTML；
 - 资料分析知识表格；
@@ -149,7 +176,7 @@ flowchart TD
 
 ## 8. 第二批：只读数据加载层拆分
 
-新增 `data-loader.js`，通过 `ExamDataLoader.create({fetchImpl,dataAnalysis})` 提供四个异步 API：
+新增 `src/core/data-loader.js`，通过 `ExamDataLoader.create({fetchImpl,dataAnalysis})` 提供四个异步 API：
 
 - `loadArgumentQuestions()`：读取并校验论证逻辑题库；
 - `loadArgumentKnowledge(argumentQuestions)`：读取论证逻辑知识树并核对关联题目 ID；
@@ -176,7 +203,7 @@ flowchart TD
 
 ## 10. 第三批：只读知识目录索引拆分
 
-新增 `knowledge-catalog.js`，通过 `ExamKnowledgeCatalog.create(knowledge)` 提供只读 API：
+新增 `src/knowledge/knowledge-catalog.js`，通过 `ExamKnowledgeCatalog.create(knowledge)` 提供只读 API：
 
 - `topics`：按知识树原始章节/课程顺序扁平化的知识点列表；
 - `findTopic(id)`：按稳定知识点 ID 查找知识点；

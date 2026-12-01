@@ -4,11 +4,11 @@ const path=require('node:path');
 const root=path.join(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n');
 const html=read('index.html');
-const loader=read('data-loader.js');
+const loader=read('src/core/data-loader.js');
 const sw=read('sw.js');
 
-const analysisScript=html.indexOf('<script src="data-analysis.js"></script>');
-const loaderScript=html.indexOf('<script src="data-loader.js"></script>');
+const analysisScript=html.indexOf('<script src="src/core/data-analysis.js"></script>');
+const loaderScript=html.indexOf('<script src="src/core/data-loader.js"></script>');
 const appScript=html.indexOf('<script>\nlet QUESTIONS=[];');
 assert.ok(analysisScript>=0&&loaderScript>analysisScript&&appScript>loaderScript,
  'DataAnalysis and the data loader must load before the inline application entry');
@@ -18,8 +18,8 @@ for(const method of ['loadArgumentQuestions','loadArgumentKnowledge','loadFormal
  assert.ok(loader.includes('async function '+method+'('),'Missing data loader API: '+method);
  assert.ok(html.includes('studyDataLoader.'+method+'('),'The app must delegate '+method);
 }
-for(const resource of ['questions.json','knowledge.json','formal-questions.json','formal-knowledge.json',
- 'data-materials.json','data-questions.json','data-knowledge.json','verbal-questions.json']){
+for(const resource of ['data/argument/questions.json','data/argument/knowledge.json','data/formal/formal-questions.json','data/formal/formal-knowledge.json',
+ 'data/analysis/data-materials.json','data/analysis/data-questions.json','data/analysis/data-knowledge.json','data/verbal/verbal-questions.json']){
  assert.ok(loader.includes("'"+resource+"'"),'Missing read-only data resource '+resource);
 }
 assert.match(loader,/cache:\s*'no-cache'/,'All JSON requests must keep the existing no-cache behavior');
@@ -28,7 +28,7 @@ assert.ok(!/\b(?:document|localStorage|sessionStorage|supabase|Supabase|window\.
  'The data loader must not own DOM, browser storage, Supabase or routing');
 assert.ok(!/\b(?:QUESTIONS|KNOWLEDGE|currentModule|currentView|state)\s*=/.test(loader),
  'The data loader must not mutate application state');
-assert.ok(sw.includes("'./data-loader.js'")&&/const CACHE_VERSION = 'v\d+'/.test(sw),
+assert.ok(sw.includes("'./src/core/data-loader.js'")&&/const CACHE_VERSION = 'v\d+'/.test(sw),
  'The new loader must be included in the new offline shell cache');
 assert.ok(html.includes("await setupCloud();\n await loadKnowledge();\n await loadFormalData();\n await loadDataAnalysis();\n await loadVerbalData();\n restoreDeviceLastPage();"),
  'Startup order must remain unchanged around cloud setup and module data loading');

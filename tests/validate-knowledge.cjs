@@ -2,8 +2,8 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const book=JSON.parse(fs.readFileSync(path.join(root,'knowledge.json'),'utf8'));
-const questions=JSON.parse(fs.readFileSync(path.join(root,'questions.json'),'utf8'));
+const book=JSON.parse(fs.readFileSync(path.join(root,'data/argument/knowledge.json'),'utf8'));
+const questions=JSON.parse(fs.readFileSync(path.join(root,'data/argument/questions.json'),'utf8'));
 const qids=new Set(questions.map(q=>q.id));
 const ids=new Set();
 assert.ok(Array.isArray(book.sections)&&book.sections.length>=3);
@@ -39,8 +39,8 @@ for(const topicId of ['effect-overview','alternative-causes','match-target']){
 }
 const published=JSON.stringify(book);
 for(const banned of ['用户确认','用户要求','下次对话','AGENTS.md','Supabase','ChatGPT'])assert.ok(!published.includes(banned),'non-reader-facing content: '+banned);
-const formalBook=JSON.parse(fs.readFileSync(path.join(root,'formal-knowledge.json'),'utf8'));
-const formalQuestions=JSON.parse(fs.readFileSync(path.join(root,'formal-questions.json'),'utf8'));
+const formalBook=JSON.parse(fs.readFileSync(path.join(root,'data/formal/formal-knowledge.json'),'utf8'));
+const formalQuestions=JSON.parse(fs.readFileSync(path.join(root,'data/formal/formal-questions.json'),'utf8'));
 assert.ok(Array.isArray(formalBook.sections),'formal knowledge sections must be an array');
 const formalIds=new Set(formalQuestions.map(q=>q.id));
 assert.deepEqual(formalBook.sections.map(section=>section.title),["一、翻译推理","二、矛盾推理","三、真假推理","四、综合推理"]);

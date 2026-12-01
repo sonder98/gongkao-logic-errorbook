@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const {merge,rebaseGuest,resolveProtectedAnalysis,protectRecord,eq}=require('../cloud-sync.js');
+const {merge,rebaseGuest,resolveProtectedAnalysis,protectRecord,eq}=require('../src/sync/cloud-sync.js');
 const base={practiceAttempts:3,practiceCorrect:2,review:false,note:'base'};
 assert.equal(eq(
  {practiceAttempts:3,details:{note:'base',flags:{wrong:false,review:true}}},

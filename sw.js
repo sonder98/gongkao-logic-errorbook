@@ -3,7 +3,7 @@
  * still use cache:'no-cache'; this worker only refreshes the offline fallback.
  */
 const CACHE_PREFIX = 'gongkao-pwa-';
-const CACHE_VERSION = 'v49';
+const CACHE_VERSION = 'v50';
 const SHELL_CACHE = CACHE_PREFIX + CACHE_VERSION + '-shell';
 const DATA_CACHE = CACHE_PREFIX + CACHE_VERSION + '-data';
 const APP_BASE = new URL(self.registration.scope);
@@ -11,21 +11,21 @@ const APP_BASE = new URL(self.registration.scope);
 const SHELL_FILES = [
   './',
   './index.html',
-  './data-analysis.css',
-  './academic-theme.css',
-  './single-scroll.css',
-  './single-scroll.js',
-  './practice-session.js',
-  './cloud-sync.js',
-  './swipe-navigation.js',
-  './device-position.js',
-  './knowledge-sheet.js',
-  './knowledge-renderer.js',
-  './knowledge-catalog.js',
-  './data-analysis.js',
-  './data-loader.js',
-  './scratch-overlay.css',
-  './scratch-overlay.js',
+  './styles/data-analysis.css',
+  './styles/academic-theme.css',
+  './styles/single-scroll.css',
+  './src/practice/single-scroll.js',
+  './src/practice/practice-session.js',
+  './src/sync/cloud-sync.js',
+  './src/interaction/swipe-navigation.js',
+  './src/interaction/device-position.js',
+  './src/knowledge/knowledge-sheet.js',
+  './src/knowledge/knowledge-renderer.js',
+  './src/knowledge/knowledge-catalog.js',
+  './src/core/data-analysis.js',
+  './src/core/data-loader.js',
+  './styles/scratch-overlay.css',
+  './src/interaction/scratch-overlay.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.svg',
@@ -34,14 +34,14 @@ const SHELL_FILES = [
 ];
 
 const DATA_FILES = [
-  './questions.json',
-  './knowledge.json',
-  './formal-questions.json',
-  './formal-knowledge.json',
-  './data-materials.json',
-  './data-questions.json',
-  './data-knowledge.json',
-  './verbal-questions.json'
+  './data/argument/questions.json',
+  './data/argument/knowledge.json',
+  './data/formal/formal-questions.json',
+  './data/formal/formal-knowledge.json',
+  './data/analysis/data-materials.json',
+  './data/analysis/data-questions.json',
+  './data/analysis/data-knowledge.json',
+  './data/verbal/verbal-questions.json'
 ];
 
 function absoluteUrl(path) {

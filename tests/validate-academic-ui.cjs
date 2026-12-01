@@ -3,8 +3,8 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
-const html=read('index.html'),css=read('academic-theme.css'),sw=read('sw.js'),layout=read('single-scroll.js');
-const practiceCss=read('single-scroll.css');
+const html=read('index.html'),css=read('styles/academic-theme.css'),sw=read('sw.js'),layout=read('src/practice/single-scroll.js');
+const practiceCss=read('styles/single-scroll.css');
 assert.ok(practiceCss.includes('Practice text hierarchy · 2026-11-20'),'Practice type hierarchy must remain enforced');
 for(const selector of ['#practiceView #card .title','#practiceView #card .stem','#practiceView #card .ask','#practiceView #card .choice'])
  assert.ok(practiceCss.includes(selector),'Missing practice text style: '+selector);
@@ -13,15 +13,15 @@ const ids=['academicKnowledgeMode','academicPracticeMode','academicReadingRail',
  'tabDataKnowledge','tabDataPractice','knowledgeNav','knowledgeCard','questionList',
  'card','scratchCanvas','saveNote','saveCloudConfig','review','show','replaceAnalysis'];
 for(const id of ids)assert.ok(html.includes('id="'+id+'"'),'Missing UI control '+id);
-assert.ok(html.includes('href="academic-theme.css"'),'Academic theme must load after data-analysis.css');
-assert.ok(sw.includes("'./academic-theme.css'"),'PWA must cache the approved theme for offline use');
-assert.ok(html.includes('src="single-scroll.js"'),'Single-scroll library integration must load');
-assert.ok(html.includes('src="knowledge-renderer.js"'),'Knowledge renderer module must load before the app entry');
-assert.ok(sw.includes("'./knowledge-renderer.js'"),'Offline shell must cache the knowledge renderer');
+assert.ok(html.includes('href="styles/academic-theme.css"'),'Academic theme must load after styles/data-analysis.css');
+assert.ok(sw.includes("'./styles/academic-theme.css'"),'PWA must cache the approved theme for offline use');
+assert.ok(html.includes('src="src/practice/single-scroll.js"'),'Single-scroll library integration must load');
+assert.ok(html.includes('src="src/knowledge/knowledge-renderer.js"'),'Knowledge renderer module must load before the app entry');
+assert.ok(sw.includes("'./src/knowledge/knowledge-renderer.js'"),'Offline shell must cache the knowledge renderer');
 assert.ok(html.includes('ExamKnowledgeRenderer.create'),'Knowledge markup must be delegated through the renderer API');
-assert.doesNotThrow(()=>new Function(read('knowledge-renderer.js')),'Knowledge renderer module must parse');
-assert.ok(html.includes('href="single-scroll.css"'),'Single-scroll stylesheet must load');
-assert.ok(sw.includes("'./single-scroll.js'")&&sw.includes("'./single-scroll.css'"),
+assert.doesNotThrow(()=>new Function(read('src/knowledge/knowledge-renderer.js')),'Knowledge renderer module must parse');
+assert.ok(html.includes('href="styles/single-scroll.css"'),'Single-scroll stylesheet must load');
+assert.ok(sw.includes("'./src/practice/single-scroll.js'")&&sw.includes("'./styles/single-scroll.css'"),
   'Offline app shell must include the practice reading layout');
 assert.ok(layout.includes('knowledge.sections')&&layout.includes('topic.contentSections')&&layout.includes('exam-taxonomy-course-title'),'Data-analysis directory must render chapter/course/topic hierarchy from the knowledge source');
 assert.ok(layout.includes("label:leaf.title.replace(/^\\d+(?:\\.\\d+)+\\s*/"),'Navigation labels must avoid repeating course numbering at the topic level');
@@ -51,18 +51,18 @@ assert.ok(css.includes('-webkit-font-smoothing:auto'),'Avoid forced thin antiali
 const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)]
  .map(match=>match[1]).filter(Boolean);
 for(const script of scripts)assert.doesNotThrow(()=>new Function(script),'App scripts must parse');
-for(const [pathName,key] of [['questions.json','id'],['formal-questions.json','id'],
- ['data-questions.json','id'],['knowledge.json','sections'],
- ['formal-knowledge.json','sections'],['data-knowledge.json','sections']]){
+for(const [pathName,key] of [['data/argument/questions.json','id'],['data/formal/formal-questions.json','id'],
+ ['data/analysis/data-questions.json','id'],['data/argument/knowledge.json','sections'],
+ ['data/formal/formal-knowledge.json','sections'],['data/analysis/data-knowledge.json','sections']]){
  const val=JSON.parse(read(pathName));
  assert.ok(Array.isArray(val)||(val&&Array.isArray(val[key])),pathName+' unchanged format');
 }
 // Keep reader-facing pages free of development notes, placeholders and disclaimers.
-const dataBook=JSON.parse(read('data-knowledge.json'));
+const dataBook=JSON.parse(read('data/analysis/data-knowledge.json'));
 const dataTopics=dataBook.sections.flatMap(section=>section.topics);
-const dataQuestions=JSON.parse(read('data-questions.json'));
-const argumentQuestions=JSON.parse(read('questions.json'));
-const materials=JSON.parse(read('data-materials.json'));
+const dataQuestions=JSON.parse(read('data/analysis/data-questions.json'));
+const argumentQuestions=JSON.parse(read('data/argument/questions.json'));
+const materials=JSON.parse(read('data/analysis/data-materials.json'));
 for(const copy of ['当前所处章节位置，不代表已掌握程度','以章节组织理解，以练习校验方法。',
  '知识和真题可以双向跳转。','点击题目可直接进入错题练习；','这个知识点暂时没有收录的配套真题',
  '本章尚未开始整理，后续学习时逐步补充。','资料分析模块已准备就绪，等待录入',
@@ -80,9 +80,9 @@ for(const id of ['data-topic-course-02-data-analysis','data-topic-course-10-annu
  const topic=dataTopics.find(t=>t.id===id);
  assert.equal(topic?.summary,'暂无内容','课程保留，编辑占位说明移除：'+id);
 }
-assert.ok(!read('data-knowledge.json').includes('不能写成2534'),'不在教材展示历史笔误');
-assert.ok(!read('data-questions.json').includes('按照用户的判断顺序'),'题解不展示内部编辑口吻');
-assert.ok(!read('questions.json').includes('题库保留B作为待核对'),'争议题不展示维护记录');
+assert.ok(!read('data/analysis/data-knowledge.json').includes('不能写成2534'),'不在教材展示历史笔误');
+assert.ok(!read('data/analysis/data-questions.json').includes('按照用户的判断顺序'),'题解不展示内部编辑口吻');
+assert.ok(!read('data/argument/questions.json').includes('题库保留B作为待核对'),'争议题不展示维护记录');
 const disputed=argumentQuestions.find(q=>q.id==='unknown-ecigarette-smoking-intention-relative-probability-disputed');
 assert.ok(disputed.reason.includes('本题存在B/C争议')&&disputed.reason.includes('原题参考答案为C'),
  '争议事实和原参考答案须保留');

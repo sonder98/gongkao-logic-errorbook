@@ -6,33 +6,33 @@ const zlib = require('node:zlib');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const html = read('index.html');
-const dataLoader = read('data-loader.js');
+const dataLoader = read('src/core/data-loader.js');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const sw = read('sw.js');
-const scratch = read('scratch-overlay.js');
-const academic=read('academic-theme.css');
-const practice=read('practice-session.js');
-const swipe=read('swipe-navigation.js');
-assert.ok(html.includes('src="swipe-navigation.js"'));
-assert.ok(sw.includes("'./swipe-navigation.js'"));
-assert.ok(html.includes('src="device-position.js"'));
-assert.ok(html.includes('src="knowledge-renderer.js"'));
-assert.ok(html.includes('src="knowledge-catalog.js"'));
-assert.ok(sw.includes("'./knowledge-catalog.js'"),'Knowledge catalog must be available offline');
-assert.ok(html.includes('src="data-loader.js"'),'Study data loader must load before the app entry');
-assert.ok(sw.includes("'./data-loader.js'"),'Study data loader must be available offline');
-assert.ok(sw.includes("'./knowledge-renderer.js'"),'Knowledge renderer must be available offline');
-assert.ok(sw.includes("'./device-position.js'"),'Bookmark script must remain cached offline');
+const scratch = read('src/interaction/scratch-overlay.js');
+const academic=read('styles/academic-theme.css');
+const practice=read('src/practice/practice-session.js');
+const swipe=read('src/interaction/swipe-navigation.js');
+assert.ok(html.includes('src="src/interaction/swipe-navigation.js"'));
+assert.ok(sw.includes("'./src/interaction/swipe-navigation.js'"));
+assert.ok(html.includes('src="src/interaction/device-position.js"'));
+assert.ok(html.includes('src="src/knowledge/knowledge-renderer.js"'));
+assert.ok(html.includes('src="src/knowledge/knowledge-catalog.js"'));
+assert.ok(sw.includes("'./src/knowledge/knowledge-catalog.js'"),'Knowledge catalog must be available offline');
+assert.ok(html.includes('src="src/core/data-loader.js"'),'Study data loader must load before the app entry');
+assert.ok(sw.includes("'./src/core/data-loader.js'"),'Study data loader must be available offline');
+assert.ok(sw.includes("'./src/knowledge/knowledge-renderer.js'"),'Knowledge renderer must be available offline');
+assert.ok(sw.includes("'./src/interaction/device-position.js'"),'Bookmark script must remain cached offline');
 assert.ok(swipe.includes('gesturestart')&&swipe.includes('touchstart'));
 assert.match(html,/name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/);
-assert.ok(html.includes('src="practice-session.js"'));
-assert.ok(sw.includes("'./practice-session.js'"));
+assert.ok(html.includes('src="src/practice/practice-session.js"'));
+assert.ok(sw.includes("'./src/practice/practice-session.js'"));
 assert.ok(practice.includes('practiceAttempts')&&practice.includes('practiceCorrect'));
 assert.ok(practice.includes('lastSubmittedAt'),'Practice records retain the cross-device resume timestamp');
 assert.match(sw,/const CACHE_VERSION = 'v\d+'/,'PWA shell cache is versioned');
 
-assert.ok(html.includes('href="academic-theme.css"'));
-assert.ok(sw.includes("'./academic-theme.css'"));
+assert.ok(html.includes('href="styles/academic-theme.css"'));
+assert.ok(sw.includes("'./styles/academic-theme.css'"));
 assert.ok(academic.includes('.academic-topbar'));
 assert.ok(academic.includes('.kb-structured-jump'));
 
@@ -45,12 +45,12 @@ assert.match(html, /rel="apple-touch-icon" sizes="192x192" href="\.\/icons\/appl
 assert.match(html, /rel="manifest" href="\.\/manifest\.webmanifest"/);
 assert.match(html, /navigator\.serviceWorker\.register\('\.\/sw\.js'/);
 
-assert.ok(html.includes('href="./scratch-overlay.css"'));
-assert.ok(html.includes('src="scratch-overlay.js"'));
+assert.ok(html.includes('href="./styles/scratch-overlay.css"'));
+assert.ok(html.includes('src="src/interaction/scratch-overlay.js"'));
 assert.ok(html.includes('id="scratchCanvas"'));
 assert.ok(html.includes('id="scratchDone"'));
-assert.ok(sw.includes('./scratch-overlay.js'));
-assert.ok(sw.includes('./scratch-overlay.css'));
+assert.ok(sw.includes('./src/interaction/scratch-overlay.js'));
+assert.ok(sw.includes('./styles/scratch-overlay.css'));
 assert.match(scratch, /pointerdown/);
 assert.ok(scratch.includes("e.pointerType==='touch'"));
 
@@ -102,21 +102,21 @@ for (const [file, expectedSize] of [
 assert.ok(sw.includes('./icons/apple-touch-icon-v3.png'), 'SW must precache the current iOS icon');
 
 for (const file of [
-  'questions.json',
-  'knowledge.json',
-  'formal-questions.json',
-  'formal-knowledge.json',
-  'data-materials.json',
-  'data-questions.json',
-  'data-knowledge.json',
-  'verbal-questions.json'
+  'data/argument/questions.json',
+  'data/argument/knowledge.json',
+  'data/formal/formal-questions.json',
+  'data/formal/formal-knowledge.json',
+  'data/analysis/data-materials.json',
+  'data/analysis/data-questions.json',
+  'data/analysis/data-knowledge.json',
+  'data/verbal/verbal-questions.json'
 ]) {
   assert.ok(sw.includes('./' + file), 'Service Worker should precache ' + file);
   assert.ok(dataLoader.includes("'" + file + "'"), 'Data loader must request ' + file);
 }
 assert.match(dataLoader,/cache:\s*'no-cache'/,'Study JSON requests must retain no-cache semantics');
-assert.ok(!/fetch\(['"](?:questions|knowledge|formal-questions|formal-knowledge|data-materials|data-questions|data-knowledge)\.json/.test(html),
-  'The app entry must delegate JSON requests to data-loader.js');
+assert.ok(!/fetch\(['"](?:\.\/)?data\/(?:argument|formal|analysis|verbal)\//.test(html),
+  'The app entry must delegate JSON requests to src/core/data-loader.js');
 
 assert.match(sw, /async function networkFirst\(request\)/);
 assert.match(sw, /const response = await fetch\(request\)/);

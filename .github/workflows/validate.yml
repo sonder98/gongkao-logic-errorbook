@@ -22,6 +22,7 @@ jobs:
             "$@" || status=1
             echo "::endgroup::"
           }
+          run_check node tests/validate-repo-layout.cjs
           run_check node tests/validate-content-copy.cjs
           run_check node tests/validate-questions.cjs
           run_check node tests/validate-knowledge.cjs

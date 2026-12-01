@@ -11,9 +11,9 @@ const bad=[
  {name:'辩护式过程评论',pattern:/不能机械|不必机械|无需机械|不要把|不要将|切勿|特别避免/u}
 ];
 const sources=[
- ['论证逻辑','questions.json'],
- ['形式逻辑','formal-questions.json'],
- ['资料分析','data-questions.json']
+ ['论证逻辑','data/argument/questions.json'],
+ ['形式逻辑','data/formal/formal-questions.json'],
+ ['资料分析','data/analysis/data-questions.json']
 ];
 let checked=0;
 for(const [moduleName,file] of sources){

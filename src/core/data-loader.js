@@ -26,7 +26,7 @@
   }
 
   async function loadArgumentQuestions(){
-   const data=await fetchJson('questions.json',response=>'题库请求失败：HTTP '+response.status);
+   const data=await fetchJson('data/argument/questions.json',response=>'题库请求失败：HTTP '+response.status);
    if(!Array.isArray(data)||!data.length)throw new Error('题库为空');
    const seen=new Set();
    for(const q of data){
@@ -39,7 +39,7 @@
   }
 
   async function loadArgumentKnowledge(argumentQuestions){
-   const book=await fetchJson('knowledge.json');
+   const book=await fetchJson('data/argument/knowledge.json');
    if(!book||!Array.isArray(book.sections)||!book.sections.length)throw new Error('章节内容不完整');
    const used=new Set(),knownQuestions=new Set((argumentQuestions||[]).map(q=>q.id));
    for(const section of book.sections){
@@ -55,7 +55,7 @@
 
   async function loadFormalData(argumentQuestions,argumentKnowledge){
    const [questions,book]=await fetchGroup(
-    ['formal-questions.json','formal-knowledge.json'],
+    ['data/formal/formal-questions.json','data/formal/formal-knowledge.json'],
     '形式逻辑资源加载失败'
    );
    if(!Array.isArray(questions)||!book||!Array.isArray(book.sections))throw new Error('形式逻辑数据格式错误');
@@ -86,7 +86,7 @@
     throw new TypeError('ExamDataLoader requires the DataAnalysis API');
    }
    const [materials,questions,book]=await fetchGroup(
-    ['data-materials.json','data-questions.json','data-knowledge.json'],
+    ['data/analysis/data-materials.json','data/analysis/data-questions.json','data/analysis/data-knowledge.json'],
     '资料分析资源加载失败'
    );
    dataAnalysis.validate(
@@ -101,7 +101,7 @@
   }
 
   async function loadVerbalData(){
-   const {categories,questions}=await fetchJson('verbal-questions.json');
+   const {categories,questions}=await fetchJson('data/verbal/verbal-questions.json');
   if(!Array.isArray(categories)||!categories.length||!Array.isArray(questions)||
     new Set(categories).size!==categories.length||categories.some(name=>typeof name!=='string'||!name.trim())){
    throw new Error('言语理解题库分类无效');

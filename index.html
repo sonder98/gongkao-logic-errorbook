@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#142a34"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Exam"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Exam</title><link rel="apple-touch-icon" sizes="192x192" href="./icons/apple-touch-icon-v3.png"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23142a34'/%3E%3Cpath d='M12 28 Q32 23 49 36 L50 77 Q31 64 12 69 Z M88 28 Q68 23 51 36 L50 77 Q69 64 88 69 Z' fill='%23f5f7f2' stroke='%23d9b36c' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M50 36 V77' stroke='%23142a34' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./scratch-overlay.css">
+<link rel="stylesheet" href="./styles/scratch-overlay.css">
 <style>
 :root{--bg:#f5f6f7;--paper:#fff;--ink:#1b2935;--sub:#667686;--line:#e6eaed;--accent:#117d78;--mint:#e9f7f3;--red:#b34242;--rose:#fff0f0;--gold:#a46f19;--amber:#fff7e6;--shadow:0 10px 40px rgba(21,40,50,.07)}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}button,textarea{font:inherit}button{cursor:pointer}header{background:#142a34;color:white;padding:28px max(22px,calc((100vw - 1180px)/2)) 34px}header .eyebrow{color:#8dd9c9;font-size:12px;font-weight:700;letter-spacing:.18em}h1{font-size:32px;line-height:1.3;margin:8px 0}header p{color:#becdd1;margin:8px 0 0}.shell{max-width:1180px;margin:-16px auto 60px;padding:0 22px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}.shell>aside,.maincard,.stats{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.shell>aside{padding:20px;position:sticky;top:18px}.aside-title{font-size:12px;font-weight:800;color:var(--sub);letter-spacing:.06em;margin:0 0 11px}.stats{display:flex;padding:17px 20px;gap:24px;margin-bottom:14px;box-shadow:none}.num{font-size:26px;line-height:1.1;font-weight:800}.stats small{color:var(--sub)}
 .nav-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -40,7 +40,7 @@
 .auth-panel[aria-busy="true"]{opacity:.8}
 .shell>*,main,.auth-panel,.maincard,.stats{min-width:0;max-width:100%}.title,.stem,.ask,.choice,.result,.nav-item,.auth-panel{overflow-wrap:anywhere;word-break:break-word}@media(max-width:800px){.shell{grid-template-columns:minmax(0,1fr)}.question-list{max-width:100%;overscroll-behavior-y:contain}.choice{min-width:0}.stats{flex-wrap:wrap}}
 
-/* Learning library — separate, reader-facing content from knowledge.json */
+/* Learning library — separate, reader-facing content from data/argument/knowledge.json */
 [hidden]{display:none!important}
 .site-tabs{max-width:1180px;margin:-18px auto 28px;padding:0 22px;position:relative;z-index:1;display:flex;gap:9px;align-items:center}
 .site-tab{border:1px solid #dce5e5;border-radius:12px;padding:11px 22px;background:#fff;color:#536571;font-weight:750;font-size:14px;box-shadow:var(--shadow);transition:background .15s,color .15s}
@@ -144,7 +144,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 .practice-inline-nav .pill{flex:none}
 @media(max-width:800px){.practice-action-controls{gap:8px}.practice-inline-nav{gap:7px}.practice-inline-nav .btn{padding:10px 12px}}
 @media(max-width:600px){.practice-action-controls{flex:1 1 100%}}
-</style><link rel="stylesheet" href="data-analysis.css"><link rel="stylesheet" href="academic-theme.css"><link rel="stylesheet" href="single-scroll.css"></head><body>
+</style><link rel="stylesheet" href="styles/data-analysis.css"><link rel="stylesheet" href="styles/academic-theme.css"><link rel="stylesheet" href="styles/single-scroll.css"></head><body>
 <header class="academic-topbar">
  <div class="academic-brand" aria-label="Exam 学习系统">
   <div class="academic-brand-mark" aria-hidden="true">E</div>
@@ -242,17 +242,17 @@ button,a{-webkit-tap-highlight-color:transparent}
  <div class="knowledge-sheet-content" id="knowledgeSheetContent"></div>
 </section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="data-analysis.js"></script>
-<script src="data-loader.js"></script>
-<script src="scratch-overlay.js"></script>
-<script src="single-scroll.js"></script>
-<script src="practice-session.js"></script>
-<script src="cloud-sync.js"></script>
-<script src="swipe-navigation.js"></script>
-<script src="device-position.js"></script>
-<script src="knowledge-sheet.js"></script>
-<script src="knowledge-renderer.js"></script>
-<script src="knowledge-catalog.js"></script>
+<script src="src/core/data-analysis.js"></script>
+<script src="src/core/data-loader.js"></script>
+<script src="src/interaction/scratch-overlay.js"></script>
+<script src="src/practice/single-scroll.js"></script>
+<script src="src/practice/practice-session.js"></script>
+<script src="src/sync/cloud-sync.js"></script>
+<script src="src/interaction/swipe-navigation.js"></script>
+<script src="src/interaction/device-position.js"></script>
+<script src="src/knowledge/knowledge-sheet.js"></script>
+<script src="src/knowledge/knowledge-renderer.js"></script>
+<script src="src/knowledge/knowledge-catalog.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
  navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(error=>console.warn('PWA service worker registration failed',error));
@@ -1877,7 +1877,7 @@ async function boot(){
 }
 boot().catch(error=>{
  console.error('题库加载失败',error);
- $('card').textContent='题库加载失败，请检查 questions.json 是否发布成功。本地使用请通过 HTTP 服务访问，不要直接双击 HTML。';
+ $('card').textContent='题库加载失败，请刷新页面重试。';
  $('questionList').textContent='题库未加载';
  $('knowledgeNav').textContent='题库未加载';
  $('knowledgeCard').textContent='请先检查题库是否正确发布。';

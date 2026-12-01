@@ -2,7 +2,7 @@
 // No real credentials or Supabase tables are touched.
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
-const questions=require('../questions.json');
+const questions=require('../data/argument/questions.json');
 const id=questions[0].id,answer=questions[0].answer;
 function jsonbRoundTrip(value){
  if(Array.isArray(value))return value.map(jsonbRoundTrip);

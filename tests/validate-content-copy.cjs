@@ -55,13 +55,13 @@ function walk(file,location,value){
   }
  }
 }
-for(const file of ['knowledge.json','formal-knowledge.json','data-knowledge.json']){
+for(const file of ['data/argument/knowledge.json','data/formal/formal-knowledge.json','data/analysis/data-knowledge.json']){
  const book=json(file);
  for(const section of book.sections||[])for(const topic of section.topics||[]){
   walk(file,topic.id,topic);
  }
 }
-for(const file of ['questions.json','formal-questions.json','data-questions.json']){
+for(const file of ['data/argument/questions.json','data/formal/formal-questions.json','data/analysis/data-questions.json']){
  for(const q of json(file)){
   // Keep original question text and options untouched, even if they contain
   // a word that would be editorial when used in the assistant's explanation.
@@ -70,14 +70,14 @@ for(const file of ['questions.json','formal-questions.json','data-questions.json
   }
  }
 }
-for(const material of json('data-materials.json')){
+for(const material of json('data/analysis/data-materials.json')){
  for(const [i,block] of (material.blocks||[]).entries()){
-  if(typeof block.caption==='string')checkText('data-materials.json',material.id+'.blocks['+i+'].caption',block.caption);
+  if(typeof block.caption==='string')checkText('data/analysis/data-materials.json',material.id+'.blocks['+i+'].caption',block.caption);
  }
 }
 
 // These are semantic UI regressions rather than arbitrary keyword bans.
-const html=read('index.html'),layout=read('single-scroll.js'),css=read('academic-theme.css');
+const html=read('index.html'),layout=read('src/practice/single-scroll.js'),css=read('styles/academic-theme.css');
 for(const copy of ['READING POSITION / 目录进度','当前所处章节位置，不代表已掌握程度',
  '以章节组织理解，以练习校验方法。','本章尚未开始整理，后续学习时逐步补充。',
  '资料分析模块已准备就绪，等待录入','一根主滚动条 · 资料与题目同页阅读',
@@ -90,9 +90,9 @@ assert.ok(checked>300,'Expected to inspect real student-facing copy');
 console.log('Content copy policy and agent entrypoints OK:',checked,'student-facing text fields');
 
 // Data practice must not expose generated headings or duplicate material summaries.
-const daSource=read('data-analysis.js');
+const daSource=read('src/core/data-analysis.js');
 for(const term of ['共用资料','题目补充信息','当前共用资料','编辑时仅在本机暂存草稿'])assert.ok(!html.includes(term)&&!layout.includes(term)&&!daSource.includes(term),term+' must not be rendered');
 assert.ok(html.includes('practiceQuestionLabel(q)'));
 assert.ok(!daSource.includes('esc(material.title)'));
 assert.ok(!daSource.includes('!q.title||!q.stem'));
-assert.ok(json('data-questions.json').every(q=>!('stem' in q)),'Do not add redundant stem metadata');
+assert.ok(json('data/analysis/data-questions.json').every(q=>!('stem' in q)),'Do not add redundant stem metadata');

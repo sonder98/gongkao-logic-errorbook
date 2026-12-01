@@ -51,7 +51,7 @@ const context={
  ResizeObserver:class{observe(){}disconnect(){}},
  confirm:()=>confirmAnswer
 };
-vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../scratch-overlay.js'),'utf8'),context);
+vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../src/interaction/scratch-overlay.js'),'utf8'),context);
 const scratch=context.window.ExamScratch;
 const key='exam_scratch_v1:guest:q1';
 assert.equal(scratch.isDrawing(),false,'Before mounting there is no active Pencil stroke');
@@ -157,7 +157,7 @@ const knowledgeStart=index.indexOf('id="knowledgeView"');
 assert.ok(overlayStart>mountStart&&overlayStart<knowledgeStart,
  'Single overlay must live outside rendered question card and practice shell');
 assert.equal((index.match(/id="scratchOverlay"/g)||[]).length,1);
-const stylesheet=fs.readFileSync(require('node:path').join(__dirname,'../scratch-overlay.css'),'utf8');
+const stylesheet=fs.readFileSync(require('node:path').join(__dirname,'../styles/scratch-overlay.css'),'utf8');
 assert.ok(stylesheet.includes('#scratchOverlay{\n position:fixed'));
 assert.ok(stylesheet.includes(':is(#practiceView,#knowledgeView) .scratch-fab.is-active{z-index:120}'));
 assert.ok(index.includes('id="openKnowledgeScratch"'));
