@@ -43,16 +43,19 @@
  }
  // A non-empty protected explanation can never be cleared by sync. Different
  // text is accepted only when its explicit note-replacement revision is newer.
- function resolveProtectedAnalysis(local,remote){
-  const l=protectedAnalysis(local),r=protectedAnalysis(remote);
-  if(!l.text&&!r.text)return {source:'same',fields:{}};
-  if(l.text&&!r.text)return {source:'local',fields:l.fields};
-  if(!l.text&&r.text)return {source:'remote',fields:r.fields};
-  if(l.text===r.text)return r.revision>=l.revision?
-   {source:'remote',fields:r.fields}:{source:'local',fields:l.fields};
-  if(l.revision>r.revision)return {source:'local',fields:l.fields};
-  if(r.revision>l.revision)return {source:'remote',fields:r.fields};
-  return null;
+ function resolveProtectedAnalysis(local,remote,baseline){
+  const candidates=[
+   {source:'local',value:protectedAnalysis(local)},
+   {source:'remote',value:protectedAnalysis(remote)},
+   {source:'baseline',value:protectedAnalysis(baseline)}
+  ].filter(item=>item.value.text);
+  if(!candidates.length)return {source:'same',fields:{}};
+  const highest=Math.max(...candidates.map(item=>item.value.revision));
+  const newest=candidates.filter(item=>item.value.revision===highest);
+  const newestTexts=new Set(newest.map(item=>item.value.text));
+  if(newestTexts.size>1)return null;
+  const chosen=newest.find(item=>item.source==='remote')||newest.find(item=>item.source==='local')||newest[0];
+  return {source:chosen.source,fields:chosen.value.fields};
  }
  function normalize(record,key){
   if(key==='review'||key==='wrong')return !!record?.[key];
@@ -61,7 +64,7 @@
  }
  function merge(base,local,remote){
   if(!base||typeof base!=='object'||!local||!remote)return null;
-  const protectedChoice=resolveProtectedAnalysis(local,remote);
+  const protectedChoice=resolveProtectedAnalysis(local,remote,base);
   if(!protectedChoice)return null;
   const merged={...remote},counters=new Set(['practiceAttempts','practiceCorrect']);
   const keys=new Set([...Object.keys(base),...Object.keys(local),...Object.keys(remote)]);
@@ -96,7 +99,7 @@
  }
  function rebaseGuest(base,guest,current){
   if(!base||!guest||!current)return null;
-  const protectedChoice=resolveProtectedAnalysis(guest,current);
+  const protectedChoice=resolveProtectedAnalysis(guest,current,base);
   if(!protectedChoice)return null;
   const ba=count(base.practiceAttempts),bc=count(base.practiceCorrect);
   const ga=count(guest.practiceAttempts),gc=count(guest.practiceCorrect);
