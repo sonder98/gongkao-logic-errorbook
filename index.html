@@ -435,9 +435,21 @@ function pushCloud(){
   let failed=false,conflicts=0,autoMerged=0;
   for(const id of ids){
    if(user?.id!==uid)return;
-   const pendingAnalysisNote=state[id]._pendingAnalysisReplacementNote;
-   const snapshot=cloudRecord(state[id]);
+   let pendingAnalysisNote=state[id]._pendingAnalysisReplacementNote;
    const expected=cloudMeta[id]?.version??null;
+   // Upgrade a locally locked legacy explanation through the same note-backed RPC.
+   if(!(typeof pendingAnalysisNote==='string'&&pendingAnalysisNote.trim())&&expected===null&&
+      typeof state[id].analysisOverride==='string'&&state[id].analysisOverride.trim()){
+    pendingAnalysisNote=state[id].analysisOverride;
+    state[id]._pendingAnalysisReplacementNote=pendingAnalysisNote;
+    state[id].note=pendingAnalysisNote;
+   }
+   let snapshot=cloudRecord(state[id]);
+   if(typeof pendingAnalysisNote==='string'&&pendingAnalysisNote.trim()){
+    // Ordinary progress writes may carry forward only the last cloud lock.
+    snapshot=ExamCloudSync.applyProtectedAnalysis(snapshot,cloudMeta[id]?.baseData||{});
+    snapshot.note=pendingAnalysisNote;
+   }
    const {data,error}=await db.rpc('save_question_progress',{
     p_question_id:id,p_data:snapshot,p_expected_version:expected
    });
