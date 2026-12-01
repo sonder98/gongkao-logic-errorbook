@@ -247,7 +247,8 @@ button,a{-webkit-tap-highlight-color:transparent}
 <script src="swipe-navigation.js"></script>
 <script src="device-position.js"></script>
 <script src="knowledge-sheet.js"></script>
-<script src="knowledge-renderer.js"></script>\n<script src="knowledge-catalog.js"></script>
+<script src="knowledge-renderer.js"></script>
+<script src="knowledge-catalog.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
  navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(error=>console.warn('PWA service worker registration failed',error));
@@ -1023,7 +1024,8 @@ function activateModule(next){
  ExamPractice.leave();
  QUESTIONS=next==='formal'?FORMAL_QUESTIONS:next==='data'?DATA_QUESTIONS:ARGUMENT_QUESTIONS;
  KNOWLEDGE=next==='formal'?FORMAL_KNOWLEDGE:next==='data'?DATA_KNOWLEDGE:ARGUMENT_KNOWLEDGE;
- knowledgeCatalog=ExamKnowledgeCatalog.create(KNOWLEDGE);\n knowledgeTopics=knowledgeCatalog.topics;
+ knowledgeCatalog=ExamKnowledgeCatalog.create(KNOWLEDGE);
+ knowledgeTopics=knowledgeCatalog.topics;
  const saved=moduleStates[next];
  active=saved.active&&QUESTIONS.some(q=>q.id===saved.active)?saved.active:QUESTIONS[0]?.id||null;
  selectedTopic=saved.selectedTopic&&knowledgeTopics.some(t=>t.id===saved.selectedTopic)?saved.selectedTopic:knowledgeTopics[0]?.id||null;
@@ -1041,7 +1043,8 @@ function refreshLoadedModule(module){
  if(currentModule!==module)return;
  QUESTIONS=module==='formal'?FORMAL_QUESTIONS:module==='data'?DATA_QUESTIONS:ARGUMENT_QUESTIONS;
  KNOWLEDGE=module==='formal'?FORMAL_KNOWLEDGE:module==='data'?DATA_KNOWLEDGE:ARGUMENT_KNOWLEDGE;
- knowledgeCatalog=ExamKnowledgeCatalog.create(KNOWLEDGE);\n knowledgeTopics=knowledgeCatalog.topics;
+ knowledgeCatalog=ExamKnowledgeCatalog.create(KNOWLEDGE);
+ knowledgeTopics=knowledgeCatalog.topics;
  if(!QUESTIONS.some(q=>q.id===active))active=QUESTIONS[0]?.id||null;
  if(!knowledgeTopics.some(topic=>topic.id===selectedTopic))selectedTopic=knowledgeTopics[0]?.id||null;
  if(selectedTopic&&!knowledgeExpanded.size)expandKnowledgeSectionForTopic(selectedTopic);
