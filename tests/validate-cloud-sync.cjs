@@ -53,6 +53,12 @@ assert.equal(resolveProtectedAnalysis(lockedBase,lockedNewer).source,'remote',
  'A newer explicit note-replacement revision may update the protected explanation');
 assert.equal(resolveProtectedAnalysis(lockedNewer,lockedBase).source,'local',
  'A newer local note-replacement revision must survive an older cloud copy');
+assert.equal(resolveProtectedAnalysis(lockedEmpty,lockedEmpty,lockedBase).source,'baseline',
+ 'The last confirmed protected explanation must survive if both current copies are stale or empty');
+assert.equal(merge(lockedBase,lockedEmpty,lockedEmpty).analysisOverride,'first note',
+ 'Three-way sync must restore the protected baseline even if both copies lost it');
+assert.equal(rebaseGuest(lockedBase,lockedEmpty,lockedEmpty).analysisOverride,'first note',
+ 'Guest recovery must restore a protected baseline even if both copies lost it');
 assert.equal(resolveProtectedAnalysis(lockedBase,{...lockedBase,analysisOverride:'unversioned edit'}),null,
  'Same-revision explanation changes must never be silently accepted');
 assert.equal(merge(lockedBase,lockedBase,lockedEmpty).analysisOverride,'first note',
