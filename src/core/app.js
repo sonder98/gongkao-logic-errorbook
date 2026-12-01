@@ -253,6 +253,7 @@ function renderKnowledge(directoryOnly=false){return knowledgeController.renderK
 function activateModule(next){
  if(next===currentModule)return;
  flushDeviceReading();
+ releaseReadingRestore();
  pendingModuleNavigation=true;
  moduleStates[currentModule]={
   active,selectedTopic,category,wrongOnly,reviewOnly,importantOnly,searchTerm,knowledgeQuery,
@@ -345,18 +346,25 @@ function flushDeviceReading(){
   if(restored.pending)return;
   const height=document.documentElement.scrollHeight;
   if(height!==restored.height){
-   restored.height=height;restored.y=window.scrollY;
+   restored.schedule();
    return;
   }
   if(Math.abs(window.scrollY-restored.y)<=1)return;
-  readingRestore=null;
+  releaseReadingRestore();
  }
  const reading=currentDeviceReading();
  if(reading)devicePosition.updateReading(currentModule,selectedTopic,reading);
 }
-function releaseReadingRestore(){readingRestore=null}
+function releaseReadingRestore(){
+ const restored=readingRestore;
+ readingRestore=null;
+ restored?.dispose?.();
+}
 window.addEventListener('wheel',releaseReadingRestore,{passive:true});
 window.addEventListener('touchmove',releaseReadingRestore,{passive:true});
+window.addEventListener('pointerdown',event=>{
+ if(event.clientX>=document.documentElement.clientWidth)releaseReadingRestore();
+},{passive:true});
 window.addEventListener('keydown',event=>{
  if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key)&&
     !['INPUT','TEXTAREA','BUTTON'].includes(event.target?.tagName))releaseReadingRestore();
@@ -372,11 +380,19 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',flushDeviceReading);
 function restoreDeviceReading(bookmark){
  if(!bookmark?.reading||currentView!=='knowledge'||bookmark.id!==selectedTopic)return;
- const module=currentModule,id=selectedTopic,reading=bookmark.reading;
- const restored=readingRestore={module,id,pending:true,y:window.scrollY,height:document.documentElement.scrollHeight};
- requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  if(readingRestore!==restored||currentView!=='knowledge'||currentModule!==module||selectedTopic!==id)return;
-  const card=$('knowledgeCard');
+ releaseReadingRestore();
+ const module=currentModule,id=selectedTopic,reading=bookmark.reading,card=$('knowledgeCard');
+ let frame=0,observer=null;
+ const restored=readingRestore={module,id,pending:true,y:window.scrollY,height:document.documentElement.scrollHeight,schedule,dispose};
+ const valid=()=>readingRestore===restored&&currentView==='knowledge'&&currentModule===module&&selectedTopic===id;
+ function dispose(){
+  if(frame)cancelAnimationFrame(frame);
+  frame=0;observer?.disconnect();
+ }
+ function apply(){
+  frame=0;
+  if(!valid()){dispose();return}
+  if(ExamKnowledgeSheet.isOpen()){restored.pending=false;return}
   const section=reading.sectionId?Array.from(card.querySelectorAll('.kb-structured-group'))
    .find(el=>el.id==='kb-structured-'+reading.sectionId):null;
   const target=section||card;
@@ -384,8 +400,23 @@ function restoreDeviceReading(bookmark){
   const offset=section||!reading.sectionId?reading.offset:0;
   window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-header-17+offset),behavior:'instant'});
   restored.y=window.scrollY;restored.height=document.documentElement.scrollHeight;restored.pending=false;
- }));
+ }
+ function schedule(){
+  if(!valid()||frame||ExamKnowledgeSheet.isOpen())return;
+  restored.pending=true;
+  frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(apply)});
+ }
+ // Formula rendering, image decoding and web fonts may change the lesson
+ // height after the initial scroll. Keep the saved anchor until real reading
+ // input, then disconnect immediately so it never fights the reader.
+ if(typeof ResizeObserver==='function'){
+  observer=new ResizeObserver(()=>{if(!valid()){dispose();return}schedule()});
+  observer.observe(card);
+ }
+ schedule();
+ document.fonts?.ready.then(()=>{if(valid())schedule()}).catch(()=>{});
 }
+
 function restoreDeviceLastPage(){
  hydrateDevicePosition();
  // Explicit valid URLs have priority over local preferences.

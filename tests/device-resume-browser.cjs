@@ -13,6 +13,7 @@ async function open(page,url=root){
 }
 async function scrollInto74(page){
  await page.locator('#kb-structured-'+section).waitFor({state:'attached'});
+ await page.evaluate(async()=>{await DataAnalysis.renderMath(document.getElementById('knowledgeCard'));await document.fonts.ready});
  await page.evaluate(id=>{
   const el=document.getElementById('kb-structured-'+id),header=document.querySelector('header.academic-topbar');
   window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-header.getBoundingClientRect().height-17+118,behavior:'instant'});
@@ -71,6 +72,21 @@ async function scrollInto74(page){
    return actual?.sectionId===expected.sectionId&&Math.abs(actual.offset-expected.offset)<30;
   },fifthReading.reading,{timeout:7000});
   assert.equal((await viewState(pc)).topic,fifth);
+  // A late layout shift above the bookmark must preserve the saved anchor,
+  // not simply leave the page at the old absolute scrollY.
+  await pc.evaluate(()=>{
+   const spacer=document.createElement('div');spacer.id='late-layout-test';spacer.style.height='160px';
+   document.getElementById('knowledgeCard').prepend(spacer);
+  });
+  await pc.waitForFunction(expected=>{
+   const actual=currentDeviceReading();
+   return !readingRestore?.pending&&actual?.sectionId===expected.sectionId&&Math.abs(actual.offset-expected.offset)<30;
+  },fifthReading.reading,{timeout:7000});
+  await pc.evaluate(()=>document.getElementById('late-layout-test').remove());
+  await pc.waitForFunction(expected=>{
+   const actual=currentDeviceReading();
+   return !readingRestore?.pending&&actual?.sectionId===expected.sectionId&&Math.abs(actual.offset-expected.offset)<30;
+  },fifthReading.reading,{timeout:7000});
   // Restoring a bookmark without new reading movement must not rewrite it.
   await pc.evaluate(()=>flushDeviceReading());
   assert.deepEqual(await pc.evaluate(id=>devicePosition.readingFor('data',id),fifth),fifthReading);
