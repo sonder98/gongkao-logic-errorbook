@@ -176,6 +176,7 @@
 - [STUDY_FRAMEWORK.md](STUDY_FRAMEWORK.md)：公考逻辑判断的现行教学理论和边界，不因过往纠错记录产生歧义。
 - [AGENTS.md](AGENTS.md)：代码代理规则与最小修改集。
 - [docs/CONTENT_WRITING_RULES.md](docs/CONTENT_WRITING_RULES.md)：所有 Agent 强制执行的页面文案、知识正文、题解与资料标题写作标准。
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)：核心 JavaScript 模块职责、状态所有权、依赖关系与渐进式拆分方案。
 - `LOGIC_KNOWLEDGE_BASE.md`：**历史讨论归档，可能含过时建议**，不再作为正式规范。
 
 ## 知识体系与错题练习
