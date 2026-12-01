@@ -83,7 +83,7 @@ function createFetch(data=source,failures={}){
    .loadDataAnalysis({argumentQuestions,formalQuestions:formal.questions,argumentKnowledge,formalKnowledge:formal.knowledge}),
   /资料分析资源加载失败/
  );
- assert.throws(()=>globalThis.ExamDataLoader.create({fetchImpl:mock.fetchImpl}),/requires the fetchImpl/);
+ assert.throws(()=>globalThis.ExamDataLoader.create({fetchImpl:mock.fetchImpl}),/requires fetchImpl/);
 
  console.log('Study data loader checks: all seven resources, no-cache requests, schema validation, cross-module references and failure paths OK');
 })().catch(error=>{console.error(error);process.exitCode=1});
