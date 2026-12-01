@@ -451,6 +451,25 @@ function pushCloud(retryDepth=0){
     state[id].note=pendingAnalysisNote;
    }
    let snapshot=cloudRecord(state[id]);
+   // A stale queue marker must not cause a needless UPDATE. Confirm the exact
+   // current server row/version first; only then clear the marker without
+   // changing the data or incrementing its version.
+   if(expected!==null&&cloudMeta[id]?.baseData&&
+      !(typeof pendingAnalysisNote==='string'&&pendingAnalysisNote.trim())&&
+      ExamCloudSync.eq(snapshot,cloudMeta[id].baseData)){
+    const {data:serverRow,error:verifyError}=await db.from('question_progress')
+     .select('data,version').eq('user_id',uid).eq('question_id',id).maybeSingle();
+    if(user?.id!==uid)return;
+    if(verifyError){
+     failed=true;setSyncStatus('核对云端记录失败，本机修改已保留：'+verifyError.message,'bad');break;
+    }
+    if(serverRow&&Number(serverRow.version)===Number(expected)&&
+       ExamCloudSync.eq(cloudRecord(serverRow.data),snapshot)){
+     pending.delete(id);
+     persistUserState();
+     continue;
+    }
+   }
    if(typeof pendingAnalysisNote==='string'&&pendingAnalysisNote.trim()){
     // Ordinary progress writes may carry forward only the last cloud lock.
     snapshot=ExamCloudSync.applyProtectedAnalysis(snapshot,cloudMeta[id]?.baseData||{});
