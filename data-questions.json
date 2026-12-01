@@ -897,5 +897,29 @@
       "trap": ""
     },
     "knowledgeNodeId": "division"
+  },
+  {
+    "id": "data-2020-s-province-primary-industry-employment-change",
+    "materialId": "data-material-2016-2020-s-province-employment",
+    "type": "增长量",
+    "difficulty": "未知",
+    "ask": "2020年末S省第一产业、第二产业和第三产业的就业人口数量分别为764.89万人、2033.39万人、1952.62万人，与2019年末相比，第一、第二产业就业人口比重分别下降0.7个、0.1个百分点，第三产业就业人口比重上升0.8个百分点。\n2020年末S省第一产业就业人口同比：",
+    "options": [
+      "减少了不到50万人",
+      "减少了50万人以上",
+      "增加了不到50万人",
+      "增加了50万人以上"
+    ],
+    "answer": "A",
+    "analysis": {
+      "identify": "部分量的两期差。",
+      "locate": "2020年末就业人口4750.9万人，2019年末4757.8万人；第一产业现期就业人口764.89万人，比重同比下降0.7个百分点。",
+      "formulaTitle": "步骤一 · 列式并提取总量",
+      "formula": "\\[4751\\times\\text{现期占比}-4757\\times\\text{基期占比}\\]\n两期总量很接近，提取4751：\n\\[=4751\\times(\\text{现期占比}-\\text{基期占比})-6\\times\\text{基期占比}\\]",
+      "quickTitle": "步骤二 · 分别估算两部分",
+      "quick": "两期占比之差为−0.7个百分点，第一部分：\n\\[4751\\times(-0.7\\%)\\approx-33\\]\n第二部分用现期占比代替基期占比粗估：\n\\[\\frac{764}{4751}\\approx\\frac17\\]\n\\[6\\times\\frac17\\approx1\\]\n最终变化量约为−34万人，减少不到50万人，选A。",
+      "trap": ""
+    },
+    "knowledgeNodeId": "share-special-two-period-partial-difference"
   }
 ]
