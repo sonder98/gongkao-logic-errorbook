@@ -149,7 +149,7 @@ async function test(startSignedIn,initialRows,injectConflict){
    number:ExamPractice.catalogPosition(QUESTIONS,ExamPractice.latestSubmittedQuestion(QUESTIONS,state)?.id)?.number
   }));
   assert.equal(remoteResume.id,id,'A fresh device reads the latest submitted question from cloud progress');
-  assert.match(remoteResume.button,new RegExp('上次提交第 '+remoteResume.number+' 题'));
+  assert.match(remoteResume.button,new RegExp('第'+remoteResume.number+'题'));
   await third.page.locator('#resumeLastPractice').click();
   await third.page.waitForFunction(()=>document.querySelector('#card').classList.contains('resume-target-pulse'));
   assert.deepEqual(third.errors,[],'No runtime errors while restoring cross-device submit position');
