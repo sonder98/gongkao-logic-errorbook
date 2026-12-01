@@ -1510,34 +1510,10 @@ function initQuestionListWheel(){
   el.addEventListener('wheel',onWheel,{passive:false}));
 }
 initQuestionListWheel();
-function renderPracticeCategoryFilters(){
- const host=$('filters');
- if(currentModule!=='data'||!DATA_KNOWLEDGE){
-  const categoryItems=[],seenCategoryKeys=new Set();
-  for(const q of ExamPractice.catalogOrder(QUESTIONS,practiceCategoryOrder())){const key=practiceCategoryKey(q);if(!seenCategoryKeys.has(key)){seenCategoryKeys.add(key);categoryItems.push({key,label:q.category})}}
-  const cats=[{key:'全部',label:'全部'},...categoryItems];
-  host.classList.remove('practice-taxonomy');
-  host.innerHTML=cats.map(item=>`<button class="${category===item.key?'active':''}" data-cat="${safe(item.key)}">${safe(item.label)}</button>`).join('');
-  return;
- }
- const questionCounts=new Map();
- for(const q of QUESTIONS)questionCounts.set(q.knowledgeNodeId,(questionCounts.get(q.knowledgeNodeId)||0)+1);
- const chapterGroups=DATA_KNOWLEDGE.sections.map(section=>{
-  const courses=(section.topics||[]).map(topic=>{
-   const leaves=(topic.contentSections||[]).map(leaf=>({id:leaf.id,title:leaf.title,count:questionCounts.get(leaf.id)||0})).filter(leaf=>leaf.count>0);
-   return {title:topic.title,leaves};
-  }).filter(course=>course.leaves.length);
-  return {chapter:section.chapter,courses};
- }).filter(section=>section.courses.length);
- host.classList.add('practice-taxonomy');
- host.innerHTML=`<button type="button" class="practice-taxonomy-all ${category==='全部'?'active':''}" data-cat="全部">全部习题<span>${QUESTIONS.length}</span></button>`+
-  chapterGroups.map(section=>`<section class="practice-taxonomy-chapter"><div class="practice-taxonomy-chapter-title">${safe(section.chapter)}</div>`+
-   section.courses.map(course=>`<div class="practice-taxonomy-course"><div class="practice-taxonomy-course-title">${safe(course.title)}</div><div class="practice-taxonomy-leaves">`+
-    course.leaves.map(leaf=>`<button type="button" class="practice-taxonomy-item ${category===leaf.id?'active':''}" data-cat="${safe(leaf.id)}"><span class="practice-taxonomy-chevron" aria-hidden="true">›</span><span class="practice-taxonomy-label">${safe(leaf.title)}</span><span class="practice-taxonomy-count">${leaf.count}</span></button>`).join('')+
-   `</div></div>`).join('')+`</section>`).join('');
-}
 function render(){if(ExamLayout.isWide())category='全部';const f=filtered();if(!f.some(q=>q.id===active)&&f.length)active=f[0].id;
-renderPracticeCategoryFilters();
+const categoryItems=[],seenCategoryKeys=new Set();
+for(const q of ExamPractice.catalogOrder(QUESTIONS,practiceCategoryOrder())){const key=practiceCategoryKey(q);if(!seenCategoryKeys.has(key)){seenCategoryKeys.add(key);categoryItems.push({key,label:q.category})}}
+const cats=[{key:'全部',label:'全部'},...categoryItems];$('filters').innerHTML=cats.map(item=>`<button class="${category===item.key?'active':''}" data-cat="${safe(item.key)}">${safe(item.label)}</button>`).join('');
 $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{category=b.dataset.cat;render();if(currentView==='practice')updateViewHash()});
 $('navCount').textContent=f.length+' / '+QUESTIONS.length+' 题';
 const list=$('questionList'),oldScroll=list.scrollTop,activeChanged=lastNavActive!==active;
