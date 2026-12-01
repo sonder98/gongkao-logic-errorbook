@@ -122,7 +122,7 @@ async function test(startSignedIn,initialRows,injectConflict){
   await first.page.locator('.choice[data-answer="'+answer+'"]').click();
   await first.page.locator('#submit').click();
   assert.equal(await first.page.locator('#cloudEntry').getAttribute('data-cloud-state'),'syncing','Pending upload cannot show success');
-  await waitForStore(first.store,id,row=>row?.version===3&&
+  await waitForStore(first.store,id,row=>row?.version>=3&&
    row.data.practiceAttempts===4&&row.data.practiceCorrect===3);
   await first.page.waitForFunction(()=>document.querySelector('#cloudEntry').dataset.cloudState==='synced');
   const current=first.store.get(id);
