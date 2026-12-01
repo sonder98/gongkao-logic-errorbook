@@ -738,7 +738,14 @@ function useLocalConflict(id){
  const r=state[id],conflict=r?._syncConflict;if(!conflict)return;
  const choice=ExamCloudSync.resolveProtectedAnalysis(r,conflict.cloudData,cloudMeta[id]?.baseData);
  if(!choice){setStatus('两端的个人解析版本不一致，请先用新的笔记覆盖解析，再同步。','bad');return}
+ const localProtected=ExamCloudSync.protectedAnalysis(r);
+ const remoteProtected=ExamCloudSync.protectedAnalysis(conflict.cloudData);
  state[id]=ExamCloudSync.applyProtectedAnalysis(r,choice.fields);
+ if(choice.source==='local'&&localProtected.text&&
+    (localProtected.text!==remoteProtected.text||localProtected.revision>remoteProtected.revision)){
+  state[id]._pendingAnalysisReplacementNote=localProtected.text;
+  state[id].note=localProtected.text;
+ }
  delete state[id]._syncConflict;
  cloudMeta[id]={version:conflict.cloudVersion,updatedAt:conflict.cloudUpdatedAt,baseData:cloudRecord(conflict.cloudData)};
  pending.add(id);persistUserState();render();pushCloud();
