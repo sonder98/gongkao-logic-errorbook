@@ -1,5 +1,7 @@
 # Exam
 
+**核心架构拆分（2026-12-01）：** 知识正文 HTML 已由 `knowledge-renderer.js` 独立生成；三模块七份 JSON 的读取与结构校验由 `data-loader.js` 负责。主入口继续持有应用状态并决定启动顺序。模块边界与依赖见 [架构说明](docs/ARCHITECTURE.md)。
+
 **2026-11-20 可重复练习：** 题目重新进入时不再回显历史答案或上次对错；提交后当轮显示反馈，切题返回后恢复空白作答状态。本题仅以新版独立提交累计「练习次数 / 答对次数 / 正确率」；旧版答题次数不迁移。原有复盘笔记、标记与个人解析继续保留并支持云同步。
 
 
@@ -151,7 +153,7 @@
 ```text
 .
 ├─ index.html / sw.js / manifest.webmanifest
-├─ *.js                         # 云同步、答题、目录、知识渲染、手写、手势、设备进度等模块
+├─ *.js                         # 云同步、答题、目录、知识渲染、数据加载、手写、手势、设备进度等模块
 ├─ *.css                        # 学术主题、练习布局、资料分析、手写样式
 ├─ questions.json / knowledge.json
 ├─ formal-questions.json / formal-knowledge.json
@@ -162,7 +164,7 @@
 ├─ assets/                      # 资料分析图表与图片
 ├─ icons/                       # PWA 图标
 ├─ docs/                        # 内容规范、架构、资料分析、PWA 与草稿文档
-├─ tests/                       # 25 个静态校验与浏览器回归脚本
+├─ tests/                       # 27 个静态校验、模块单元与浏览器回归脚本
 ├─ .github/                     # Agent 指令与 Actions 工作流
 ├─ supabase/                    # schema 与数据库迁移
 └─ legacy/                      # 只读历史版本与原题图片档案
