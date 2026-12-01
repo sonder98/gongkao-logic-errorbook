@@ -25,13 +25,13 @@ for(const id of ["unknown-hospital-three-day-registration-initial-followup","unk
  }
 }
 const causeOverview=book.sections.flatMap(s=>s.topics).find(t=>t.id==='cause-overview');
-assert.ok(causeOverview.patterns.some(s=>s.includes('C也能造成B')&&s.includes('阻断A')),'must keep other-cause-versus-blocking distinction');
+assert.ok(causeOverview.patterns.some(s=>s.includes('喝茶（C）也能失眠（B）')&&s.includes('作用链条挡死')),'must keep other-cause-versus-blocking distinction');
 for(const topicId of ['effect-overview','match-target']){
  const topic=book.sections.flatMap(s=>s.topics).find(t=>t.id===topicId);
  assert.ok(topic?.questionIds.includes('unknown-tiktaalik-fish-lungs-terrestrial-advantage'),'Tiktaalik question must link to '+topicId);
 }
 const effectOverview=book.sections.flatMap(s=>s.topics).find(t=>t.id==='effect-overview');
-assert.ok(effectOverview.patterns.some(s=>s.includes('解释')&&s.includes('适应优势')),'missing explanation-strengthening method');
+assert.ok(effectOverview.patterns.some(s=>s.includes('现象解释')&&s.includes('演化优势')),'missing explanation-strengthening method');
 assert.ok(effectOverview.examples.some(x=>(x.title+x.body).includes('肺')&&(x.title+x.body).includes('登陆')),'missing Tiktaalik example');
 for(const topicId of ['effect-overview','alternative-causes','match-target']){
  const topic=book.sections.flatMap(s=>s.topics).find(t=>t.id===topicId);
