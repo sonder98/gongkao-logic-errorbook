@@ -75,7 +75,7 @@ FOR EACH ROW EXECUTE FUNCTION public.guard_note_derived_question_analysis();
 CREATE OR REPLACE FUNCTION public.replace_question_analysis(
   p_question_id text,
   p_note text,
-  p_expected_version bigint DEFAULT NULL
+  p_expected_version bigint
 )
 RETURNS TABLE(question_id text,data jsonb,version bigint,updated_at timestamptz,conflict boolean)
 LANGUAGE plpgsql
@@ -97,35 +97,22 @@ BEGIN
   IF p_note IS NULL OR length(trim(p_note)) = 0 OR length(p_note) > 20000 THEN
     RAISE EXCEPTION 'A non-empty note of at most 20000 characters is required' USING ERRCODE = '22023';
   END IF;
+  IF p_expected_version IS NULL THEN
+    RAISE EXCEPTION 'A confirmed cloud version is required' USING ERRCODE = '22023';
+  END IF;
 
   SELECT qp.* INTO v_row FROM public.question_progress AS qp
    WHERE qp.user_id = v_user_id AND qp.question_id = p_question_id FOR UPDATE;
-
   IF NOT FOUND THEN
-    IF p_expected_version IS NOT NULL THEN
-      RETURN QUERY SELECT p_question_id,NULL::jsonb,NULL::bigint,NULL::timestamptz,true;
-      RETURN;
-    END IF;
-    v_data := jsonb_build_object('analysisOverride',p_note,'analysisOverrideLocked',true,
-      'analysisOverrideRevision',1,'note','');
-    PERFORM set_config('app.note_analysis_replace',v_user_id::text||':'||p_question_id,true);
-    INSERT INTO public.question_progress(user_id,question_id,data,version)
-    VALUES(v_user_id,p_question_id,v_data,1)
-    ON CONFLICT(user_id,question_id) DO NOTHING
-    RETURNING * INTO v_row;
-    IF NOT FOUND THEN
-      SELECT qp.* INTO v_row FROM public.question_progress AS qp
-       WHERE qp.user_id=v_user_id AND qp.question_id=p_question_id FOR UPDATE;
-      RETURN QUERY SELECT v_row.question_id,v_row.data,v_row.version,v_row.updated_at,true;
-      RETURN;
-    END IF;
-    RETURN QUERY SELECT v_row.question_id,v_row.data,v_row.version,v_row.updated_at,false;
+    RETURN QUERY SELECT p_question_id,NULL::jsonb,NULL::bigint,NULL::timestamptz,true;
     RETURN;
   END IF;
-
-  IF p_expected_version IS NULL OR v_row.version<>p_expected_version THEN
+  IF v_row.version <> p_expected_version THEN
     RETURN QUERY SELECT v_row.question_id,v_row.data,v_row.version,v_row.updated_at,true;
     RETURN;
+  END IF;
+  IF COALESCE(v_row.data->>'note','') IS DISTINCT FROM p_note THEN
+    RAISE EXCEPTION 'Save this exact note before replacing the personal analysis' USING ERRCODE = '22023';
   END IF;
 
   v_revision := CASE WHEN COALESCE(v_row.data->>'analysisOverride','')=''

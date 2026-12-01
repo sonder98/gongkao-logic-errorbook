@@ -95,7 +95,7 @@ const migrationPath=path.join(__dirname,'../supabase/migrations/20261201_secure_
 assert.ok(fs.existsSync(migrationPath),'Database protection migration must be committed');
 const migration=fs.readFileSync(migrationPath,'utf8');
 assert.match(migration,/CREATE OR REPLACE FUNCTION public\\.replace_question_analysis/i);
-assert.match(migration,/SECURITY DEFINER/i);
+assert.match(migration,/SECURITY DEFINER/i);\nassert.match(migration,/Save this exact note before replacing the personal analysis/i);
 assert.match(migration,/set_config\\('app\\.note_analysis_replace'/i);
 assert.match(migration,/auth\\.uid\\(\\)/i);
 assert.match(migration,/TG_OP = 'DELETE'[\\s\\S]*Protected personal analysis cannot be deleted/i);
