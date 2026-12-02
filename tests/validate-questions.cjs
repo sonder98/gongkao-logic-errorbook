@@ -185,7 +185,7 @@ assert.ok(vegetarian.trap.includes('相关性直接推出因果关系'),'共同�
 const commonCauseTopic=topicById.get('direction-confounding');
 assert.ok(commonCauseTopic.questionIds.includes(vegetarian.id),'共同原因知识点须反向关联素食与智商题');
 assert.ok(commonCauseTopic.patterns.some(pattern=>pattern.includes('C→A')&&pattern.includes('C→B'))&&commonCauseTopic.patterns.some(pattern=>pattern.includes('共现或相关不够格')),'共同原因知识点须明确因果证据要求');
-assert.equal(q.length,75,'argument catalog count');
+assert.equal(q.length,76,'argument catalog count');
 const formal=JSON.parse(fs.readFileSync(path.join(root,'data/formal/formal-questions.json'),'utf8'));
 assert.ok(Array.isArray(formal),'形式逻辑题库应是数组');
 const allIds=new Set(q.map(item=>item.id));
@@ -304,3 +304,5 @@ console.log('题库校验通过：论证'+q.length+'道、形式'+formal.length+
 {const entry=q.find(item=>item.id==='unknown-floor-eye-protection-lamp-myopia-claim');assert.equal(entry.answer,'B');assert.equal(entry.primaryTopicId,'cause-deny-conclusion-premise');assert.equal(entry.analysisFormat,'markdown');assert.ok(entry.reason.includes('诉诸无知'));assert.ok(!entry.reason.includes('Powered by'));}
 
 {const entry=formal.find(item=>item.id==='formal-unknown-grain-self-sufficiency-farmland-contrapositive');assert.equal(entry.answer,'C');assert.equal(entry.analysisFormat,'markdown');require('../src/core/data-analysis.js');const renderer=require('../src/practice/practice-card.js').create({safe:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),DataAnalysis:globalThis.DataAnalysis});const html=renderer.renderMarkdown(entry.reason);assert.equal((html.match(/data-da-tex=/g)||[]).length,7);assert.ok(html.includes('<table>')&&html.includes('<ul>')&&html.includes('逆否命题'));}
+
+{const entry=q.find(item=>item.id==='unknown-high-scores-elite-school-best-education-counterexample');assert.equal(entry.answer,'D');assert.equal(entry.primaryTopicId,'cause-antecedent-consequent-patterns');assert.equal(entry.analysisFormat,'markdown');assert.ok(entry.reason.includes('绝对化结论'));}
