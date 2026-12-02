@@ -152,7 +152,7 @@ body.exam-drawer-open{overflow:hidden!important}
 }
 .practice-accuracy span{white-space:nowrap}
 .practice-accuracy strong{font-weight:800;color:#284b36;font-size:14px}
-#examLibraryDrawer .nav-status.practiced{color:#637c6c}
+#practiceView .nav-status.practiced,#examLibraryDrawer .nav-status.practiced{color:#637c6c}
 @media(max-width:440px){
  .practice-accuracy{gap:5px 11px;font-size:12px;margin:-2px 0 14px}
  .practice-accuracy strong{font-size:13px}
@@ -1005,9 +1005,10 @@ html:has(#practiceView:not([hidden])){scroll-padding-top:calc(var(--exam-header-
 #practiceView .exam-number-grid .exam-related-entry.active,#examLibraryDrawer #questionList.exam-number-grid .nav-item.active{border:2px solid #376448;background:#e8efe9;box-shadow:none;padding:0}
 .exam-number-grid .exam-related-title,.exam-number-grid .nav-title{flex:none!important;font-size:14px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .exam-number-grid .nav-status{position:absolute;right:4px;top:4px;font-size:12px!important;line-height:1}
-.exam-number-grid .nav-status:empty{display:none}
+.exam-category-questions .nav-status:empty,#examLibraryDrawer #questionList .nav-status:empty{display:none}
 .exam-number-grid .nav-pin{position:absolute;left:4px;top:4px;font-size:10px!important;line-height:1}
-.exam-number-grid .nav-review-mark{left:auto;right:3px;top:auto;bottom:3px;color:#376448;display:grid;place-items:center}
+.exam-category-questions .nav-review-mark,#examLibraryDrawer #questionList .nav-review-mark{color:#376448;display:inline-flex;align-items:center;justify-content:center}
+.exam-number-grid .nav-review-mark{left:auto;right:3px;top:auto;bottom:3px}
 @media(min-width:768px) and (max-width:1024px){#practiceView .exam-category-questions.exam-number-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}}
 
 .exam-number-legend[hidden]{display:none!important}
