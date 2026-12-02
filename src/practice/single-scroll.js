@@ -15,13 +15,27 @@
   return el;
  }
  function gridLegend(){
-  const el=node('div','exam-number-legend');el.hidden=true;
-  for(const [mark,label,kind] of [['•','答对','correct'],['•','答错','incorrect'],['','待复习','review']]){
+  const el=node('div','exam-number-legend');
+  const heat=node('div','exam-heat-legend');
+  heat.append(node('span','exam-heat-legend-title','练习热度'));
+  const scale=node('div','exam-heat-scale');
+  for(const [level,label] of [[0,'未练习'],[1,'初练'],[2,'复练'],[3,'多次'],[4,'高频']]){
+   const item=node('span','exam-heat-key');
+   const swatch=node('span','exam-heat-swatch practice-heat-'+level);
+   swatch.setAttribute('aria-hidden','true');
+   item.append(swatch,node('span','exam-heat-label',label));
+   item.setAttribute('aria-label','练习热度：'+label);
+   scale.append(item);
+  }
+  heat.append(scale);el.append(heat);
+  const statuses=node('div','exam-status-legend');
+  for(const [mark,label,kind] of [['•','答对','correct'],['•','答错','incorrect'],['','待复习','review'],['★','重点题','important']]){
    const item=node('span','exam-legend-item'),icon=node('span','exam-legend-mark '+kind,mark);
    icon.setAttribute('aria-hidden','true');
    if(kind==='review')icon.innerHTML='<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 2h8v12l-4-3-4 3z"/></svg>';
-   item.append(icon,document.createTextNode(label));el.append(item);
+   item.append(icon,document.createTextNode(label));statuses.append(item);
   }
+  el.append(statuses);
   return el;
  }
  function init(){
@@ -178,7 +192,6 @@
   const oldScroll=scrollPane.scrollTop;
   const isData=module==='data'&&Array.isArray(knowledge?.sections);
   const numbered=module==='data'||module==='verbal';
-  for(const legend of document.querySelectorAll('.exam-number-legend'))legend.hidden=!numbered;
   const groups=[];
   if(isData){
    const byNode=new Map(categories.map(label=>[label,[]]));
@@ -219,12 +232,14 @@
    const panel=node('div','exam-category-questions'+(numbered?' exam-number-grid':''));panel.id=panelId;panel.hidden=!expanded;
    if(expanded&&!questions.length)panel.append(node('p','exam-directory-empty','暂无题目'));
    if(expanded)for(const q of questions){
-    const source=sources.get(q.id),button=node('button','exam-related-entry'+(q.id===question?.id?' active':''));
+    const source=sources.get(q.id),heatClass=source?.dataset.practiceHeat!==undefined?' practice-heat-'+source.dataset.practiceHeat:'';
+    const button=node('button','exam-related-entry'+(q.id===question?.id?' active':'')+heatClass);
     button.type='button';button.dataset.questionId=q.id;
     const number=String(root.ExamPractice.categoryNumber(all,q)).padStart(2,'0');
     if(q.title&&!numbered)button.append(node('span','exam-related-number',number));
     button.append(node('span','exam-related-title',numbered?number:q.title||'第'+number+'题'));
     if(source){
+     button.dataset.practiceHeat=source.dataset.practiceHeat;
      button.setAttribute('aria-label',source.getAttribute('aria-label'));
      for(const mark of source.querySelectorAll('.nav-pin,.nav-status'))button.append(mark.cloneNode(true));
     }

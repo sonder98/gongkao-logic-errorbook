@@ -36,7 +36,7 @@ function persistUserState(){
 }
 function hasMeaningfulProgress(r){
  if(!r)return false;
- return ExamPractice.totals(r).attempts>0||!!r.wrong||!!r.review||
+ return ExamPractice.submissions(r)>0||!!r.wrong||!!r.review||
   !!r.note||!!r.analysisOverride||!!ExamPractice.cleanLegacy(r).lastSubmittedAt;
 }
 function record(id){return ctx.state[id]||(ctx.state[id]={wrong:false,review:false,note:'',practiceAttempts:0,practiceCorrect:0})}
@@ -48,7 +48,8 @@ function normalizeImportedRecord(item,current){
   review:!!item.review,
   note:typeof item.note==='string'?item.note.slice(0,20000):'',
   practiceAttempts:totals.attempts,
-  practiceCorrect:totals.correct
+  practiceCorrect:totals.correct,
+  practiceSubmissions:ExamPractice.submissions(item)
  };
  if(clean.lastSubmittedAt)result.lastSubmittedAt=clean.lastSubmittedAt;
  // Imported backups are never an authorized source for changing protected explanations.

@@ -25,7 +25,7 @@ function latestSubmittedPractice(){
 }
 function statistics(){
  const questions=ctx.QUESTIONS;
- const practiced=questions.filter(q=>ExamPractice.totals(record(q.id)).attempts>0).length;
+ const practiced=questions.filter(q=>ExamPractice.submissions(record(q.id))>0).length;
  const totals=questions.reduce((sum,q)=>{const n=ExamPractice.totals(record(q.id));sum.attempts+=n.attempts;sum.correct+=n.correct;return sum},{attempts:0,correct:0});
  const need=questions.filter(q=>record(q.id).review).length;
  const accuracy=totals.attempts?Math.round(totals.correct/totals.attempts*100)+'%':'—';

@@ -44,6 +44,10 @@ body{overflow-x:hidden}
 .exam-related-entry.active{background:#eaf1e9;border-color:#d6e4d8;box-shadow:inset 3px 0 0 #376448;color:#224632}
 .exam-related-number{font:700 12px/1.8 Georgia,serif;color:#779680;flex:none}
 .exam-related-title{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+#practiceView .exam-related-entry.practice-heat-1:not(.active),#examLibraryDrawer #questionList .nav-item.practice-heat-1:not(.active){background:#F4F7F1}
+#practiceView .exam-related-entry.practice-heat-2:not(.active),#examLibraryDrawer #questionList .nav-item.practice-heat-2:not(.active){background:#E8F0E4}
+#practiceView .exam-related-entry.practice-heat-3:not(.active),#examLibraryDrawer #questionList .nav-item.practice-heat-3:not(.active){background:#D8E8D3}
+#practiceView .exam-related-entry.practice-heat-4:not(.active),#examLibraryDrawer #questionList .nav-item.practice-heat-4:not(.active){background:#C6DDC0}
 #practiceView #card:has(.da-layout){min-height:0;padding:0;border:0;background:transparent;box-shadow:none;border-radius:0}
 #practiceView #card .da-layout{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1fr);gap:22px;align-items:start}
 #practiceView #card .da-material-column,#practiceView #card .da-question-column{
@@ -1007,7 +1011,20 @@ html:has(#practiceView:not([hidden])){scroll-padding-top:calc(var(--exam-header-
 @media(min-width:768px) and (max-width:1024px){#practiceView .exam-category-questions.exam-number-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}}
 
 .exam-number-legend[hidden]{display:none!important}
-.exam-number-legend{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;padding:10px 0 4px;color:var(--exam-muted);font-size:11px;line-height:1.4}
-.exam-legend-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.exam-legend-mark{display:inline-grid;place-items:center;width:12px;height:12px;font-size:16px;line-height:1}
-.exam-legend-mark.correct{color:#168061}.exam-legend-mark.incorrect{color:#b34242}.exam-legend-mark.review{color:#376448}
+.exam-number-legend{display:grid;gap:8px;padding:10px 0 4px;color:var(--exam-muted);font-size:11px;line-height:1.35}
+.exam-heat-legend{display:grid;gap:5px}
+.exam-heat-legend-title{font-size:10px;font-weight:800;color:#526b58}
+.exam-heat-scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.exam-heat-key{display:grid;justify-items:center;gap:3px;min-width:0}
+.exam-heat-swatch{display:block;width:100%;height:9px;border:1px solid #d9e1d6;border-radius:3px}
+.exam-heat-swatch.practice-heat-0{background:#FFFEFC}
+.exam-heat-swatch.practice-heat-1{background:#F4F7F1}
+.exam-heat-swatch.practice-heat-2{background:#E8F0E4}
+.exam-heat-swatch.practice-heat-3{background:#D8E8D3}
+.exam-heat-swatch.practice-heat-4{background:#C6DDC0}
+.exam-heat-label{font-size:9px;white-space:nowrap;letter-spacing:-.25px}
+.exam-status-legend{display:flex;flex-wrap:wrap;gap:5px 9px;padding-top:7px;border-top:1px solid #e5e9e1}
+.exam-legend-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:10px}
+.exam-legend-mark{display:inline-grid;place-items:center;width:12px;height:12px;font-size:15px;line-height:1}
+.exam-legend-mark.correct{color:#168061}.exam-legend-mark.incorrect{color:#b34242}.exam-legend-mark.review{color:#376448}.exam-legend-mark.important{color:#ac7b2c}
+@media(max-width:440px){.exam-number-legend{gap:7px}.exam-heat-label{font-size:9px}.exam-status-legend{gap:5px 8px}}
