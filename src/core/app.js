@@ -772,11 +772,11 @@ list.classList.toggle('exam-number-grid',numberedNav);
 list.innerHTML=f.length?f.map((q,i)=>{
  const r=record(q.id),history=ExamPractice.totals(r),submissionCount=ExamPractice.submissions(r);
  const practiced=submissionCount>0,heat=ExamPractice.heatLevel(r),heatName=ExamPractice.heatLabel(r);
- const status=numberedNav?(history.attempts?'•':practiced?'·':''):(r.review?'★':practiced?'•':'·');
- const statusClass=numberedNav?(history.attempts?(r.wrong?'incorrect':'correct'):practiced?'practiced':''):(r.review?'review':history.attempts?(r.wrong?'incorrect':'correct'):practiced?'practiced':'');
- const statusName=[history.attempts?'最近一次计入正确率的练习'+(r.wrong?'答错':'答对'):'',r.review?'待复习':''].filter(Boolean).join('，');
+ const status=history.attempts?'•':practiced?'·':'';
+ const statusClass=history.attempts?(r.wrong?'incorrect':'correct'):practiced?'practiced':'';
+ const statusName=[history.attempts?'最近一次计入正确率的练习'+(r.wrong?'答错':'答对'):practiced?'已练习':'未练习',r.review?'待复习':''].filter(Boolean).join('，');
  const heatClass='practice-heat-'+heat;
- const reviewMark=numberedNav&&r.review?'<span class="nav-pin nav-review-mark" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 2h8v12l-4-3-4 3z"/></svg></span>':'';
+ const reviewMark=r.review?'<span class="nav-pin nav-review-mark" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 2h8v12l-4-3-4 3z"/></svg></span>':'';
  const pin=q.important===true?'<span class="nav-pin" aria-hidden="true">★</span>':'';
  const groupHeading=(category==='全部'&&(i===0||practiceCategoryKey(f[i-1])!==practiceCategoryKey(q)))?'<div class="exam-mobile-category-heading">'+safe(q.category)+'</div>':'';
  return groupHeading+`<button type="button" class="nav-item ${active===q.id?'active':''} ${heatClass}" data-id="${safe(q.id)}" data-practice-heat="${heat}" title="${safe(practiceQuestionLabel(q)+' · 练习热度：'+heatName)}" aria-current="${active===q.id?'true':'false'}" aria-label="${safe(practiceQuestionLabel(q)+'，练习热度：'+heatName+'，'+(q.important===true?'重点题，':'')+statusName)}">${hasTitle&&!numberedNav?`<span class="nav-index">${practiceQuestionNumber(q)}</span>`:''}<span class="nav-title">${safe(numberedNav?String(practiceQuestionNumber(q)).padStart(2,'0'):hasTitle?q.title:'第'+practiceQuestionNumber(q)+'题')}</span>${pin}${reviewMark}<span class="nav-status ${statusClass}" aria-hidden="true">${status}</span></button>`;
