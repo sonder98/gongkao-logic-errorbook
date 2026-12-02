@@ -74,7 +74,7 @@ assert.ok(!css.includes('CORE PRINCIPLE · 核心要义'),'摘要卡不应添加
 assert.ok(!html.includes('academic-progress-track'),'知识点位置不应冒充学习完成率');
 assert.ok(html.includes("meta.textContent='当前位置'"),'阅读导航应明确当前位置');
 assert.ok(html.includes("topic.summary==='暂无内容'"),'空课程不应渲染绿色摘要卡');
-for(const id of ['data-topic-course-02-data-analysis','data-topic-course-10-annual-change',
+for(const id of ['data-topic-course-02-data-analysis',
  'data-topic-course-11-growth-contribution','data-topic-course-12-inclusion-exclusion',
  'data-topic-course-13-assumption-substitution']){
  const topic=dataTopics.find(t=>t.id===id);

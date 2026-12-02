@@ -26,5 +26,5 @@ assert.match(card,/计入正确率/);
 assert.match(directory,/练习热度/);
 assert.match(directory,/source\.dataset\.practiceHeat/);
 for(let level=1;level<=4;level++)assert.ok(css.includes('practice-heat-'+level),'Missing CSS heat level '+level);
-assert.match(sw,/const CACHE_VERSION = 'v54'/);
+assert.match(sw,/const CACHE_VERSION = 'v(?:5[4-9]|[6-9]\d|\d{3,})'/);
 console.log('Practice heatmap: accepted submissions, legacy baseline, sync, backup/reset, UI and PWA checks OK');

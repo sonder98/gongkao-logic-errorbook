@@ -2009,7 +2009,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "summary": "年均增量＝（现期量－基期量）÷年份差。五年计划题型的基期在计划起始年份基础上再往前推一年。"
         },
         {
           "id": "data-topic-course-11-growth-contribution",
