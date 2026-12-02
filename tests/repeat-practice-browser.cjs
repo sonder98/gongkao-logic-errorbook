@@ -47,6 +47,7 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
     'Old counter must be removed when saving new performance');
   assert.equal(await page.evaluate(()=>state[active].submitted),undefined);
   assert.equal(await page.evaluate(()=>cloudRecord(state[active]).practiceAttempts),1);
+  assert.equal(await page.evaluate(()=>cloudRecord(state[active]).practiceSubmissions),1);
   await page.evaluate(()=>render());
   assert.match(await page.locator('#card .result').innerText(),/答错了/,
     'Background re-render during the current visit should retain feedback');
@@ -72,19 +73,20 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
   assert.match(await page.locator('#card .result').innerText(),/正确答案/);
   await page.locator('[data-answer="'+answer+'"]').click();
   await page.locator('#submit').click();
-  assert.match(await tally(page),/练习 2 次.*答对 1 次.*正确率 50%/,
-    'Reading analysis before submitting must not inflate accuracy');
+  assert.match(await tally(page),/练习 3 次.*计入正确率 2 次.*答对 1 次.*正确率 50%/,
+    'Reading analysis before submitting still counts as practice, but not toward accuracy');
+  assert.equal(await page.evaluate(()=>state[active].practiceSubmissions),3);
   await page.locator('#academicKnowledgeMode').click();
   await page.locator('#academicPracticeMode').click();
   assert.equal(await page.locator('#card .result').count(),0);
-  assert.match(await tally(page),/练习 2 次.*答对 1 次.*正确率 50%/);
+  assert.match(await tally(page),/练习 3 次.*计入正确率 2 次.*答对 1 次.*正确率 50%/);
   assert.equal(await page.locator('#note').inputValue(),'保留旧复盘');
   await page.reload({waitUntil:'domcontentloaded'});
   await ready(page);
   assert.equal(await page.locator('#card .result').count(),0,
     'Page reload must not restore the last submitted outcome');
   assert.equal(await page.locator('#card .choice.chosen').count(),0);
-  assert.match(await tally(page),/练习 2 次.*答对 1 次.*正确率 50%/);
+  assert.match(await tally(page),/练习 3 次.*计入正确率 2 次.*答对 1 次.*正确率 50%/);
   assert.equal(await page.locator('#note').inputValue(),'保留旧复盘');
   assert.equal(await page.locator('#review').isChecked(),true);
   const back=await page.evaluate(()=>normalizeImportedRecord({
@@ -93,6 +95,7 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
   }));
   assert.equal(back.practiceAttempts,0);
   assert.equal(back.practiceCorrect,0);
+  assert.equal(back.practiceSubmissions,1,'Legacy timestamp backfills a conservative minimum practice count');
   assert.equal(back.note,'导入笔记');
   assert.equal(back.analysisOverride,undefined,
    'Backup import cannot create a new protected personal analysis');
@@ -112,14 +115,15 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
    assert.match(await page.locator('#card .result').innerText(),/答对了/);
    assert.equal(await page.evaluate(()=>ExamPractice.latestSubmittedQuestion(QUESTIONS,state)?.id),submittedId,
     'The module resume target is derived only from its own submitted questions');
-   assert.match(await tally(page),/练习 1 次.*答对 1 次.*正确率 100%/);
+   assert.match(await tally(page),/练习 1 次.*计入正确率 1 次.*答对 1 次.*正确率 100%/);
+   assert.equal(await page.evaluate(()=>state[active].practiceSubmissions),1);
    await page.locator('#academicKnowledgeMode').click();
    await page.locator('#academicPracticeMode').click();
    assert.equal(await page.locator('#card .result').count(),0,
      'Subject '+tab+' must reset after leaving the practice view');
   }
   await page.locator('#tabPractice').click();
-  assert.match(await tally(page),/练习 2 次.*答对 1 次.*正确率 50%/,
+  assert.match(await tally(page),/练习 3 次.*计入正确率 2 次.*答对 1 次.*正确率 50%/,
     'Subjects must retain independent, synced counters');
   assert.equal(await page.locator('#card .result').count(),0);
   const resume=await page.evaluate(()=>{
@@ -168,6 +172,6 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
   await page.locator('#resumeLastPractice').click();
   await page.waitForFunction(id=>active===id,resume.id);
   assert.deepEqual(errors,[],'JavaScript errors while switching and submitting');
-  console.log('Repeated practice Chrome regression passed: fresh visits, no legacy counts, 3 subjects, notes, reload');
+  console.log('Repeated practice Chrome regression passed: separate total submissions and accuracy counts across modules');
  }finally{await context.close();await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1});
