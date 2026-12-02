@@ -185,7 +185,7 @@ assert.ok(vegetarian.trap.includes('相关性直接推出因果关系'),'共同�
 const commonCauseTopic=topicById.get('direction-confounding');
 assert.ok(commonCauseTopic.questionIds.includes(vegetarian.id),'共同原因知识点须反向关联素食与智商题');
 assert.ok(commonCauseTopic.patterns.some(pattern=>pattern.includes('C→A')&&pattern.includes('C→B'))&&commonCauseTopic.patterns.some(pattern=>pattern.includes('共现或相关不够格')),'共同原因知识点须明确因果证据要求');
-assert.equal(q.length,77,'argument catalog count');
+assert.equal(q.length,78,'argument catalog count');
 const formal=JSON.parse(fs.readFileSync(path.join(root,'data/formal/formal-questions.json'),'utf8'));
 assert.ok(Array.isArray(formal),'形式逻辑题库应是数组');
 const allIds=new Set(q.map(item=>item.id));
@@ -308,3 +308,5 @@ console.log('题库校验通过：论证'+q.length+'道、形式'+formal.length+
 {const entry=q.find(item=>item.id==='unknown-high-scores-elite-school-best-education-counterexample');assert.equal(entry.answer,'D');assert.equal(entry.primaryTopicId,'cause-antecedent-consequent-patterns');assert.equal(entry.analysisFormat,'markdown');assert.ok(entry.reason.includes('绝对化结论'));}
 
 {const entry=q.find(item=>item.id==='unknown-paleolithic-cave-paintings-elderly-population');assert.equal(entry.answer,'A');assert.equal(entry.primaryTopicId,'cause-antecedent-consequent-patterns');assert.equal(entry.analysisFormat,'markdown');assert.ok(entry.reason.includes('无因有果'));assert.ok(!entry.reason.includes('Powered by'));}
+
+{const entry=q.find(item=>item.id==='unknown-urban-green-space-microbial-circulation');assert.equal(entry.answer,'D');assert.equal(entry.primaryTopicId,'two-patterns');assert.equal(entry.analysisFormat,'markdown');assert.ok(entry.reason.includes('对策类加强题避坑两步法'));assert.ok(!entry.reason.includes('Powered by'));}
