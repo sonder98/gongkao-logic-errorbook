@@ -1715,3 +1715,12 @@ assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTrade
  assert.equal(q.analysis.formula,"分母不变，森林面积之比等于森林覆盖率之比。18约为33的50%多一点，因此第一次的森林覆盖率略高于：\n\\[23.04\\%\\div2=11.52\\%\\]");
  assert.equal(q.analysis.quick,"\\[23.04\\%-11.52\\%=11.52\\text{个百分点}\\]\n第一次森林覆盖率略高于11.52%，所以实际提高不到12个百分点，选A。");
 }
+
+// 第10课10.1：用户讲授的年均增量公式与年份差。
+{
+ const lesson=courseTopics.find(t=>t.id==='data-topic-course-10-annual-change');
+ const section=lesson.contentSections.find(s=>s.id==='annual-change-average-increment');
+ assert.deepEqual(section,{"id":"annual-change-average-increment","title":"10.1 年均增量","items":[{"title":"定义","description":"从基期到现期平均每一年的增量。"},{"title":"计算公式","formula":"\\[\\text{年均增量}=\\frac{\\text{现期量}-\\text{基期量}}{\\text{年份差}}\\]"},{"title":"年份差的计算","description":"年份差直接用现期年份减去基期年份。例如，基期为2020年，现期为2024年。","formula":"\\[2024-2020=4\\]\n\\[\\text{年均增量}=\\frac{\\text{2024年数值}-\\text{2020年数值}}{4}\\]"}]});
+ assert.deepEqual(lesson.questionIds,[]);
+ assert.ok(DA.rich(section.items[1].formula).includes('data-da-tex'));
+}
