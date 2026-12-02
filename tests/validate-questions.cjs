@@ -282,7 +282,7 @@ assert.ok(trainingCourses&&trainingCourses.answer==='B'&&trainingCourses.categor
 assert.ok(villageAward.reason.includes('同处中档')&&villageAward.reason.includes('同处低档'),'retain two cases');
 assert.ok(trainingCourses.reason.includes('①与④')&&trainingCourses.reason.includes('③必然为真'),'retain truth slot shortcut');
 assert.ok(!Object.hasOwn(villageAward,'rule')&&!Object.hasOwn(trainingCourses,'rule'),'reuse existing topic methods');
-assert.equal(formal.length,34,'formal catalog count');
+assert.equal(formal.length,35,'formal catalog count');
 const fujian=formal.find(q=>q.id==='formal-2015-fujian-disaster-unless-disagreement');
 assert.match(fujian.trap,/D.*可.*推出/);
 require('./validate-explanation-style.cjs');
@@ -302,3 +302,5 @@ console.log('题库校验通过：论证'+q.length+'道、形式'+formal.length+
 {const entry=q.find(item=>item.id==='unknown-spring-music-festival-orchestra-ticket-price');assert.equal(entry.answer,'D');assert.equal(entry.primaryTopicId,'match-target');assert.equal(entry.analysisFormat,'markdown');assert.ok(entry.reason.includes('偷换受众范围'));}
 
 {const entry=q.find(item=>item.id==='unknown-floor-eye-protection-lamp-myopia-claim');assert.equal(entry.answer,'B');assert.equal(entry.primaryTopicId,'cause-deny-conclusion-premise');assert.equal(entry.analysisFormat,'markdown');assert.ok(entry.reason.includes('诉诸无知'));assert.ok(!entry.reason.includes('Powered by'));}
+
+{const entry=formal.find(item=>item.id==='formal-unknown-grain-self-sufficiency-farmland-contrapositive');assert.equal(entry.answer,'C');assert.equal(entry.analysisFormat,'markdown');require('../src/core/data-analysis.js');const renderer=require('../src/practice/practice-card.js').create({safe:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),DataAnalysis:globalThis.DataAnalysis});const html=renderer.renderMarkdown(entry.reason);assert.equal((html.match(/data-da-tex=/g)||[]).length,7);assert.ok(html.includes('<table>')&&html.includes('<ul>')&&html.includes('逆否命题'));}

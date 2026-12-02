@@ -819,8 +819,8 @@ if(dataMode){
    }
  });
  if($('examJumpMaterial'))$('examJumpMaterial').onclick=()=>ExamLayout.jumpToMaterial();
- DataAnalysis.renderMath($('card'));
 }
+DataAnalysis.renderMath($('card'));
 ExamScratch.mount(q.id,user?.id||'guest');
 $('card').querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{ExamPractice.select(q.id,b.dataset.answer);render()});
  $('submit').onclick=()=>submit(q,record(q.id));

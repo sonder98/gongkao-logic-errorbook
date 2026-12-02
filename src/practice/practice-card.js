@@ -54,7 +54,8 @@ function renderVerbalAnalysisBlock(block){
  // Escape all text before inserting markup; never accept raw HTML.
  function renderMarkdown(source){
   const lines=source.split(/\r?\n/);
-  const inline=s=>s.split(/(\*\*[^*]+\*\*)/g).map(t=>t.startsWith('**')&&t.endsWith('**')?'<strong>'+safe(t.slice(2,-2))+'</strong>':safe(t)).join('');
+  const richInline=s=>DataAnalysis?.rich?DataAnalysis.rich(s.replace(/\$([^$\n]+)\$/g,(_m,tex)=>'\\('+tex+'\\)')):safe(s);
+  const inline=s=>s.split(/(\*\*[^*]+\*\*)/g).map(t=>t.startsWith('**')&&t.endsWith('**')?'<strong>'+richInline(t.slice(2,-2))+'</strong>':richInline(t)).join('');
   const item=s=>s.match(/^(\s*)([*+-]|\d+\.)\s+(.+)$/);
   let i=0;
   function list(indent,ordered){
