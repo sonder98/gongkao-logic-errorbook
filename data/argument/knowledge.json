@@ -283,8 +283,7 @@
             "unknown-gout-high-purine-diet-necessary-condition",
             "unknown-salty-pickles-hypertension-other-causes",
             "unknown-antiaging-hydrogel-metabolism-telomere-muscle-regeneration",
-            "unknown-himalaya-glacier-temperature-sensitivity-total-disappearance",
-            "unknown-cloned-sheep-aging-molecular-markers"
+            "unknown-himalaya-glacier-temperature-sensitivity-total-disappearance"
           ]
         },
         {
@@ -917,7 +916,8 @@
           "questionIds": [
             "2024-hebei-diet-cognition",
             "medical",
-            "unknown-urban-green-space-microbial-circulation"
+            "unknown-urban-green-space-microbial-circulation",
+            "unknown-cloned-sheep-aging-molecular-markers"
           ],
           "examples": []
         },

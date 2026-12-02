@@ -311,4 +311,4 @@ console.log('题库校验通过：论证'+q.length+'道、形式'+formal.length+
 
 {const entry=q.find(item=>item.id==='unknown-urban-green-space-microbial-circulation');assert.equal(entry.answer,'D');assert.equal(entry.primaryTopicId,'two-patterns');assert.equal(entry.analysisFormat,'markdown');assert.ok(entry.reason.includes('对策类加强题避坑两步法'));assert.ok(!entry.reason.includes('Powered by'));}
 
-{const entry=q.find(item=>item.id==='unknown-cloned-sheep-aging-molecular-markers');assert.equal(entry.answer,'D');assert.equal(entry.primaryTopicId,'build-remove-link');assert.equal(entry.analysisFormat,'markdown');assert.ok(entry.reason.includes('反向加强'));}
+{const entry=q.find(item=>item.id==='unknown-cloned-sheep-aging-molecular-markers');assert.equal(entry.answer,'D');assert.equal(entry.primaryTopicId,'two-patterns');assert.equal(entry.analysisFormat,'markdown');assert.ok(entry.reason.includes('反向加强')&&entry.reason.includes('变相拆桥'));}
