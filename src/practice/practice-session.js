@@ -1,6 +1,5 @@
 /* Exam repeated practice: answer feedback lives only in the current visit.
-   Aggregate accuracy is recorded from this version forward; legacy "attempts"
-   and the last selected answer are deliberately ignored. */
+   Total accepted submissions and the accuracy denominator are stored separately. */
 (function(root){
  'use strict';
  let current=null;
@@ -15,6 +14,18 @@
   const correct=Math.min(attempts,count(record?.practiceCorrect));
   return {attempts,correct,rate:attempts?Math.round(correct/attempts*100):null};
  };
+ // Older records did not retain every accepted submission. Their safe minimum
+ // is the known accuracy attempts, or one when a valid submit timestamp exists.
+ const submissions=record=>Math.max(
+  count(record?.practiceSubmissions),
+  totals(record).attempts,
+  cleanSubmittedAt(record?.lastSubmittedAt)?1:0
+ );
+ const heatLevel=record=>{
+  const total=submissions(record);
+  return total===0?0:total===1?1:total<=3?2:total<=6?3:4;
+ };
+ const heatLabel=record=>['未练习','初练','复练','多次','高频'][heatLevel(record)];
  const newVisit=id=>({id,selected:'',submitted:false,revealed:false,expanded:false,correct:false});
  function view(id){
   if(!current||current.id!==id)current=newVisit(id);
@@ -36,11 +47,13 @@
  function submit(id,answer,record){
   const visit=view(id);
   if(!visit.selected||visit.submitted)return {accepted:false,counted:false};
+  const previousSubmissions=submissions(record);
   visit.submitted=true;
+  record.practiceSubmissions=previousSubmissions+1;
   record.lastSubmittedAt=new Date().toISOString();
   visit.correct=visit.selected===answer;
   visit.expanded=true;
-  // An answer revealed before submission cannot count toward blind-practice accuracy.
+  // A submission after revealing the explanation is recorded, but excluded from accuracy.
   const counted=!visit.revealed;
   if(counted){
    const old=totals(record);
@@ -55,6 +68,9 @@
   const submittedAt=cleanSubmittedAt(copy.lastSubmittedAt);
   if(submittedAt)copy.lastSubmittedAt=submittedAt;
   else delete copy.lastSubmittedAt;
+  const total=submissions(copy);
+  if(total>0||Object.prototype.hasOwnProperty.call(copy,'practiceSubmissions'))copy.practiceSubmissions=total;
+  else delete copy.practiceSubmissions;
   return copy;
  }
  // Find the latest accepted submission within the supplied module question list.
@@ -98,7 +114,7 @@
   const index=ordered.findIndex(item=>item.id===id);
   return index<0?null:{number:index+1,total:ordered.length};
  }
- const api={view,leave,restart,select,toggleAnalysis,submit,totals,cleanLegacy,latestSubmittedQuestion,categoryNumber,categoryTotal,catalogOrder,catalogPosition,sequence};
+ const api={view,leave,restart,select,toggleAnalysis,submit,totals,submissions,heatLevel,heatLabel,cleanLegacy,latestSubmittedQuestion,categoryNumber,categoryTotal,catalogOrder,catalogPosition,sequence};
  root.ExamPractice=api;
  if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

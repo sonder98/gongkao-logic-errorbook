@@ -30,6 +30,11 @@
   }
   return latest;
  };
+ const submissions=record=>Math.max(
+  count(record?.practiceSubmissions),
+  count(record?.practiceAttempts),
+  latestTimestamp(record?.lastSubmittedAt)?1:0
+ );
  function protectedAnalysis(record){
   const text=typeof record?.analysisOverride==='string'?record.analysisOverride:'';
   if(!text.trim())return {text:'',revision:0,fields:{}};
@@ -82,7 +87,7 @@
   if(!base||typeof base!=='object'||!local||!remote)return null;
   const protectedChoice=resolveProtectedAnalysis(local,remote,base);
   if(!protectedChoice)return null;
-  const merged={...remote},counters=new Set(['practiceAttempts','practiceCorrect']);
+  const merged={...remote},counters=new Set(['practiceAttempts','practiceCorrect','practiceSubmissions']);
   const keys=new Set([...Object.keys(base),...Object.keys(local),...Object.keys(remote)]);
   keys.delete('_syncConflict');
   keys.delete('analysisOverride');
@@ -101,13 +106,17 @@
   const ba=count(base.practiceAttempts),bc=count(base.practiceCorrect);
   const la=count(local.practiceAttempts),lc=count(local.practiceCorrect);
   const ra=count(remote.practiceAttempts),rc=count(remote.practiceCorrect);
-  if(la<ba||ra<ba||lc<bc||rc<bc||lc>la||rc>ra)return null;
-  const attempts=ra+(la-ba),correct=rc+(lc-bc);
-  if(correct>attempts||!Number.isSafeInteger(attempts)||!Number.isSafeInteger(correct))return null;
+  const bs=submissions(base),ls=submissions(local),rs=submissions(remote);
+  if(la<ba||ra<ba||lc<bc||rc<bc||lc>la||rc>ra||ls<bs||rs<bs||ls<la||rs<ra)return null;
+  const attempts=ra+(la-ba),correct=rc+(lc-bc),totalSubmissions=rs+(ls-bs);
+  if(correct>attempts||!Number.isSafeInteger(attempts)||!Number.isSafeInteger(correct)||
+   !Number.isSafeInteger(totalSubmissions)||totalSubmissions<attempts)return null;
   if(attempts||'practiceAttempts' in base||'practiceAttempts' in local||'practiceAttempts' in remote){
    merged.practiceAttempts=attempts;
    merged.practiceCorrect=correct;
   }
+  if(totalSubmissions||'practiceSubmissions' in base||'practiceSubmissions' in local||'practiceSubmissions' in remote)
+   merged.practiceSubmissions=totalSubmissions;
   const submittedAt=latestTimestamp(base.lastSubmittedAt,local.lastSubmittedAt,remote.lastSubmittedAt);
   if(submittedAt)merged.lastSubmittedAt=submittedAt;
   else delete merged.lastSubmittedAt;
@@ -120,12 +129,14 @@
   const ba=count(base.practiceAttempts),bc=count(base.practiceCorrect);
   const ga=count(guest.practiceAttempts),gc=count(guest.practiceCorrect);
   const ca=count(current.practiceAttempts),cc=count(current.practiceCorrect);
-  if(ga<ba||gc<bc||gc>ga||cc>ca)return null;
-  const attempts=ca+ga-ba,correct=cc+gc-bc;
-  if(!Number.isSafeInteger(attempts)||!Number.isSafeInteger(correct)||correct>attempts)return null;
+  const bs=submissions(base),gs=submissions(guest),cs=submissions(current);
+  if(ga<ba||gc<bc||gc>ga||cc>ca||gs<bs||cs<bs||gs<ga||cs<ca)return null;
+  const attempts=ca+ga-ba,correct=cc+gc-bc,totalSubmissions=cs+gs-bs;
+  if(!Number.isSafeInteger(attempts)||!Number.isSafeInteger(correct)||correct>attempts||
+   !Number.isSafeInteger(totalSubmissions)||totalSubmissions<attempts)return null;
   const result={...current},keys=new Set([...Object.keys(base),...Object.keys(guest)]);
   for(const key of keys){
-   if(key==='_syncConflict'||key==='practiceAttempts'||key==='practiceCorrect'||key==='lastSubmittedAt'||
+   if(key==='_syncConflict'||key==='practiceAttempts'||key==='practiceCorrect'||key==='practiceSubmissions'||key==='lastSubmittedAt'||
     key==='analysisOverride'||key==='analysisOverrideLocked'||key==='analysisOverrideRevision')continue;
    const b=normalize(base,key),g=normalize(guest,key),c=normalize(current,key);
    if(eq(g,b))continue;
@@ -136,6 +147,8 @@
   if(attempts||'practiceAttempts' in current||'practiceAttempts' in guest){
    result.practiceAttempts=attempts;result.practiceCorrect=correct;
   }
+  if(totalSubmissions||'practiceSubmissions' in current||'practiceSubmissions' in guest)
+   result.practiceSubmissions=totalSubmissions;
   const submittedAt=latestTimestamp(base.lastSubmittedAt,guest.lastSubmittedAt,current.lastSubmittedAt);
   if(submittedAt)result.lastSubmittedAt=submittedAt;
   else delete result.lastSubmittedAt;

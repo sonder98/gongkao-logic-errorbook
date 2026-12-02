@@ -86,7 +86,7 @@ function renderVerbalAnalysisBlock(block){
   return '<div class="verbal-analysis markdown-analysis">'+out+'</div>';
  }
 
- function render({q,r,position,visit,accuracyHistory,dataMode,verbalMode,hasTitle,material,user,sequence,ix,letters,noteText}){
+ function render({q,r,position,visit,accuracyHistory,submissionCount,dataMode,verbalMode,hasTitle,material,user,sequence,ix,letters,noteText}){
 
 
 const analysisExpanded=visit.expanded;
@@ -111,7 +111,7 @@ const analysisContent=pendingPersonalAnalysis?
  originalAnalysisContent;
 
 const html=`${dataStart}<div class="scratch-zone" id="scratchZone"><div class="qtop">${q.important===true?'<span class="tag important">★ 重点题</span>':''}<span class="subtle" aria-label="当前分类题目序号">${position}</span>${dataMode?'<button class="exam-material-jump" type="button" id="examJumpMaterial">↑ 查看资料</button>':''}</div>
-${hasTitle?`<h2 class="title">${safe(q.title)}</h2>`:''}<div class="practice-accuracy" aria-label="本题练习统计"><span>练习 <strong>${accuracyHistory.attempts}</strong> 次</span><span>答对 <strong>${accuracyHistory.correct}</strong> 次</span><span>正确率 <strong>${accuracyHistory.rate===null?'—':accuracyHistory.rate+'%'}</strong></span></div>${dataMode?'':`<p class="label">原始题干</p><div class="stem">${safe(q.stem)}</div>`}${q.ask?`<p class="ask">${safe(q.ask)}</p>`:''}
+${hasTitle?`<h2 class="title">${safe(q.title)}</h2>`:''}<div class="practice-accuracy" aria-label="本题练习统计"><span>练习 <strong>${submissionCount}</strong> 次</span><span>计入正确率 <strong>${accuracyHistory.attempts}</strong> 次</span><span>答对 <strong>${accuracyHistory.correct}</strong> 次</span><span>正确率 <strong>${accuracyHistory.rate===null?'—':accuracyHistory.rate+'%'}</strong></span></div>${dataMode?'':`<p class="label">原始题干</p><div class="stem">${safe(q.stem)}</div>`}${q.ask?`<p class="ask">${safe(q.ask)}</p>`:''}
 ${dataMode&&q.optionImage?`<figure class="da-option-image"><img src="${safe(q.optionImage)}" alt="${safe(q.optionImageAlt||'原题图形选项')}" decoding="async" loading="eager"></figure>`:''}
 <div class="choices">${q.options.map((opt,i)=>{let l=letters[i],cls=visit.selected===l?'chosen':'';if(visit.submitted&&l===q.answer)cls+=' correct';if(visit.submitted&&visit.selected===l&&l!==q.answer)cls+=' incorrect';return `<button type="button" class="choice ${cls}" data-answer="${l}" ${visit.submitted?'disabled':''}><span class="letter">${l}</span><span>${safe(opt)}</span></button>`}).join('')}</div>
 </div>

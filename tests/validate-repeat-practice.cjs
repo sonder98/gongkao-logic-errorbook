@@ -8,6 +8,9 @@ const saved={...legacy};
 assert.equal(study.view('q1').submitted,false);
 assert.equal(study.view('q1').selected,'');
 assert.equal(study.view('q1').expanded,false);
+assert.equal(study.submissions(legacy),0);
+assert.equal(study.heatLevel(legacy),0);
+assert.equal(study.heatLabel(legacy),'未练习');
 study.select('q1','A');
 assert.equal(study.view('q1').selected,'A');
 const first=study.submit('q1','E',saved);
@@ -16,10 +19,13 @@ assert.ok(Number.isFinite(Date.parse(saved.lastSubmittedAt)),
  'Every accepted submit records a UTC timestamp');
 const firstSubmittedAt=saved.lastSubmittedAt;
 assert.deepEqual(study.totals(saved),{attempts:1,correct:0,rate:0});
+assert.equal(saved.practiceSubmissions,1,'Every accepted submission increments the total practice count');
+assert.equal(study.heatLevel(saved),1);
 assert.equal(study.view('q1').expanded,true,'Feedback stays during current visit');
 assert.equal(study.view('q1').submitted,true);
 assert.equal(study.submit('q1','E',saved).accepted,false,'Double submit is ignored');
 assert.equal(saved.lastSubmittedAt,firstSubmittedAt,'Rejected duplicate submits do not move the bookmark');
+assert.equal(saved.practiceSubmissions,1,'Rejected duplicate submits do not increment practice count');
 assert.equal(study.totals(saved).attempts,1);
 study.toggleAnalysis('q1');
 assert.equal(study.view('q1').expanded,false);
@@ -36,6 +42,8 @@ assert.equal(study.submit('q1','E',saved).correct,true);
 assert.ok(Date.parse(saved.lastSubmittedAt)>=Date.parse(firstSubmittedAt),
  'A later accepted submit advances the question timestamp');
 assert.deepEqual(study.totals(saved),{attempts:2,correct:1,rate:50});
+assert.equal(saved.practiceSubmissions,2);
+assert.equal(study.heatLevel(saved),2,'Two accepted submissions map to the repeat-practice band');
 study.restart('q1');
 assert.equal(study.view('q1').selected,'');
 assert.equal(study.view('q1').expanded,false);
@@ -52,6 +60,8 @@ assert.deepEqual(spoiled,{accepted:true,counted:false,correct:true},
 assert.ok(Date.parse(saved.lastSubmittedAt)>=Date.parse(beforeSpoiledSubmit),
  'An accepted submit after preview still updates the resume timestamp');
 assert.deepEqual(study.totals(saved),{attempts:2,correct:1,rate:50});
+assert.equal(saved.practiceSubmissions,3,'A submission after viewing the explanation still counts as practice');
+assert.equal(study.heatLevel(saved),2);
 study.leave();
 assert.equal(study.view('q1').expanded,false,'New session or page refresh starts concealed');
 assert.equal(study.view('q1').submitted,false);
@@ -63,6 +73,13 @@ assert.equal(clean.analysisOverride,'保留个人解析');
 assert.equal(clean.review,true);
 assert.equal(clean.wrong,true);
 assert.equal(clean.lastSubmittedAt,saved.lastSubmittedAt,'Cloud/backup cleaning preserves the last-submit timestamp');
+assert.equal(clean.practiceSubmissions,3,'Cleaning preserves the cumulative practice count');
+assert.equal(study.cleanLegacy({practiceAttempts:4,practiceCorrect:2,lastSubmittedAt:'2026-11-30T10:00:00.000Z'}).practiceSubmissions,4,
+ 'Legacy records conservatively backfill at least their known accuracy attempts');
+assert.equal(study.submissions({lastSubmittedAt:'2026-11-30T10:00:00.000Z'}),1,
+ 'A legacy accepted-submit timestamp gives a minimum historical practice count of one');
+assert.equal(study.heatLevel({practiceSubmissions:4}),3);
+assert.equal(study.heatLevel({practiceSubmissions:7}),4);
 assert.equal(Object.hasOwn(study.cleanLegacy({...saved,lastSubmittedAt:'not-a-date'}),'lastSubmittedAt'),false,
  'Invalid submit timestamps are discarded');
 assert.deepEqual(study.totals(clean),{attempts:2,correct:1,rate:50});
@@ -77,6 +94,9 @@ assert.ok(html.includes('practice-accuracy'));
 assert.ok(!html.includes("r.attempts++"),'Old attempts counter must not be updated');
 assert.ok(!html.includes("r.submitted?(r.selected"),'Last answer must not be rendered as spoiler');
 assert.ok(html.includes('practiceAttempts:totals.attempts'));
+assert.ok(html.includes('data-practice-heat="${heat}"'));
+assert.ok(html.includes('ExamPractice.submissions(r)'));
+assert.ok(html.includes('ExamPractice.heatLevel(r)'));
 console.log('Repeat-practice session, no legacy migration, correct rate and preserved notes: OK');
 
 // Non-contiguous source categories, stable numbers under filtering, appended items.

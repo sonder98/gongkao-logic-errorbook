@@ -770,14 +770,16 @@ const list=$('questionList'),oldScroll=list.scrollTop,activeChanged=lastNavActiv
 const numberedNav=currentModule==='data'||currentModule==='verbal';
 list.classList.toggle('exam-number-grid',numberedNav);
 list.innerHTML=f.length?f.map((q,i)=>{
- const r=record(q.id),practiced=ExamPractice.totals(r).attempts>0;
- const status=numberedNav?(practiced?'•':''):(r.review?'★':practiced?'•':'·');
- const statusClass=numberedNav?(practiced?(r.wrong?'incorrect':'correct'):''):(r.review?'review':practiced?'practiced':'');
- const statusName=numberedNav?[(practiced?(r.wrong?'最近答错':'最近答对'):'未练习'),r.review?'待复习':''].filter(Boolean).join('，'):(r.review?'待复习':practiced?'已练习':'未练习');
+ const r=record(q.id),history=ExamPractice.totals(r),submissionCount=ExamPractice.submissions(r);
+ const practiced=submissionCount>0,heat=ExamPractice.heatLevel(r),heatName=ExamPractice.heatLabel(r);
+ const status=numberedNav?(history.attempts?'•':practiced?'·':''):(r.review?'★':practiced?'•':'·');
+ const statusClass=numberedNav?(history.attempts?(r.wrong?'incorrect':'correct'):practiced?'practiced':''):(r.review?'review':history.attempts?(r.wrong?'incorrect':'correct'):practiced?'practiced':'');
+ const statusName=[history.attempts?'最近一次计入正确率的练习'+(r.wrong?'答错':'答对'):'',r.review?'待复习':''].filter(Boolean).join('，');
+ const heatClass='practice-heat-'+heat;
  const reviewMark=numberedNav&&r.review?'<span class="nav-pin nav-review-mark" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 2h8v12l-4-3-4 3z"/></svg></span>':'';
  const pin=q.important===true?'<span class="nav-pin" aria-hidden="true">★</span>':'';
  const groupHeading=(category==='全部'&&(i===0||practiceCategoryKey(f[i-1])!==practiceCategoryKey(q)))?'<div class="exam-mobile-category-heading">'+safe(q.category)+'</div>':'';
- return groupHeading+`<button type="button" class="nav-item ${active===q.id?'active':''}" data-id="${safe(q.id)}" title="${safe(practiceQuestionLabel(q))}" aria-current="${active===q.id?'true':'false'}" aria-label="${safe(practiceQuestionLabel(q)+'，'+(q.important===true?'重点题，':'')+statusName)}">${hasTitle&&!numberedNav?`<span class="nav-index">${practiceQuestionNumber(q)}</span>`:''}<span class="nav-title">${safe(numberedNav?String(practiceQuestionNumber(q)).padStart(2,'0'):hasTitle?q.title:'第'+practiceQuestionNumber(q)+'题')}</span>${pin}${reviewMark}<span class="nav-status ${statusClass}" aria-hidden="true">${status}</span></button>`;
+ return groupHeading+`<button type="button" class="nav-item ${active===q.id?'active':''} ${heatClass}" data-id="${safe(q.id)}" data-practice-heat="${heat}" title="${safe(practiceQuestionLabel(q)+' · 练习热度：'+heatName)}" aria-current="${active===q.id?'true':'false'}" aria-label="${safe(practiceQuestionLabel(q)+'，练习热度：'+heatName+'，'+(q.important===true?'重点题，':'')+statusName)}">${hasTitle&&!numberedNav?`<span class="nav-index">${practiceQuestionNumber(q)}</span>`:''}<span class="nav-title">${safe(numberedNav?String(practiceQuestionNumber(q)).padStart(2,'0'):hasTitle?q.title:'第'+practiceQuestionNumber(q)+'题')}</span>${pin}${reviewMark}<span class="nav-status ${statusClass}" aria-hidden="true">${status}</span></button>`;
 }).join(''):verbalMode?'<div class="empty">'+safe(emptyMessage)+'</div>':
  '<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无题目。'):'未找到匹配的题目，请调整搜索或筛选条件')+'</div>';
 list.scrollTop=oldScroll;
@@ -801,7 +803,7 @@ const visit=ExamPractice.view(q.id),accuracyHistory=ExamPractice.totals(r);
 const dataMode=currentModule==='data';
 const previousMaterialScroll=$('card').querySelector('.da-material-body')?.scrollTop||0;
 const material=dataMode?DATA_MATERIALS.find(m=>m.id===q.materialId):null;
-const {html:cardHtml,hasPersonalAnalysis}=practiceCard.render({q,r,position,visit,accuracyHistory,dataMode,verbalMode,hasTitle,material,user,sequence,ix,letters,noteText});
+const {html:cardHtml,hasPersonalAnalysis}=practiceCard.render({q,r,position,visit,accuracyHistory,submissionCount:ExamPractice.submissions(r),dataMode,verbalMode,hasTitle,material,user,sequence,ix,letters,noteText});
 $('card').innerHTML=cardHtml;
 if(dataMode){
  const body=$('card').querySelector('.da-material-body');
@@ -940,7 +942,7 @@ $('reset').onclick=async()=>{
   if(choice.fields.analysisOverride){
    protectedIds.push(id);
    preserved[id]=ExamCloudSync.applyProtectedAnalysis({
-    wrong:false,review:false,note:'',practiceAttempts:0,practiceCorrect:0
+    wrong:false,review:false,note:'',practiceAttempts:0,practiceCorrect:0,practiceSubmissions:0
    },choice.fields);
   }
  }

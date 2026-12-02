@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {merge,rebaseGuest,resolveProtectedAnalysis,protectRecord,eq}=require('../src/sync/cloud-sync.js');
-const base={practiceAttempts:3,practiceCorrect:2,review:false,note:'base'};
+const base={practiceAttempts:3,practiceCorrect:2,practiceSubmissions:3,review:false,note:'base'};
 assert.equal(eq(
  {practiceAttempts:3,details:{note:'base',flags:{wrong:false,review:true}}},
  {details:{flags:{review:true,wrong:false},note:'base'},practiceAttempts:3}
@@ -11,22 +11,25 @@ assert.equal(eq({values:[1,2]},{values:[2,1]}),false,
  'Array order remains significant when comparing JSON records');
 assert.equal(eq({value:1},{value:'1'}),false,
  'JSON primitive types remain significant');
-const local={...base,practiceAttempts:5,practiceCorrect:3};
-const cloud={...base,practiceAttempts:4,practiceCorrect:3,review:true};
+const local={...base,practiceAttempts:5,practiceCorrect:3,practiceSubmissions:5};
+const cloud={...base,practiceAttempts:4,practiceCorrect:3,practiceSubmissions:4,review:true};
 assert.deepEqual(merge(base,local,cloud),{
- practiceAttempts:6,practiceCorrect:4,review:true,note:'base'
+ practiceAttempts:6,practiceCorrect:4,practiceSubmissions:6,review:true,note:'base'
 },'Concurrent answers should retain both sides, unrelated review change survives');
 assert.equal(merge(base,{...local,note:'mine'},{...cloud,note:'theirs'}),null,
  'Different note edits must not silently overwrite either side');
 assert.equal(merge(null,local,cloud),null,'Unknown base is a manual conflict');
 assert.equal(merge(base,{...local,practiceAttempts:0},cloud),null,'Reset counters require resolution');
+const heatResetBase={practiceAttempts:3,practiceCorrect:2,practiceSubmissions:6};
+assert.equal(merge(heatResetBase,{...heatResetBase,practiceSubmissions:2},heatResetBase),null,
+ 'A practice heat reset requires conflict resolution');
 assert.equal(merge(base,{...base,note:'updated'},base).note,'updated');
 assert.equal(merge({}, {practiceAttempts:1,practiceCorrect:1}, {practiceAttempts:2,practiceCorrect:1}).practiceAttempts,3);
 assert.deepEqual(rebaseGuest(
- {practiceAttempts:5,practiceCorrect:3,note:'old'},
- {practiceAttempts:7,practiceCorrect:4,note:'old'},
- {practiceAttempts:12,practiceCorrect:7,note:'new'}
-),{practiceAttempts:14,practiceCorrect:8,note:'new'},
+ {practiceAttempts:5,practiceCorrect:3,practiceSubmissions:5,note:'old'},
+ {practiceAttempts:7,practiceCorrect:4,practiceSubmissions:7,note:'old'},
+ {practiceAttempts:12,practiceCorrect:7,practiceSubmissions:12,note:'new'}
+),{practiceAttempts:14,practiceCorrect:8,practiceSubmissions:14,note:'new'},
  'Guest answers must add only the new attempts, without replacing a newer cloud note');
 assert.equal(rebaseGuest(
  {practiceAttempts:1,note:'old'},
@@ -38,16 +41,20 @@ assert.equal(rebaseGuest(
  {practiceAttempts:0,practiceCorrect:0},
  {practiceAttempts:3,practiceCorrect:2}
 ),null,'Guest resets must not be silently applied');
-const submitBase={practiceAttempts:1,practiceCorrect:1,lastSubmittedAt:'2026-11-30T10:00:00.000Z'};
-const submitLocal={...submitBase,practiceAttempts:2,practiceCorrect:1,lastSubmittedAt:'2026-11-30T10:00:02.000Z'};
-const submitCloud={...submitBase,practiceAttempts:2,practiceCorrect:2,lastSubmittedAt:'2026-11-30T10:00:03.000Z'};
+const submitBase={practiceAttempts:1,practiceCorrect:1,practiceSubmissions:2,lastSubmittedAt:'2026-11-30T10:00:00.000Z'};
+const submitLocal={...submitBase,practiceAttempts:2,practiceCorrect:1,practiceSubmissions:3,lastSubmittedAt:'2026-11-30T10:00:02.000Z'};
+const submitCloud={...submitBase,practiceAttempts:2,practiceCorrect:2,practiceSubmissions:3,lastSubmittedAt:'2026-11-30T10:00:03.000Z'};
 const mergedSubmits=merge(submitBase,submitLocal,submitCloud);
 assert.equal(mergedSubmits.practiceAttempts,3,'Concurrent device submits still accumulate');
 assert.equal(mergedSubmits.practiceCorrect,2);
+assert.equal(mergedSubmits.practiceSubmissions,4,
+ 'Concurrent accepted submissions on two devices accumulate separately from accuracy attempts');
 assert.equal(mergedSubmits.lastSubmittedAt,'2026-11-30T10:00:03.000Z',
  'Concurrent submissions to the same question keep the later timestamp without a false conflict');
 const rebasedSubmit=rebaseGuest(
  submitBase,{...submitLocal,lastSubmittedAt:'2026-11-30T10:00:04.000Z'},submitCloud);
+assert.equal(rebasedSubmit.practiceSubmissions,4,
+ 'Guest recovery adds accepted submissions without changing the accuracy denominator');
 assert.equal(rebasedSubmit.lastSubmittedAt,'2026-11-30T10:00:04.000Z',
  'Guest-to-account recovery keeps the latest submitted timestamp');
 const lockedBase={analysisOverride:'first note',analysisOverrideLocked:true,analysisOverrideRevision:1,note:'',practiceAttempts:1,practiceCorrect:1};
@@ -101,6 +108,8 @@ assert.match(html,/refreshCloud.*syncProblem=false/s,'manual refresh explicitly 
 assert.match(html,/KEY\+'_guest_pending'/);
 assert.match(html,/ExamCloudSync\.merge/);
 assert.match(html,/lastSubmittedAt/);
+assert.match(html,/practiceSubmissions/);
+assert.match(html,/ExamPractice\.submissions/);
 assert.doesNotMatch(html,/service_role.*(?:['"][A-Za-z0-9_-]{20,})/i);
 assert.match(html,/ExamCloudSync\.protectRecord\(copy\)/,'cloud serialization must normalize protected explanations');
 assert.match(html,/_pendingAnalysisReplacementNote=text/,'the UI queues the note for database-authorized replacement instead of mutating the lock locally');

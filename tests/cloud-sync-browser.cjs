@@ -40,6 +40,7 @@ async function test(startSignedIn,initialRows,injectConflict){
     existing.version++;
     existing.data.practiceAttempts++;
     existing.data.practiceCorrect++;
+    existing.data.practiceSubmissions=(Number.isSafeInteger(existing.data.practiceSubmissions)?existing.data.practiceSubmissions:existing.data.practiceAttempts-1)+1;
    }
    if(existing&&command.expected!==existing.version)
     return [{question_id:command.id,...structuredClone(existing),conflict:true}];
@@ -119,7 +120,7 @@ async function test(startSignedIn,initialRows,injectConflict){
  return {store,browser,context,page,errors,requests:()=>requests,writes:()=>writes,failRead:value=>{failRead=value}};
 }
 (async()=>{
- const original={data:{practiceAttempts:2,practiceCorrect:1,wrong:true,review:false,note:''},
+ const original={data:{practiceAttempts:2,practiceCorrect:1,practiceSubmissions:2,wrong:true,review:false,note:''},
   version:1,updated_at:new Date().toISOString()};
  console.log('Cloud browser: start signed-in / conflict test');
  const first=await test(true,{[id]:original},true);
@@ -165,12 +166,13 @@ async function test(startSignedIn,initialRows,injectConflict){
   await first.page.locator('#submit').click();
   assert.equal(await first.page.locator('#cloudEntry').getAttribute('data-cloud-state'),'syncing','Pending upload cannot show success');
   await waitForStore(first.store,id,row=>row?.version>=3&&
-   row.data.practiceAttempts===4&&row.data.practiceCorrect===3);
+   row.data.practiceAttempts===4&&row.data.practiceCorrect===3&&row.data.practiceSubmissions===4);
   await first.page.waitForFunction(()=>document.querySelector('#cloudEntry').dataset.cloudState==='synced');
   assert.equal(await first.page.locator('#cloudPendingCount').innerText(),'待同步：0 条',
    'A JSONB key-order change must not leave a successfully uploaded row pending');
   const current=first.store.get(id);
   assert.equal(current.data.practiceAttempts,4,'Same-question attempts from both devices must accumulate');
+  assert.equal(current.data.practiceSubmissions,4,'Total accepted submissions from both devices must accumulate');
   assert.ok(Number.isFinite(Date.parse(current.data.lastSubmittedAt)),
    'The latest accepted submit timestamp is stored in the mocked Supabase JSONB record');
   current.version++;
@@ -213,7 +215,7 @@ async function test(startSignedIn,initialRows,injectConflict){
   await second.page.locator('#authPassword').fill('test-password-only');
   await second.page.locator('#loginBtn').click();
   await waitForStore(second.store,id,row=>
-   row?.data.practiceAttempts===5&&row.data.practiceCorrect===4&&
+   row?.data.practiceAttempts===5&&row.data.practiceCorrect===4&&row.data.practiceSubmissions===5&&
    Number.isFinite(Date.parse(row.data.lastSubmittedAt)));
   assert.deepEqual(second.errors,[],'No browser runtime errors during guest-to-account recovery');
  }finally{await second.browser.close()}
