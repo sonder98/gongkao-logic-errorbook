@@ -15,50 +15,89 @@ const modules=[
  try{
   await page.goto(base,{waitUntil:'domcontentloaded',timeout:30000});
   await page.waitForFunction(()=>typeof devicePositionReady!=='undefined'&&devicePositionReady,null,{timeout:30000});
+  const seededByModule={};
   for(const module of modules){
    await page.locator('#'+module.tab).click();
    await page.waitForFunction(name=>currentModule===name,module.name);
    const seeded=await page.evaluate(()=>{
-    const questions=QUESTIONS.slice(0,5),counts=[0,1,2,4,7];
+    const specs=[
+     {history:[],attempts:0,correct:0,submissions:0,review:false,wrong:false,star:false},
+     {history:[true],attempts:1,correct:1,submissions:1,review:false,wrong:false,star:false},
+     {history:[true,false],attempts:2,correct:1,submissions:2,review:true,wrong:true,star:false},
+     {history:[true,false,true,false,true],attempts:5,correct:3,submissions:6,review:true,wrong:true,star:false},
+     {history:[true,false,true,true,false,true],attempts:6,correct:4,submissions:7,review:false,wrong:false,star:true},
+     {history:null,attempts:10,correct:7,submissions:12,review:true,wrong:false,star:false}
+    ];
+    const questions=QUESTIONS.slice(0,specs.length);
     const items=questions.map((q,index)=>{
-     const total=counts[index],attempts=index===1?0:Math.min(total,2);
-     const row={...(state[q.id]||{}),wrong:index===3,review:index===2||index===3,
-      practiceSubmissions:total,practiceAttempts:attempts,
-      practiceCorrect:attempts?Math.min(attempts,index===3?1:attempts):0};
-     if(total)row.lastSubmittedAt=new Date(Date.now()-((5-index)*1000)).toISOString();
-     else delete row.lastSubmittedAt;
+     const spec=specs[index],row={...(state[q.id]||{}),wrong:spec.wrong,review:spec.review,
+      practiceSubmissions:spec.submissions,practiceAttempts:spec.attempts,practiceCorrect:spec.correct};
+     if(spec.history){
+      row.history=spec.history.slice();
+      row.historyTimestamps=spec.history.map((_,i)=>new Date(Date.UTC(2026,11,3,10,0,i)).toISOString());
+      row.historyIds=spec.history.map((_,i)=>'browser-'+currentModule+'-'+index+'-'+i);
+     }else{
+      delete row.history;delete row.historyTimestamps;delete row.historyIds;
+     }
      state[q.id]=row;
-     if(index===4)q.important=true;
-     return {id:q.id,heat:index,key:currentModule==='data'?q.knowledgeNodeId:q.category};
+     q.important=spec.star;
+     return {id:q.id,index,key:currentModule==='data'?q.knowledgeNodeId:q.category};
     });
-    active=QUESTIONS.length>6?QUESTIONS[6].id:QUESTIONS[QUESTIONS.length-1].id;
+    active=questions[4].id;
     ExamPractice.leave();persistUserState();render();
     return items;
    });
+   seededByModule[module.name]=seeded;
    await page.waitForFunction(()=>document.querySelectorAll('#questionList .nav-item[data-id]').length>0);
    const source=await page.evaluate(items=>items.map(item=>{
     const el=document.querySelector('#questionList .nav-item[data-id="'+item.id+'"]');
-    return {id:item.id,heat:el?.dataset.practiceHeat,className:el?.className,
-     aria:el?.getAttribute('aria-label'),background:el?getComputedStyle(el).backgroundColor:null,
-     status:el?.querySelector('.nav-status')?.textContent,statusClass:el?.querySelector('.nav-status')?.className,
-     review:!!el?.querySelector('.nav-review-mark svg'),important:!!el?.querySelector('.nav-pin:not(.nav-review-mark)')};
+    const trail=el?.querySelector('.nav-trail');
+    return {
+     id:item.id,index:item.index,className:el?.className,aria:el?.getAttribute('aria-label'),
+     title:el?.getAttribute('title'),historyCount:Number(el?.dataset.historyCount||0),
+     dots:el?.querySelectorAll('.nav-dot').length,trailMode:trail?.classList.contains('nav-trail-dots')?'dots':trail?.classList.contains('nav-trail-bar')?'bar':'none',
+     summary:el?.querySelector('.nav-summary')?.textContent||'',
+     summaryVisible:!!el?.querySelector('.nav-summary')&&getComputedStyle(el.querySelector('.nav-summary')).display!=='none',
+     star:!!el?.querySelector('.nav-star'),starColor:el?.querySelector('.nav-star')?getComputedStyle(el.querySelector('.nav-star')).color:null,
+     fold:!!el?.querySelector('.nav-review-fold'),
+     foldColor:el?.querySelector('.nav-review-fold')?getComputedStyle(el.querySelector('.nav-review-fold')).borderTopColor:null,
+     reviewColor:el?.querySelector('.nav-review-mark')?getComputedStyle(el.querySelector('.nav-review-mark')).color:null,
+     review:!!el?.querySelector('.nav-review-mark svg'),
+     greenDot:el?.querySelector('.nav-dot.correct')?getComputedStyle(el.querySelector('.nav-dot.correct')).backgroundColor:null,
+     redDot:el?.querySelector('.nav-dot.incorrect')?getComputedStyle(el.querySelector('.nav-dot.incorrect')).backgroundColor:null,
+     barWidth:trail?getComputedStyle(trail).width:null,
+     background:el?getComputedStyle(el).backgroundColor:null,
+     borderWidth:el?getComputedStyle(el).borderTopWidth:null,
+     tileWidth:el?el.getBoundingClientRect().width:0,tileHeight:el?el.getBoundingClientRect().height:0
+    };
    }),seeded);
-   assert.deepEqual(source.map(x=>Number(x.heat)),[0,1,2,3,4],module.name+' source navigation keeps all five heat levels');
-   assert.ok(source.every(x=>x.className.includes('practice-heat-')),module.name+' has heat classes');
-   assert.ok(source[1].aria.includes('练习热度：初练'),module.name+' announces heat accessibly');
-   assert.deepEqual(source.map(x=>x.status),['','·','•','•','•'],module.name+' uniform status marks');
-   assert.deepEqual(source.map(x=>x.review),[false,false,true,true,false],module.name+' independent review bookmarks');
-   assert.ok(source[2].statusClass.includes('correct')&&source[3].statusClass.includes('incorrect'),module.name+' review preserves correct/wrong marks');
-   assert.ok(source[4].important&&source[3].aria.includes('答错')&&source[3].aria.includes('待复习'),module.name+' independent important and accessible review status');
-   assert.notEqual(source[1].background,source[4].background,module.name+' heat levels use visibly different colors');
-   const stats=await page.locator('#stats .practice-pill').first().getAttribute('aria-label');
-   assert.match(stats,/已练题数 4\s*\//,module.name+' counts accepted submissions, including a submission after viewing analysis');
+   assert.deepEqual(source.map(x=>x.historyCount),[0,1,2,5,6,0],module.name+' tracks only known post-upgrade attempts');
+   assert.deepEqual(source.map(x=>x.trailMode),['none','dots','dots','dots','bar','none'],module.name+' uses none/dots/bar at the required thresholds');
+   assert.deepEqual(source.map(x=>x.dots),[0,1,2,5,0,0],module.name+' renders the chronological result dots');
+   assert.equal(source[2].redDot,'rgb(192, 72, 72)',module.name+' wrong result uses the specified red');
+   assert.equal(source[1].greenDot,'rgb(46, 125, 91)',module.name+' correct result uses the specified green');
+   assert.equal(source[4].barWidth,'36px',module.name+' accuracy bar has the required width');
+   assert.equal(source[4].summary,'4/6 · 67%',module.name+' summary shows the cumulative accuracy');
+   if(module.name==='data'||module.name==='verbal'){
+    assert.equal(source[4].background,'rgb(232, 240, 235)',module.name+' selected grid tile uses the specified background');
+    assert.equal(source[4].borderWidth,'2px',module.name+' selected grid tile uses a 2px border');
+   }else{
+    assert.equal(source[4].background,'rgb(227, 238, 230)',module.name+' selected list row uses the specified background');
+   }
+   assert.ok(source[4].title.includes('已提交7次')&&source[4].title.includes('计入正确率6次')&&source[4].title.includes('对 4 / 错 2'),
+    module.name+' tooltip distinguishes all accepted submissions from counted attempts');
+   assert.equal(source[5].summary,'7/10 · 70%',module.name+' legacy aggregate remains visible without fabricated dots');
+   assert.ok(source[5].title.includes('逐次轨迹仅从本次升级后开始记录'),module.name+' legacy history limitation is explicit');
+   assert.ok(source[4].star&&source[4].starColor==='rgb(168, 123, 45)',module.name+' important marker uses the gold token');
+   if(module.name==='data'||module.name==='verbal')assert.ok(source[2].fold&&source[2].foldColor==='rgb(47, 82, 62)',module.name+' review corner uses the deep green token');
+   else assert.equal(source[2].reviewColor,'rgb(47, 82, 62)',module.name+' list bookmark uses the deep green token');
+   assert.ok(source[3].review&&source[3].title.includes('待复习'),module.name+' review flag remains independent of result history');
+   assert.ok(source.every(x=>!x.className.includes('practice-heat-')),module.name+' removes the old heat-level backgrounds');
    const legend=page.locator('#examPracticeSide .exam-number-legend');
-   assert.equal(await legend.isVisible(),true,module.name+' desktop legend is visible in list and grid modes');
+   assert.equal(await legend.isVisible(),true,module.name+' status legend is visible');
    const legendText=await legend.innerText();
-   assert.match(legendText,/练习热度[\s\S]*未练习[\s\S]*初练[\s\S]*复练[\s\S]*多次[\s\S]*高频/);
-   assert.match(legendText,/答对[\s\S]*答错[\s\S]*待复习[\s\S]*重点题/);
-   assert.ok(!legendText.includes('盲练'),'User-facing legend uses plain practice terminology');
+   assert.ok(['答对','答错','待复习','重点题'].every(label=>legendText.includes(label)),'Legend includes both answer outcomes and manual markers');
+   assert.ok(legendText.includes('1–5次：逐次显示对错轨迹')&&legendText.includes('6次及以上：显示正确率比例条'),'Legend explains both history display thresholds');
    for(const item of seeded){
     await page.evaluate(key=>{
      const toggle=[...document.querySelectorAll('#examRelatedList .exam-category-toggle')].find(el=>el.dataset.category===key);
@@ -66,17 +105,19 @@ const modules=[
     },item.key);
     const entry=page.locator('#examRelatedList .exam-related-entry[data-question-id="'+item.id+'"]');
     await entry.waitFor({state:'visible'});
-    assert.ok((await entry.getAttribute('class')).includes('practice-heat-'+item.heat),
-     module.name+' desktop directory clone preserves heat for '+item.id);
-    const expected=source[item.heat];
-    assert.equal(await entry.locator('.nav-review-mark svg').count(),Number(expected.review));
-    assert.equal(await entry.locator('.nav-status').textContent(),expected.status);
-    if(expected.status==='')assert.equal(await entry.locator('.nav-status').isVisible(),false);
-    if(expected.review){
-     assert.equal(await entry.locator('.nav-review-mark').isVisible(),true);
-     assert.equal(await entry.locator('.nav-review-mark').evaluate(el=>getComputedStyle(el).color),'rgb(55, 100, 72)');
-     assert.equal(await entry.locator('.nav-status').evaluate(el=>getComputedStyle(el).color),item.heat===2?'rgb(22, 128, 97)':'rgb(179, 66, 66)');
+    const grid=module.name==='data'||module.name==='verbal';
+    assert.equal(await entry.evaluate(el=>el.parentElement.classList.contains('exam-number-grid')),grid,
+     module.name+' desktop directory retains its correct grid/list mode');
+    if(item.index===4){
+     assert.equal(await entry.locator('.nav-trail-bar').count(),1,module.name+' directory clone preserves the accuracy bar');
+     assert.equal(await entry.locator('.nav-summary').textContent(),'4/6 · 67%');
+     assert.equal(await entry.locator('.nav-star').count(),1);
     }
+    if(item.index===5){
+     assert.equal(await entry.locator('.nav-trail').count(),0,module.name+' legacy aggregate does not invent a trajectory');
+     assert.equal(await entry.locator('.nav-summary').textContent(),'7/10 · 70%');
+    }
+    if(item.index===3)assert.equal(await entry.locator('.nav-review-fold').isVisible(),grid);
    }
    if(module.name==='data'||module.name==='verbal')
     assert.ok(await page.locator('#questionList').evaluate(el=>el.classList.contains('exam-number-grid')),
@@ -91,21 +132,34 @@ const modules=[
    await page.waitForFunction(name=>currentModule===name,module.name);
    await page.locator('#examMobileLibrary').click();
    assert.equal(await page.locator('#examLibraryDrawer').isVisible(),true,module.name+' mobile question drawer opens');
-   assert.equal(await page.locator('#examLibraryDrawer .exam-number-legend').isVisible(),true,
-    module.name+' mobile legend is visible');
-   const item=page.locator('#questionList .nav-item[data-id]').first();
-   assert.ok(await item.getAttribute('data-practice-heat')!==null,module.name+' mobile list carries heat metadata');
-   for(const kind of ['correct','incorrect']){
-    const marked=page.locator('#questionList .nav-item:has(.nav-review-mark):has(.nav-status.'+kind+')').first();
-    assert.equal(await marked.locator('.nav-review-mark svg').isVisible(),true,module.name+' mobile review bookmark '+kind);
-    assert.equal(await marked.locator('.nav-status').isVisible(),true,module.name+' mobile independent result '+kind);
+   assert.equal(await page.locator('#examLibraryDrawer .exam-number-legend').isVisible(),true,module.name+' mobile status legend is visible');
+   const grid=module.name==='data'||module.name==='verbal';
+   assert.equal(await page.locator('#questionList').evaluate(el=>el.classList.contains('exam-number-grid')),grid,
+    module.name+' mobile drawer retains its correct grid/list mode');
+   if(grid){
+    const tile=await page.locator('#questionList .nav-item[data-id="'+seededByModule[module.name][4].id+'"]').boundingBox();
+    assert.ok(tile&&tile.width>=56&&Math.abs(tile.width-tile.height)<1,module.name+' mobile grid tile stays square and at least 56px');
    }
+   const one=page.locator('#questionList .nav-item[data-id="'+seededByModule[module.name][1].id+'"]');
+   assert.equal(await one.locator('.nav-trail-dots .nav-dot').count(),1,module.name+' mobile drawer renders single-attempt dot');
+   const review=page.locator('#questionList .nav-item[data-id="'+seededByModule[module.name][2].id+'"]');
+   assert.equal(await review.locator('.nav-review-fold').isVisible(),grid,module.name+' mobile review uses a folded corner only in grid mode');
+   assert.equal(await review.locator('.nav-review-mark svg').isVisible(),!grid,module.name+' mobile list uses a bookmark marker');
+   if(!grid){
+    const titleRect=await review.locator('.nav-title').boundingBox();
+    const metaRect=await review.locator('.nav-meta-row').boundingBox();
+    assert.ok(titleRect&&metaRect&&metaRect.y>=titleRect.y+titleRect.height-1,
+     module.name+' list metadata occupies a separate row below the full-width title');
+   }
+   const legacy=page.locator('#questionList .nav-item[data-id="'+seededByModule[module.name][5].id+'"]');
+   assert.equal(await legacy.locator('.nav-trail').count(),0,module.name+' mobile legacy data has no fabricated history');
+   assert.equal(await legacy.locator('.nav-summary').textContent(),'7/10 · 70%');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),
     module.name+' mobile layout has no horizontal overflow');
    await page.keyboard.press('Escape');
    assert.equal(await page.locator('#examLibraryDrawer').isVisible(),false);
   }
-  assert.deepEqual(errors,[],'No browser errors during practice heatmap navigation');
-  console.log('Practice heatmap browser regression: four modules, list/grid, desktop/mobile, legends and accessibility OK');
+  assert.deepEqual(errors,[],'No browser errors during question-status navigation');
+  console.log('Question navigation status browser regression: four modules, grid/list, history thresholds, legacy records, desktop/mobile and accessibility OK');
  }finally{await context.close();await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

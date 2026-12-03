@@ -1,5 +1,16 @@
 # 验收清单使用说明
 
+## 题库导航状态展示升级（2026-12-03）
+
+- [x] 四模块桌面侧栏、手机题库抽屉、资料分析/言语理解宫格与论证/形式逻辑列表均使用统一状态元数据；重点星标、待复习标记和答题结果独立。
+- [x] 1–5次显示按时间从旧到新的对错圆点；6次及以上显示36px双色正确率比例条；列表标题与第二行统计分离，旧汇总记录保留统计但不伪造历史轨迹。
+- [x] 提示准确区分所有已提交次数与计入正确率次数；先看解析再提交的记录仍更新提交次数和最近提交时间，但不改变正确率历史。
+- [x] history、historyTimestamps、historyIds 随云同步、并发合并、访客恢复、备份导入/导出；同事件 ID 冲突不能静默覆盖，历史按时间排序。
+- [x] 执行 node tests/validate-practice-heatmap.cjs、node tests/validate-repeat-practice.cjs、node tests/validate-cloud-sync.cjs、node tests/validate-pwa.cjs 和 tests/practice-heatmap-browser.cjs；覆盖四模块、桌面/手机、宫格/列表及横向溢出。
+
+
+- 自动化 CI 与 Chromium 桌面/手机模拟回归均已通过；未执行真实 iPad/Apple Pencil 与真实账号双设备人工验收。
+
 ## 第五阶段回归
 
 - [ ] 样式级联顺序、废弃选择器不复活、新 stylesheet 离线缓存：`node tests/validate-css-governance.cjs`。

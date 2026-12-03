@@ -1,5 +1,5 @@
 /* Exam repeated practice: answer feedback lives only in the current visit.
-   Total accepted submissions and the accuracy denominator are stored separately. */
+   Accuracy history stores counted attempts only; accepted preview submissions remain separate. */
 (function(root){
  'use strict';
  let current=null;
@@ -9,23 +9,83 @@
   const time=Date.parse(value);
   return Number.isFinite(time)?new Date(time).toISOString():null;
  };
+ function historyEvents(record){
+  const values=Array.isArray(record?.history)?record.history:[];
+  const timestamps=Array.isArray(record?.historyTimestamps)?record.historyTimestamps:[];
+  const ids=Array.isArray(record?.historyIds)?record.historyIds:[];
+  const seen=new Set(),events=[];
+  values.forEach((value,index)=>{
+   if(value!==true&&value!==false&&value!==0&&value!==1)return;
+   const suppliedId=typeof ids[index]==='string'?ids[index].trim():'';
+   const id=suppliedId||'legacy-'+String(index).padStart(8,'0');
+   if(seen.has(id))return;
+   seen.add(id);
+   events.push({correct:value===true||value===1,timestamp:cleanSubmittedAt(timestamps[index]),id});
+  });
+  return events;
+ }
  const totals=record=>{
-  const attempts=count(record?.practiceAttempts);
-  const correct=Math.min(attempts,count(record?.practiceCorrect));
+  const events=historyEvents(record);
+  const attempts=Math.max(count(record?.practiceAttempts),events.length);
+  const historyCorrect=events.filter(event=>event.correct).length;
+  const correct=Math.min(attempts,Math.max(count(record?.practiceCorrect),historyCorrect));
   return {attempts,correct,rate:attempts?Math.round(correct/attempts*100):null};
  };
- // Older records did not retain every accepted submission. Their safe minimum
- // is the known accuracy attempts, or one when a valid submit timestamp exists.
  const submissions=record=>Math.max(
   count(record?.practiceSubmissions),
   totals(record).attempts,
   cleanSubmittedAt(record?.lastSubmittedAt)?1:0
  );
- const heatLevel=record=>{
-  const total=submissions(record);
-  return total===0?0:total===1?1:total<=3?2:total<=6?3:4;
+ const newHistoryId=()=>{
+  if(root.crypto&&typeof root.crypto.randomUUID==='function')return root.crypto.randomUUID();
+  return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
  };
- const heatLabel=record=>['未练习','初练','复练','多次','高频'][heatLevel(record)];
+ function appendHistory(record,correct,submittedAt){
+  const events=historyEvents(record);
+  events.push({correct:!!correct,timestamp:cleanSubmittedAt(submittedAt),id:newHistoryId()});
+  record.history=events.map(event=>event.correct);
+  record.historyTimestamps=events.map(event=>event.timestamp);
+  record.historyIds=events.map(event=>event.id);
+ }
+ function getQuestionStatusMeta(question,record){
+  const events=historyEvents(record);
+  const history=events.map(event=>event.correct);
+  const total=history.length;
+  const correct=history.filter(Boolean).length;
+  const wrong=total-correct;
+  const accuracy=total?Math.round(correct/total*100):0;
+  const aggregate=totals(record);
+  const attempts=aggregate.attempts;
+  const allTimeCorrect=aggregate.correct;
+  const allTimeWrong=attempts-allTimeCorrect;
+  const overallAccuracy=attempts?Math.round(allTimeCorrect/attempts*100):0;
+  const submissionCount=submissions(record);
+  const isStarred=question?.important===true;
+  const isReview=!!record?.review;
+  const displayMode=total===0?'none':total<=5?'dots':'bar';
+  const hasMetaRow=total>0||attempts>0||submissionCount>0||isStarred||isReview;
+  const summaryText=attempts?allTimeCorrect+'/'+attempts+' · '+overallAccuracy+'%':'';
+  const mixed=allTimeCorrect>0&&allTimeWrong>0;
+  const usableWidth=mixed?35:36;
+  const barCorrectWidth=attempts&&allTimeCorrect?Math.round(usableWidth*allTimeCorrect/attempts*100)/100:0;
+  const barWrongWidth=attempts&&allTimeWrong?Math.round((usableWidth-barCorrectWidth)*100)/100:0;
+  const countText=attempts
+   ?submissionCount!==attempts?'已提交'+submissionCount+'次 · 计入正确率'+attempts+'次':'练习'+attempts+'次'
+   :submissionCount?'已提交'+submissionCount+'次 · 尚无计入正确率的记录':'未练习';
+  const historyScope=total<attempts?'逐次轨迹仅从本次升级后开始记录，累计统计保留历史数据。':'';
+  const tooltipText=[
+   countText,
+   attempts?'正确率'+overallAccuracy+'%（对 '+allTimeCorrect+' / 错 '+allTimeWrong+'）':'',
+   historyScope,
+   isStarred?'重点题':'',
+   isReview?'待复习':''
+  ].filter(Boolean).join(' · ');
+  return {
+   history,total,correct,wrong,accuracy,attempts,allTimeCorrect,allTimeWrong,overallAccuracy,
+   submissionCount,displayMode,hasMetaRow,summaryText,isStarred,isReview,mixed,
+   barCorrectWidth,barWrongWidth,tooltipText,hasLegacyHistory:total<attempts
+  };
+ }
  const newVisit=id=>({id,selected:'',submitted:false,revealed:false,expanded:false,correct:false});
  function view(id){
   if(!current||current.id!==id)current=newVisit(id);
@@ -48,17 +108,19 @@
   const visit=view(id);
   if(!visit.selected||visit.submitted)return {accepted:false,counted:false};
   const previousSubmissions=submissions(record);
+  const submittedAt=new Date().toISOString();
   visit.submitted=true;
   record.practiceSubmissions=previousSubmissions+1;
-  record.lastSubmittedAt=new Date().toISOString();
+  record.lastSubmittedAt=submittedAt;
   visit.correct=visit.selected===answer;
   visit.expanded=true;
-  // A submission after revealing the explanation is recorded, but excluded from accuracy.
+  // A submission after revealing the explanation is recorded, but excluded from accuracy history.
   const counted=!visit.revealed;
   if(counted){
    const old=totals(record);
    record.practiceAttempts=old.attempts+1;
    record.practiceCorrect=old.correct+(visit.correct?1:0);
+   appendHistory(record,visit.correct,submittedAt);
   }
   return {accepted:true,counted,correct:visit.correct};
  }
@@ -68,6 +130,16 @@
   const submittedAt=cleanSubmittedAt(copy.lastSubmittedAt);
   if(submittedAt)copy.lastSubmittedAt=submittedAt;
   else delete copy.lastSubmittedAt;
+  const hasHistory=['history','historyTimestamps','historyIds'].some(key=>Object.prototype.hasOwnProperty.call(copy,key));
+  if(hasHistory){
+   const events=historyEvents(copy);
+   copy.history=events.map(event=>event.correct);
+   copy.historyTimestamps=events.map(event=>event.timestamp);
+   copy.historyIds=events.map(event=>event.id);
+   const aggregate=totals(copy);
+   if(aggregate.attempts>count(copy.practiceAttempts))copy.practiceAttempts=aggregate.attempts;
+   if(aggregate.correct>count(copy.practiceCorrect))copy.practiceCorrect=aggregate.correct;
+  }
   const total=submissions(copy);
   if(total>0||Object.prototype.hasOwnProperty.call(copy,'practiceSubmissions'))copy.practiceSubmissions=total;
   else delete copy.practiceSubmissions;
@@ -114,7 +186,9 @@
   const index=ordered.findIndex(item=>item.id===id);
   return index<0?null:{number:index+1,total:ordered.length};
  }
- const api={view,leave,restart,select,toggleAnalysis,submit,totals,submissions,heatLevel,heatLabel,cleanLegacy,latestSubmittedQuestion,categoryNumber,categoryTotal,catalogOrder,catalogPosition,sequence};
+ const api={view,leave,restart,select,toggleAnalysis,submit,totals,submissions,historyEvents,
+  getQuestionStatusMeta,cleanLegacy,latestSubmittedQuestion,
+  categoryNumber,categoryTotal,catalogOrder,catalogPosition,sequence};
  root.ExamPractice=api;
  if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

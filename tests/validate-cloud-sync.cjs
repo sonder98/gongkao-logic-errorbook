@@ -57,6 +57,34 @@ assert.equal(rebasedSubmit.practiceSubmissions,4,
  'Guest recovery adds accepted submissions without changing the accuracy denominator');
 assert.equal(rebasedSubmit.lastSubmittedAt,'2026-11-30T10:00:04.000Z',
  'Guest-to-account recovery keeps the latest submitted timestamp');
+const historyBase={practiceAttempts:1,practiceCorrect:1,practiceSubmissions:1,
+ history:[true],historyTimestamps:['2026-12-03T10:00:00.000Z'],historyIds:['base-event']};
+const historyLocal={...historyBase,practiceAttempts:2,practiceCorrect:1,practiceSubmissions:2,
+ history:[true,false],historyTimestamps:[...historyBase.historyTimestamps,'2026-12-03T10:00:02.000Z'],
+ historyIds:[...historyBase.historyIds,'local-event']};
+const historyRemote={...historyBase,practiceAttempts:2,practiceCorrect:2,practiceSubmissions:2,
+ history:[true,true],historyTimestamps:[...historyBase.historyTimestamps,'2026-12-03T10:00:03.000Z'],
+ historyIds:[...historyBase.historyIds,'remote-event']};
+const mergedHistory=merge(historyBase,historyLocal,historyRemote);
+assert.deepEqual(mergedHistory.history,[true,false,true],'Concurrent device histories merge in timestamp order');
+assert.deepEqual(mergedHistory.historyIds,['base-event','local-event','remote-event']);
+assert.equal(mergedHistory.practiceAttempts,3);
+assert.equal(mergedHistory.practiceCorrect,2);
+assert.equal(mergedHistory.practiceSubmissions,3);
+const conflictBase={practiceAttempts:1,practiceCorrect:1,practiceSubmissions:1,
+ history:[true],historyTimestamps:['2026-12-03T10:00:00.000Z'],historyIds:['base-event']};
+const conflictLocal={...conflictBase,practiceAttempts:2,practiceCorrect:1,practiceSubmissions:2,
+ history:[true,false],historyTimestamps:[...conflictBase.historyTimestamps,'2026-12-03T10:00:02.000Z'],
+ historyIds:[...conflictBase.historyIds,'same-event']};
+const conflictRemote={...conflictBase,practiceAttempts:2,practiceCorrect:2,practiceSubmissions:2,
+ history:[true,true],historyTimestamps:[...conflictBase.historyTimestamps,'2026-12-03T10:00:03.000Z'],
+ historyIds:[...conflictBase.historyIds,'same-event']};
+assert.equal(merge(conflictBase,conflictLocal,conflictRemote),null,
+ 'Conflicting content for the same history event ID must not be silently merged');
+const guestHistory=rebaseGuest(historyBase,historyLocal,historyRemote);
+assert.deepEqual(guestHistory.history,[true,false,true],'Guest recovery also merges chronological history');
+assert.deepEqual(guestHistory.historyIds,['base-event','local-event','remote-event']);
+
 const lockedBase={analysisOverride:'first note',analysisOverrideLocked:true,analysisOverrideRevision:1,note:'',practiceAttempts:1,practiceCorrect:1};
 const lockedEmpty={...lockedBase};delete lockedEmpty.analysisOverride;delete lockedEmpty.analysisOverrideLocked;delete lockedEmpty.analysisOverrideRevision;
 assert.equal(resolveProtectedAnalysis(lockedBase,lockedEmpty).source,'local',
