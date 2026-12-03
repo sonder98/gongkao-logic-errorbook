@@ -105,7 +105,7 @@ Service Worker 注册脚本在主应用之前单独执行。
 | `src/interaction/device-position.js` | 每台设备独立的知识阅读锚点与最近页面 | 自己封装设备本地存储；不写账号进度或 Supabase |
 | `src/core/data-analysis.js` | 资料分析材料、表格、图表、数学公式、解析与数据结构校验 | 通过公开 API 提供渲染和校验；不拥有应用路由 |
 | `src/core/data-loader.js` | 三模块 JSON 网络读取、结构校验、跨模块 ID 关联校验 | 由主页面注入 `fetch` 与 `DataAnalysis`；只返回数据，不拥有应用状态或启动时机 |
-| `src/interaction/scratch-overlay.js` | 唯一全屏手写画布、笔迹恢复/撤销/清除 | 自己管理笔迹本地存储；不改题库、知识 JSON 或云进度 |
+| `src/interaction/scratch-overlay.js` | 唯一全屏手写画布、视口锚定笔迹恢复/撤销/清除 | 自己管理笔迹本地存储；滚动模式只移动底层页面，旧文档坐标笔迹在切换时迁移；不改题库、知识 JSON 或云进度 |
 | `src/practice/single-scroll.js` | 练习目录、响应式侧栏/抽屉与材料定位 | DOM UI 模块；题目、筛选结果、知识树通过 `onRender` 参数传入；题号查询依赖 `ExamPractice` |
 | `src/interaction/swipe-navigation.js` | 手势识别、拖动/切页动画 | 不决定业务目标；由主页面注入 `getState` / `onNavigate` |
 | `src/knowledge/knowledge-sheet.js` | 手机端知识目录抽屉及滚动/焦点管理 | 只负责抽屉交互，复用页面已渲染的目录，不拥有知识数据 |
