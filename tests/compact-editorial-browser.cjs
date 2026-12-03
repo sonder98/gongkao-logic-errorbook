@@ -161,7 +161,7 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8000/';
    });
   }
   await page.setViewportSize({width:1500,height:950});
-  for(const tab of ['tabDataPractice','tabVerbalPractice']){
+  for(const tab of ['tabPractice','tabFormalPractice','tabDataPractice','tabVerbalPractice']){
    await page.locator('#'+tab).click();
    const tiles=page.locator('#examRelatedList .exam-number-grid .exam-related-entry');
    await tiles.first().waitFor({state:'visible'});
@@ -172,7 +172,6 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8000/';
    if(await tiles.count()>1){await tiles.nth(1).click();assert.equal(await tiles.nth(1).getAttribute('aria-current'),'true')}
   }
   await page.locator('#tabPractice').click();
-  assert.equal(await page.locator('#examRelatedList .exam-number-grid').count(),0);
   await page.setViewportSize({width:390,height:844});
   await page.locator('#academicPracticeMode').click();
   await page.locator('#card .choice').first().waitFor({state:'visible'});
