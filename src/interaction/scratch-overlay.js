@@ -4,7 +4,7 @@
  const PREFIX='exam_scratch_v1:';
  const MAX_STROKES=250;
  const MAX_POINTS=1000;
- let mounted=null,openKey=null;
+ let mounted=null,openKey=null,activeClearDialog=null;
 
  function storageKey(key){return PREFIX+key}
  function load(key){
@@ -119,6 +119,71 @@
   m.launch.textContent=isOpen?'✓ 完成':'✎ 草稿';
   m.launch.classList.toggle('is-active',isOpen);
  }
+ function confirmClear(m,onConfirm){
+  if(activeClearDialog)return;
+  const backdrop=document.createElement('div');
+  backdrop.className='scratch-confirm-backdrop';
+  const dialog=document.createElement('section');
+  dialog.className='scratch-confirm-dialog';
+  dialog.setAttribute('data-scratch-key',m.key);
+  dialog.setAttribute('role','alertdialog');
+  dialog.setAttribute('aria-modal','true');
+  dialog.setAttribute('aria-labelledby','scratchClearDialogTitle');
+  dialog.setAttribute('aria-describedby','scratchClearDialogDescription');
+  const title=document.createElement('h2');
+  title.id='scratchClearDialogTitle';
+  title.textContent=m.kind==='knowledge'?'清空知识点草稿':'清空题目草稿';
+  const description=document.createElement('p');
+  description.id='scratchClearDialogDescription';
+  description.textContent='将删除当前'+(m.kind==='knowledge'?'知识点':'题目')+'的全部手写内容，此操作无法撤销。';
+  const actions=document.createElement('div');
+  actions.className='scratch-confirm-actions';
+  const cancel=document.createElement('button');
+  cancel.type='button';
+  cancel.className='scratch-confirm-cancel';
+  cancel.textContent='取消';
+  const confirm=document.createElement('button');
+  confirm.type='button';
+  confirm.className='scratch-confirm-danger';
+  confirm.textContent='清空草稿';
+  actions.append(cancel,confirm);
+  dialog.append(title,description,actions);
+  backdrop.append(dialog);
+  let settled=false;
+  const settle=result=>{
+   if(settled)return;
+   settled=true;
+   document.removeEventListener('keydown',onKeydown,true);
+   backdrop.removeEventListener('click',onBackdropClick);
+   backdrop.removeEventListener('wheel',preventScroll);
+   backdrop.removeEventListener('touchmove',preventScroll);
+   backdrop.remove();
+   if(activeClearDialog?.backdrop===backdrop)activeClearDialog=null;
+   if(m.clear?.isConnected)m.clear.focus({preventScroll:true});
+   if(result)onConfirm();
+  };
+  const onKeydown=e=>{
+   if(e.key==='Escape'){
+    e.preventDefault();e.stopPropagation();settle(false);return;
+   }
+   if(e.key!=='Tab')return;
+   const focused=document.activeElement;
+   if(e.shiftKey&&focused===cancel){e.preventDefault();confirm.focus();return}
+   if(!e.shiftKey&&focused===confirm){e.preventDefault();cancel.focus();return}
+   if(!dialog.contains(focused)){e.preventDefault();cancel.focus()}
+  };
+  const onBackdropClick=e=>{if(e.target===backdrop)settle(false)};
+  const preventScroll=e=>{if(e.cancelable)e.preventDefault()};
+  cancel.addEventListener('click',()=>settle(false));
+  confirm.addEventListener('click',()=>settle(true));
+  backdrop.addEventListener('click',onBackdropClick);
+  backdrop.addEventListener('wheel',preventScroll,{passive:false});
+  backdrop.addEventListener('touchmove',preventScroll,{passive:false});
+  document.addEventListener('keydown',onKeydown,true);
+  activeClearDialog={owner:m,backdrop,close:settle};
+  document.body.append(backdrop);
+  requestAnimationFrame(()=>cancel.focus({preventScroll:true}));
+ }
  function close(m){
   finish(m);
   m.open=false;openKey=null;
@@ -145,6 +210,7 @@
  }
  function dispose(){
   if(!mounted)return;
+  if(activeClearDialog?.owner===mounted)activeClearDialog.close(false);
   finish(mounted);
   // Overlay is now outside the question card; hide it explicitly before
   // changing exercise or module, but preserve openKey for same-question redraw.
@@ -195,8 +261,9 @@
   m.clear.onclick=()=>{
    finish(m);
    if(!m.strokes.length)return;
-   if(!confirm('清空当前'+(m.kind==='knowledge'?'知识点':'题目')+'的所有手写草稿吗？'))return;
-   m.strokes=[];save(m);m.undo.disabled=true;resize(m);
+   confirmClear(m,()=>{
+    m.strokes=[];save(m);m.undo.disabled=true;resize(m);
+   });
   };
   m.mode.onclick=()=>{
    finish(m);
