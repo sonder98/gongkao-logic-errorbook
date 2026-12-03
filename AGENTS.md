@@ -1,5 +1,9 @@
 # AGENTS.md — 公考学习系统的 AI 入口
 
+## 草稿模式系统文字菜单防误触（2026-12-03）
+
+- 练习和知识共用草稿开启期间，整页禁止文字选取、长按菜单及残留选区；在书写模式主动取消非工具区的触摸默认行为，保留 Pencil/鼠标笔迹和工具按钮点击。滚动模式不阻止原生触摸滚动，仍禁止文字选取菜单；退出、切题和卸载必须恢复正常网页选择能力并清理监听器。运行 `tests/validate-scratch.cjs` 与 `tests/knowledge-scratch-browser.cjs`；真实 iPadOS 菜单仍需实机验证。
+
 ## 题库导航状态与答题历史（2026-12-03）
 
 - 四个练习模块共用 ExamPractice.getQuestionStatusMeta(question, record)；宫格与列表必须从同一状态元数据渲染。重点题只读题目 important，待复习只读个人进度 review，两者互不覆盖答题结果。

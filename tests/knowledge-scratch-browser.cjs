@@ -52,6 +52,17 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
      device.name+': full-screen shield '+JSON.stringify(geometry));
     assert.equal(await page.evaluate(()=>document.elementFromPoint(15,25)?.id),'scratchCanvas',
      device.name+': Pencil shield covers app header and navigation');
+    const probe=()=>page.evaluate(()=>{
+     const canvas=document.getElementById('scratchCanvas');
+     const fire=(el,type)=>!el.dispatchEvent(new Event(type,{bubbles:true,cancelable:true}));
+     return {active:document.documentElement.classList.contains('scratch-session-active'),
+      canvas: getComputedStyle(canvas).userSelect,
+      launcher:getComputedStyle(document.getElementById('openKnowledgeScratch')).userSelect,
+      context:fire(document.getElementById('openKnowledgeScratch'),'contextmenu'),
+      select:fire(canvas,'selectstart'),touch:fire(canvas,'touchstart'),
+      toolbar:fire(document.getElementById('scratchMode'),'touchstart')};
+    });
+    assert.deepEqual(await probe(),{active:true,canvas:'none',launcher:'none',context:true,select:true,touch:true,toolbar:false});
     await pen('touch',301);
     assert.equal((await readInk())[lessonKey],undefined,'Finger must not draw on knowledge');
     await pen('pen',302);
@@ -73,6 +84,8 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
 
     await page.locator('#scratchMode').click();
     assert.equal(await page.locator('#scratchOverlay').evaluate(el=>el.classList.contains('is-scrolling')),true);
+    assert.equal((await probe()).touch,false,'Scroll mode permits native touch events');
+    assert.equal((await probe()).context,true,'Scroll mode still suppresses callouts');
     const before=await page.evaluate(()=>scrollY);
     await page.mouse.move(device.viewport.width/2,device.viewport.height-100);
     await page.mouse.wheel(0,360);
@@ -91,6 +104,8 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     assert.equal(await page.locator('#scratchUndo').isEnabled(),true,'Reopen restores saved ink');
     await page.locator('#scratchDone').click();
 
+    assert.equal((await probe()).active,false,'Closing releases document selection guard');
+    assert.equal((await probe()).context,false,'Normal context menu behavior is restored');
     // Moving between topics must close the shield, and preserve each topic's ink.
     await page.evaluate(()=>openKnowledge('data-topic-course-05-growth-decomposition'));
     assert.equal(await page.locator('#scratchOverlay').isVisible(),false);

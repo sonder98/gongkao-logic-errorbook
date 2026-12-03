@@ -1,3 +1,5 @@
+> **2026-12-03 草稿文字菜单防误触（PWA v62）：** 共用草稿开启时整页禁选、禁长按 callout，捕获 contextmenu/selectstart/selectionchange 并清除选区；书写模式取消非工具区触摸默认行为，滚动模式保留原生滚动，关闭/卸载清理防护。新增模拟触摸及生命周期回归；真实 iPadOS 系统菜单仍需实机验收。不改学习数据、笔迹格式或同步。
+
 > **2026-12-03 全屏草稿视口固定（本轮开发）：** 「滚动页面」模式下只滚动底层页面，草稿笔迹保持在视口原屏幕坐标，不再随题干/知识正文滚走；新笔迹直接存为视口锚点，旧文档锚点和旧 scratchZone 相对笔迹在首次切换滚动模式时按当前屏幕位置转换并保存。手写/滚动切换、撤销、清空、题目与知识点隔离不变。PWA shell cache v61；需通过 `validate-scratch`、桌面全屏草稿及 iPad/手机知识草稿浏览器回归。
 
 > **2026-12-03 题库导航状态展示升级（开发分支候选，待 CI/部署验收）：** 四模块宫格与列表共用 getQuestionStatusMeta，题目状态改为重点星标、待复习折角、1–5次逐次对错点、6次及以上正确率比例条；列表使用独立第二行，标题不被统计挤压。新增 history 布尔数组及平行 historyTimestamps / historyIds，只记录计入正确率的有效作答；保留 practiceSubmissions（全部被接受提交）、practiceAttempts / practiceCorrect（正确率口径）及 lastSubmittedAt。旧累计统计不伪造逐次顺序，升级后新记录开始形成轨迹；云端三方合并按事件 ID 去重并按时间排序，备份与访客恢复保留。无题库/知识 JSON、稳定 ID、Supabase schema 或锁定解析保护变更。PWA v60。以本次 CI、合并后的 main 与 Pages 部署结果为准，不提前标记上线。

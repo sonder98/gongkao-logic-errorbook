@@ -12,6 +12,17 @@
 .scratch-overlay.is-scrolling{pointer-events:auto;touch-action:pan-y}
 .scratch-overlay.is-scrolling .scratch-canvas{pointer-events:none}
 .scratch-zone.scratch-active{-webkit-user-select:none;user-select:none}
+/* iPadOS native selection/callouts must be disabled across the entire
+   document while the scratch shield is active, including floating controls. */
+html.scratch-session-active,
+html.scratch-session-active *{
+ -webkit-user-select:none!important;
+ user-select:none!important;
+ -webkit-touch-callout:none!important;
+}
+html.scratch-session-active :is(.scratch-toolbar button,.scratch-fab,.scratch-confirm-actions button){
+ touch-action:manipulation;
+}
 @media(max-width:500px){.scratch-toolbar{gap:4px}.scratch-toolbar button{padding:6px 7px;font-size:11px}}
 
 /* Fixed Apple Pencil entry: anchored to the viewport, not the question header.
