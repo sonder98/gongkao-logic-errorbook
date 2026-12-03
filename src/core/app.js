@@ -33,6 +33,7 @@ const {readJSON,clone,cloudRecord,record,hasMeaningfulProgress,normalizeImported
 let user=null, db=null, pending=new Set(), cloudMeta={}, syncQueue=Promise.resolve(), syncTimer=null, lastAutoPull=0;
 let syncTasks=0,syncProblem=false,syncFailureMessage='',localSaveProblem=false,lastSyncSuccess=null,authRestoring=true;
 let noteDrafts=readJSON(KEY+'_note_drafts');
+const noteViewModes=new Map();
 let state=readJSON(KEY), guestStartState=clone(readJSON(KEY)), active=null,category='全部',wrongOnly=false,reviewOnly=false,importantOnly=false,searchTerm='',lastNavActive=null;
 // UI-only collapsed state; do not add a field to the question progress cloud schema.
 // Practice selection and immediate feedback are visit-only. Nothing is saved or synced.
@@ -41,6 +42,7 @@ function noteText(id,r){
 }
 function noteDirty(id,r){return noteText(id,r)!==(r.note||'')}
 function resizeNoteField(field){
+ if(!field||field.hidden)return;
  field.style.height='auto';
  field.style.height=Math.max(124,field.scrollHeight)+'px';
 }
@@ -803,7 +805,8 @@ const visit=ExamPractice.view(q.id),accuracyHistory=ExamPractice.totals(r);
 const dataMode=currentModule==='data';
 const previousMaterialScroll=$('card').querySelector('.da-material-body')?.scrollTop||0;
 const material=dataMode?DATA_MATERIALS.find(m=>m.id===q.materialId):null;
-const {html:cardHtml,hasPersonalAnalysis}=practiceCard.render({q,r,position,visit,accuracyHistory,submissionCount:ExamPractice.submissions(r),dataMode,verbalMode,hasTitle,material,user,sequence,ix,letters,noteText});
+const notePreview=noteViewModes.has(q.id)?noteViewModes.get(q.id):!!noteText(q.id,r).trim();
+const {html:cardHtml,hasPersonalAnalysis}=practiceCard.render({q,r,position,visit,accuracyHistory,submissionCount:ExamPractice.submissions(r),dataMode,verbalMode,hasTitle,material,user,sequence,ix,letters,noteText,notePreview});
 $('card').innerHTML=cardHtml;
 if(dataMode){
  const body=$('card').querySelector('.da-material-body');
@@ -829,11 +832,28 @@ $('card').querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{ExamPracti
   render();
  };
 $('review').onchange=e=>{record(q.id).review=e.target.checked;save();render()};
-const noteField=$('note');
+const noteField=$('note'),notePreviewPanel=$('notePreview'),noteModeButton=$('toggleNoteMode');
  resizeNoteField(noteField);
+ let notePreviewOpen=notePreview;
+ if(noteModeButton&&notePreviewPanel)noteModeButton.onclick=()=>{
+  notePreviewOpen=!notePreviewOpen;
+  noteViewModes.set(q.id,notePreviewOpen);
+  if(notePreviewOpen){
+   const value=noteText(q.id,record(q.id));
+   notePreviewPanel.innerHTML=value.trim()?practiceCard.renderMarkdown(value):'<p class="note-preview-empty">暂无笔记内容</p>';
+   noteField.hidden=true;notePreviewPanel.hidden=false;
+   noteModeButton.textContent='编辑';noteModeButton.setAttribute('aria-pressed','true');
+   DataAnalysis.renderMath(notePreviewPanel);
+  }else{
+   notePreviewPanel.hidden=true;noteField.hidden=false;
+   noteModeButton.textContent='预览';noteModeButton.setAttribute('aria-pressed','false');
+   resizeNoteField(noteField);noteField.focus({preventScroll:true});
+  }
+ };
  updateNoteControls(q.id);
  noteField.oninput=e=>{
   const value=e.target.value;
+  noteViewModes.set(q.id,false);
   if(value===(record(q.id).note||''))delete noteDrafts[q.id];
   else noteDrafts[q.id]=value;
   persistNoteDrafts();
@@ -914,7 +934,7 @@ $('importBackup').onchange=async e=>{
  const ids=Object.keys(items).filter(id=>[...ARGUMENT_QUESTIONS,...FORMAL_QUESTIONS,...DATA_QUESTIONS,...VERBAL_QUESTIONS].some(q=>q.id===id)&&items[id]&&typeof items[id]==='object');
  if(!ids.length)return setStatus('备份中没有当前题库的有效记录','bad');
  if(!confirm('导入 '+ids.length+' 道题的记录？答题记录和普通笔记将按备份更新；已锁定的个人解析保持不变。'+(user?'导入后同步到云端。':'')))return;
- ids.forEach(id=>{state[id]=normalizeImportedRecord(items[id],state[id]);delete noteDrafts[id];markDirty(id)});
+ ids.forEach(id=>{state[id]=normalizeImportedRecord(items[id],state[id]);delete noteDrafts[id];noteViewModes.delete(id);markDirty(id)});
  ExamPractice.leave();
  persistNoteDrafts();
  persistUserState();
@@ -952,10 +972,10 @@ $('reset').onclick=async()=>{
   if(error){setSyncStatus('云端清空失败，本机记录未清空：'+error.message,'bad');return}
  }
  for(const id of deleteIds){
-  delete state[id];delete noteDrafts[id];pending.delete(id);delete cloudMeta[id];
+  delete state[id];delete noteDrafts[id];noteViewModes.delete(id);pending.delete(id);delete cloudMeta[id];
  }
  for(const id of protectedIds){
-  state[id]=preserved[id];delete noteDrafts[id];
+  state[id]=preserved[id];delete noteDrafts[id];noteViewModes.delete(id);
   if(user){
    const row=remoteById.get(id);
    if(row)cloudMeta[id]={version:row.version,updatedAt:row.updated_at,baseData:cloudRecord(row.data)};

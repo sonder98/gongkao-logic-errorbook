@@ -1,0 +1,89 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const base=process.env.TEST_URL||'http://127.0.0.1:8000/';
+(async()=>{
+ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true});
+ const context=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:'block'});
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ try{
+  await page.goto(base,{waitUntil:'domcontentloaded',timeout:30000});
+  await page.locator('#note').waitFor({state:'visible',timeout:30000});
+  const tick=String.fromCharCode(96),fence=tick.repeat(3);
+  const markdown=[
+   '# Gemini response',
+   '',
+   '**正确答案：B**',
+   '',
+   '### 1. 题干论证拆解',
+   '',
+   '| 论证要素 | 原文核心内容 | 逻辑定位 |',
+   '|:---|:---|---:|',
+   '| **论据** | 对照实验后指标明显下降 | 对比实验现象 |',
+   '| **论点** | 灭蟑螂有助于防过敏 | 因果结论 |',
+   '',
+   '- 第一层列表',
+   '  - 嵌套列表',
+   '- [x] 已完成复盘',
+   '',
+   '> 这是引用内容',
+   '',
+   '行内代码：'+tick+'const answer = "B"'+tick,
+   '',
+   fence+'js',
+   'const safe = "<script>not executed</script>";',
+   fence,
+   '',
+   '[参考链接](https://example.com)',
+   '[危险链接](javascript:alert(1))',
+   '',
+   '<script>window.__noteXss = true</script>'
+  ].join('\n');
+  await page.locator('#note').fill(markdown);
+  assert.equal(await page.locator('#toggleNoteMode').innerText(),'预览');
+  await page.locator('#toggleNoteMode').click();
+  const preview=page.locator('#notePreview');
+  assert.equal(await preview.isVisible(),true,'Preview opens');
+  assert.equal(await page.locator('#note').isVisible(),false,'Editor is hidden in preview mode');
+  assert.equal(await preview.locator('h1').innerText(),'Gemini response');
+  assert.equal(await preview.locator('h3').innerText(),'1. 题干论证拆解');
+  assert.equal(await preview.locator('table tbody tr').count(),2);
+  assert.equal(await preview.locator('ul ul').count(),1);
+  assert.equal(await preview.locator('blockquote').count(),1);
+  assert.equal(await preview.locator('pre code.language-js').count(),1);
+  assert.equal(await preview.locator('a[href="https://example.com"]').count(),1);
+  assert.equal(await preview.locator('a[href^="javascript:"]').count(),0);
+  assert.equal(await preview.locator('script').count(),0);
+  assert.equal(await page.evaluate(()=>window.__noteXss),undefined,'Raw HTML does not execute');
+  assert.equal(await page.locator('#toggleNoteMode').innerText(),'编辑');
+  await page.locator('#toggleNoteMode').click();
+  assert.equal(await page.locator('#note').isVisible(),true,'Editor can be reopened');
+  assert.equal(await page.locator('#note').inputValue(),markdown,'Switching modes preserves the original Markdown');
+  await page.locator('#toggleNoteMode').click();
+  await page.locator('#saveNote').click();
+  await page.waitForFunction(()=>{
+   const state=JSON.parse(localStorage.getItem('gongkao_logic_errorbook_v1')||'{}');
+   return Object.values(state).some(record=>record&&typeof record.note==='string'&&record.note.startsWith('# Gemini response'));
+  },null,{timeout:10000});
+  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('gongkao_logic_errorbook_v1')||'{}'));
+  const saved=Object.values(stored).find(record=>record&&record.note&&record.note.startsWith('# Gemini response'));
+  assert.ok(saved,'The original note is saved');
+  assert.equal(saved.note,markdown,'Storage keeps Markdown source, not rendered HTML');
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.locator('#notePreview h1').waitFor({state:'visible',timeout:30000});
+  assert.equal(await page.locator('#note').isVisible(),false,'Saved non-empty notes default to preview');
+  assert.equal(await page.locator('#notePreview h1').innerText(),'Gemini response');
+  await page.setViewportSize({width:390,height:844});
+  const mobile=await page.evaluate(()=>{
+   const preview=document.querySelector('#notePreview');
+   const table=preview.querySelector('.verbal-analysis-table');
+   return {pageWidth:document.documentElement.scrollWidth,viewport:window.innerWidth,
+    tableOverflow:getComputedStyle(table).overflowX,tableWidth:table.scrollWidth,tableClient:table.clientWidth};
+  });
+  assert.ok(mobile.pageWidth<=mobile.viewport+1,'Markdown tables must not overflow the page on mobile');
+  assert.equal(mobile.tableOverflow,'auto','Wide tables scroll inside the preview');
+  assert.ok(mobile.tableWidth>mobile.tableClient,'The test table exercises horizontal scrolling');
+  assert.deepEqual(errors,[],'No browser errors during Markdown editing and preview');
+  console.log('Personal note Markdown browser regression: edit/preview, save/reload, tables and XSS OK');
+ }finally{await context.close();await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

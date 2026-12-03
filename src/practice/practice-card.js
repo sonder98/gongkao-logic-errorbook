@@ -50,44 +50,125 @@ function renderVerbalAnalysisBlock(block){
 }
 
 
- // Render the supported Markdown subset for authored question explanations.
- // Escape all text before inserting markup; never accept raw HTML.
+ // Render common Markdown safely. Raw HTML is always escaped.
  function renderMarkdown(source){
-  const lines=source.split(/\r?\n/);
-  const richInline=s=>DataAnalysis?.rich?DataAnalysis.rich(s.replace(/\$([^$\n]+)\$/g,(_m,tex)=>'\\('+tex+'\\)')):safe(s);
-  const inline=s=>s.split(/(\*\*[^*]+\*\*)/g).map(t=>t.startsWith('**')&&t.endsWith('**')?'<strong>'+richInline(t.slice(2,-2))+'</strong>':richInline(t)).join('');
-  const item=s=>s.match(/^(\s*)([*+-]|\d+\.)\s+(.+)$/);
-  let i=0;
-  function list(indent,ordered){
-   const tag=ordered?'ol':'ul';let out='<'+tag+'>';
-   while(i<lines.length){
-    const m=item(lines[i]);if(!m||m[1].length!==indent||(/\d+\./.test(m[2]))!==ordered)break;
-    i++;out+='<li>'+inline(m[3]);
-    while(i<lines.length){const next=item(lines[i]);if(!next||next[1].length<=indent)break;out+=list(next[1].length,/\d+\./.test(next[2]));}
-    out+='</li>';
-   }
-   return out+'</'+tag+'>';
+  const lines=String(source??'').replace(/\r\n?/g,'\n').split('\n');
+  const tick=String.fromCharCode(96);
+  const richInline=s=>DataAnalysis?.rich?DataAnalysis.rich(String(s).replace(/\$([^$\n]+)\$/g,(_m,tex)=>'\\('+tex+'\\)')):safe(s);
+  function inline(value){
+   const held=[];
+   const hold=html=>'\u0000'+(held.push(html)-1)+'\u0000';
+   let text=String(value??'');
+   const codePattern=new RegExp(tick+'+([^\\n]+?)'+tick+'+','g');
+   text=text.replace(codePattern,(_m,code)=>hold('<code>'+safe(code)+'</code>'));
+   text=text.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+["'][^"']*["'])?\)/gi,(_m,alt,url)=>
+    hold('<img src="'+safe(url)+'" alt="'+safe(alt)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">'));
+   text=text.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g,(_m,label,url)=>{
+    if(!/^(https?:\/\/|mailto:)/i.test(url))return hold(safe('['+label+']('+url+')'));
+    return hold('<a href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">'+richInline(label)+'</a>');
+   });
+   text=text.replace(/\*\*([^*\n]+)\*\*|__([^_\n]+)__/g,(_m,a,b)=>hold('<strong>'+richInline(a||b)+'</strong>'));
+   text=text.replace(/~~([^~\n]+)~~/g,(_m,body)=>hold('<del>'+richInline(body)+'</del>'));
+   text=text.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,(_m,prefix,body)=>prefix+hold('<em>'+richInline(body)+'</em>'));
+   text=text.replace(/(^|[^\w_])_([^_\n]+)_(?![\w_])/g,(_m,prefix,body)=>prefix+hold('<em>'+richInline(body)+'</em>'));
+   return richInline(text).replace(/\u0000(\d+)\u0000/g,(_m,index)=>held[Number(index)]||'');
   }
-  const cells=s=>s.trim().replace(/^\||\|$/g,'').split('|').map(t=>inline(t.trim()));
+  const item=line=>line.match(/^(\s*)([-+*]|\d+[.)])\s+(.+)$/);
+  const ordered=marker=>/^\d/.test(marker);
+  function splitCells(value){
+   let line=value.trim();if(line.startsWith('|'))line=line.slice(1);if(line.endsWith('|'))line=line.slice(0,-1);
+   const result=[];let cell='';
+   for(let n=0;n<line.length;n++){
+    if(line[n]==='\\'&&line[n+1]==='|'){cell+='|';n++}
+    else if(line[n]==='|'){result.push(cell.trim());cell=''}
+    else cell+=line[n];
+   }
+   result.push(cell.trim());return result;
+  }
+  function tableDelimiter(value){
+   const cells=splitCells(value);
+   return value.includes('|')&&cells.length>1&&cells.every(cell=>/^:?-{3,}:?$/.test(cell.trim()));
+  }
+  function tableAt(index){return index+1<lines.length&&tableDelimiter(lines[index+1])&&lines[index].includes('|')}
+  function isBlockStart(index){
+   const value=lines[index];
+   return /^\s{0,3}#{1,6}\s+/.test(value)||/^\s{0,3}(?:-{3,}|\*{3,}|_{3,})\s*$/.test(value)||
+    /^\s{0,3}>\s?/.test(value)||value.trim().startsWith(tick.repeat(3))||!!item(value)||tableAt(index);
+  }
+  let i=0;
+  function parseList(indent,isOrdered){
+   const tag=isOrdered?'ol':'ul';let html='<'+tag+'>';
+   while(i<lines.length){
+    const match=item(lines[i]);
+    if(!match||match[1].length!==indent||ordered(match[2])!==isOrdered)break;
+    i++;
+    const task=match[3].match(/^\[([ xX])\]\s*(.*)$/);
+    let body=task?'<span class="markdown-task" aria-label="'+(task[1].toLowerCase()==='x'?'已完成':'未完成')+'">'+(task[1].toLowerCase()==='x'?'☑':'☐')+'</span> '+inline(task[2]):inline(match[3]);
+    let nested='';
+    while(i<lines.length){
+     if(!lines[i].trim()){
+      let next=i+1;while(next<lines.length&&!lines[next].trim())next++;
+      const nextItem=next<lines.length?item(lines[next]):null;
+      if(nextItem&&nextItem[1].length>indent){i++;continue}
+      break;
+     }
+     const nextItem=item(lines[i]);
+     if(nextItem&&nextItem[1].length>indent){nested+=parseList(nextItem[1].length,ordered(nextItem[2]));continue}
+     if(nextItem&&nextItem[1].length===indent)break;
+     const leading=(lines[i].match(/^\s*/)||[''])[0].length;
+     if(leading>indent){body+='<br>'+inline(lines[i].trim());i++;continue}
+     break;
+    }
+    html+='<li>'+body+nested+'</li>';
+   }
+   return html+'</'+tag+'>';
+  }
   let out='';
   while(i<lines.length){
-   const line=lines[i],m=item(line);
-   if(!line.trim()){i++;continue;}
-   if(/^---+$/.test(line.trim())){out+='<hr>';i++;continue;}
-   const heading=line.match(/^(#{1,6})\s+(.+)$/);
-   if(heading){out+='<h4>'+inline(heading[2])+'</h4>';i++;continue;}
-   if(/^\s*\|/.test(line)&&/^\s*\|[\s:|-]+\|\s*$/.test(lines[i+1]||'')){
-    out+='<div class="verbal-analysis-table"><table><thead><tr>'+cells(line).map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>';i+=2;
-    while(i<lines.length&&/^\s*\|/.test(lines[i])){out+='<tr>'+cells(lines[i++]).map(c=>'<td>'+c+'</td>').join('')+'</tr>';}
+   const line=lines[i],trimmed=line.trim();
+   if(!trimmed){i++;continue}
+   if(trimmed.startsWith(tick.repeat(3))){
+    const language=trimmed.slice(3).trim().match(/^[\w+-]+/)?.[0]||'';
+    i++;const code=[];
+    while(i<lines.length&&!lines[i].trim().startsWith(tick.repeat(3)))code.push(lines[i++]);
+    if(i<lines.length)i++;
+    out+='<pre><code'+(language?' class="language-'+safe(language)+'"':'')+'>'+safe(code.join('\n'))+'</code></pre>';
+    continue;
+   }
+   const heading=line.match(/^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/);
+   if(heading){const level=heading[1].length;out+='<h'+level+'>'+inline(heading[2])+'</h'+level+'>';i++;continue}
+   if(/^\s{0,3}(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)){out+='<hr>';i++;continue}
+   if(/^\s{0,3}>\s?/.test(line)){
+    const quote=[];
+    while(i<lines.length&&/^\s{0,3}>\s?/.test(lines[i]))quote.push(lines[i++].replace(/^\s{0,3}>\s?/,''));
+    out+='<blockquote>'+renderMarkdown(quote.join('\n'))+'</blockquote>';continue;
+   }
+   if(tableAt(i)){
+    const headers=splitCells(line);
+    const aligns=splitCells(lines[i+1]).map(cell=>{
+     const value=cell.trim();
+     return value.startsWith(':')?(value.endsWith(':')?'center':'left'):(value.endsWith(':')?'right':'left');
+    });
+    out+='<div class="verbal-analysis-table markdown-table"><table><thead><tr>'+
+     headers.map((cell,index)=>'<th scope="col" style="text-align:'+(aligns[index]||'left')+'">'+inline(cell)+'</th>').join('')+
+     '</tr></thead><tbody>';
+    i+=2;
+    while(i<lines.length&&lines[i].includes('|')){
+     const cells=splitCells(lines[i++]);
+     out+='<tr>'+headers.map((_,index)=>'<td style="text-align:'+(aligns[index]||'left')+'">'+inline(cells[index]||'')+'</td>').join('')+'</tr>';
+    }
     out+='</tbody></table></div>';continue;
    }
-   if(m){out+=list(m[1].length,/\d+\./.test(m[2]));continue;}
-   out+='<p>'+inline(line)+'</p>';i++;
+   const listMatch=item(line);
+   if(listMatch){out+=parseList(listMatch[1].length,ordered(listMatch[2]));continue}
+   const paragraph=[line];i++;
+   while(i<lines.length&&lines[i].trim()&&!isBlockStart(i))paragraph.push(lines[i++]);
+   out+='<p>'+paragraph.map(inline).join('<br>')+'</p>';
   }
-  return '<div class="verbal-analysis markdown-analysis">'+out+'</div>';
+  return '<div class="verbal-analysis markdown-analysis markdown-content">'+out+'</div>';
  }
 
- function render({q,r,position,visit,accuracyHistory,submissionCount,dataMode,verbalMode,hasTitle,material,user,sequence,ix,letters,noteText}){
+ function render({q,r,position,visit,accuracyHistory,submissionCount,dataMode,verbalMode,hasTitle,material,user,sequence,ix,letters,noteText,notePreview=false}){
 
 
 const analysisExpanded=visit.expanded;
@@ -107,8 +188,8 @@ const originalAnalysisContent=dataMode?DataAnalysis.explanationHtml(q):verbalMod
 const pendingPersonalAnalysis=typeof r._pendingAnalysisReplacementNote==='string'&&r._pendingAnalysisReplacementNote.trim();
 const hasPersonalAnalysis=!!pendingPersonalAnalysis||(typeof r.analysisOverride==='string'&&r.analysisOverride.length>0);
 const analysisContent=pendingPersonalAnalysis?
- '<div class="personal-analysis-label">我的解析 · 等待云端锁定</div><div class="personal-analysis-body">'+safe(r._pendingAnalysisReplacementNote)+'</div>':
- hasPersonalAnalysis?'<div class="personal-analysis-label">我的解析 · 已锁定</div><div class="personal-analysis-body">'+safe(r.analysisOverride)+'</div>':
+ '<div class="personal-analysis-label">我的解析 · 等待云端锁定</div><div class="personal-analysis-body">'+renderMarkdown(r._pendingAnalysisReplacementNote)+'</div>':
+ hasPersonalAnalysis?'<div class="personal-analysis-label">我的解析 · 已锁定</div><div class="personal-analysis-body">'+renderMarkdown(r.analysisOverride)+'</div>':
  originalAnalysisContent;
 
 const html=`${dataStart}<div class="scratch-zone" id="scratchZone"><div class="qtop">${q.important===true?'<span class="tag important">★ 重点题</span>':''}<span class="subtle" aria-label="当前分类题目序号">${position}</span>${dataMode?'<button class="exam-material-jump" type="button" id="examJumpMaterial">↑ 查看资料</button>':''}</div>
@@ -124,8 +205,9 @@ ${dataMode&&q.optionImage?`<figure class="da-option-image"><img src="${safe(q.op
  ${!answerKnown&&!analysisExpanded?`<p class="muted verbal-answer-status">${answerPending}</p>`:''}
  ${analysisExpanded?`<section class="result ${visit.submitted?(visit.correct?'good':'bad'):''}"><h3>${resultTitle}</h3>${analysisContent}<div class="result-analysis-actions"><button type="button" class="btn" id="replaceAnalysis" ${!noteText(q.id,r).trim()?'disabled':''}>${hasPersonalAnalysis?'用新笔记覆盖解析':'笔记替换解析'}</button><button id="retry" class="btn" type="button">重做本题</button></div></section>`:''}
  ${r._syncConflict?`<section class="sync-conflict"><h3>这道题在另一台设备也被修改过</h3><p>为了避免静默覆盖，请选择保留当前本机版本，或采用云端版本。</p><div class="actions"><button id="keepLocal" class="btn primary">保留本机并覆盖云端</button><button id="useCloud" class="btn">采用云端版本</button></div></section>`:''}
- <p class="label">个人复盘笔记</p><textarea id="note" class="note" maxlength="20000" placeholder="记录：我当时为什么会选错？下次怎么避免？">${safe(noteText(q.id,r))}</textarea>
- <div class="note-toolbar"><span id="noteStatus" class="muted note-status" role="status" aria-live="polite"></span><button type="button" id="saveNote" class="btn primary">${user?'保存并同步':'保存笔记'}</button></div>
+ <p class="label">个人复盘笔记</p><textarea id="note" class="note" maxlength="20000" placeholder="记录：我当时为什么会选错？下次怎么避免？" ${notePreview?'hidden':''}>${safe(noteText(q.id,r))}</textarea>
+ <div id="notePreview" class="note-markdown-preview" role="region" aria-label="个人复盘笔记预览" ${notePreview?'':'hidden'}>${notePreview?(noteText(q.id,r).trim()?renderMarkdown(noteText(q.id,r)):'<p class="note-preview-empty">暂无笔记内容</p>'):''}</div>
+ <div class="note-toolbar"><span id="noteStatus" class="muted note-status" role="status" aria-live="polite"></span><button type="button" id="toggleNoteMode" class="btn" aria-pressed="${notePreview}">${notePreview?'编辑':'预览'}</button><button type="button" id="saveNote" class="btn primary">${user?'保存并同步':'保存笔记'}</button></div>
 ${q.image?`<button class="outline" id="toggleImage">查看 / 隐藏原题截图</button><img class="shot" id="shot" alt="题目原始截图">`:``}
 ${dataEnd}`;
 

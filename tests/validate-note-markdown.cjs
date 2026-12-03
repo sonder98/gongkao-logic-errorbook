@@ -1,0 +1,46 @@
+const assert=require('node:assert/strict');
+const {create}=require('../src/practice/practice-card.js');
+const escape=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const renderer=create({safe:escape,DataAnalysis:{rich:escape}});
+const tick=String.fromCharCode(96),fence=tick.repeat(3);
+const source=[
+ '# 一级标题',
+ '',
+ '## 二级标题',
+ '',
+ '**粗体** *斜体* ~~删除线~~ '+tick+'行内代码'+tick,
+ '',
+ '- 列表一',
+ '  - 嵌套列表',
+ '- [x] 已完成任务',
+ '- [ ] 待完成任务',
+ '',
+ '1. 有序列表',
+ '2. 第二项',
+ '',
+ '> 引用内容',
+ '',
+ '| 论据 | 结论 |',
+ '|:---|---:|',
+ '| **对照实验** | '+tick+'指标下降'+tick+' |',
+ '',
+ fence+'js',
+ 'const unsafe = "<script>alert(1)</script>";',
+ fence,
+ '',
+ '[安全链接](https://example.com)',
+ '[危险链接](javascript:alert(1))',
+ '![远程图片](https://example.com/image.png)',
+ '',
+ '---',
+ '',
+ '<script>window.__markdownXss = true</script>'
+].join('\n');
+const html=renderer.renderMarkdown(source);
+for(const fragment of ['<h1>一级标题</h1>','<h2>二级标题</h2>','<strong>粗体</strong>','<em>斜体</em>','<del>删除线</del>','<code>行内代码</code>','<ul>','<ol>','markdown-task','<blockquote>','<table>','text-align:right','<pre><code class="language-js">','<a href="https://example.com"','<img src="https://example.com/image.png"','<hr>'])assert.ok(html.includes(fragment),'Missing Markdown rendering: '+fragment);
+assert.ok(html.includes('&lt;script&gt;window.__markdownXss = true&lt;/script&gt;'),'Raw HTML must be escaped');
+assert.ok(!html.includes('<script>'),'Raw scripts must never be inserted');
+assert.ok(!html.includes('href="javascript:'),'Dangerous link schemes must not become anchors');
+assert.ok(html.includes('javascript:alert(1)'),'Unsafe links remain visible as text');
+assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'),'Code fences must escape HTML');
+console.log('Personal note Markdown renderer: common blocks, inline syntax, safe links and raw HTML escaping OK');
