@@ -39,7 +39,14 @@ const base=process.env.TEST_URL||'http://127.0.0.1:8000/';
    '',
    '<script>window.__noteXss = true</script>'
   ].join('\n');
+  // Start from a known editor value so the input event always fires even
+  // if a browser profile happens to restore the same text from a prior run.
+  await page.locator('#note').fill('');
   await page.locator('#note').fill(markdown);
+  await page.waitForFunction(()=>{
+   const button=document.querySelector('#saveNote');
+   return button&&!button.disabled;
+  },null,{timeout:5000});
   assert.equal(await page.locator('#toggleNoteMode').innerText(),'预览');
   const preview=page.locator('#notePreview');
   // Saving from edit mode must show rendered Markdown immediately.
