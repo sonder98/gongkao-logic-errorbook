@@ -247,7 +247,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
      'Desktop/iPad-width navigation shares the submit-answer line');
     const directory=page.locator('#examRelatedList');
     const toggles=directory.locator('.exam-category-toggle');
-    const original=await page.evaluate(isData=>({active,groups:isData?KNOWLEDGE.sections.flatMap(section=>(section.topics||[]).flatMap(topic=>(topic.contentSections||[]).map(leaf=>({category:leaf.id,ids:QUESTIONS.filter(q=>q.knowledgeNodeId===leaf.id).map(q=>q.id)})).filter(group=>group.ids.length))):[...new Set(QUESTIONS.map(q=>q.category))].map(category=>({category,ids:QUESTIONS.filter(q=>q.category===category).map(q=>q.id)}))}),moduleTab==='#tabDataPractice');
+    const original=await page.evaluate(isData=>({active,groups:isData?KNOWLEDGE.sections.flatMap(section=>(section.topics||[]).flatMap(topic=>(topic.contentSections||[]).map(leaf=>({category:leaf.id,ids:QUESTIONS.filter(q=>q.knowledgeNodeId===leaf.id).map(q=>q.id)})).filter(group=>group.ids.length))):(currentModule==='formal'?ExamPractice.formalCategoryOrder(QUESTIONS):[...new Set(QUESTIONS.map(q=>q.category))]).map(category=>({category,ids:QUESTIONS.filter(q=>q.category===category).map(q=>q.id)}))}),moduleTab==='#tabDataPractice');
     assert.deepEqual(await toggles.evaluateAll(els=>els.map(el=>el.dataset.category)),original.groups.map(g=>g.category));
     assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
     assert.equal(await page.locator('#examMobileLibrary').isVisible(),false);
@@ -263,7 +263,15 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
      assert.deepEqual(await directory.locator('.exam-related-title').allTextContents(),numbers);
     }
     assert.ok(original.groups.length>1,'Each study module should expose multiple categories for boundary testing');
-    const firstGroup=original.groups[0],secondGroup=original.groups[1];
+    if(moduleTab==='#tabFormalPractice'){
+     const formalLeaves=directory.locator('.exam-taxonomy-course .exam-category-toggle');
+     assert.deepEqual(await formalLeaves.locator('.exam-category-name').allTextContents(),['入选名额','一一对应','排队方式','分组方式','宫格推理','其他']);
+     assert.deepEqual(await formalLeaves.locator('.exam-category-count').allTextContents(),['1','3','1','5','0','0']);
+     assert.equal(await directory.locator('.exam-taxonomy-course-title').innerText(),'综合推理');
+     assert.equal(await directory.locator('.exam-directory-empty').innerText(),'暂无题目');
+    }
+    const populatedGroups=original.groups.filter(g=>g.ids.length);
+    const firstGroup=populatedGroups[0],secondGroup=populatedGroups[1];
     const firstBoundary=firstGroup.ids.at(-1),nextCategoryFirst=secondGroup.ids[0];
     await toggles.nth(0).click();
     await directory.locator('.exam-category-group').first().locator('.exam-related-entry').last().click();
@@ -277,8 +285,8 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     assert.equal(await page.evaluate(()=>active),firstBoundary,'Keyboard previous crosses back over the category boundary');
     await page.keyboard.press('ArrowRight');
     assert.equal(await page.evaluate(()=>active),nextCategoryFirst,'Keyboard next crosses into the next category');
-    const targetId=original.groups.at(-1).ids.at(-1);
-    const lastGroup=directory.locator('.exam-category-group').last();
+    const targetId=populatedGroups.at(-1).ids.at(-1);
+    const lastGroup=directory.locator('.exam-category-group').filter({has:page.locator('.exam-category-toggle[data-category="'+populatedGroups.at(-1).category+'"]')});
     const lastToggle=lastGroup.locator('.exam-category-toggle');
     if(await lastToggle.getAttribute('aria-expanded')!=='true')await lastToggle.click();
     await lastGroup.locator('.exam-related-entry').last().click();
@@ -286,7 +294,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     assert.equal(await directory.locator('.exam-related-entry.active').getAttribute('data-question-id'),targetId);
     assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
     assert.equal(await page.locator('#next').isDisabled(),true,'Only the final visible question in the module disables next');
-    const orderedIds=original.groups.flatMap(group=>group.ids);
+    const orderedIds=populatedGroups.flatMap(group=>group.ids);
     assert.ok(orderedIds.length>1);
     await page.locator('#prev').click();
     assert.equal(await page.evaluate(()=>active),orderedIds.at(-2));
@@ -302,7 +310,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     await directory.locator('[aria-expanded="true"]').click();
     assert.equal(await directory.locator('[aria-expanded="true"]').count(),0);
     assert.equal(await page.evaluate(()=>active),targetId);
-    await toggles.last().click();
+    await lastToggle.click();
     assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
    }
   }

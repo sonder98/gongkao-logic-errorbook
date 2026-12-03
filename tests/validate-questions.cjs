@@ -245,7 +245,7 @@ const comprehensiveBatch=[["formal-unknown-seven-villages-choose-four","A"],["fo
 for(const [id,answer] of comprehensiveBatch){
  const item=formal.find(q=>q.id===id);
  assert.ok(item&&item.answer===answer,'missing or incorrect comprehensive question: '+id);
- assert.equal(item.category,'综合推理');
+ assert.ok(item.category.startsWith('综合推理-'));
  assert.equal(item.options.length,4);
  assert.equal(item.image,'');
 }
@@ -254,7 +254,7 @@ assert.ok(spiritual&&spiritual.answer==='A'&&spiritual.category==='翻译推理'
 assert.equal(spiritual.options.length,4);
 assert.equal(spiritual.image,'');
 const roommates=formal.find(x=>x.id==='formal-unknown-four-roommates-graduation-choices-disjoint-options');
-assert.ok(roommates&&roommates.answer==='B'&&roommates.category==='综合推理','missing graduation roommate impossibility question');
+assert.ok(roommates&&roommates.answer==='B'&&roommates.category==='综合推理-分组方式','missing graduation roommate impossibility question');
 assert.equal(roommates.options.length,4);
 assert.equal(roommates.image,'');
 assert.ok(roommates.reason.includes('无交集'),'roommate case must teach disjoint feasible options');
@@ -277,7 +277,7 @@ assert.ok(twoClasses.reason.includes('非博士学位→非青年骨干教师→
 assert.ok(courseChoice.reason.includes('物理→非政治')&&courseChoice.reason.includes('有些选化学者'),'retain one-way exclusion and existential chain');
 const villageAward=formal.find(item=>item.id==='formal-unknown-four-villages-awards-income-tiers-casework');
 const trainingCourses=formal.find(item=>item.id==='formal-unknown-four-training-centers-one-false-conflict');
-assert.ok(villageAward&&villageAward.answer==='B'&&villageAward.category==='综合推理'&&villageAward.options.length===4,'village casework missing');
+assert.ok(villageAward&&villageAward.answer==='B'&&villageAward.category==='综合推理-一一对应'&&villageAward.options.length===4,'village casework missing');
 assert.ok(trainingCourses&&trainingCourses.answer==='B'&&trainingCourses.category==='真假推理'&&trainingCourses.options.length===4,'training only-one-false missing');
 assert.ok(villageAward.reason.includes('同处中档')&&villageAward.reason.includes('同处低档'),'retain two cases');
 assert.ok(trainingCourses.reason.includes('①与④')&&trainingCourses.reason.includes('③必然为真'),'retain truth slot shortcut');

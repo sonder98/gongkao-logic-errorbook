@@ -166,10 +166,26 @@
   return all.filter(item=>categoryKey(item)===key).findIndex(item=>item.id===q.id)+1;
  }
  function categoryTotal(all,q){if(!q)return 0;const key=categoryKey(q);return all.filter(item=>categoryKey(item)===key).length}
+ // The six comprehensive types follow the user's existing overview.
+ const comprehensiveCategories=Object.freeze(['入选名额','一一对应','排队方式','分组方式','宫格推理','其他'].map(label=>'综合推理-'+label));
+ function formalCategoryOrder(all){
+  const keys=[...new Set(all.map(categoryKey))];
+  if(!keys.some(key=>comprehensiveCategories.includes(key)))return keys;
+  const ordered=[];
+  for(const key of keys){
+   if(comprehensiveCategories.includes(key)){
+    if(!ordered.includes(comprehensiveCategories[0]))ordered.push(...comprehensiveCategories);
+   }else ordered.push(key);
+  }
+  return ordered;
+ }
  function catalogOrder(all,orderedCategoryIds){
   const groups=new Map();
   for(const q of all){const key=categoryKey(q);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(q)}
-  if(!Array.isArray(orderedCategoryIds))return Array.from(groups.values()).flat();
+  if(!Array.isArray(orderedCategoryIds)){
+   if(all.some(q=>q.id?.startsWith('formal-')&&comprehensiveCategories.includes(categoryKey(q))))orderedCategoryIds=formalCategoryOrder(all);
+   else return Array.from(groups.values()).flat();
+  }
   const ordered=[],seen=new Set();
   for(const id of orderedCategoryIds){if(groups.has(id)){ordered.push(...groups.get(id));seen.add(id)}}
   for(const [id,items] of groups)if(!seen.has(id))ordered.push(...items);
@@ -188,7 +204,7 @@
  }
  const api={view,leave,restart,select,toggleAnalysis,submit,totals,submissions,historyEvents,
   getQuestionStatusMeta,cleanLegacy,latestSubmittedQuestion,
-  categoryNumber,categoryTotal,catalogOrder,catalogPosition,sequence};
+  categoryNumber,categoryTotal,catalogOrder,catalogPosition,sequence,comprehensiveCategories,formalCategoryOrder};
  root.ExamPractice=api;
  if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

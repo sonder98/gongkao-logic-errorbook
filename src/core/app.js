@@ -771,12 +771,15 @@ initQuestionListWheel();
 const practiceCard=ExamPracticeCard.create({safe,DataAnalysis});
 function render(){if(ExamLayout.isWide())category='全部';const f=filtered();if(!f.some(q=>q.id===active)&&f.length)active=f[0].id;
 const verbalMode=currentModule==='verbal',hasTitle=hasPracticeTitle();
-const directoryCategories=verbalMode&&!searchTerm.trim()&&!wrongOnly&&!reviewOnly&&!importantOnly?VERBAL_CATEGORIES:[];
+const unfilteredDirectory=category==='全部'&&!searchTerm.trim()&&!wrongOnly&&!reviewOnly&&!importantOnly;
+const directoryCategories=verbalMode&&!searchTerm.trim()&&!wrongOnly&&!reviewOnly&&!importantOnly?VERBAL_CATEGORIES:
+ currentModule==='formal'&&unfilteredDirectory?ExamPractice.formalCategoryOrder(QUESTIONS):[];
 const emptyMessage=verbalMode&&verbalLoadFailed?'言语理解题库暂时无法加载，请刷新页面重试。':
- verbalMode&&(!QUESTIONS.length||category!=='全部'&&!QUESTIONS.some(q=>q.category===category))?'暂无题目':
+ (verbalMode||currentModule==='formal')&&(!QUESTIONS.length||category!=='全部'&&!QUESTIONS.some(q=>q.category===category))?'暂无题目':
  !QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无练习题。'):'没有符合条件的题目，请调整搜索词或筛选条件。';
 const categoryItems=[],seenCategoryKeys=new Set();
 if(verbalMode)categoryItems.push(...VERBAL_CATEGORIES.map(label=>({key:label,label})));
+else if(currentModule==='formal')categoryItems.push(...ExamPractice.formalCategoryOrder(QUESTIONS).map(label=>({key:label,label})));
 else for(const q of ExamPractice.catalogOrder(QUESTIONS,practiceCategoryOrder())){const key=practiceCategoryKey(q);if(!seenCategoryKeys.has(key)){seenCategoryKeys.add(key);categoryItems.push({key,label:q.category})}}
 const cats=[{key:'全部',label:'全部'},...categoryItems];$('filters').innerHTML=cats.map(item=>`<button class="${category===item.key?'active':''}" data-cat="${safe(item.key)}">${safe(item.label)}</button>`).join('');
 $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{category=b.dataset.cat;render();if(currentView==='practice')updateViewHash()});
@@ -797,7 +800,7 @@ list.innerHTML=f.length?f.map((q,i)=>{
   const groupHeading=(category==='全部'&&(i===0||practiceCategoryKey(f[i-1])!==practiceCategoryKey(q)))?'<div class="exam-mobile-category-heading">'+safe(q.category)+'</div>':'';
   const questionTitle=practiceQuestionNumber(q);
   return groupHeading+'<button type="button" class="nav-item '+(active===q.id?'active':'')+'" data-id="'+safe(q.id)+'" data-history-count="'+status.total+'" title="'+safe(status.tooltipText)+'" aria-current="'+(active===q.id?'true':'false')+'" aria-label="'+safe(q.category+' · 第'+questionTitle+'题，'+status.tooltipText)+'">'+'<span class="nav-copy"><span class="nav-title">'+safe(questionTitle)+'</span>'+metaRow+'</span>'+reviewFold+'</button>';
-}).join(''):verbalMode?'<div class="empty">'+safe(emptyMessage)+'</div>':
+}).join(''):(verbalMode||currentModule==='formal')?'<div class="empty">'+safe(emptyMessage)+'</div>':
  '<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无题目。'):'未找到匹配的题目，请调整搜索或筛选条件')+'</div>';
 list.scrollTop=oldScroll;
 list.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{if(active!==b.dataset.id)ExamPractice.leave();active=b.dataset.id;render();if(currentView==='practice')updateViewHash()});
