@@ -847,11 +847,9 @@ $('card').querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{ExamPracti
 $('review').onchange=e=>{record(q.id).review=e.target.checked;save();render()};
 const noteField=$('note'),notePreviewPanel=$('notePreview'),noteModeButton=$('toggleNoteMode');
  resizeNoteField(noteField);
- let notePreviewOpen=notePreview;
  if(noteModeButton&&notePreviewPanel)noteModeButton.onclick=()=>{
-  notePreviewOpen=!notePreviewOpen;
-  noteViewModes.set(q.id,notePreviewOpen);
-  if(notePreviewOpen){
+  // Saving can switch the view outside this handler, so read the live DOM state.
+  if(notePreviewPanel.hidden){
    showNotePreview(q.id,noteText(q.id,record(q.id)));
   }else{
    noteViewModes.set(q.id,false);
