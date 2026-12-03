@@ -785,16 +785,19 @@ const list=$('questionList'),oldScroll=list.scrollTop,activeChanged=lastNavActiv
 const numberedNav=currentModule==='data'||currentModule==='verbal';
 list.classList.toggle('exam-number-grid',numberedNav);
 list.innerHTML=f.length?f.map((q,i)=>{
- const r=record(q.id),history=ExamPractice.totals(r),submissionCount=ExamPractice.submissions(r);
- const practiced=submissionCount>0,heat=ExamPractice.heatLevel(r),heatName=ExamPractice.heatLabel(r);
- const status=history.attempts?'•':practiced?'·':'';
- const statusClass=history.attempts?(r.wrong?'incorrect':'correct'):practiced?'practiced':'';
- const statusName=[history.attempts?'最近一次计入正确率的练习'+(r.wrong?'答错':'答对'):practiced?'已练习':'未练习',r.review?'待复习':''].filter(Boolean).join('，');
- const heatClass='practice-heat-'+heat;
- const reviewMark=r.review?'<span class="nav-pin nav-review-mark" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 2h8v12l-4-3-4 3z"/></svg></span>':'';
- const pin=q.important===true?'<span class="nav-pin" aria-hidden="true">★</span>':'';
- const groupHeading=(category==='全部'&&(i===0||practiceCategoryKey(f[i-1])!==practiceCategoryKey(q)))?'<div class="exam-mobile-category-heading">'+safe(q.category)+'</div>':'';
- return groupHeading+`<button type="button" class="nav-item ${active===q.id?'active':''} ${heatClass}" data-id="${safe(q.id)}" data-practice-heat="${heat}" title="${safe(practiceQuestionLabel(q)+' · 练习热度：'+heatName)}" aria-current="${active===q.id?'true':'false'}" aria-label="${safe(practiceQuestionLabel(q)+'，练习热度：'+heatName+'，'+(q.important===true?'重点题，':'')+statusName)}">${hasTitle&&!numberedNav?`<span class="nav-index">${practiceQuestionNumber(q)}</span>`:''}<span class="nav-title">${safe(numberedNav?String(practiceQuestionNumber(q)).padStart(2,'0'):hasTitle?q.title:'第'+practiceQuestionNumber(q)+'题')}</span>${pin}${reviewMark}<span class="nav-status ${statusClass}" aria-hidden="true">${status}</span></button>`;
+ const r=record(q.id),status=ExamPractice.getQuestionStatusMeta(q,r);
+  const reviewMark=status.isReview?'<span class="nav-review-mark" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 2h8v12l-4-3-4 3z"/></svg></span>':'';
+  const pin=status.isStarred?'<span class="nav-star" aria-hidden="true">★</span>':'';
+  const trail=status.displayMode==='dots'
+   ?'<span class="nav-trail nav-trail-dots" aria-hidden="true">'+status.history.map(correct=>'<i class="nav-dot '+(correct?'correct':'incorrect')+'"></i>').join('')+'</span>'
+   :status.displayMode==='bar'
+    ?'<span class="nav-trail nav-trail-bar'+(status.mixed?' mixed':'')+'" aria-hidden="true"><i class="nav-bar-correct" style="width:'+status.barCorrectWidth+'px"></i><i class="nav-bar-wrong" style="width:'+status.barWrongWidth+'px"></i></span>'
+    :'';
+  const metaRow=status.hasMetaRow?'<span class="nav-meta-row"><span class="nav-flags">'+pin+reviewMark+'</span>'+trail+'<span class="nav-summary">'+safe(status.summaryText)+'</span></span>':'';
+  const reviewFold=status.isReview?'<span class="nav-review-fold" aria-hidden="true"></span>':'';
+  const groupHeading=(category==='全部'&&(i===0||practiceCategoryKey(f[i-1])!==practiceCategoryKey(q)))?'<div class="exam-mobile-category-heading">'+safe(q.category)+'</div>':'';
+  const questionTitle=numberedNav?String(practiceQuestionNumber(q)).padStart(2,'0'):hasTitle?q.title:'第'+practiceQuestionNumber(q)+'题';
+  return groupHeading+'<button type="button" class="nav-item '+(active===q.id?'active':'')+'" data-id="'+safe(q.id)+'" data-history-count="'+status.total+'" title="'+safe(status.tooltipText)+'" aria-current="'+(active===q.id?'true':'false')+'" aria-label="'+safe(practiceQuestionLabel(q)+'，'+status.tooltipText)+'">'+(hasTitle&&!numberedNav?'<span class="nav-index">'+practiceQuestionNumber(q)+'</span>':'')+'<span class="nav-copy"><span class="nav-title">'+safe(questionTitle)+'</span>'+metaRow+'</span>'+reviewFold+'</button>';
 }).join(''):verbalMode?'<div class="empty">'+safe(emptyMessage)+'</div>':
  '<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无题目。'):'未找到匹配的题目，请调整搜索或筛选条件')+'</div>';
 list.scrollTop=oldScroll;

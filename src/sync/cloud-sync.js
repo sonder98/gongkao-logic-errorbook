@@ -35,6 +35,54 @@
   count(record?.practiceAttempts),
   latestTimestamp(record?.lastSubmittedAt)?1:0
  );
+ function historyEvents(record){
+  const values=Array.isArray(record?.history)?record.history:[];
+  const timestamps=Array.isArray(record?.historyTimestamps)?record.historyTimestamps:[];
+  const ids=Array.isArray(record?.historyIds)?record.historyIds:[];
+  const seen=new Set(),events=[];
+  values.forEach((value,index)=>{
+   if(value!==true&&value!==false&&value!==0&&value!==1)return;
+   const suppliedId=typeof ids[index]==='string'?ids[index].trim():'';
+   const id=suppliedId||'legacy-'+String(index).padStart(8,'0');
+   if(seen.has(id))return;
+   seen.add(id);
+   const rawTime=typeof timestamps[index]==='string'?Date.parse(timestamps[index]):NaN;
+   events.push({id,correct:value===true||value===1,timestamp:Number.isFinite(rawTime)?new Date(rawTime).toISOString():null});
+  });
+  return events;
+ }
+ // The history booleans stay a compact, chronological array. Parallel IDs and
+ // timestamps let concurrent devices merge distinct attempts without guessing order.
+ function mergeHistory(base,local,remote){
+  const keys=['history','historyTimestamps','historyIds'];
+  const present=[base,local,remote].some(record=>record&&keys.some(key=>Object.prototype.hasOwnProperty.call(record,key)));
+  if(!present)return {present:false,fields:{}};
+  const merged=new Map();
+  for(const record of [base,local,remote]){
+   for(const event of historyEvents(record)){
+    const previous=merged.get(event.id);
+    if(previous){
+     if(previous.correct!==event.correct)return null;
+     if(previous.timestamp&&event.timestamp&&previous.timestamp!==event.timestamp)return null;
+     if(!previous.timestamp&&event.timestamp)previous.timestamp=event.timestamp;
+    }else merged.set(event.id,{...event});
+   }
+  }
+  const events=[...merged.values()].sort((a,b)=>{
+   if(!a.timestamp&&b.timestamp)return -1;
+   if(a.timestamp&&!b.timestamp)return 1;
+   if(a.timestamp&&b.timestamp){
+    const difference=Date.parse(a.timestamp)-Date.parse(b.timestamp);
+    if(difference)return difference;
+   }
+   return a.id.localeCompare(b.id);
+  });
+  return {present:true,fields:{
+   history:events.map(event=>event.correct),
+   historyTimestamps:events.map(event=>event.timestamp),
+   historyIds:events.map(event=>event.id)
+  }};
+ }
  function protectedAnalysis(record){
   const text=typeof record?.analysisOverride==='string'?record.analysisOverride:'';
   if(!text.trim())return {text:'',revision:0,fields:{}};
@@ -87,14 +135,17 @@
   if(!base||typeof base!=='object'||!local||!remote)return null;
   const protectedChoice=resolveProtectedAnalysis(local,remote,base);
   if(!protectedChoice)return null;
+  const historyChoice=mergeHistory(base,local,remote);
+  if(!historyChoice)return null;
   const merged={...remote},counters=new Set(['practiceAttempts','practiceCorrect','practiceSubmissions']);
+  const historyKeys=new Set(['history','historyTimestamps','historyIds']);
   const keys=new Set([...Object.keys(base),...Object.keys(local),...Object.keys(remote)]);
   keys.delete('_syncConflict');
   keys.delete('analysisOverride');
   keys.delete('analysisOverrideLocked');
   keys.delete('analysisOverrideRevision');
   for(const key of keys){
-   if(counters.has(key)||key==='lastSubmittedAt')continue;
+   if(counters.has(key)||historyKeys.has(key)||key==='lastSubmittedAt')continue;
    const b=normalize(base,key),l=normalize(local,key),r=normalize(remote,key);
    const lc=!eq(l,b),rc=!eq(r,b);
    if(lc&&rc&&!eq(l,r))return null;
@@ -117,6 +168,7 @@
   }
   if(totalSubmissions||'practiceSubmissions' in base||'practiceSubmissions' in local||'practiceSubmissions' in remote)
    merged.practiceSubmissions=totalSubmissions;
+  if(historyChoice.present)Object.assign(merged,historyChoice.fields);
   const submittedAt=latestTimestamp(base.lastSubmittedAt,local.lastSubmittedAt,remote.lastSubmittedAt);
   if(submittedAt)merged.lastSubmittedAt=submittedAt;
   else delete merged.lastSubmittedAt;
@@ -126,6 +178,8 @@
   if(!base||!guest||!current)return null;
   const protectedChoice=resolveProtectedAnalysis(guest,current,base);
   if(!protectedChoice)return null;
+  const historyChoice=mergeHistory(base,guest,current);
+  if(!historyChoice)return null;
   const ba=count(base.practiceAttempts),bc=count(base.practiceCorrect);
   const ga=count(guest.practiceAttempts),gc=count(guest.practiceCorrect);
   const ca=count(current.practiceAttempts),cc=count(current.practiceCorrect);
@@ -135,9 +189,10 @@
   if(!Number.isSafeInteger(attempts)||!Number.isSafeInteger(correct)||correct>attempts||
    !Number.isSafeInteger(totalSubmissions)||totalSubmissions<attempts)return null;
   const result={...current},keys=new Set([...Object.keys(base),...Object.keys(guest)]);
+  const historyKeys=new Set(['history','historyTimestamps','historyIds']);
   for(const key of keys){
    if(key==='_syncConflict'||key==='practiceAttempts'||key==='practiceCorrect'||key==='practiceSubmissions'||key==='lastSubmittedAt'||
-    key==='analysisOverride'||key==='analysisOverrideLocked'||key==='analysisOverrideRevision')continue;
+    historyKeys.has(key)||key==='analysisOverride'||key==='analysisOverrideLocked'||key==='analysisOverrideRevision')continue;
    const b=normalize(base,key),g=normalize(guest,key),c=normalize(current,key);
    if(eq(g,b))continue;
    if(!eq(c,b)&&!eq(c,g))return null;
@@ -149,11 +204,12 @@
   }
   if(totalSubmissions||'practiceSubmissions' in current||'practiceSubmissions' in guest)
    result.practiceSubmissions=totalSubmissions;
+  if(historyChoice.present)Object.assign(result,historyChoice.fields);
   const submittedAt=latestTimestamp(base.lastSubmittedAt,guest.lastSubmittedAt,current.lastSubmittedAt);
   if(submittedAt)result.lastSubmittedAt=submittedAt;
   else delete result.lastSubmittedAt;
   return applyProtectedAnalysis(result,protectedChoice.fields);
  }
- root.ExamCloudSync={merge,rebaseGuest,eq,protectedAnalysis,protectRecord,applyProtectedAnalysis,resolveProtectedAnalysis};
+ root.ExamCloudSync={merge,rebaseGuest,eq,protectedAnalysis,protectRecord,applyProtectedAnalysis,resolveProtectedAnalysis,historyEvents,mergeHistory};
  if(typeof module==='object'&&module.exports)module.exports=root.ExamCloudSync;
 })(typeof window==='undefined'?globalThis:window);

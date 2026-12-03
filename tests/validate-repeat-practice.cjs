@@ -9,8 +9,6 @@ assert.equal(study.view('q1').submitted,false);
 assert.equal(study.view('q1').selected,'');
 assert.equal(study.view('q1').expanded,false);
 assert.equal(study.submissions(legacy),0);
-assert.equal(study.heatLevel(legacy),0);
-assert.equal(study.heatLabel(legacy),'未练习');
 study.select('q1','A');
 assert.equal(study.view('q1').selected,'A');
 const first=study.submit('q1','E',saved);
@@ -19,8 +17,10 @@ assert.ok(Number.isFinite(Date.parse(saved.lastSubmittedAt)),
  'Every accepted submit records a UTC timestamp');
 const firstSubmittedAt=saved.lastSubmittedAt;
 assert.deepEqual(study.totals(saved),{attempts:1,correct:0,rate:0});
+assert.deepEqual(saved.history,[false],'A counted wrong answer is appended to the ordered history');
+assert.equal(saved.historyTimestamps[0],saved.lastSubmittedAt);
+assert.equal(saved.historyIds.length,1);
 assert.equal(saved.practiceSubmissions,1,'Every accepted submission increments the total practice count');
-assert.equal(study.heatLevel(saved),1);
 assert.equal(study.view('q1').expanded,true,'Feedback stays during current visit');
 assert.equal(study.view('q1').submitted,true);
 assert.equal(study.submit('q1','E',saved).accepted,false,'Double submit is ignored');
@@ -42,8 +42,8 @@ assert.equal(study.submit('q1','E',saved).correct,true);
 assert.ok(Date.parse(saved.lastSubmittedAt)>=Date.parse(firstSubmittedAt),
  'A later accepted submit advances the question timestamp');
 assert.deepEqual(study.totals(saved),{attempts:2,correct:1,rate:50});
+assert.deepEqual(saved.history,[false,true],'A later correct answer appends after the first result');
 assert.equal(saved.practiceSubmissions,2);
-assert.equal(study.heatLevel(saved),2,'Two accepted submissions map to the repeat-practice band');
 study.restart('q1');
 assert.equal(study.view('q1').selected,'');
 assert.equal(study.view('q1').expanded,false);
@@ -61,11 +61,14 @@ assert.ok(Date.parse(saved.lastSubmittedAt)>=Date.parse(beforeSpoiledSubmit),
  'An accepted submit after preview still updates the resume timestamp');
 assert.deepEqual(study.totals(saved),{attempts:2,correct:1,rate:50});
 assert.equal(saved.practiceSubmissions,3,'A submission after viewing the explanation still counts as practice');
-assert.equal(study.heatLevel(saved),2);
+assert.deepEqual(saved.history,[false,true],'A submission after viewing the explanation is excluded from accuracy history');
 study.leave();
 assert.equal(study.view('q1').expanded,false,'New session or page refresh starts concealed');
 assert.equal(study.view('q1').submitted,false);
 const clean=study.cleanLegacy(saved);
+assert.deepEqual(clean.history,[false,true],'Cloud and backup cleaning preserves ordered answer history');
+assert.equal(clean.historyTimestamps.length,2);
+assert.equal(clean.historyIds.length,2);
 for(const key of ['attempts','selected','submitted','revealed'])
  assert.equal(Object.hasOwn(clean,key),false,'Legacy answers/counters are not exported: '+key);
 assert.equal(clean.note,'保留原复盘');
@@ -78,11 +81,18 @@ assert.equal(study.cleanLegacy({practiceAttempts:4,practiceCorrect:2,lastSubmitt
  'Legacy records conservatively backfill at least their known accuracy attempts');
 assert.equal(study.submissions({lastSubmittedAt:'2026-11-30T10:00:00.000Z'}),1,
  'A legacy accepted-submit timestamp gives a minimum historical practice count of one');
-assert.equal(study.heatLevel({practiceSubmissions:4}),3);
-assert.equal(study.heatLevel({practiceSubmissions:7}),4);
 assert.equal(Object.hasOwn(study.cleanLegacy({...saved,lastSubmittedAt:'not-a-date'}),'lastSubmittedAt'),false,
  'Invalid submit timestamps are discarded');
 assert.deepEqual(study.totals(clean),{attempts:2,correct:1,rate:50});
+const legacyMeta=study.getQuestionStatusMeta({important:true},{practiceAttempts:10,practiceCorrect:7,practiceSubmissions:12,review:true});
+assert.equal(legacyMeta.displayMode,'none','Legacy aggregate-only data does not invent an answer order');
+assert.equal(legacyMeta.hasMetaRow,true,'Legacy aggregate data still appears in the list metadata row');
+assert.equal(legacyMeta.summaryText,'7/10 · 70%');
+assert.ok(legacyMeta.tooltipText.includes('逐次轨迹仅从本次升级后开始记录'));
+const barMeta=study.getQuestionStatusMeta({important:false},{practiceAttempts:6,practiceCorrect:4,practiceSubmissions:6,history:[true,false,true,true,false,true]});
+assert.equal(barMeta.displayMode,'bar','Six tracked attempts switch to the accuracy bar');
+assert.equal(barMeta.mixed,true);
+assert.equal(barMeta.summaryText,'4/6 · 67%');
 const weird=study.totals({practiceAttempts:5,practiceCorrect:99});
 assert.deepEqual(weird,{attempts:5,correct:5,rate:100},'Corrupt totals cannot exceed attempts');
 const html=require('./app-source.cjs').readAppSource();
@@ -94,10 +104,9 @@ assert.ok(html.includes('practice-accuracy'));
 assert.ok(!html.includes("r.attempts++"),'Old attempts counter must not be updated');
 assert.ok(!html.includes("r.submitted?(r.selected"),'Last answer must not be rendered as spoiler');
 assert.ok(html.includes('practiceAttempts:totals.attempts'));
-assert.ok(html.includes('data-practice-heat="${heat}"'));
-assert.ok(html.includes('ExamPractice.submissions(r)'));
-assert.ok(html.includes('ExamPractice.heatLevel(r)'));
-console.log('Repeat-practice session, no legacy migration, correct rate and preserved notes: OK');
+assert.ok(html.includes('ExamPractice.getQuestionStatusMeta(q,r)'));
+assert.ok(html.includes('data-history-count='));
+console.log('Repeat-practice session, ordered history, legacy aggregate compatibility, correct rate and preserved notes: OK');
 
 // Non-contiguous source categories, stable numbers under filtering, appended items.
 const bank=[{id:'a1',category:'A'},{id:'b1',category:'B'},{id:'a2',category:'A'},{id:'b2',category:'B'},{id:'a3',category:'A'}];

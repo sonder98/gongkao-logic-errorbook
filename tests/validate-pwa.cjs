@@ -32,6 +32,7 @@ assert.ok(sw.includes("'./src/practice/practice-session.js'"));
 assert.ok(practice.includes('practiceAttempts')&&practice.includes('practiceCorrect'));
 assert.ok(practice.includes('lastSubmittedAt'),'Practice records retain the cross-device resume timestamp');
 assert.ok(practice.includes('practiceSubmissions'),'Practice records retain cumulative accepted submissions');
+assert.ok(practice.includes('historyTimestamps')&&practice.includes('historyIds'),'Practice records retain ordered history metadata');
 assert.match(sw,/const CACHE_VERSION = 'v\d+'/,'PWA shell cache is versioned');
 
 assert.ok(html.includes('href="styles/academic-theme.css"'));

@@ -52,6 +52,8 @@ function normalizeImportedRecord(item,current){
   practiceSubmissions:ExamPractice.submissions(item)
  };
  if(clean.lastSubmittedAt)result.lastSubmittedAt=clean.lastSubmittedAt;
+ for(const key of ['history','historyTimestamps','historyIds'])
+  if(Array.isArray(clean[key]))result[key]=clean[key].slice();
  // Imported backups are never an authorized source for changing protected explanations.
  return ExamCloudSync.applyProtectedAnalysis(result,current||{});
 }
