@@ -1059,7 +1059,7 @@ html:has(#practiceView:not([hidden])){scroll-padding-top:calc(var(--exam-header-
  display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;align-content:start;
 }
 #practiceView .exam-category-questions.exam-number-grid{
- margin:7px 0 10px;padding:0;border:0;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));
+ margin:7px 0 10px;padding:0;border:0;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
 }
 #practiceView .exam-number-grid[hidden]{display:none!important}
 .exam-number-grid .exam-mobile-category-heading,.exam-number-grid .empty,.exam-number-grid .exam-directory-empty{grid-column:1/-1}
@@ -1120,7 +1120,7 @@ html:has(#practiceView:not([hidden])){scroll-padding-top:calc(var(--exam-header-
  #examLibraryDrawer #questionList .nav-meta-row{gap:7px}
 }
 @media(min-width:768px) and (max-width:1024px){
- #practiceView .exam-category-questions.exam-number-grid{grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:7px}
+ #practiceView .exam-category-questions.exam-number-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 }
 @media(max-width:440px){
  .exam-number-legend{gap:7px}

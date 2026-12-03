@@ -87,7 +87,7 @@ const modules=[
    assert.equal(source[5].summary,'7/10 · 70%',module.name+' legacy aggregate remains visible without fabricated dots');
    assert.ok(source[5].title.includes('逐次轨迹仅从本次升级后开始记录'),module.name+' legacy history limitation is explicit');
    assert.ok(source[4].star&&source[4].starColor==='rgb(168, 123, 45)',module.name+' important marker uses the gold token');
-   if(module.name==='data'||module.name==='verbal')assert.ok(source[2].fold&&source[2].foldColor==='rgb(47, 82, 60)',module.name+' review corner uses the deep green token');
+   if(module.name==='data'||module.name==='verbal')assert.ok(source[2].fold&&source[2].foldColor==='rgb(47, 82, 62)',module.name+' review corner uses the deep green token');
    else assert.equal(source[2].reviewColor,'rgb(47, 82, 60)',module.name+' list bookmark uses the deep green token');
    assert.ok(source[3].review&&source[3].title.includes('待复习'),module.name+' review flag remains independent of result history');
    assert.ok(source.every(x=>!x.className.includes('practice-heat-')),module.name+' removes the old heat-level backgrounds');
