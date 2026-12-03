@@ -111,7 +111,7 @@
  function start(m,e){
   if(mounted!==m||!m.open||m.scrolling)return;
   // Apple Pencil takes priority; fingers and palms never paint.
-  if(e.pointerType==='touch'||e.isPrimary===false)return;
+  if(e.pointerType==='touch'||e.isPrimary===false){if(e.cancelable)e.preventDefault();return}
   if(e.pointerType==='mouse'&&e.button!==0)return;
   if(m.pointerId!==null)return;
   const pos=point(m,e);if(!pos)return;
@@ -123,6 +123,7 @@
   resize(m);
  }
  function move(m,e){
+  if(e.pointerType==='touch'){if(m.open&&!m.scrolling&&e.cancelable)e.preventDefault();return}
   if(e.pointerId!==m.pointerId||m.pointerId===null)return;
   const stroke=m.strokes[m.strokes.length-1];
   const events=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[e];
@@ -206,9 +207,40 @@
   document.body.append(backdrop);
   requestAnimationFrame(()=>cancel.focus({preventScroll:true}));
  }
+ // Suppress native text selection/callouts for the whole scratch session,
+ // including the floating launcher outside the overlay. Scroll mode keeps
+ // native touch scrolling; tool buttons and the clear dialog keep their taps.
+ function clearSelection(){
+  const selection=global.getSelection?.();
+  if(selection&&!selection.isCollapsed)selection.removeAllRanges();
+ }
+ function installSelectionGuard(m){
+  if(m.selectionGuard)return;
+  const cancel=e=>{if(e.cancelable)e.preventDefault()};
+  const onTouch=e=>{
+   if(m.scrolling||e.target?.closest?.('.scratch-toolbar,.scratch-fab,.scratch-confirm-backdrop'))return;
+   cancel(e);
+  };
+  m.selectionGuard={contextmenu:cancel,selectstart:cancel,selectionchange:clearSelection,
+   touchstart:onTouch,touchmove:onTouch};
+  document.documentElement.classList.add('scratch-session-active');
+  const focused=document.activeElement;
+  if(focused?.matches?.('input,textarea,[contenteditable]:not([contenteditable="false"])'))focused.blur();
+  clearSelection();
+  for(const [type,handler] of Object.entries(m.selectionGuard))
+   document.addEventListener(type,handler,{capture:true,passive:false});
+ }
+ function removeSelectionGuard(m){
+  if(!m.selectionGuard)return;
+  for(const [type,handler] of Object.entries(m.selectionGuard))
+   document.removeEventListener(type,handler,true);
+  m.selectionGuard=null;
+  document.documentElement.classList.remove('scratch-session-active');
+ }
  function close(m){
   finish(m);
   m.open=false;openKey=null;
+  removeSelectionGuard(m);
   m.overlay.hidden=true;
   m.zone.classList.remove('scratch-active');
   if(m.observer){m.observer.disconnect();m.observer=null}
@@ -220,6 +252,7 @@
   m.open=true;openKey=m.key;m.scrolling=false;
   m.zone.classList.add('scratch-active');
   m.overlay.hidden=false;
+  installSelectionGuard(m);
   m.overlay.classList.remove('is-scrolling');
   m.mode.textContent='滚动页面';
   updateLauncher(m);
@@ -234,6 +267,7 @@
   if(!mounted)return;
   if(activeClearDialog?.owner===mounted)activeClearDialog.close(false);
   finish(mounted);
+  removeSelectionGuard(mounted);
   // Overlay is now outside the question card; hide it explicitly before
   // changing exercise or module, but preserve openKey for same-question redraw.
   mounted.overlay.hidden=true;

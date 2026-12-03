@@ -37,7 +37,7 @@ class Element {
 }
 const documentHandlers=new Map();
 const documentMock={
- body:new Element('body'),activeElement:null,
+ body:new Element('body'),documentElement:new Element('html'),activeElement:null,
  getElementById:id=>nodes.get(id)||null,
  createElement:tag=>new Element(tag),
  addEventListener:(type,fn)=>documentHandlers.set(type,fn),
@@ -45,7 +45,8 @@ const documentMock={
 };
 documentMock.body.setConnected(true);
 const storage=new Map(),raf=new Map(),windowHandlers=new Map(),renderedPoints=[];
-let nodes=new Map(),nextRaf=0,nativeConfirmCalls=0;
+let nodes=new Map(),nextRaf=0,nativeConfirmCalls=0,selectionClears=0;
+const selection={isCollapsed:false,removeAllRanges(){this.isCollapsed=true;selectionClears++}};
 const flushFrames=()=>{
  while(raf.size){
   const callbacks=[...raf.values()];
@@ -65,7 +66,7 @@ function pointer(type,x,y,id=9){
 }
 const context={
  window:{
-  devicePixelRatio:2,scrollX:0,scrollY:0,
+  devicePixelRatio:2,scrollX:0,scrollY:0,getSelection:()=>selection,
   addEventListener:(type,handler)=>windowHandlers.set(type,handler),
   removeEventListener:(type,handler)=>{if(windowHandlers.get(type)===handler)windowHandlers.delete(type)}
  },
@@ -95,6 +96,21 @@ assert.equal(elements.openScratch.getAttribute('aria-expanded'),'true');
 assert.equal(elements.openScratch.textContent,'✓ 完成');
 assert.equal(elements.openScratch.classList.contains('is-active'),true);
 
+assert.equal(documentMock.documentElement.classList.contains('scratch-session-active'),true);
+assert.equal(selectionClears,1,'Opening clears an existing text selection');
+const cancelled=(type,target=elements.scratchCanvas)=>{
+ let prevented=false;
+ documentHandlers.get(type)({target,cancelable:true,preventDefault(){prevented=true}});
+ return prevented;
+};
+assert.equal(cancelled('contextmenu'),true);
+assert.equal(cancelled('selectstart'),true);
+assert.equal(cancelled('touchstart'),true);
+assert.equal(cancelled('touchmove'),true);
+assert.equal(cancelled('touchstart',{closest:()=>true}),false,'Toolbar taps are not blocked');
+selection.isCollapsed=false;
+documentHandlers.get('selectionchange')();
+assert.equal(selectionClears,2,'New selections are removed while scratch is open');
 const draw=(type,id=9)=>{
  elements.scratchCanvas.emit('pointerdown',pointer(type,100,180,id));
  elements.scratchCanvas.emit('pointermove',pointer(type,160,200,id));
@@ -137,6 +153,9 @@ flushFrames();
 const fixedRender=renderedPoints.map(point=>[...point]);
 assert.deepEqual(fixedRender,[[100,180],[160,200]]);
 elements.scratchMode.onclick();assert.equal(elements.scratchOverlay.classList.contains('is-scrolling'),true);
+assert.equal(cancelled('touchstart'),false,'Scroll mode permits native touch scroll');
+assert.equal(cancelled('touchmove'),false);
+assert.equal(cancelled('contextmenu'),true,'Scroll mode still prevents callouts');
 draw('pen',11);assert.equal(JSON.parse(storage.get(key)).length,1,'Scrolling must not draw');
 context.window.scrollY=320;
 windowHandlers.get('scroll')();
@@ -183,6 +202,8 @@ assert.equal(elements.openScratch.getAttribute('aria-expanded'),'false');
 elements.openScratch.onclick();assert.equal(scratch.isOpen(),true,'Fixed FAB reopens without returning to top');
 elements.scratchDone.onclick();assert.equal(scratch.isOpen(),false);
 assert.equal(elements.scratchOverlay.hidden,true);
+assert.equal(documentMock.documentElement.classList.contains('scratch-session-active'),false);
+for(const type of ['contextmenu','selectstart','selectionchange','touchstart','touchmove'])assert.equal(documentHandlers.has(type),false,'Closing releases '+type);
 elements=fresh();scratch.mount('q1','guest');
 assert.equal(scratch.isOpen(),false,'Closed mode persists across mount');
 elements.openScratch.onclick();assert.equal(elements.scratchUndo.disabled,false,'Restores sketch on question revisit');
@@ -243,6 +264,8 @@ scratch.unmount();
 assert.equal(scratch.isOpen(),false);
 assert.equal(elements.openKnowledgeScratch.hidden,true);
 assert.equal(elements.scratchCanvas.handlers.size,0,'Unmount detaches canvas listeners');
+assert.equal(documentMock.documentElement.classList.contains('scratch-session-active'),false);
+assert.equal(documentHandlers.has('selectionchange'),false,'Unmount releases selection guard');
 
 const index=require('./app-source.cjs').readAppSource();
 const overlayStart=index.indexOf('id="scratchOverlay"');
