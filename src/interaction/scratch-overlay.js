@@ -119,71 +119,69 @@
   m.launch.textContent=isOpen?'✓ 完成':'✎ 草稿';
   m.launch.classList.toggle('is-active',isOpen);
  }
- function confirmClear(m){
-  if(activeClearDialog)return Promise.resolve(false);
-  return new Promise(resolve=>{
-   const backdrop=document.createElement('div');
-   backdrop.className='scratch-confirm-backdrop';
-   const dialog=document.createElement('section');
-   dialog.className='scratch-confirm-dialog';
-   dialog.setAttribute('role','alertdialog');
-   dialog.setAttribute('aria-modal','true');
-   dialog.setAttribute('aria-labelledby','scratchClearDialogTitle');
-   dialog.setAttribute('aria-describedby','scratchClearDialogDescription');
-   const title=document.createElement('h2');
-   title.id='scratchClearDialogTitle';
-   title.textContent=m.kind==='knowledge'?'清空知识点草稿':'清空题目草稿';
-   const description=document.createElement('p');
-   description.id='scratchClearDialogDescription';
-   description.textContent='将删除当前'+(m.kind==='knowledge'?'知识点':'题目')+'的全部手写内容，此操作无法撤销。';
-   const actions=document.createElement('div');
-   actions.className='scratch-confirm-actions';
-   const cancel=document.createElement('button');
-   cancel.type='button';
-   cancel.className='scratch-confirm-cancel';
-   cancel.textContent='取消';
-   const confirm=document.createElement('button');
-   confirm.type='button';
-   confirm.className='scratch-confirm-danger';
-   confirm.textContent='清空草稿';
-   actions.append(cancel,confirm);
-   dialog.append(title,description,actions);
-   backdrop.append(dialog);
-   let settled=false;
-   const settle=result=>{
-    if(settled)return;
-    settled=true;
-    document.removeEventListener('keydown',onKeydown,true);
-    backdrop.removeEventListener('click',onBackdropClick);
-    backdrop.removeEventListener('wheel',preventScroll);
-    backdrop.removeEventListener('touchmove',preventScroll);
-    backdrop.remove();
-    if(activeClearDialog?.backdrop===backdrop)activeClearDialog=null;
-    if(m.clear?.isConnected)m.clear.focus({preventScroll:true});
-    resolve(result);
-   };
-   const onKeydown=e=>{
-    if(e.key==='Escape'){
-     e.preventDefault();e.stopPropagation();settle(false);return;
-    }
-    if(e.key!=='Tab')return;
-    const focused=document.activeElement;
-    if(e.shiftKey&&focused===cancel){e.preventDefault();confirm.focus();return}
-    if(!e.shiftKey&&focused===confirm){e.preventDefault();cancel.focus();return}
-    if(!dialog.contains(focused)){e.preventDefault();cancel.focus()}
-   };
-   const onBackdropClick=e=>{if(e.target===backdrop)settle(false)};
-   const preventScroll=e=>{if(e.cancelable)e.preventDefault()};
-   cancel.addEventListener('click',()=>settle(false));
-   confirm.addEventListener('click',()=>settle(true));
-   backdrop.addEventListener('click',onBackdropClick);
-   backdrop.addEventListener('wheel',preventScroll,{passive:false});
-   backdrop.addEventListener('touchmove',preventScroll,{passive:false});
-   document.addEventListener('keydown',onKeydown,true);
-   activeClearDialog={owner:m,backdrop,close:settle};
-   document.body.append(backdrop);
-   requestAnimationFrame(()=>cancel.focus({preventScroll:true}));
-  });
+ function confirmClear(m,onConfirm){
+  if(activeClearDialog)return;
+  const backdrop=document.createElement('div');
+  backdrop.className='scratch-confirm-backdrop';
+  const dialog=document.createElement('section');
+  dialog.className='scratch-confirm-dialog';
+  dialog.setAttribute('role','alertdialog');
+  dialog.setAttribute('aria-modal','true');
+  dialog.setAttribute('aria-labelledby','scratchClearDialogTitle');
+  dialog.setAttribute('aria-describedby','scratchClearDialogDescription');
+  const title=document.createElement('h2');
+  title.id='scratchClearDialogTitle';
+  title.textContent=m.kind==='knowledge'?'清空知识点草稿':'清空题目草稿';
+  const description=document.createElement('p');
+  description.id='scratchClearDialogDescription';
+  description.textContent='将删除当前'+(m.kind==='knowledge'?'知识点':'题目')+'的全部手写内容，此操作无法撤销。';
+  const actions=document.createElement('div');
+  actions.className='scratch-confirm-actions';
+  const cancel=document.createElement('button');
+  cancel.type='button';
+  cancel.className='scratch-confirm-cancel';
+  cancel.textContent='取消';
+  const confirm=document.createElement('button');
+  confirm.type='button';
+  confirm.className='scratch-confirm-danger';
+  confirm.textContent='清空草稿';
+  actions.append(cancel,confirm);
+  dialog.append(title,description,actions);
+  backdrop.append(dialog);
+  let settled=false;
+  const settle=result=>{
+   if(settled)return;
+   settled=true;
+   document.removeEventListener('keydown',onKeydown,true);
+   backdrop.removeEventListener('click',onBackdropClick);
+   backdrop.removeEventListener('wheel',preventScroll);
+   backdrop.removeEventListener('touchmove',preventScroll);
+   backdrop.remove();
+   if(activeClearDialog?.backdrop===backdrop)activeClearDialog=null;
+   if(m.clear?.isConnected)m.clear.focus({preventScroll:true});
+   if(result&&mounted===m)onConfirm();
+  };
+  const onKeydown=e=>{
+   if(e.key==='Escape'){
+    e.preventDefault();e.stopPropagation();settle(false);return;
+   }
+   if(e.key!=='Tab')return;
+   const focused=document.activeElement;
+   if(e.shiftKey&&focused===cancel){e.preventDefault();confirm.focus();return}
+   if(!e.shiftKey&&focused===confirm){e.preventDefault();cancel.focus();return}
+   if(!dialog.contains(focused)){e.preventDefault();cancel.focus()}
+  };
+  const onBackdropClick=e=>{if(e.target===backdrop)settle(false)};
+  const preventScroll=e=>{if(e.cancelable)e.preventDefault()};
+  cancel.addEventListener('click',()=>settle(false));
+  confirm.addEventListener('click',()=>settle(true));
+  backdrop.addEventListener('click',onBackdropClick);
+  backdrop.addEventListener('wheel',preventScroll,{passive:false});
+  backdrop.addEventListener('touchmove',preventScroll,{passive:false});
+  document.addEventListener('keydown',onKeydown,true);
+  activeClearDialog={owner:m,backdrop,close:settle};
+  document.body.append(backdrop);
+  requestAnimationFrame(()=>cancel.focus({preventScroll:true}));
  }
  function close(m){
   finish(m);
@@ -259,12 +257,12 @@
   m.undo.onclick=()=>{
    finish(m);m.strokes.pop();save(m);m.undo.disabled=!m.strokes.length;resize(m);
   };
-  m.clear.onclick=async()=>{
+  m.clear.onclick=()=>{
    finish(m);
    if(!m.strokes.length)return;
-   const confirmed=await confirmClear(m);
-   if(!confirmed||mounted!==m)return;
-   m.strokes=[];save(m);m.undo.disabled=true;resize(m);
+   confirmClear(m,()=>{
+    m.strokes=[];save(m);m.undo.disabled=true;resize(m);
+   });
   };
   m.mode.onclick=()=>{
    finish(m);
