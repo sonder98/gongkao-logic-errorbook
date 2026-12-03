@@ -15,10 +15,10 @@
     .slice(-MAX_STROKES).map(s=>{
      const points=s.points.filter(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)).slice(0,MAX_POINTS);
      const o=s.origin;
-     // New writing tracks the document while scrolling. Keep existing
-     // question-relative strokes readable if no origin was stored.
+     // Legacy strokes used document coordinates. New strokes are anchored
+     // to the viewport; legacy strokes are converted when scroll mode begins.
      const origin=Array.isArray(o)&&o.length===4&&o.every(Number.isFinite)&&o[2]>0&&o[3]>0?o:null;
-     return origin?{points,origin}:{points};
+     return origin?{points,origin,anchor:s.anchor==='viewport'?'viewport':'document'}:{points};
     });
   } catch (_) {return []}
  }
@@ -36,6 +36,10 @@
   const zoneRect=m.zone.getBoundingClientRect();
   const scrollX=global.scrollX||0,scrollY=global.scrollY||0;
   const screenPoint=(stroke,p)=>{
+   if(stroke.anchor==='viewport'&&stroke.origin){
+    const [, ,w,h]=stroke.origin;
+    return [p[0]*w,p[1]*h];
+   }
    if(stroke.origin){
     const [pageX,pageY,w,h]=stroke.origin;
     return [pageX+p[0]*w-scrollX,pageY+p[1]*h-scrollY];
@@ -67,6 +71,26 @@
    ctx.stroke();
   }
  }
+ function pinStrokesToViewport(m){
+  const width=m.canvas.clientWidth,height=m.canvas.clientHeight;
+  if(!width||!height||!m.strokes.length)return;
+  const scrollX=global.scrollX||0,scrollY=global.scrollY||0;
+  const zoneRect=m.zone.getBoundingClientRect();
+  let changed=false;
+  for(const stroke of m.strokes){
+   if(stroke.anchor==='viewport'&&stroke.origin)continue;
+   const origin=stroke.origin;
+   stroke.points=stroke.points.map(([x,y])=>{
+    const screenX=origin?origin[0]+x*origin[2]-scrollX:zoneRect.left+x*zoneRect.width;
+    const screenY=origin?origin[1]+y*origin[3]-scrollY:zoneRect.top+y*zoneRect.height;
+    return [screenX/width,screenY/height];
+   });
+   stroke.origin=[0,0,width,height];
+   stroke.anchor='viewport';
+   changed=true;
+  }
+  if(changed)save(m);
+ }
  function resize(m){
   if(!m.open)return;
   if(m.raf)cancelAnimationFrame(m.raf);
@@ -93,9 +117,7 @@
   const pos=point(m,e);if(!pos)return;
   m.pointerId=e.pointerId;
   if(m.strokes.length>=MAX_STROKES)m.strokes.shift();
-  m.strokes.push({points:[pos],origin:[
-    global.scrollX||0,global.scrollY||0,m.canvas.clientWidth,m.canvas.clientHeight
-  ]});
+  m.strokes.push({points:[pos],origin:[0,0,m.canvas.clientWidth,m.canvas.clientHeight],anchor:'viewport'});
   try{m.canvas.setPointerCapture(e.pointerId)}catch(_){}
   if(e.cancelable)e.preventDefault();
   resize(m);
@@ -268,8 +290,10 @@
   m.mode.onclick=()=>{
    finish(m);
    m.scrolling=!m.scrolling;
+   if(m.scrolling)pinStrokesToViewport(m);
    m.overlay.classList.toggle('is-scrolling',m.scrolling);
    m.mode.textContent=m.scrolling?'继续书写':'滚动页面';
+   resize(m);
   };
   // Block wheel movement in writing mode. Switching to scroll mode allows
   // the normal browser page scroll without touching controls underneath.
