@@ -78,10 +78,28 @@ async function scrollInto74(page){
    const spacer=document.createElement('div');spacer.id='late-layout-test';spacer.style.height='160px';
    document.getElementById('knowledgeCard').prepend(spacer);
   });
-  await pc.waitForFunction(expected=>{
-   const actual=currentDeviceReading();
-   return !readingRestore?.pending&&actual?.sectionId===expected.sectionId&&Math.abs(actual.offset-expected.offset)<30;
-  },fifthReading.reading,{timeout:7000});
+  await pc.evaluate(expected=>{window.__deviceResumeExpected=expected},fifthReading.reading);
+  try{
+   await pc.waitForFunction(expected=>{
+    const actual=currentDeviceReading();
+    return !readingRestore?.pending&&actual?.sectionId===expected.sectionId&&Math.abs(actual.offset-expected.offset)<30;
+   },fifthReading.reading,{timeout:7000});
+  }catch(error){
+   const diagnostic=await pc.evaluate(()=>{
+    const section=document.getElementById('kb-structured-'+window.__deviceResumeExpected?.sectionId);
+    const card=document.getElementById('knowledgeCard');
+    return {
+     expected:window.__deviceResumeExpected,
+     current:currentDeviceReading(),
+     restore:readingRestore?{pending:readingRestore.pending,y:readingRestore.y,height:readingRestore.height,keys:Object.keys(readingRestore)}:null,
+     scrollY:window.scrollY,documentHeight:document.documentElement.scrollHeight,
+     card:card?{top:card.getBoundingClientRect().top,height:card.getBoundingClientRect().height}:null,
+     section:section?{top:section.getBoundingClientRect().top,height:section.getBoundingClientRect().height}:null
+    };
+   });
+   console.log('Device resume late-layout diagnostic',JSON.stringify(diagnostic));
+   throw error;
+  }
   await pc.evaluate(()=>document.getElementById('late-layout-test').remove());
   await pc.waitForFunction(expected=>{
    const actual=currentDeviceReading();
