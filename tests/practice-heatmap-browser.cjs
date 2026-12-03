@@ -94,8 +94,8 @@ const modules=[
    const legend=page.locator('#examPracticeSide .exam-number-legend');
    assert.equal(await legend.isVisible(),true,module.name+' status legend is visible');
    const legendText=await legend.innerText();
-   assert.match(legendText,/答对[\\s\\S]*答错[\\s\\S]*待复习[\\s\\S]*重点题/);
-   assert.match(legendText,/1–5次[\\s\\S]*逐次显示对错轨迹[\\s\\S]*6次及以上[\\s\\S]*正确率比例条/);
+   assert.ok(['答对','答错','待复习','重点题'].every(label=>legendText.includes(label)),'Legend includes both answer outcomes and manual markers');
+   assert.ok(legendText.includes('1–5次：逐次显示对错轨迹')&&legendText.includes('6次及以上：显示正确率比例条'),'Legend explains both history display thresholds');
    for(const item of seeded){
     await page.evaluate(key=>{
      const toggle=[...document.querySelectorAll('#examRelatedList .exam-category-toggle')].find(el=>el.dataset.category===key);
