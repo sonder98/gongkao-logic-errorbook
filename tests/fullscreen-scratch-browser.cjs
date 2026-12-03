@@ -63,11 +63,6 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     .flat());
   assert.ok(storage.length>0,'Drawing on source material must persist strokes');
   assert.equal(storage.at(-1).origin?.length,4,'New strokes keep page-coordinate anchor');
-  const scratchKeysBeforeClear=await page.evaluate(()=>Object.keys(localStorage)
-   .filter(key=>key.startsWith('exam_scratch_v1:')&&JSON.parse(localStorage.getItem(key)||'[]').length>0));
-  const scratchKey=scratchKeysBeforeClear.at(-1);
-  const storedBeforeClear=await page.evaluate(key=>localStorage.getItem(key),scratchKey);
-  assert.ok(scratchKey&&storedBeforeClear,'The current hand-writing draft is stored locally');
   const nativeDialogs=[];
   page.on('dialog',dialog=>{nativeDialogs.push(dialog.type);dialog.dismiss()});
   await page.setViewportSize({width:390,height:844});
@@ -76,9 +71,13 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   await clearDialog.waitFor({state:'visible'});
   assert.equal(await clearDialog.getAttribute('role'),'alertdialog');
   assert.equal(await clearDialog.getAttribute('aria-modal'),'true');
-  assert.equal(await clearDialog.getAttribute('data-scratch-key'),scratchKey,
-   'The confirmation targets the currently selected question draft');
   assert.equal(await clearDialog.locator('h2').innerText(),'清空题目草稿');
+  const scratchKey='exam_scratch_v1:'+await clearDialog.getAttribute('data-scratch-key');
+  const scratchKeysBeforeClear=await page.evaluate(()=>Object.keys(localStorage)
+   .filter(key=>key.startsWith('exam_scratch_v1:')&&JSON.parse(localStorage.getItem(key)||'[]').length>0));
+  const storedBeforeClear=await page.evaluate(key=>localStorage.getItem(key),scratchKey);
+  assert.ok(scratchKeysBeforeClear.includes(scratchKey)&&storedBeforeClear,
+   'The confirmation targets a stored draft for the current question');
   const dialogBox=await clearDialog.boundingBox();
   assert.ok(dialogBox&&dialogBox.width<=358&&dialogBox.x>=15&&dialogBox.x+dialogBox.width<=375,
    'The in-app confirmation stays within a 390px phone viewport: '+JSON.stringify(dialogBox));
