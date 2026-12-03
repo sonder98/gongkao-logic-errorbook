@@ -100,6 +100,11 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   await page.locator('#scratchClear').click();
   await clearDialog.waitFor({state:'visible'});
   await page.locator('.scratch-confirm-danger').click();
+  console.log('Scratch clear debug',JSON.stringify({
+   scratchKey,
+   dialogVisible:await clearDialog.isVisible(),
+   remainingKeys:await page.evaluate(()=>Object.keys(localStorage).filter(key=>key.startsWith('exam_scratch_v1:')))
+  }));
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),scratchKey),null,
    'Only explicit confirmation deletes the current hand-writing draft');
   assert.equal(await page.locator('#scratchUndo').isDisabled(),true);
