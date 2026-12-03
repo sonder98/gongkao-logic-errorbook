@@ -125,6 +125,7 @@
   backdrop.className='scratch-confirm-backdrop';
   const dialog=document.createElement('section');
   dialog.className='scratch-confirm-dialog';
+  dialog.setAttribute('data-scratch-key',m.key);
   dialog.setAttribute('role','alertdialog');
   dialog.setAttribute('aria-modal','true');
   dialog.setAttribute('aria-labelledby','scratchClearDialogTitle');
@@ -159,7 +160,7 @@
    backdrop.remove();
    if(activeClearDialog?.backdrop===backdrop)activeClearDialog=null;
    if(m.clear?.isConnected)m.clear.focus({preventScroll:true});
-   if(result&&mounted===m)onConfirm();
+   if(result)onConfirm();
   };
   const onKeydown=e=>{
    if(e.key==='Escape'){

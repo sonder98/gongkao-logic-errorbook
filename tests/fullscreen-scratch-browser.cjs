@@ -76,6 +76,8 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   await clearDialog.waitFor({state:'visible'});
   assert.equal(await clearDialog.getAttribute('role'),'alertdialog');
   assert.equal(await clearDialog.getAttribute('aria-modal'),'true');
+  assert.equal(await clearDialog.getAttribute('data-scratch-key'),scratchKey,
+   'The confirmation targets the currently selected question draft');
   assert.equal(await clearDialog.locator('h2').innerText(),'清空题目草稿');
   const dialogBox=await clearDialog.boundingBox();
   assert.ok(dialogBox&&dialogBox.width<=358&&dialogBox.x>=15&&dialogBox.x+dialogBox.width<=375,
