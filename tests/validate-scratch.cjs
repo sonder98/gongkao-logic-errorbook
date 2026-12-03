@@ -29,7 +29,7 @@ class Element {
  getBoundingClientRect(){return {left:0,top:0,width:680,height:720}}
  setPointerCapture(){}
  getContext(){return {
-  setTransform(){},clearRect(){renderedPoints.length=0},beginPath(){},arc(){},fill(){},
+  setTransform(){},clearRect(){renderedPoints.length=0},beginPath(){},arc(x,y){renderedPoints.push([x,y])},fill(){},
   moveTo(x,y){renderedPoints.push([x,y])},lineTo(x,y){renderedPoints.push([x,y])},
   stroke(){},set lineCap(v){},set lineJoin(v){},
   set strokeStyle(v){},set fillStyle(v){},set lineWidth(v){}
