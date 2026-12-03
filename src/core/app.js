@@ -782,8 +782,7 @@ const cats=[{key:'全部',label:'全部'},...categoryItems];$('filters').innerHT
 $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{category=b.dataset.cat;render();if(currentView==='practice')updateViewHash()});
 $('navCount').textContent=f.length+' / '+QUESTIONS.length+' 题';
 const list=$('questionList'),oldScroll=list.scrollTop,activeChanged=lastNavActive!==active;
-const numberedNav=currentModule==='data'||currentModule==='verbal';
-list.classList.toggle('exam-number-grid',numberedNav);
+list.classList.add('exam-number-grid');
 list.innerHTML=f.length?f.map((q,i)=>{
  const r=record(q.id),status=ExamPractice.getQuestionStatusMeta(q,r);
   const reviewMark=status.isReview?'<span class="nav-review-mark" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 2h8v12l-4-3-4 3z"/></svg></span>':'';
@@ -796,8 +795,8 @@ list.innerHTML=f.length?f.map((q,i)=>{
   const metaRow=status.hasMetaRow?'<span class="nav-meta-row"><span class="nav-flags">'+pin+reviewMark+'</span>'+trail+'<span class="nav-summary">'+safe(status.summaryText)+'</span></span>':'';
   const reviewFold=status.isReview?'<span class="nav-review-fold" aria-hidden="true"></span>':'';
   const groupHeading=(category==='全部'&&(i===0||practiceCategoryKey(f[i-1])!==practiceCategoryKey(q)))?'<div class="exam-mobile-category-heading">'+safe(q.category)+'</div>':'';
-  const questionTitle=numberedNav?String(practiceQuestionNumber(q)).padStart(2,'0'):hasTitle?q.title:'第'+practiceQuestionNumber(q)+'题';
-  return groupHeading+'<button type="button" class="nav-item '+(active===q.id?'active':'')+'" data-id="'+safe(q.id)+'" data-history-count="'+status.total+'" title="'+safe(status.tooltipText)+'" aria-current="'+(active===q.id?'true':'false')+'" aria-label="'+safe(practiceQuestionLabel(q)+'，'+status.tooltipText)+'">'+(hasTitle&&!numberedNav?'<span class="nav-index">'+practiceQuestionNumber(q)+'</span>':'')+'<span class="nav-copy"><span class="nav-title">'+safe(questionTitle)+'</span>'+metaRow+'</span>'+reviewFold+'</button>';
+  const questionTitle=practiceQuestionNumber(q);
+  return groupHeading+'<button type="button" class="nav-item '+(active===q.id?'active':'')+'" data-id="'+safe(q.id)+'" data-history-count="'+status.total+'" title="'+safe(status.tooltipText)+'" aria-current="'+(active===q.id?'true':'false')+'" aria-label="'+safe(q.category+' · 第'+questionTitle+'题，'+status.tooltipText)+'">'+'<span class="nav-copy"><span class="nav-title">'+safe(questionTitle)+'</span>'+metaRow+'</span>'+reviewFold+'</button>';
 }).join(''):verbalMode?'<div class="empty">'+safe(emptyMessage)+'</div>':
  '<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无题目。'):'未找到匹配的题目，请调整搜索或筛选条件')+'</div>';
 list.scrollTop=oldScroll;

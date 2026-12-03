@@ -184,7 +184,6 @@
   const scrollPane=$('examPracticeSide');
   const oldScroll=scrollPane.scrollTop;
   const isData=module==='data'&&Array.isArray(knowledge?.sections);
-  const numbered=module==='data'||module==='verbal';
   const groups=[];
   if(isData){
    const byNode=new Map(categories.map(label=>[label,[]]));
@@ -222,16 +221,15 @@
    toggle.setAttribute('aria-controls',panelId);
    toggle.append(node('span','exam-category-chevron','›'),node('span','exam-category-name',label),node('span','exam-category-count',String(questions.length)));
    toggle.onclick=()=>{state.expanded=state.expanded===key?null:key;renderDirectory();const next=Array.from(list.querySelectorAll('.exam-category-toggle')).find(el=>el.dataset.category===key);next?.focus({preventScroll:true})};
-   const panel=node('div','exam-category-questions'+(numbered?' exam-number-grid':''));panel.id=panelId;panel.hidden=!expanded;
+   const panel=node('div','exam-category-questions exam-number-grid');panel.id=panelId;panel.hidden=!expanded;
    if(expanded&&!questions.length)panel.append(node('p','exam-directory-empty','暂无题目'));
    if(expanded)for(const q of questions){
     const source=sources.get(q.id);
     const button=node('button','exam-related-entry'+(q.id===question?.id?' active':''));
     button.type='button';button.dataset.questionId=q.id;
     const number=String(root.ExamPractice.categoryNumber(all,q)).padStart(2,'0');
-    if(!numbered)button.append(node('span','exam-related-number',number));
     const copy=node('span','exam-related-copy');
-    copy.append(node('span','exam-related-title',numbered?number:q.title||'第'+number+'题'));
+    copy.append(node('span','exam-related-title',number));
     if(source){
      button.dataset.historyCount=source.dataset.historyCount||'0';
      button.setAttribute('aria-label',source.getAttribute('aria-label')||'');

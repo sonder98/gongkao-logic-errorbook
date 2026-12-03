@@ -260,8 +260,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
      assert.deepEqual(await directory.locator('.exam-related-entry').evaluateAll(els=>els.map(el=>el.dataset.questionId)),group.ids,'Complete category, no five-question cap');
      assert.equal(await page.evaluate(()=>active),original.active,'Expanding category does not navigate');
      const numbers=group.ids.map((_,i)=>String(i+1).padStart(2,'0'));
-     if(moduleTab==='#tabDataPractice')assert.deepEqual(await directory.locator('.exam-related-title').allTextContents(),numbers);
-     else assert.deepEqual(await directory.locator('.exam-related-number').allTextContents(),numbers);
+     assert.deepEqual(await directory.locator('.exam-related-title').allTextContents(),numbers);
     }
     assert.ok(original.groups.length>1,'Each study module should expose multiple categories for boundary testing');
     const firstGroup=original.groups[0],secondGroup=original.groups[1];
