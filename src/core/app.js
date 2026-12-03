@@ -58,6 +58,16 @@ function updateNoteControls(id){
   user&&pending.has(id)?'已提交 · 待云端同步':
   user?'笔记已保存':'笔记已保存在本机';
 }
+function showNotePreview(id,value){
+ noteViewModes.set(id,true);
+ if(active!==id)return;
+ const field=$('note'),panel=$('notePreview'),button=$('toggleNoteMode');
+ if(!field||!panel)return;
+ panel.innerHTML=value.trim()?practiceCard.renderMarkdown(value,true):'<p class="note-preview-empty">暂无笔记内容</p>';
+ field.hidden=true;panel.hidden=false;
+ if(button){button.textContent='编辑';button.setAttribute('aria-pressed','true')}
+ DataAnalysis.renderMath(panel);
+}
 async function submitNote(id){
  const r=record(id);
  if(!noteDirty(id,r)||r._syncConflict)return;
@@ -66,6 +76,9 @@ async function submitNote(id){
  persistNoteDrafts();
  markDirty(id);
  persistUserState();
+ // Show the rendered note as soon as the local save completes. Cloud upload
+ // continues asynchronously and must not require a page refresh.
+ showNotePreview(id,r.note);
  updateNoteControls(id);
  if(user)await pushCloud();
 }
@@ -834,17 +847,12 @@ $('card').querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{ExamPracti
 $('review').onchange=e=>{record(q.id).review=e.target.checked;save();render()};
 const noteField=$('note'),notePreviewPanel=$('notePreview'),noteModeButton=$('toggleNoteMode');
  resizeNoteField(noteField);
- let notePreviewOpen=notePreview;
  if(noteModeButton&&notePreviewPanel)noteModeButton.onclick=()=>{
-  notePreviewOpen=!notePreviewOpen;
-  noteViewModes.set(q.id,notePreviewOpen);
-  if(notePreviewOpen){
-   const value=noteText(q.id,record(q.id));
-   notePreviewPanel.innerHTML=value.trim()?practiceCard.renderMarkdown(value,true):'<p class="note-preview-empty">暂无笔记内容</p>';
-   noteField.hidden=true;notePreviewPanel.hidden=false;
-   noteModeButton.textContent='编辑';noteModeButton.setAttribute('aria-pressed','true');
-   DataAnalysis.renderMath(notePreviewPanel);
+  // Saving can switch the view outside this handler, so read the live DOM state.
+  if(notePreviewPanel.hidden){
+   showNotePreview(q.id,noteText(q.id,record(q.id)));
   }else{
+   noteViewModes.set(q.id,false);
    notePreviewPanel.hidden=true;noteField.hidden=false;
    noteModeButton.textContent='预览';noteModeButton.setAttribute('aria-pressed','false');
    resizeNoteField(noteField);noteField.focus({preventScroll:true});
