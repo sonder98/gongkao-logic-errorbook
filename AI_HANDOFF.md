@@ -1,4 +1,4 @@
-> **2026-12-03 题库导航状态展示升级（开发分支候选，待 CI/部署验收）：** 四模块宫格与列表共用 getQuestionStatusMeta，题目状态改为重点星标、待复习折角、1–5次逐次对错点、6次及以上正确率比例条；列表使用独立第二行，标题不被统计挤压。新增 history 布尔数组及平行 historyTimestamps / historyIds，只记录计入正确率的有效作答；保留 practiceSubmissions（全部被接受提交）、practiceAttempts / practiceCorrect（正确率口径）及 lastSubmittedAt。旧累计统计不伪造逐次顺序，升级后新记录开始形成轨迹；云端三方合并按事件 ID 去重并按时间排序，备份与访客恢复保留。无题库/知识 JSON、稳定 ID、Supabase schema 或锁定解析保护变更。PWA v60。以本次 CI、合并后的 main 与 Pages 部署结果为准，不提前标记上线。
+> **2026-12-03 题库导航状态展示升级（已合并部署）：** 四模块宫格与列表共用 getQuestionStatusMeta，题目状态改为重点星标、待复习折角、1–5次逐次对错点、6次及以上正确率比例条；列表使用独立第二行，标题不被统计挤压。新增 history 布尔数组及平行 historyTimestamps / historyIds，只记录计入正确率的有效作答；保留 practiceSubmissions（全部被接受提交）、practiceAttempts / practiceCorrect（正确率口径）及 lastSubmittedAt。旧累计统计不伪造逐次顺序，升级后新记录开始形成轨迹；云端三方合并按事件 ID 去重并按时间排序，备份与访客恢复保留。无题库/知识 JSON、稳定 ID、Supabase schema 或锁定解析保护变更。PWA v60。PR #71 已于 2026-12-03 合并至 main（提交 95e1cea）；静态校验与 Chromium 浏览器回归均通过，GitHub Pages Build/Deploy 成功。自动化覆盖桌面与手机模拟视口；真实 iPad/Apple Pencil 和真实账号双设备同步未做人工实测。
 
 > **2026-12-02 第10课10.1新增「五年计划题型」：** 基期在计划起始年份基础上再往前推一年；十三五为2016—2020年，年均增量＝（2020年数值−2015年数值）/5。仅追加至年份差计算之后，保留原正文、稳定ID及题库，不扩写其他知识。
 
