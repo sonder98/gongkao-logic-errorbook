@@ -202,6 +202,7 @@
    for(const q of filtered){if(!byCategory.has(q.category))byCategory.set(q.category,[]);byCategory.get(q.category).push(q)}
    for(const [label,questions] of byCategory)groups.push({key:label,label,questions});
   }
+  const isFormal=module==='formal';
   const currentCategory=isData?question?.knowledgeNodeId:question?.category;
   const allKeys=isData?groups.flatMap(section=>section.courses.flatMap(course=>course.leaves.map(leaf=>leaf.key))):groups.map(group=>group.key);
   let state=directoryStates.get(module);
@@ -214,7 +215,7 @@
   let groupIndex=0;
   const renderLeaf=(key,label,questions)=>{
    const expanded=state.expanded===key;
-   const group=node('section','exam-category-group'+(isData?' exam-taxonomy-leaf':''));
+   const group=node('section','exam-category-group'+(isData||isFormal&&root.ExamPractice.comprehensiveCategories.includes(key)?' exam-taxonomy-leaf':''));
    const toggle=node('button','exam-category-toggle'+(currentCategory===key?' current':''));
    toggle.type='button';toggle.dataset.category=key;toggle.setAttribute('aria-expanded',String(expanded));
    const panelId='examCategoryPanel-'+module+'-'+groupIndex++;
@@ -257,6 +258,19 @@
      chapter.append(courseGroup);
     }
     list.append(chapter);
+   }
+  }else if(isFormal){
+   const comprehensiveKeys=root.ExamPractice.comprehensiveCategories;
+   let parent=null;
+   for(const group of groups){
+    if(comprehensiveKeys.includes(group.key)){
+     if(!parent){
+      parent=node('section','exam-taxonomy-course');
+      parent.append(node('div','exam-taxonomy-course-title','综合推理'));
+      list.append(parent);
+     }
+     parent.append(renderLeaf(group.key,group.label.slice('综合推理-'.length),group.questions));
+    }else list.append(renderLeaf(group.key,group.label,group.questions));
    }
   }else for(const group of groups)list.append(renderLeaf(group.key,group.label,group.questions));
   scrollPane.scrollTop=oldScroll;
