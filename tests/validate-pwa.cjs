@@ -56,7 +56,7 @@ assert.ok(html.includes('id="scratchCanvas"'));
 assert.ok(html.includes('id="scratchDone"'));
 assert.ok(sw.includes('./src/interaction/scratch-overlay.js'));
 assert.ok(sw.includes('./styles/scratch-overlay.css'));
-assert.ok(scratch.includes('function confirmClear(m)'),'Hand-writing clear must use the in-app confirmation');
+assert.ok(scratch.includes('function confirmClear(m,onConfirm)'),'Hand-writing clear must use the in-app confirmation');
 assert.ok(scratch.includes("setAttribute('role','alertdialog')"));
 assert.doesNotMatch(scratch,/!\s*confirm\s*\(/,'Hand-writing clear must not use native confirm()');
 assert.ok(scratchCss.includes('.scratch-confirm-backdrop'));
