@@ -63,8 +63,9 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     .flat());
   assert.ok(storage.length>0,'Drawing on source material must persist strokes');
   assert.equal(storage.at(-1).origin?.length,4,'New strokes keep page-coordinate anchor');
-  const scratchKey=await page.evaluate(()=>Object.keys(localStorage).find(key=>
-   key.startsWith('exam_scratch_v1:')&&JSON.parse(localStorage.getItem(key)||'[]').length>0));
+  const scratchKeysBeforeClear=await page.evaluate(()=>Object.keys(localStorage)
+   .filter(key=>key.startsWith('exam_scratch_v1:')&&JSON.parse(localStorage.getItem(key)||'[]').length>0));
+  const scratchKey=scratchKeysBeforeClear.at(-1);
   const storedBeforeClear=await page.evaluate(key=>localStorage.getItem(key),scratchKey);
   assert.ok(scratchKey&&storedBeforeClear,'The current hand-writing draft is stored locally');
   const nativeDialogs=[];
@@ -100,13 +101,11 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   await page.locator('#scratchClear').click();
   await clearDialog.waitFor({state:'visible'});
   await page.locator('.scratch-confirm-danger').click();
-  console.log('Scratch clear debug',JSON.stringify({
-   scratchKey,
-   dialogVisible:await clearDialog.isVisible(),
-   remainingKeys:await page.evaluate(()=>Object.keys(localStorage).filter(key=>key.startsWith('exam_scratch_v1:')))
-  }));
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),scratchKey),null,
    'Only explicit confirmation deletes the current hand-writing draft');
+  assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).filter(key=>key.startsWith('exam_scratch_v1:'))),
+   scratchKeysBeforeClear.filter(key=>key!==scratchKey),
+   'Clearing the current draft leaves other question drafts untouched');
   assert.equal(await page.locator('#scratchUndo').isDisabled(),true);
   assert.deepEqual(nativeDialogs,[],'Clearing drafts must not invoke a browser-native dialog');
   await page.setViewportSize({width:1280,height:900});
