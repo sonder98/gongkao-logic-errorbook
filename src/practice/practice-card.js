@@ -51,7 +51,7 @@ function renderVerbalAnalysisBlock(block){
 
 
  // Render common Markdown safely. Raw HTML is always escaped.
- function renderMarkdown(source){
+ function renderMarkdown(source,preserveHeadingLevels=false){
   const lines=String(source??'').replace(/\r\n?/g,'\n').split('\n');
   const tick=String.fromCharCode(96);
   const richInline=s=>DataAnalysis?.rich?DataAnalysis.rich(String(s).replace(/\$([^$\n]+)\$/g,(_m,tex)=>'\\('+tex+'\\)')):safe(s);
@@ -136,12 +136,12 @@ function renderVerbalAnalysisBlock(block){
     continue;
    }
    const heading=line.match(/^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/);
-   if(heading){const level=heading[1].length;out+='<h'+level+'>'+inline(heading[2])+'</h'+level+'>';i++;continue}
+   if(heading){const level=preserveHeadingLevels?heading[1].length:4;out+='<h'+level+'>'+inline(heading[2])+'</h'+level+'>';i++;continue}
    if(/^\s{0,3}(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)){out+='<hr>';i++;continue}
    if(/^\s{0,3}>\s?/.test(line)){
     const quote=[];
     while(i<lines.length&&/^\s{0,3}>\s?/.test(lines[i]))quote.push(lines[i++].replace(/^\s{0,3}>\s?/,''));
-    out+='<blockquote>'+renderMarkdown(quote.join('\n'))+'</blockquote>';continue;
+    out+='<blockquote>'+renderMarkdown(quote.join('\n'),preserveHeadingLevels)+'</blockquote>';continue;
    }
    if(tableAt(i)){
     const headers=splitCells(line);
@@ -188,8 +188,8 @@ const originalAnalysisContent=dataMode?DataAnalysis.explanationHtml(q):verbalMod
 const pendingPersonalAnalysis=typeof r._pendingAnalysisReplacementNote==='string'&&r._pendingAnalysisReplacementNote.trim();
 const hasPersonalAnalysis=!!pendingPersonalAnalysis||(typeof r.analysisOverride==='string'&&r.analysisOverride.length>0);
 const analysisContent=pendingPersonalAnalysis?
- '<div class="personal-analysis-label">我的解析 · 等待云端锁定</div><div class="personal-analysis-body">'+renderMarkdown(r._pendingAnalysisReplacementNote)+'</div>':
- hasPersonalAnalysis?'<div class="personal-analysis-label">我的解析 · 已锁定</div><div class="personal-analysis-body">'+renderMarkdown(r.analysisOverride)+'</div>':
+ '<div class="personal-analysis-label">我的解析 · 等待云端锁定</div><div class="personal-analysis-body">'+renderMarkdown(r._pendingAnalysisReplacementNote,true)+'</div>':
+ hasPersonalAnalysis?'<div class="personal-analysis-label">我的解析 · 已锁定</div><div class="personal-analysis-body">'+renderMarkdown(r.analysisOverride,true)+'</div>':
  originalAnalysisContent;
 
 const html=`${dataStart}<div class="scratch-zone" id="scratchZone"><div class="qtop">${q.important===true?'<span class="tag important">★ 重点题</span>':''}<span class="subtle" aria-label="当前分类题目序号">${position}</span>${dataMode?'<button class="exam-material-jump" type="button" id="examJumpMaterial">↑ 查看资料</button>':''}</div>
@@ -206,7 +206,7 @@ ${dataMode&&q.optionImage?`<figure class="da-option-image"><img src="${safe(q.op
  ${analysisExpanded?`<section class="result ${visit.submitted?(visit.correct?'good':'bad'):''}"><h3>${resultTitle}</h3>${analysisContent}<div class="result-analysis-actions"><button type="button" class="btn" id="replaceAnalysis" ${!noteText(q.id,r).trim()?'disabled':''}>${hasPersonalAnalysis?'用新笔记覆盖解析':'笔记替换解析'}</button><button id="retry" class="btn" type="button">重做本题</button></div></section>`:''}
  ${r._syncConflict?`<section class="sync-conflict"><h3>这道题在另一台设备也被修改过</h3><p>为了避免静默覆盖，请选择保留当前本机版本，或采用云端版本。</p><div class="actions"><button id="keepLocal" class="btn primary">保留本机并覆盖云端</button><button id="useCloud" class="btn">采用云端版本</button></div></section>`:''}
  <p class="label">个人复盘笔记</p><textarea id="note" class="note" maxlength="20000" placeholder="记录：我当时为什么会选错？下次怎么避免？" ${notePreview?'hidden':''}>${safe(noteText(q.id,r))}</textarea>
- <div id="notePreview" class="note-markdown-preview" role="region" aria-label="个人复盘笔记预览" ${notePreview?'':'hidden'}>${notePreview?(noteText(q.id,r).trim()?renderMarkdown(noteText(q.id,r)):'<p class="note-preview-empty">暂无笔记内容</p>'):''}</div>
+ <div id="notePreview" class="note-markdown-preview" role="region" aria-label="个人复盘笔记预览" ${notePreview?'':'hidden'}>${notePreview?(noteText(q.id,r).trim()?renderMarkdown(noteText(q.id,r),true):'<p class="note-preview-empty">暂无笔记内容</p>'):''}</div>
  <div class="note-toolbar"><span id="noteStatus" class="muted note-status" role="status" aria-live="polite"></span><button type="button" id="toggleNoteMode" class="btn" aria-pressed="${notePreview}">${notePreview?'编辑':'预览'}</button><button type="button" id="saveNote" class="btn primary">${user?'保存并同步':'保存笔记'}</button></div>
 ${q.image?`<button class="outline" id="toggleImage">查看 / 隐藏原题截图</button><img class="shot" id="shot" alt="题目原始截图">`:``}
 ${dataEnd}`;

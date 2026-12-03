@@ -36,7 +36,8 @@ const source=[
  '',
  '<script>window.__markdownXss = true</script>'
 ].join('\n');
-const html=renderer.renderMarkdown(source);
+const html=renderer.renderMarkdown(source,true);
+assert.ok(renderer.renderMarkdown('# 兼容旧解析标题').includes('<h4>兼容旧解析标题</h4>'),'Existing Markdown explanations keep their original heading level');
 for(const fragment of ['<h1>一级标题</h1>','<h2>二级标题</h2>','<strong>粗体</strong>','<em>斜体</em>','<del>删除线</del>','<code>行内代码</code>','<ul>','<ol>','markdown-task','<blockquote>','<table>','text-align:right','<pre><code class="language-js">','<a href="https://example.com"','<img src="https://example.com/image.png"','<hr>'])assert.ok(html.includes(fragment),'Missing Markdown rendering: '+fragment);
 assert.ok(html.includes('&lt;script&gt;window.__markdownXss = true&lt;/script&gt;'),'Raw HTML must be escaped');
 assert.ok(!html.includes('<script>'),'Raw scripts must never be inserted');

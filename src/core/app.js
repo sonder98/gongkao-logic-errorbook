@@ -840,7 +840,7 @@ const noteField=$('note'),notePreviewPanel=$('notePreview'),noteModeButton=$('to
   noteViewModes.set(q.id,notePreviewOpen);
   if(notePreviewOpen){
    const value=noteText(q.id,record(q.id));
-   notePreviewPanel.innerHTML=value.trim()?practiceCard.renderMarkdown(value):'<p class="note-preview-empty">暂无笔记内容</p>';
+   notePreviewPanel.innerHTML=value.trim()?practiceCard.renderMarkdown(value,true):'<p class="note-preview-empty">暂无笔记内容</p>';
    noteField.hidden=true;notePreviewPanel.hidden=false;
    noteModeButton.textContent='编辑';noteModeButton.setAttribute('aria-pressed','true');
    DataAnalysis.renderMath(notePreviewPanel);
