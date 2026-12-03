@@ -43,6 +43,29 @@ header.academic-topbar{height:calc(74px + env(safe-area-inset-top,0px));min-heig
 .verbal-analysis-table table{width:100%;min-width:34rem;border-collapse:collapse}
 .verbal-analysis-table th,.verbal-analysis-table td{padding:8px 10px;border:1px solid var(--line);text-align:left;vertical-align:top}
 .verbal-answer-status{margin:8px 0 0}
+.note-markdown-preview{width:100%;min-height:124px;padding:15px 17px;border:1px solid #dfe4dc;border-radius:9px;background:#fffefa;color:#405448;overflow:hidden}
+.note-markdown-preview[hidden],#note[hidden]{display:none!important}
+.note-markdown-preview .markdown-content{font-size:14px;line-height:1.9;overflow-wrap:anywhere}
+.note-markdown-preview .markdown-content>:first-child{margin-top:0}
+.note-markdown-preview .markdown-content>:last-child{margin-bottom:0}
+.note-markdown-preview .markdown-content h1,.note-markdown-preview .markdown-content h2,.note-markdown-preview .markdown-content h3,.note-markdown-preview .markdown-content h4,.note-markdown-preview .markdown-content h5,.note-markdown-preview .markdown-content h6{font-family:var(--academic-serif);color:var(--academic-green-dark);font-weight:700;line-height:1.5;margin:1.15em 0 .55em}
+.note-markdown-preview .markdown-content h1{font-size:1.55em}
+.note-markdown-preview .markdown-content h2{font-size:1.4em}
+.note-markdown-preview .markdown-content h3{font-size:1.25em}
+.note-markdown-preview .markdown-content h4{font-size:1.12em}
+.note-markdown-preview .markdown-content h5,.note-markdown-preview .markdown-content h6{font-size:1em}
+.note-markdown-preview .markdown-content p{white-space:normal}
+.note-markdown-preview .markdown-content ul,.note-markdown-preview .markdown-content ol{padding-left:1.6em;margin:10px 0}
+.note-markdown-preview .markdown-content li+li{margin-top:4px}
+.note-markdown-preview .markdown-content blockquote{margin:12px 0;padding:9px 14px;border-left:3px solid #b9cbb9;background:#f5f7f2;color:#667469}
+.note-markdown-preview .markdown-content pre{max-width:100%;overflow:auto;padding:12px 14px;border-radius:8px;background:#f2f4ef;color:#405448;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre}
+.note-markdown-preview .markdown-content code{padding:2px 5px;border-radius:4px;background:#f0f2ed;font:0.9em ui-monospace,SFMono-Regular,Menlo,monospace}
+.note-markdown-preview .markdown-content pre code{padding:0;background:transparent}
+.note-markdown-preview .markdown-content a{color:#355f52;text-decoration:underline;text-underline-offset:2px}
+.note-markdown-preview .markdown-content hr{border:0;border-top:1px solid #dfe4dc;margin:16px 0}
+.note-markdown-preview .markdown-content .markdown-task{color:#55745f;font-weight:700}
+.note-preview-empty{margin:0;color:#9aa69b;font-size:13px}
+.personal-analysis-body{white-space:normal}
 .shell,.knowledge-shell{max-width:1510px;margin:0 auto 80px;padding:20px clamp(20px,3.2vw,52px) 60px;grid-template-columns:254px minmax(0,1fr);gap:36px;align-items:start}
 .knowledge-shell{grid-template-columns:254px minmax(0,1fr) 205px;gap:32px}
 .shell>aside:not(.academic-reading-rail){position:sticky;top:105px;max-height:calc(100dvh - 126px);overflow-y:auto;overflow-x:hidden;background:transparent;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;padding:13px 18px 22px 0;scrollbar-width:thin;scrollbar-color:#d8e0d9 transparent}
