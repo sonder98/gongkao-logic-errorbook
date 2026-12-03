@@ -15,6 +15,7 @@ const modules=[
  try{
   await page.goto(base,{waitUntil:'domcontentloaded',timeout:30000});
   await page.waitForFunction(()=>typeof devicePositionReady!=='undefined'&&devicePositionReady,null,{timeout:30000});
+  const seededByModule={};
   for(const module of modules){
    await page.locator('#'+module.tab).click();
    await page.waitForFunction(name=>currentModule===name,module.name);
@@ -46,6 +47,7 @@ const modules=[
     ExamPractice.leave();persistUserState();render();
     return items;
    });
+   seededByModule[module.name]=seeded;
    await page.waitForFunction(()=>document.querySelectorAll('#questionList .nav-item[data-id]').length>0);
    const source=await page.evaluate(items=>items.map(item=>{
     const el=document.querySelector('#questionList .nav-item[data-id="'+item.id+'"]');
@@ -135,12 +137,12 @@ const modules=[
    assert.equal(await page.locator('#questionList').evaluate(el=>el.classList.contains('exam-number-grid')),grid,
     module.name+' mobile drawer retains its correct grid/list mode');
    if(grid){
-    const tile=await page.locator('#questionList .nav-item[data-id]').nth(4).boundingBox();
+    const tile=await page.locator('#questionList .nav-item[data-id="'+seededByModule[module.name][4].id+'"]').boundingBox();
     assert.ok(tile&&tile.width>=56&&Math.abs(tile.width-tile.height)<1,module.name+' mobile grid tile stays square and at least 56px');
    }
-   const one=page.locator('#questionList .nav-item[data-id]').nth(1);
+   const one=page.locator('#questionList .nav-item[data-id="'+seededByModule[module.name][1].id+'"]');
    assert.equal(await one.locator('.nav-trail-dots .nav-dot').count(),1,module.name+' mobile drawer renders single-attempt dot');
-   const review=page.locator('#questionList .nav-item[data-id]').nth(2);
+   const review=page.locator('#questionList .nav-item[data-id="'+seededByModule[module.name][2].id+'"]');
    assert.equal(await review.locator('.nav-review-fold').isVisible(),grid,module.name+' mobile review uses a folded corner only in grid mode');
    assert.equal(await review.locator('.nav-review-mark svg').isVisible(),!grid,module.name+' mobile list uses a bookmark marker');
    if(!grid){
@@ -149,7 +151,7 @@ const modules=[
     assert.ok(titleRect&&metaRect&&metaRect.y>=titleRect.y+titleRect.height-1,
      module.name+' list metadata occupies a separate row below the full-width title');
    }
-   const legacy=page.locator('#questionList .nav-item[data-id]').nth(5);
+   const legacy=page.locator('#questionList .nav-item[data-id="'+seededByModule[module.name][5].id+'"]');
    assert.equal(await legacy.locator('.nav-trail').count(),0,module.name+' mobile legacy data has no fabricated history');
    assert.equal(await legacy.locator('.nav-summary').textContent(),'7/10 · 70%');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),
