@@ -29,8 +29,9 @@ class Element {
  getBoundingClientRect(){return {left:0,top:0,width:680,height:720}}
  setPointerCapture(){}
  getContext(){return {
-  setTransform(){},clearRect(){},beginPath(){},arc(){},fill(){},
-  moveTo(){},lineTo(){},stroke(){},set lineCap(v){},set lineJoin(v){},
+  setTransform(){},clearRect(){renderedPoints.length=0},beginPath(){},arc(x,y){renderedPoints.push([x,y])},fill(){},
+  moveTo(x,y){renderedPoints.push([x,y])},lineTo(x,y){renderedPoints.push([x,y])},
+  stroke(){},set lineCap(v){},set lineJoin(v){},
   set strokeStyle(v){},set fillStyle(v){},set lineWidth(v){}
  }}
 }
@@ -43,8 +44,15 @@ const documentMock={
  removeEventListener:(type,fn)=>{if(documentHandlers.get(type)===fn)documentHandlers.delete(type)}
 };
 documentMock.body.setConnected(true);
-const storage=new Map(),raf=new Map();
+const storage=new Map(),raf=new Map(),windowHandlers=new Map(),renderedPoints=[];
 let nodes=new Map(),nextRaf=0,nativeConfirmCalls=0;
+const flushFrames=()=>{
+ while(raf.size){
+  const callbacks=[...raf.values()];
+  raf.clear();
+  for(const callback of callbacks)callback();
+ }
+};
 function fresh(){
  nodes=new Map(['scratchZone','knowledgeCard','scratchOverlay','scratchCanvas','openScratch','openKnowledgeScratch',
   'scratchDone','scratchClear','scratchUndo','scratchMode'].map(id=>[id,new Element(id)]));
@@ -56,7 +64,11 @@ function pointer(type,x,y,id=9){
    cancelable:true,preventDefault(){}};
 }
 const context={
- window:{devicePixelRatio:2},
+ window:{
+  devicePixelRatio:2,scrollX:0,scrollY:0,
+  addEventListener:(type,handler)=>windowHandlers.set(type,handler),
+  removeEventListener:(type,handler)=>{if(windowHandlers.get(type)===handler)windowHandlers.delete(type)}
+ },
  document:documentMock,
  localStorage:{
   getItem:k=>storage.has(k)?storage.get(k):null,
@@ -115,14 +127,46 @@ const clearDraft=async(action,expectedTitle)=>{
 draw('touch');assert.equal(storage.has(key),false,'Finger does not paint');
 draw('pen');assert.equal(JSON.parse(storage.get(key)).length,1);
 assert.equal(JSON.parse(storage.get(key))[0].points.length,2);
-assert.equal(JSON.parse(storage.get(key))[0].origin.length,4,
-  'New strokes keep document-position anchors for scrolling');
+assert.equal(JSON.parse(storage.get(key))[0].origin.length,4);
+assert.equal(JSON.parse(storage.get(key))[0].anchor,'viewport',
+ 'New strokes use viewport anchors');
+assert.deepEqual(JSON.parse(storage.get(key))[0].origin,[0,0,680,720]);
 draw('mouse',10);assert.equal(JSON.parse(storage.get(key)).length,2);
 elements.scratchUndo.onclick();assert.equal(JSON.parse(storage.get(key)).length,1);
-
+flushFrames();
+const fixedRender=renderedPoints.map(point=>[...point]);
+assert.deepEqual(fixedRender,[[100,180],[160,200]]);
 elements.scratchMode.onclick();assert.equal(elements.scratchOverlay.classList.contains('is-scrolling'),true);
 draw('pen',11);assert.equal(JSON.parse(storage.get(key)).length,1,'Scrolling must not draw');
+context.window.scrollY=320;
+windowHandlers.get('scroll')();
+flushFrames();
+assert.deepEqual(renderedPoints,fixedRender,'Viewport ink remains at the same screen coordinates while the page scrolls');
 elements.scratchMode.onclick();assert.equal(elements.scratchOverlay.classList.contains('is-scrolling'),false);
+
+// Legacy document-anchored ink is migrated at its current on-screen position.
+scratch.unmount();
+context.window.scrollY=120;
+storage.set(key,JSON.stringify([{points:[[0.25,0.5]],origin:[100,200,680,720]}]));
+elements=fresh();
+scratch.mount('q1','guest');
+elements.openScratch.onclick();
+elements.scratchMode.onclick();
+flushFrames();
+const migrated=JSON.parse(storage.get(key))[0];
+assert.equal(migrated.anchor,'viewport');
+assert.deepEqual(migrated.origin,[0,0,680,720]);
+assert.ok(Math.abs(migrated.points[0][0]-(270/680))<1e-9);
+assert.ok(Math.abs(migrated.points[0][1]-(440/720))<1e-9);
+const migratedRender=renderedPoints.map(point=>[...point]);
+assert.equal(migratedRender.length,1);
+assert.ok(Math.abs(migratedRender[0][0]-270)<1e-9);
+assert.ok(Math.abs(migratedRender[0][1]-440)<1e-9);
+context.window.scrollY=480;
+windowHandlers.get('scroll')();
+flushFrames();
+assert.deepEqual(renderedPoints,migratedRender,'Migrated legacy ink stays fixed after later scrolling');
+elements.scratchMode.onclick();
 await clearDraft('cancel','清空题目草稿');
 assert.equal(JSON.parse(storage.get(key)).length,1,'Cancel clear preserves the draft');
 await clearDraft('escape','清空题目草稿');
@@ -143,7 +187,8 @@ elements=fresh();scratch.mount('q1','guest');
 assert.equal(scratch.isOpen(),false,'Closed mode persists across mount');
 elements.openScratch.onclick();assert.equal(elements.scratchUndo.disabled,false,'Restores sketch on question revisit');
 assert.equal(JSON.parse(storage.get(key))[0].origin.length,4,
- 'Remounting must not drop the document anchor');
+ 'Remounting must retain the viewport coordinate space');
+assert.equal(JSON.parse(storage.get(key))[0].anchor,'viewport');
 
 elements=fresh();scratch.mount('q2','guest');assert.equal(scratch.isOpen(),false);
 elements.openScratch.onclick();assert.equal(elements.scratchUndo.disabled,true,'Different question isolated');
@@ -165,6 +210,7 @@ assert.equal(elements.openKnowledgeScratch.getAttribute('aria-label'),'完成草
 draw('touch',22);assert.equal(storage.has(knowledgeKey),false,'Finger never draws on lessons');
 draw('pen',23);assert.equal(JSON.parse(storage.get(knowledgeKey)).length,1);
 assert.equal(JSON.parse(storage.get(knowledgeKey))[0].origin.length,4);
+assert.equal(JSON.parse(storage.get(knowledgeKey))[0].anchor,'viewport');
 assert.equal(elements.scratchCanvas.handlers.size,6,'Canvas has one set of pointer listeners');
 
 // Rerendering the same lesson keeps the open overlay and existing strokes.

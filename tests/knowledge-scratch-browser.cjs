@@ -57,7 +57,13 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     await pen('pen',302);
     let ink=await readInk();
     assert.equal(ink[lessonKey].length,1,'Pencil stroke stored per lesson');
-    assert.equal(ink[lessonKey][0].origin.length,4,'Lesson stroke anchored to document');
+    assert.equal(ink[lessonKey][0].origin.length,4);
+    assert.equal(ink[lessonKey][0].anchor,'viewport','Lesson stroke anchored to viewport');
+    const inkAt=()=>page.evaluate(()=>document.getElementById('scratchCanvas')
+     .getContext('2d').getImageData(170,212,1,1).data[3]);
+    await page.waitForFunction(()=>document.getElementById('scratchCanvas')
+     .getContext('2d').getImageData(170,212,1,1).data[3]>0);
+    assert.ok(await inkAt()>0,'Pencil ink is visible before reading scroll');
     assert.equal(await page.locator('#scratchUndo').isEnabled(),true);
     await page.evaluate(()=>renderKnowledge());
     assert.equal(await page.locator('#scratchOverlay').isVisible(),true,
@@ -72,6 +78,8 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     await page.mouse.wheel(0,360);
     await page.waitForTimeout(180);
     assert.ok(await page.evaluate(()=>scrollY)>=before,'Reading scroll remains usable');
+    assert.ok(await inkAt()>0,
+     device.name+': existing ink stays at the same viewport position while only the page scrolls');
     await page.locator('#scratchMode').click();
     await page.locator('#scratchUndo').click();
     assert.equal((await readInk())[lessonKey],undefined,'Undo removes the last lesson stroke');

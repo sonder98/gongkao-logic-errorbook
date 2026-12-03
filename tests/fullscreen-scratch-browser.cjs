@@ -62,7 +62,8 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     .map(k=>JSON.parse(localStorage.getItem(k)||'[]'))
     .flat());
   assert.ok(storage.length>0,'Drawing on source material must persist strokes');
-  assert.equal(storage.at(-1).origin?.length,4,'New strokes keep page-coordinate anchor');
+  assert.equal(storage.at(-1).origin?.length,4);
+  assert.equal(storage.at(-1).anchor,'viewport','New strokes are anchored to the viewport');
   const nativeDialogs=[];
   page.on('dialog',dialog=>{nativeDialogs.push(dialog.type);dialog.dismiss()});
   await page.setViewportSize({width:390,height:844});
@@ -110,8 +111,22 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.equal(await page.locator('#scratchUndo').isDisabled(),true);
   assert.deepEqual(nativeDialogs,[],'Clearing drafts must not invoke a browser-native dialog');
   await page.setViewportSize({width:1280,height:900});
+  await page.mouse.move(480,570);
+  await page.mouse.down();
+  await page.mouse.move(520,590,{steps:4});
+  await page.mouse.up();
+  const readFixedInk=()=>page.evaluate(()=>{
+   const canvas=document.getElementById('scratchCanvas');
+   return canvas.getContext('2d').getImageData(500,580,1,1).data[3];
+  });
+  await page.waitForFunction(()=>document.getElementById('scratchCanvas')
+   .getContext('2d').getImageData(500,580,1,1).data[3]>0);
+  const inkBeforeScroll=await readFixedInk();
+  assert.ok(inkBeforeScroll>0,'A visible stroke is present before scrolling');
   const scrollStart=await page.evaluate(()=>scrollY);
   await page.locator('#scratchMode').click();
+  const storedAfterMode=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'[]'),scratchKey);
+  assert.equal(storedAfterMode.at(-1).anchor,'viewport','Scroll mode keeps the draft in viewport coordinates');
   assert.equal(await page.locator('#scratchOverlay').evaluate(el=>el.classList.contains('is-scrolling')),true);
   const blocked=await page.locator('#scratchOverlay').evaluate(el=>{
    const event=new MouseEvent('click',{bubbles:true,cancelable:true});
@@ -123,6 +138,9 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   await page.mouse.wheel(0,380);
   await page.waitForTimeout(150);
   assert.ok(await page.evaluate(()=>scrollY)>=scrollStart,'Scroll mode must allow normal vertical reading');
+  const inkAfterScroll=await readFixedInk();
+  assert.ok(inkAfterScroll>0,
+   'Existing draft ink remains at the same viewport position while only the page scrolls');
   await page.locator('#scratchMode').click();
   await page.locator('#openScratch').click();
   assert.equal(await page.locator('#scratchOverlay').isVisible(),false);

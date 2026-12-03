@@ -31,5 +31,5 @@ for(const token of ['#2d4a3e','#5c7a69','#d5e0d9','#2f523e','#e8f0eb','#e3eee6',
 assert.match(css,/width:36px;height:3\.5px/);
 assert.match(css,/border-top:12px solid var\(--question-nav-review\)/);
 assert.doesNotMatch(css,/practice-heat-[0-4]/);
-assert.match(sw,/const CACHE_VERSION = 'v60'/);
+assert.match(sw,/const CACHE_VERSION = 'v61'/);
 console.log('Question navigation status: history, legacy compatibility, sync/backup, shared grid/list renderer, visual tokens and PWA checks OK');
