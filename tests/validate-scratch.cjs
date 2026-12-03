@@ -3,10 +3,12 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 
+(async()=>{
 class Element {
  constructor(id){
   this.id=id;this.hidden=true;this.disabled=false;this.textContent='';
   this.attrs={};this.handlers=new Map();this.width=0;this.height=0;
+  this.children=[];this.parentElement=null;this.isConnected=false;this.className='';
   this.clientWidth=680;this.clientHeight=720;
   const flags=new Set();
   this.classList={
@@ -16,7 +18,12 @@ class Element {
  }
  addEventListener(type,fn){this.handlers.set(type,fn)}
  removeEventListener(type,fn){if(this.handlers.get(type)===fn)this.handlers.delete(type)}
- emit(type,event){const listener=this.handlers.get(type);assert.ok(listener,'Handler '+type);listener(event)}
+ emit(type,event={target:this}){const listener=this.handlers.get(type);assert.ok(listener,'Handler '+type);listener(event)}
+ click(){this.emit('click',{target:this})}
+ focus(){documentMock.activeElement=this}
+ append(...items){for(const item of items){item.parentElement=this;this.children.push(item);item.setConnected(this.isConnected)}}
+ setConnected(value){this.isConnected=value;for(const child of this.children)child.setConnected(value)}
+ remove(){if(this.parentElement){this.parentElement.children=this.parentElement.children.filter(item=>item!==this);this.parentElement=null}this.setConnected(false)}
  setAttribute(k,v){this.attrs[k]=v}
  getAttribute(k){return this.attrs[k]}
  getBoundingClientRect(){return {left:0,top:0,width:680,height:720}}
@@ -27,11 +34,21 @@ class Element {
   set strokeStyle(v){},set fillStyle(v){},set lineWidth(v){}
  }}
 }
+const documentHandlers=new Map();
+const documentMock={
+ body:new Element('body'),activeElement:null,
+ getElementById:id=>nodes.get(id)||null,
+ createElement:tag=>new Element(tag),
+ addEventListener:(type,fn)=>documentHandlers.set(type,fn),
+ removeEventListener:(type,fn)=>{if(documentHandlers.get(type)===fn)documentHandlers.delete(type)}
+};
+documentMock.body.setConnected(true);
 const storage=new Map(),raf=new Map();
-let nodes=new Map(),nextRaf=0,confirmAnswer=false;
+let nodes=new Map(),nextRaf=0,nativeConfirmCalls=0;
 function fresh(){
  nodes=new Map(['scratchZone','knowledgeCard','scratchOverlay','scratchCanvas','openScratch','openKnowledgeScratch',
   'scratchDone','scratchClear','scratchUndo','scratchMode'].map(id=>[id,new Element(id)]));
+ nodes.forEach(element=>element.setConnected(true));
  return Object.fromEntries(nodes);
 }
 function pointer(type,x,y,id=9){
@@ -40,7 +57,7 @@ function pointer(type,x,y,id=9){
 }
 const context={
  window:{devicePixelRatio:2},
- document:{getElementById:id=>nodes.get(id)||null},
+ document:documentMock,
  localStorage:{
   getItem:k=>storage.has(k)?storage.get(k):null,
   setItem:(k,v)=>storage.set(k,String(v)),
@@ -49,7 +66,7 @@ const context={
  requestAnimationFrame:cb=>{const id=++nextRaf;raf.set(id,cb);return id},
  cancelAnimationFrame:id=>raf.delete(id),
  ResizeObserver:class{observe(){}disconnect(){}},
- confirm:()=>confirmAnswer
+ confirm:()=>{nativeConfirmCalls++;return true}
 };
 vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../src/interaction/scratch-overlay.js'),'utf8'),context);
 const scratch=context.window.ExamScratch;
@@ -71,6 +88,30 @@ const draw=(type,id=9)=>{
  elements.scratchCanvas.emit('pointermove',pointer(type,160,200,id));
  elements.scratchCanvas.emit('pointerup',pointer(type,160,200,id));
 };
+const clearDraft=async(action,expectedTitle)=>{
+ const pending=elements.scratchClear.onclick();
+ const backdrop=documentMock.body.children.at(-1);
+ assert.ok(backdrop,'Clear opens an in-app modal');
+ const dialog=backdrop.children[0];
+ assert.equal(dialog.attrs.role,'alertdialog');
+ assert.equal(dialog.attrs['aria-modal'],'true');
+ assert.equal(dialog.children[0].textContent,expectedTitle);
+ const actions=dialog.children[2],cancel=actions.children[0],confirm=actions.children[1];
+ const focusFrame=[...raf.entries()].at(-1);
+ if(focusFrame){raf.delete(focusFrame[0]);focusFrame[1]()}
+ assert.equal(documentMock.activeElement,cancel,'Initial focus enters the dialog');
+ if(action==='cancel')cancel.click();
+ else if(action==='confirm')confirm.click();
+ else if(action==='backdrop')backdrop.emit('click',{target:backdrop});
+ else if(action==='escape'){
+  const keydown=documentHandlers.get('keydown');
+  assert.equal(typeof keydown,'function');
+  keydown({key:'Escape',preventDefault(){},stopPropagation(){}});
+ }else throw new Error('Unknown clear action '+action);
+ await pending;
+ assert.equal(documentMock.body.children.includes(backdrop),false,'The dialog is removed after closing');
+ assert.equal(documentMock.activeElement,elements.scratchClear,'Focus returns to the clear button');
+};
 draw('touch');assert.equal(storage.has(key),false,'Finger does not paint');
 draw('pen');assert.equal(JSON.parse(storage.get(key)).length,1);
 assert.equal(JSON.parse(storage.get(key))[0].points.length,2);
@@ -82,8 +123,15 @@ elements.scratchUndo.onclick();assert.equal(JSON.parse(storage.get(key)).length,
 elements.scratchMode.onclick();assert.equal(elements.scratchOverlay.classList.contains('is-scrolling'),true);
 draw('pen',11);assert.equal(JSON.parse(storage.get(key)).length,1,'Scrolling must not draw');
 elements.scratchMode.onclick();assert.equal(elements.scratchOverlay.classList.contains('is-scrolling'),false);
-elements.scratchClear.onclick();assert.equal(JSON.parse(storage.get(key)).length,1,'Cancel clear');
-confirmAnswer=true;elements.scratchClear.onclick();assert.equal(storage.has(key),false);
+await clearDraft('cancel','清空题目草稿');
+assert.equal(JSON.parse(storage.get(key)).length,1,'Cancel clear preserves the draft');
+await clearDraft('escape','清空题目草稿');
+assert.equal(JSON.parse(storage.get(key)).length,1,'Escape preserves the draft');
+await clearDraft('backdrop','清空题目草稿');
+assert.equal(JSON.parse(storage.get(key)).length,1,'Backdrop click preserves the draft');
+await clearDraft('confirm','清空题目草稿');
+assert.equal(storage.has(key),false,'Only explicit confirmation clears the draft');
+assert.equal(nativeConfirmCalls,0,'The browser-native confirm API is never used');
 draw('pen',12);assert.equal(JSON.parse(storage.get(key)).length,1);
 elements.openScratch.onclick();assert.equal(scratch.isOpen(),false,'Fixed FAB also closes the overlay');
 assert.equal(elements.openScratch.textContent,'✎ 草稿');
@@ -143,7 +191,7 @@ assert.equal(elements.openKnowledgeScratch.getAttribute('aria-label'),'完成草
 elements.scratchMode.onclick();
 assert.equal(elements.scratchOverlay.classList.contains('is-scrolling'),true);
 elements.scratchMode.onclick();
-elements.scratchClear.onclick();
+await clearDraft('confirm','清空知识点草稿');
 assert.equal(storage.has(knowledgeKey),false,'Clear only removes current knowledge ink');
 scratch.unmount();
 assert.equal(scratch.isOpen(),false);
@@ -162,5 +210,6 @@ assert.ok(stylesheet.includes('#scratchOverlay{\n position:fixed'));
 assert.ok(stylesheet.includes(':is(#practiceView,#knowledgeView) .scratch-fab.is-active{z-index:120}'));
 assert.ok(index.includes('id="openKnowledgeScratch"'));
 assert.ok(index.includes("ExamScratch.mount(topic.id,ctx.user?.id||'guest',{kind:'knowledge',module:ctx.currentModule})"));
-console.log('Full-screen Pencil scratch: practice + per-lesson ink, account isolation, no handler leaks and shield OK');
+console.log('Full-screen Pencil scratch: practice + per-lesson ink, in-app clear confirmation, account isolation and shield OK');
+})().catch(error=>{console.error(error);process.exitCode=1});
 

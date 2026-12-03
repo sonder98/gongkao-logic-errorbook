@@ -93,6 +93,12 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
    'Escape also preserves all hand-writing strokes');
   await page.locator('#scratchClear').click();
   await clearDialog.waitFor({state:'visible'});
+  await page.locator('.scratch-confirm-backdrop').click({position:{x:4,y:4}});
+  assert.equal(await clearDialog.isVisible(),false,'Backdrop click cancels the confirmation');
+  assert.equal(await page.evaluate(key=>localStorage.getItem(key),scratchKey),storedBeforeClear,
+   'Backdrop click also preserves all hand-writing strokes');
+  await page.locator('#scratchClear').click();
+  await clearDialog.waitFor({state:'visible'});
   await page.locator('.scratch-confirm-danger').click();
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),scratchKey),null,
    'Only explicit confirmation deletes the current hand-writing draft');
