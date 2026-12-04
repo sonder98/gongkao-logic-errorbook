@@ -136,10 +136,11 @@ button,a{-webkit-tap-highlight-color:transparent}
 .practice-action-controls>.btn{min-height:44px}
 .practice-state-toggle{
  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;
- min-height:44px;padding:8px 12px;border:1px solid #dbe2d9;border-radius:10px;
+ min-height:44px;padding:8px 12px;border:1px solid #dbe2d9;border-radius:5px;
  background:#fffefa;color:#53645a;font-size:13px;font-weight:700;line-height:1.4;
  white-space:nowrap;transition:background-color .15s,border-color .15s,color .15s;
 }
+.practice-action-controls .practice-state-toggle{border-radius:5px}
 .practice-review-toggle{cursor:pointer;user-select:none}
 .practice-review-toggle input{
  -webkit-appearance:none;appearance:none;display:grid;place-items:center;
