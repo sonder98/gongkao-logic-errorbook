@@ -284,11 +284,13 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
      const row=document.querySelector('.practice-actions').getBoundingClientRect();
      const submit=document.querySelector('#submit').getBoundingClientRect();
      const nav=document.querySelector('.practice-inline-nav').getBoundingClientRect();
-     return {rowRight:row.right,navRight:nav.right,submitTop:submit.top,navTop:nav.top};
+     const controls=document.querySelector('.practice-action-controls').getBoundingClientRect();
+     return {rowRight:row.right,rowWidth:row.width,controlsWidth:controls.width,navWidth:nav.width,
+      navRight:nav.right,submitTop:submit.top,navTop:nav.top};
     });
     assert.ok(actionLayout.navRight>=actionLayout.rowRight-2,'Previous/next controls stay flush to the right edge of the answer action row');
     if(width>=1024)assert.ok(Math.abs(actionLayout.submitTop-actionLayout.navTop)<2,
-     'Desktop/iPad-width navigation shares the submit-answer line');
+     'Desktop/iPad-width navigation shares the submit-answer line: '+JSON.stringify({width,...actionLayout}));
     const directory=page.locator('#examRelatedList');
     const toggles=directory.locator('.exam-category-toggle');
     const original=await page.evaluate(isData=>({active,groups:isData?KNOWLEDGE.sections.flatMap(section=>(section.topics||[]).flatMap(topic=>(topic.contentSections||[]).map(leaf=>({category:leaf.id,ids:QUESTIONS.filter(q=>q.knowledgeNodeId===leaf.id).map(q=>q.id)})).filter(group=>group.ids.length))):(currentModule==='formal'?ExamPractice.formalCategoryOrder(QUESTIONS):[...new Set(QUESTIONS.map(q=>q.category))]).map(category=>({category,ids:QUESTIONS.filter(q=>q.category===category).map(q=>q.id)}))}),moduleTab==='#tabDataPractice');
