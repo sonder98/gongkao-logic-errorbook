@@ -30,6 +30,7 @@ async function testDesktop(page) {
     await page.locator(`#examRelatedList [data-question-id="${question.id}"]`).click();
     assert.ok(page.url().endsWith('#verbal/practice/' + question.id));
     assert.equal(await page.locator('#card .stem').textContent(), question.stem);
+    assert.equal(await page.locator('#card .label').filter({hasText:/^原始题干$/}).count(),0,'Verbal practice must not show a redundant original-stem label');
     assert.deepEqual(await page.locator('#card .choice span:last-child').allTextContents(), question.options);
     await page.locator(`#card [data-answer="${question.answer}"]`).click();
     await page.locator('#submit').click();
