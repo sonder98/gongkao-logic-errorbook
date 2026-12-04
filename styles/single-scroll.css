@@ -22,8 +22,6 @@ body{overflow-x:hidden}
 .exam-side-heading{display:grid;gap:11px;padding:0 0 15px;margin:0 0 10px;border-bottom:1px solid #e2e9de}
 .exam-side-heading>span{font-size:13px;color:#334c39;font-weight:850}
 .exam-related-list{display:grid;gap:4px;min-width:0}
-.exam-directory-search{margin:0 0 10px;min-width:0}
-.exam-directory-search .question-search{width:100%;height:36px;margin:0;font-size:12px}
 .exam-category-group{min-width:0}
 .exam-category-toggle{display:flex;align-items:center;gap:7px;text-align:left;width:100%;min-height:42px;padding:8px 7px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--exam-forest);font-size:13px;font-weight:700;line-height:1.45}
 .exam-category-toggle[aria-expanded="true"]{background:#e8efe9;border-color:#cfddd0}
@@ -90,9 +88,7 @@ body.exam-drawer-open{overflow:hidden!important}
 
 .exam-drawer-close{border:1px solid #d9e3db;background:#fffefa;border-radius:5px;color:#456149;font-size:20px;font-weight:750;flex:none;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;line-height:1}
 .exam-drawer-content{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px max(28px,env(safe-area-inset-right,0px)) calc(30px + env(safe-area-inset-bottom,0px)) max(28px,env(safe-area-inset-left,0px))}
-.exam-library-search{position:relative}
 .exam-drawer-content .nav-heading{display:flex;padding:9px 0;margin:0}
-.exam-drawer-content .question-search{height:44px;margin:0 0 12px}
 .exam-drawer-content .filter{margin:9px 0;gap:7px}
 .exam-drawer-content .filter button{padding:7px 10px;font-size:12px}
 .exam-drawer-content .question-list,#examLibraryDrawer #questionList{

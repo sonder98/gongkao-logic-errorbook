@@ -5,13 +5,11 @@
 function practiceCategoryKey(q){return ctx.currentModule==='data'?(q.knowledgeNodeId||''):q.category}
 function practiceCategoryOrder(){return ctx.currentModule==='data'&&ctx.DATA_KNOWLEDGE?DataAnalysis.categoryOrder(ctx.DATA_KNOWLEDGE):null}
 function filtered(){
- const needle=ctx.searchTerm.trim().toLocaleLowerCase();
  return ExamPractice.catalogOrder(ctx.QUESTIONS,practiceCategoryOrder()).filter(q=>
   (ctx.category==='全部'||practiceCategoryKey(q)===ctx.category)&&
   (!ctx.wrongOnly||record(q.id).wrong)&&
   (!ctx.reviewOnly||record(q.id).review)&&
-  (!ctx.importantOnly||q.important===true)&&
-  (!needle||[practiceQuestionLabel(q),q.title,q.stem,q.ask,q.category,q.type].some(value=>String(value||'').toLocaleLowerCase().includes(needle)))
+  (!ctx.importantOnly||(q.important===true||record(q.id).personalImportant===true))
  );
 }
 function practiceQuestionNumber(q){return String(ExamPractice.categoryNumber(ctx.QUESTIONS,q)).padStart(2,'0')}

@@ -35,11 +35,9 @@
   if(ready)return;
   const view=$('practiceView'),aside=view?.querySelector('aside'),main=view?.querySelector('main');
   if(!aside||!main)return;
-  // Keep existing search, filters and question-list nodes: all original handlers
-  // and user-selected filters continue working without data migration.
+  // Keep category filters and the question-list node in the full-bank drawer.
   const nav=$('navCount')?.closest('.nav-heading');
-  const searchLabel=document.querySelector('label[for="questionSearch"]');
-  const search=$('questionSearch'),filters=$('filters'),list=$('questionList');
+  const filters=$('filters'),list=$('questionList');
   const drawerBackdrop=node('div','exam-drawer-backdrop');
   drawerBackdrop.id='examDrawerBackdrop';
   drawerBackdrop.hidden=true;
@@ -59,12 +57,9 @@
   top.append(intro,closeBtn);
   head.append(top);
   const content=node('div','exam-drawer-content');
-  const searchRegion=node('div','exam-library-search');
-  if(searchLabel)searchRegion.append(searchLabel);
-  searchRegion.append(search,filters,nav);
   const entries=node('div','exam-drawer-entries');
   entries.append(list,gridLegend());
-  content.append(searchRegion,entries);
+  content.append(nav,filters,entries);
   drawer.append(head,content);
   document.body.append(drawerBackdrop,drawer);
   const introBox=node('div','exam-page-intro');
@@ -80,13 +75,11 @@
   moduleAside.id='examPracticeSide';
   const heading=node('div','exam-side-heading');
   heading.append(node('span','','题库导航'));
-  const desktopSearch=node('div','exam-directory-search');
-  desktopSearch.id='examDirectorySearch';
   const relatedList=node('div','exam-related-list');
   relatedList.id='examRelatedList';
   relatedList.setAttribute('role','group');
   relatedList.setAttribute('aria-label','题库分类');
-  moduleAside.append(heading,desktopSearch,relatedList,gridLegend());
+  moduleAside.append(heading,relatedList,gridLegend());
   aside.append(moduleAside);
   main.prepend(mobileButton,introBox);
   const bar=node('div','exam-practice-bar');
@@ -135,17 +128,7 @@
   const wide=isWide();
   if(wideMode===wide)return;
   wideMode=wide;
-  const search=$('questionSearch');
-  const label=document.querySelector('label[for="questionSearch"]');
-  if(wide){
-   closeLibrary();
-   if(label)$('examDirectorySearch').append(label);
-   $('examDirectorySearch').append(search);
-  }else{
-   const region=$('examLibraryDrawer').querySelector('.exam-library-search');
-   if(label)region.prepend(label);
-   region.insertBefore(search,$('filters'));
-  }
+  if(wide)closeLibrary();
  }
  function openLibrary(){
   if(!ready)init();

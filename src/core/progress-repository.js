@@ -36,16 +36,17 @@ function persistUserState(){
 }
 function hasMeaningfulProgress(r){
  if(!r)return false;
- return ExamPractice.submissions(r)>0||!!r.wrong||!!r.review||
+ return ExamPractice.submissions(r)>0||!!r.wrong||!!r.review||r.personalImportant===true||
   !!r.note||!!r.analysisOverride||!!ExamPractice.cleanLegacy(r).lastSubmittedAt;
 }
-function record(id){return ctx.state[id]||(ctx.state[id]={wrong:false,review:false,note:'',practiceAttempts:0,practiceCorrect:0})}
+function record(id){return ctx.state[id]||(ctx.state[id]={wrong:false,review:false,personalImportant:false,note:'',practiceAttempts:0,practiceCorrect:0})}
 
 function normalizeImportedRecord(item,current){
  const totals=ExamPractice.totals(item),clean=ExamPractice.cleanLegacy(item);
  const result={
   wrong:!!item.wrong,
   review:!!item.review,
+  personalImportant:item.personalImportant===true,
   note:typeof item.note==='string'?item.note.slice(0,20000):'',
   practiceAttempts:totals.attempts,
   practiceCorrect:totals.correct,

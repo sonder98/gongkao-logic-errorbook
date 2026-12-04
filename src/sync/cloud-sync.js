@@ -128,6 +128,7 @@
  }
  function normalize(record,key){
   if(key==='review'||key==='wrong')return !!record?.[key];
+  if(key==='personalImportant')return record?.personalImportant===true;
   if(key==='note')return record?.[key]||'';
   return record?.[key];
  }
