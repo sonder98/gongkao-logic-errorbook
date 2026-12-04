@@ -223,6 +223,7 @@
   const cancel=e=>{if(e.cancelable)e.preventDefault()};
   const onTouch=e=>{
    if(m.scrolling||e.target?.closest?.('.scratch-toolbar,.scratch-fab,.scratch-confirm-backdrop'))return;
+   if(deviceType()==='mobile'&&e.target?.closest?.('#scratchCanvas'))return;
    cancel(e);
   };
   m.selectionGuard={contextmenu:cancel,selectstart:cancel,selectionchange:clearSelection,
