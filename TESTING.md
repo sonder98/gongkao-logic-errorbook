@@ -422,9 +422,10 @@
 - [ ] 运行 `validate-practice-heatmap`、`validate-cloud-sync`、`smoke`、`academic-ui-browser`、`practice-heatmap-browser`、`verbal-practice-browser` 与 `compact-editorial-browser`。
 
 
-## 练习操作区视觉统一 · 2026-12-04
+## 练习操作区图标化 · 2026-12-04
 
-- [ ] 四个练习模块中，「加入待复习」与「标记重点」高度、圆角、字体、边框和基线一致，均保留至少 44px 触控目标。
-- [ ] 待复习激活显示柔和绿色底色及勾选框；个人/题库重点激活沿用相同状态底色，仅星形图标使用金色；未激活状态中性、弱于提交答案/查看解析。
-- [ ] 待复习仍为原生 checkbox，可鼠标/触屏/键盘切换；重点仍可添加/取消，题库重点不可取消；四模块和手机/桌面布局、题号导航不变。
+- [ ] 四个练习模块中，提交、解析、待复习、重点四个操作均为单行扁平图标；无可见文字、描边、常驻背景或换行。
+- [ ] 四个控件统一 44×44px 点击热区、20px SVG、颜色与对齐；保留 title/aria-label，键盘焦点可见。
+- [ ] 待复习原生 checkbox 可鼠标/触屏/键盘切换，激活书签为绿色；重点仍可添加/取消、题库重点不可取消，激活星形为克制金色；解析展开状态可辨识。
+- [ ] 手机四图标仍在同一行；窄屏时题号导航可另起一行，桌面/平板导航保持原位。四模块的数据与学习记录不变。
 - [ ] 运行 `tests/academic-ui-browser.cjs`、`tests/smoke.cjs`、`tests/compact-editorial-browser.cjs`、`node tests/validate-css-governance.cjs` 与 `node tests/validate-pwa.cjs`。

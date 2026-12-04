@@ -239,7 +239,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
    assert.equal(await toggle.getAttribute('aria-pressed'),'false',subject+' starts unmarked');
    await toggle.click();
    assert.equal(await page.locator('#importantToggle').getAttribute('aria-pressed'),'true',subject+' toggles the personal mark on');
-   assert.equal(await page.locator('#importantToggle .practice-state-icon').evaluate(el=>getComputedStyle(el).color),'rgb(150, 120, 60)',subject+' uses the restrained gold star accent');
+   assert.equal(await page.locator('#importantToggle').evaluate(el=>getComputedStyle(el).color),'rgb(150, 120, 60)',subject+' uses the restrained gold star accent');
    assert.equal(await page.evaluate(id=>state[id]?.personalImportant===true,id),true,subject+' saves the user flag into progress');
    assert.notEqual(await page.evaluate(id=>QUESTIONS.find(q=>q.id===id)?.important===true,id),true,subject+' does not mutate curated question data');
    assert.equal(await page.locator('#examRelatedList .exam-related-entry[data-question-id="'+id+'"] .nav-star').count(),1,subject+' shows the star in the desktop directory');
@@ -263,17 +263,22 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     assert.equal(await actionRow.locator('#prev').count(),1,'Previous navigation is in the answer action row');
     assert.equal(await actionRow.locator('#next').count(),1,'Next navigation is in the answer action row');
     const stateControlMetrics=await page.evaluate(()=>{
-      const review=document.querySelector('.practice-review-toggle');
-      const important=document.querySelector('#importantToggle');
-      const measure=el=>{const rect=el.getBoundingClientRect(),style=getComputedStyle(el);return {height:rect.height,radius:style.borderRadius,fontSize:style.fontSize}};
-      return {review:measure(review),important:measure(important)};
+      const group=document.querySelector('.practice-action-controls');
+      const controls=[...group.querySelectorAll('.practice-icon-button')];
+      const measure=el=>{const rect=el.getBoundingClientRect(),style=getComputedStyle(el);return {width:rect.width,height:rect.height,radius:style.borderRadius,fontSize:style.fontSize,border:style.borderTopWidth,text:el.textContent.trim(),svg:el.querySelector('svg')!==null}};
+      return {count:controls.length,wrap:getComputedStyle(group).flexWrap,controls:controls.map(measure),
+        names:controls.map(el=>el.getAttribute('aria-label')||el.querySelector('input')?.getAttribute('aria-label')),
+        titles:controls.map(el=>el.getAttribute('title'))};
     });
-    assert.equal(stateControlMetrics.review.height,stateControlMetrics.important.height,'Review and important controls share the same height');
-    assert.equal(stateControlMetrics.review.radius,stateControlMetrics.important.radius,'Review and important controls share the same corner radius');
-    assert.equal(stateControlMetrics.review.fontSize,stateControlMetrics.important.fontSize,'Review and important controls share the same type size');
-    assert.ok(stateControlMetrics.review.height>=44,'State controls keep a comfortable touch target');
+    assert.equal(stateControlMetrics.count,4,'The four question actions are icon-only controls');
+    assert.equal(stateControlMetrics.wrap,'nowrap','All four action icons stay on one row');
+    assert.ok(stateControlMetrics.controls.every(c=>c.width===44&&c.height===44&&c.svg&&c.text===''&&c.border==='0px'),
+      'Each action is a flat 44px icon target without text or border: '+JSON.stringify(stateControlMetrics));
+    assert.ok(stateControlMetrics.names.every(Boolean)&&stateControlMetrics.titles.every(Boolean),
+      'Icon-only controls retain accessible names and hover titles');
+    assert.equal(stateControlMetrics.controls[2].radius,stateControlMetrics.controls[3].radius,'Review and important icons share the same hit-area shape');
     await page.locator('#review').check();
-    assert.ok(await page.locator('.practice-review-toggle').evaluate(el=>el.classList.contains('is-active')),'Review toggle gets a unified active state');
+    assert.ok(await page.locator('.practice-review-toggle').evaluate(el=>el.classList.contains('is-active')),'Review icon gets a green active state');
     await page.locator('#review').uncheck();
     const actionLayout=await page.evaluate(()=>{
      const row=document.querySelector('.practice-actions').getBoundingClientRect();
@@ -368,11 +373,14 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     &&mobileType.ask>=17,
     'Phone type hierarchy should also emphasize the actual stem: '+JSON.stringify(mobileType));
   const mobileStateControls=await page.evaluate(()=>{
-   const review=document.querySelector('.practice-review-toggle'),important=document.querySelector('#importantToggle');
-   return {review:review.getBoundingClientRect().height,important:important.getBoundingClientRect().height};
+   const group=document.querySelector('.practice-action-controls');
+   const controls=[...group.querySelectorAll('.practice-icon-button')];
+   return {count:controls.length,groupHeight:group.getBoundingClientRect().height,
+    dimensions:controls.map(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}))};
   });
-  assert.equal(mobileStateControls.review,mobileStateControls.important,'Phone review and important controls remain aligned');
-  assert.ok(mobileStateControls.review>=44,'Phone state controls retain 44px touch targets');
+  assert.equal(mobileStateControls.count,4,'Phone keeps all four action icons');
+  assert.equal(mobileStateControls.groupHeight,44,'Phone keeps the four action icons on one line');
+  assert.ok(mobileStateControls.dimensions.every(x=>x.width===44&&x.height===44),'Phone icon hit areas remain 44px');
   await page.waitForFunction(()=>document.querySelector('.site-tabs')?.parentElement===document.body);
   assert.equal(await page.locator('header.academic-topbar #authPanel').count(),1);
   assert.equal(await page.locator('#practiceView #authPanel').count(),0);
