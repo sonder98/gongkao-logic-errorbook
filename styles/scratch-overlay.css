@@ -144,3 +144,32 @@ html.scratch-session-active :is(.scratch-toolbar button,.scratch-fab,.scratch-co
  .scratch-confirm-actions{margin-top:19px}
 }
 @media(prefers-reduced-motion:reduce){.scratch-confirm-dialog{animation:none}}
+
+#scratchOverlay.desktop-annotation-mode{pointer-events:none;background:transparent;touch-action:auto}
+#scratchOverlay.desktop-annotation-mode>.scratch-canvas{pointer-events:none}
+#scratchOverlay.desktop-annotation-mode>.scratch-toolbar:not(.annotation-toolbar){display:none!important}
+#scratchOverlay.desktop-annotation-mode>.annotation-layer{position:absolute;left:0;top:0;z-index:2;pointer-events:none;transform-origin:top left}
+#scratchOverlay.desktop-annotation-mode>.annotation-toolbar{position:fixed;top:calc(84px + env(safe-area-inset-top,0px));right:16px;z-index:125;display:flex;align-items:center;gap:5px;padding:6px;border:1px solid #d9e2dc;border-radius:13px;background:rgba(255,254,250,.97);box-shadow:0 5px 22px rgba(24,39,31,.16);pointer-events:auto}
+.annotation-toolbar-tools{display:flex;align-items:center;gap:3px}
+.annotation-toolbar button{display:inline-flex;align-items:center;justify-content:center;min-width:37px;height:37px;padding:0 8px;border:1px solid transparent;border-radius:9px;background:transparent;color:#52645a;font:650 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+.annotation-toolbar button:hover{background:#f4f3ed}
+.annotation-toolbar button.is-active{border-color:#d88980;background:#fff0ed;color:#bd4138}
+.annotation-toolbar button:focus-visible{outline:2px solid #c9574d;outline-offset:2px}
+.annotation-toolbar button svg{width:19px;height:19px;display:block}
+.annotation-toolbar .annotation-toolbar-action{border-color:#e2e5df;background:#fffefa}
+.annotation-toolbar .annotation-toolbar-done{background:#176f68;color:white;border-color:#176f68;padding:0 12px}
+.annotation-layer .annotation-highlight{position:absolute;background:rgba(220,72,62,.27);border-radius:2px;mix-blend-mode:multiply}
+.annotation-layer .annotation-strike{position:absolute;border-top:2px solid #cf483b;transform:translateY(50%)}
+.annotation-layer .annotation-circle{position:absolute;border:2.2px solid #cf483b;border-radius:50%;background:transparent;box-sizing:border-box}
+.annotation-layer .annotation-arrow{position:absolute;overflow:visible}
+.annotation-layer .annotation-arrow svg{width:100%;height:100%;overflow:visible}
+.annotation-layer .annotation-text{position:absolute;min-width:1ch;color:#cf483b;font:600 15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;pointer-events:auto;cursor:text}
+.annotation-layer .annotation-text-editor{position:absolute;min-width:2ch;max-width:calc(100vw - 32px);min-height:1.65em;padding:0;border:0;outline:1px dashed rgba(207,72,59,.55);background:rgba(255,254,250,.72);color:#cf483b;font:600 15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;pointer-events:auto;user-select:text;-webkit-user-select:text}
+.annotation-text-editor:empty:before{content:attr(data-placeholder);color:rgba(207,72,59,.55)}
+.annotation-confirm-backdrop{position:fixed;inset:0;z-index:145;display:grid;place-items:center;background:rgba(32,43,41,.34)}
+.annotation-confirm{width:min(380px,calc(100vw - 32px));padding:20px;border-radius:9px;background:var(--paper,#fffefa);box-shadow:0 16px 48px rgba(0,0,0,.2)}
+.annotation-confirm p{margin:0 0 18px;color:var(--ink,#202b29);font-size:14px}
+.annotation-confirm-actions{display:flex;justify-content:flex-end;gap:8px}
+.annotation-confirm-actions button{min-height:38px;padding:7px 15px;border:1px solid var(--line,#ddd);border-radius:6px;background:transparent}
+.annotation-confirm-actions button:last-child{background:var(--academic-rust,#ac7459);border-color:var(--academic-rust,#ac7459);color:white}
+@media(max-width:800px){#scratchOverlay.desktop-annotation-mode>.annotation-toolbar{top:calc(73px + env(safe-area-inset-top,0px));right:10px}}
