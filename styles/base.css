@@ -144,20 +144,20 @@ button,a{-webkit-tap-highlight-color:transparent}
  display:block;width:20px;height:20px;fill:none;stroke:currentColor;
  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
 }
-.practice-action-controls .practice-icon-button:hover:not(:disabled){background:transparent;color:#315b48;border-color:transparent;filter:none}
+#practiceView .practice-action-controls .practice-icon-button:hover:not(:disabled){background:transparent;color:#315b48;border-color:transparent;filter:none}
 .practice-action-controls .practice-icon-button:focus-visible,
 .practice-action-controls .practice-review-toggle:focus-within{outline:2px solid #9fb8a4;outline-offset:1px}
 .practice-action-controls .practice-icon-button:disabled{opacity:.35;cursor:not-allowed}
-.practice-action-controls .practice-submit-icon:not(:disabled){color:#315b48}
-.practice-action-controls .practice-analysis-icon[aria-expanded="true"]{color:#557b5d}
+#practiceView .practice-action-controls .practice-submit-icon:not(:disabled){color:#315b48}
+#practiceView .practice-action-controls .practice-analysis-icon[aria-expanded="true"]{color:#557b5d}
 .practice-action-controls .practice-review-toggle{cursor:pointer;user-select:none}
 .practice-action-controls .practice-review-toggle input{
- position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
- clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;
+ position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;
+ opacity:0;cursor:pointer;
 }
-.practice-action-controls .practice-review-toggle.is-active{color:#557b5d}
-.practice-action-controls .practice-important-toggle.is-active{color:#96783c}
-.practice-action-controls .practice-important-toggle:disabled{opacity:1;color:#96783c;cursor:default}
+#practiceView .practice-action-controls .practice-review-toggle.is-active{color:#557b5d}
+#practiceView .practice-action-controls .practice-important-toggle.is-active{color:#96783c}
+#practiceView .practice-action-controls .practice-important-toggle:disabled{opacity:1;color:#96783c;cursor:default}
 .practice-inline-nav{display:flex;align-items:center;gap:6px;margin-left:auto;flex:0 0 auto;white-space:nowrap}
 .practice-inline-nav .btn{min-height:44px;padding:10px 12px}
 .practice-inline-nav .pill{flex:none}
