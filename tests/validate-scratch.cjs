@@ -7,7 +7,7 @@ const vm=require('node:vm');
 class Element {
  constructor(id){
   this.id=id;this.hidden=true;this.disabled=false;this.textContent='';
-  this.attrs={};this.handlers=new Map();this.width=0;this.height=0;
+  this.attrs={};this.dataset={};this.handlers=new Map();this.width=0;this.height=0;
   this.children=[];this.parentElement=null;this.isConnected=false;this.className='';
   this.clientWidth=680;this.clientHeight=720;
   const flags=new Set();
