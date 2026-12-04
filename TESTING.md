@@ -420,3 +420,12 @@
 - [ ] 题库预设重点题显示为不可取消的「题库重点」；个人重点与待复习互相独立。
 - [ ] `personalImportant` 本地保存、云端合并、访客恢复、备份导入/导出均保留；模块清空会清除个人标记。
 - [ ] 运行 `validate-practice-heatmap`、`validate-cloud-sync`、`smoke`、`academic-ui-browser`、`practice-heatmap-browser`、`verbal-practice-browser` 与 `compact-editorial-browser`。
+
+
+## 练习操作区图标化 · 2026-12-04
+
+- [ ] 四个练习模块中，提交、解析、待复习、重点四个操作均为单行扁平图标；无可见文字、描边、常驻背景或换行。
+- [ ] 四个控件统一 44×44px 点击热区、20px SVG、颜色与对齐；保留 title/aria-label，键盘焦点可见。
+- [ ] 待复习原生 checkbox 可鼠标/触屏/键盘切换，激活书签为绿色；重点仍可添加/取消、题库重点不可取消，激活星形为克制金色；解析展开状态可辨识。
+- [ ] 手机四图标仍在同一行；题号导航在空间足够时与图标同排，空间不足时独立另起一行并右对齐。四模块的数据与学习记录不变。
+- [ ] 运行 `tests/academic-ui-browser.cjs`、`tests/smoke.cjs`、`tests/compact-editorial-browser.cjs`、`node tests/validate-css-governance.cjs` 与 `node tests/validate-pwa.cjs`。

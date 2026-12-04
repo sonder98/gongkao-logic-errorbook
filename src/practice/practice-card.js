@@ -200,7 +200,21 @@ ${dataMode&&q.optionImage?`<figure class="da-option-image"><img src="${safe(q.op
 <div class="choices">${q.options.map((opt,i)=>{let l=letters[i],cls=visit.selected===l?'chosen':'';if(visit.submitted&&l===q.answer)cls+=' correct';if(visit.submitted&&visit.selected===l&&l!==q.answer)cls+=' incorrect';return `<button type="button" class="choice ${cls}" data-answer="${l}" ${visit.submitted?'disabled':''}><span class="letter">${l}</span><span>${safe(opt)}</span></button>`}).join('')}</div>
 </div>
  <div class="actions row practice-actions">
-   <div class="practice-action-controls"><button id="submit" class="btn primary" ${(!answerKnown||!visit.selected||visit.submitted)?'disabled':''}>提交答案</button><button id="show" class="btn" type="button" aria-expanded="${analysisExpanded}">${analysisExpanded?'收起解析':'查看解析'}</button><label class="switch muted"><input type="checkbox" id="review" ${r.review?'checked':''}> 加入待复习</label><button type="button" id="importantToggle" class="btn practice-important-toggle${r.personalImportant===true?' is-active':''}" aria-pressed="${isImportant}" ${curatedImportant?'disabled title="此题已由题库预设为重点题"':''}>${curatedImportant?'★ 题库重点':r.personalImportant===true?'★ 已标重点':'☆ 标记重点'}</button></div>
+   <div class="practice-action-controls" role="group" aria-label="题目操作">
+    <button id="submit" type="button" class="btn primary practice-icon-button practice-submit-icon" aria-label="提交答案" title="提交答案" ${(!answerKnown||!visit.selected||visit.submitted)?'disabled':''}>
+     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16.5 9"/></svg>
+    </button>
+    <button id="show" type="button" class="btn practice-icon-button practice-analysis-icon" aria-expanded="${analysisExpanded}" aria-label="${analysisExpanded?'收起解析':'查看解析'}" title="${analysisExpanded?'收起解析':'查看解析'}">
+     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7.5c-2-1.4-5-2-8-1.8v13.1c3-.2 6 .4 8 1.8m0-13.1c2-1.4 5-2 8-1.8v13.1c-3-.2-6 .4-8 1.8M12 7.5v13.1"/></svg>
+    </button>
+    <label class="practice-icon-button practice-review-toggle${r.review?' is-active':''}" title="加入待复习">
+     <input type="checkbox" id="review" aria-label="加入待复习" ${r.review?'checked':''}>
+     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 4.5A1.5 1.5 0 0 1 8 3h8a1.5 1.5 0 0 1 1.5 1.5V21L12 17.3 6.5 21z" fill="${r.review?'currentColor':'none'}"/></svg>
+    </label>
+    <button type="button" id="importantToggle" class="btn practice-icon-button practice-important-toggle${isImportant?' is-active':''}" aria-label="${curatedImportant?'题库重点':r.personalImportant===true?'取消重点标记':'标记重点'}" title="${curatedImportant?'题库重点':r.personalImportant===true?'取消重点标记':'标记重点'}" aria-pressed="${isImportant}" ${curatedImportant?'disabled':''}>
+     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="${isImportant?'currentColor':'none'}"/></svg>
+    </button>
+   </div>
    <nav class="practice-inline-nav" aria-label="练习题目导航"><button id="prev" class="btn" ${ix===0?'disabled':''}>← 上一题</button><span class="pill" aria-label="当前分类题号">${position}</span><button id="next" class="btn" ${ix===sequence.length-1?'disabled':''}>下一题 →</button></nav>
   </div>
  ${answerKnown&&q.sourceIncomplete?'<p class="muted verbal-answer-status">原图仅显示 A–C 三项</p>':''}

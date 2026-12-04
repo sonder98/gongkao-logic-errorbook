@@ -239,6 +239,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
    assert.equal(await toggle.getAttribute('aria-pressed'),'false',subject+' starts unmarked');
    await toggle.click();
    assert.equal(await page.locator('#importantToggle').getAttribute('aria-pressed'),'true',subject+' toggles the personal mark on');
+   assert.equal(await page.locator('#importantToggle').evaluate(el=>getComputedStyle(el).color),'rgb(150, 120, 60)',subject+' uses the restrained gold star accent');
    assert.equal(await page.evaluate(id=>state[id]?.personalImportant===true,id),true,subject+' saves the user flag into progress');
    assert.notEqual(await page.evaluate(id=>QUESTIONS.find(q=>q.id===id)?.important===true,id),true,subject+' does not mutate curated question data');
    assert.equal(await page.locator('#examRelatedList .exam-related-entry[data-question-id="'+id+'"] .nav-star').count(),1,subject+' shows the star in the desktop directory');
@@ -261,15 +262,35 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     assert.equal(await actionRow.locator('#submit').count(),1,'Submit stays in the left action group');
     assert.equal(await actionRow.locator('#prev').count(),1,'Previous navigation is in the answer action row');
     assert.equal(await actionRow.locator('#next').count(),1,'Next navigation is in the answer action row');
+    const stateControlMetrics=await page.evaluate(()=>{
+      const group=document.querySelector('.practice-action-controls');
+      const controls=[...group.querySelectorAll('.practice-icon-button')];
+      const measure=el=>{const rect=el.getBoundingClientRect(),style=getComputedStyle(el);return {width:rect.width,height:rect.height,radius:style.borderRadius,fontSize:style.fontSize,border:style.borderTopWidth,text:el.textContent.trim(),svg:el.querySelector('svg')!==null}};
+      return {count:controls.length,wrap:getComputedStyle(group).flexWrap,controls:controls.map(measure),
+        names:controls.map(el=>el.getAttribute('aria-label')||el.querySelector('input')?.getAttribute('aria-label')),
+        titles:controls.map(el=>el.getAttribute('title'))};
+    });
+    assert.equal(stateControlMetrics.count,4,'The four question actions are icon-only controls');
+    assert.equal(stateControlMetrics.wrap,'nowrap','All four action icons stay on one row');
+    assert.ok(stateControlMetrics.controls.every(c=>c.width===44&&c.height===44&&c.svg&&c.text===''&&c.border==='0px'),
+      'Each action is a flat 44px icon target without text or border: '+JSON.stringify(stateControlMetrics));
+    assert.ok(stateControlMetrics.names.every(Boolean)&&stateControlMetrics.titles.every(Boolean),
+      'Icon-only controls retain accessible names and hover titles');
+    assert.equal(stateControlMetrics.controls[2].radius,stateControlMetrics.controls[3].radius,'Review and important icons share the same hit-area shape');
+    await page.locator('#review').check();
+    assert.ok(await page.locator('.practice-review-toggle').evaluate(el=>el.classList.contains('is-active')),'Review icon gets a green active state');
+    await page.locator('#review').uncheck();
     const actionLayout=await page.evaluate(()=>{
      const row=document.querySelector('.practice-actions').getBoundingClientRect();
      const submit=document.querySelector('#submit').getBoundingClientRect();
      const nav=document.querySelector('.practice-inline-nav').getBoundingClientRect();
-     return {rowRight:row.right,navRight:nav.right,submitTop:submit.top,navTop:nav.top};
+     const controls=document.querySelector('.practice-action-controls').getBoundingClientRect();
+     return {rowRight:row.right,rowWidth:row.width,controlsWidth:controls.width,navWidth:nav.width,
+      navRight:nav.right,submitTop:submit.top,submitBottom:submit.bottom,navTop:nav.top};
     });
     assert.ok(actionLayout.navRight>=actionLayout.rowRight-2,'Previous/next controls stay flush to the right edge of the answer action row');
-    if(width>=1024)assert.ok(Math.abs(actionLayout.submitTop-actionLayout.navTop)<2,
-     'Desktop/iPad-width navigation shares the submit-answer line');
+    assert.ok(Math.abs(actionLayout.submitTop-actionLayout.navTop)<2||actionLayout.navTop>=actionLayout.submitBottom-2,
+     'Question navigation shares the icon row when space allows, otherwise wraps below without overlapping: '+JSON.stringify({width,...actionLayout}));
     const directory=page.locator('#examRelatedList');
     const toggles=directory.locator('.exam-category-toggle');
     const original=await page.evaluate(isData=>({active,groups:isData?KNOWLEDGE.sections.flatMap(section=>(section.topics||[]).flatMap(topic=>(topic.contentSections||[]).map(leaf=>({category:leaf.id,ids:QUESTIONS.filter(q=>q.knowledgeNodeId===leaf.id).map(q=>q.id)})).filter(group=>group.ids.length))):(currentModule==='formal'?ExamPractice.formalCategoryOrder(QUESTIONS):[...new Set(QUESTIONS.map(q=>q.category))]).map(category=>({category,ids:QUESTIONS.filter(q=>q.category===category).map(q=>q.id)}))}),moduleTab==='#tabDataPractice');
@@ -353,6 +374,15 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.ok(mobileType.title===null&&mobileType.stem===null&&mobileType.option>=16
     &&mobileType.ask>=17,
     'Phone type hierarchy should also emphasize the actual stem: '+JSON.stringify(mobileType));
+  const mobileStateControls=await page.evaluate(()=>{
+   const group=document.querySelector('.practice-action-controls');
+   const controls=[...group.querySelectorAll('.practice-icon-button')];
+   return {count:controls.length,groupHeight:group.getBoundingClientRect().height,
+    dimensions:controls.map(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}))};
+  });
+  assert.equal(mobileStateControls.count,4,'Phone keeps all four action icons');
+  assert.equal(mobileStateControls.groupHeight,44,'Phone keeps the four action icons on one line');
+  assert.ok(mobileStateControls.dimensions.every(x=>x.width===44&&x.height===44),'Phone icon hit areas remain 44px');
   await page.waitForFunction(()=>document.querySelector('.site-tabs')?.parentElement===document.body);
   assert.equal(await page.locator('header.academic-topbar #authPanel').count(),1);
   assert.equal(await page.locator('#practiceView #authPanel').count(),0);
@@ -401,6 +431,8 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   const dims=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
   assert.ok(dims.page<=dims.viewport+1,'Mobile horizontal overflow '+JSON.stringify(dims));
   await page.setViewportSize({width:320,height:720});
+  const narrowActionGroup=await page.locator('.practice-action-controls').boundingBox();
+  assert.equal(narrowActionGroup.height,44,'320px phone still keeps all four action icons on one line');
   const narrow=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
   assert.ok(narrow.page<=narrow.viewport+1,'320px viewport must not overflow after typography enlargement '+JSON.stringify(narrow));
   if(await page.locator('#card .da-table-scroll').count()){
