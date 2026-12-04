@@ -72,18 +72,8 @@ const browserChannel = process.env.BROWSER_CHANNEL || 'chrome';
   await page.waitForFunction(()=>document.querySelector('#questionList').scrollTop<2);
   assert.ok((await scrollInfo()).top<2,'Wheel upward returns to the first question');
   assert.equal(await page.locator('#navCount').innerText(),expectedQuestions+' / '+expectedQuestions+' 题');
-  await page.locator('#questionSearch').fill('蟠桃');
-  assert.equal(await page.locator('.nav-item').count(),1);
-  assert.equal(await page.locator('.nav-item').getAttribute('data-id'),'unknown-peach-bagging-small-fruit');
-  await page.locator('#questionSearch').fill('根本没有这个词');
-  assert.equal(await page.locator('.nav-item').count(),0);
-  assert.match(await page.locator('#card').innerText(),/没有符合条件/);
-  await page.locator('#questionSearch').fill('');
-  assert.equal(await page.locator('.nav-item').count(),expectedQuestions);
-  assert.equal(await page.locator('#questionSearch').inputValue(),'');
-  await page.locator('#questionSearch').fill('管综联考');
-  assert.equal(await page.locator('.nav-item').count(),0,'Exam provenance must not be a search field');
-  await page.locator('#questionSearch').fill('');
+  assert.equal(await page.locator('#questionSearch').count(),0,'Question-bank navigation no longer renders a search input');
+  assert.equal(await page.locator('.nav-item').count(),expectedQuestions,'All questions remain available without search filtering');
   assert.equal(await page.locator('.nav-title').first().getAttribute('title'),null);
 
   const jsonResponse=await page.request.get(new URL('data/argument/questions.json',url).href);
@@ -92,7 +82,7 @@ const browserChannel = process.env.BROWSER_CHANNEL || 'chrome';
   assert.equal(catalog.length,expectedQuestions);
   assert.equal(new Set(catalog.map(q=>q.id)).size,expectedQuestions);
   assert.equal(catalog.filter(q=>q.image.startsWith('legacy:')).length,6);
-  // Editorial importance is visible, searchable and separate from personal review.
+  // Curated importance is visible and separate from personal review.
   const keyQuestion=catalog.find(q=>q.id==='unknown-black-carbon-neurocognition');
   assert.equal(keyQuestion.important,true);
   assert.equal(keyQuestion.answer,'D');
@@ -102,9 +92,22 @@ const browserChannel = process.env.BROWSER_CHANNEL || 'chrome';
   assert.match(await page.locator('.qtop').innerText(),/重点题/);
   assert.equal(await page.locator('.choice').count(),4);
   assert.equal(await page.locator('#review').isChecked(),false);
+  assert.equal(await page.locator('#importantToggle').isDisabled(),true,'Curated important questions cannot have their global mark removed');
+  assert.equal(await page.locator('#importantToggle').innerText(),'★ 题库重点');
   await page.locator('#importantFilter').click();
   assert.equal(await page.locator('.nav-item').count(),expectedQuestions);
   await page.locator('[data-id="2008-yumi"]').click();
+  assert.equal(await page.locator('#importantToggle').getAttribute('aria-pressed'),'false');
+  await page.locator('#importantToggle').click();
+  assert.equal(await page.evaluate(()=>state[active].personalImportant),true,'Personal importance is saved in user progress');
+  assert.equal(await page.locator('#importantToggle').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('#questionList .nav-item[data-id="2008-yumi"] .nav-star').count(),1);
+  await page.locator('#importantFilter').click();
+  assert.equal(await page.locator('.nav-item[data-id="2008-yumi"]').count(),1,'Personal marks participate in the important-only filter');
+  await page.locator('#importantFilter').click();
+  await page.locator('#importantToggle').click();
+  assert.equal(await page.evaluate(()=>state[active].personalImportant),false,'Personal importance can be removed');
+  assert.equal(await page.locator('#questionList .nav-item[data-id="2008-yumi"] .nav-star').count(),0);
 
 
 

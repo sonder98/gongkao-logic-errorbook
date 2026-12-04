@@ -173,6 +173,8 @@ function renderVerbalAnalysisBlock(block){
 
 const analysisExpanded=visit.expanded;
 const answerKnown=q.answer!==null;
+const curatedImportant=q.important===true;
+const isImportant=curatedImportant||r.personalImportant===true;
 const answerPending=q.sourceIncomplete?'原图选项不全，答案待核对':'答案待核对';
 const resultTitle=!answerKnown?answerPending:visit.submitted&&visit.correct?'✓ 答对了':
  visit.submitted?'✕ 答错了 · 正确答案 '+q.answer:'解析 · 正确答案 '+q.answer;
@@ -192,13 +194,13 @@ const analysisContent=pendingPersonalAnalysis?
  hasPersonalAnalysis?'<div class="personal-analysis-label">我的解析 · 已锁定</div><div class="personal-analysis-body">'+renderMarkdown(r.analysisOverride,true)+'</div>':
  originalAnalysisContent;
 
-const html=`${dataStart}<div class="scratch-zone" id="scratchZone"><div class="qtop">${q.important===true?'<span class="tag important">★ 重点题</span>':''}<span class="subtle" aria-label="当前分类题目序号">${position}</span>${dataMode?'<button class="exam-material-jump" type="button" id="examJumpMaterial">↑ 查看资料</button>':''}</div>
+const html=`${dataStart}<div class="scratch-zone" id="scratchZone"><div class="qtop">${isImportant?'<span class="tag important">★ 重点题</span>':''}<span class="subtle" aria-label="当前分类题目序号">${position}</span>${dataMode?'<button class="exam-material-jump" type="button" id="examJumpMaterial">↑ 查看资料</button>':''}</div>
 ${hasTitle?`<h2 class="title">${safe(q.title)}</h2>`:''}<div class="practice-accuracy" aria-label="本题练习统计"><span>练习 <strong>${submissionCount}</strong> 次</span><span>计入正确率 <strong>${accuracyHistory.attempts}</strong> 次</span><span>答对 <strong>${accuracyHistory.correct}</strong> 次</span><span>正确率 <strong>${accuracyHistory.rate===null?'—':accuracyHistory.rate+'%'}</strong></span></div>${dataMode?'':`<div class="stem">${safe(q.stem)}</div>`}${q.ask?`<p class="ask">${safe(q.ask)}</p>`:''}
 ${dataMode&&q.optionImage?`<figure class="da-option-image"><img src="${safe(q.optionImage)}" alt="${safe(q.optionImageAlt||'原题图形选项')}" decoding="async" loading="eager"></figure>`:''}
 <div class="choices">${q.options.map((opt,i)=>{let l=letters[i],cls=visit.selected===l?'chosen':'';if(visit.submitted&&l===q.answer)cls+=' correct';if(visit.submitted&&visit.selected===l&&l!==q.answer)cls+=' incorrect';return `<button type="button" class="choice ${cls}" data-answer="${l}" ${visit.submitted?'disabled':''}><span class="letter">${l}</span><span>${safe(opt)}</span></button>`}).join('')}</div>
 </div>
  <div class="actions row practice-actions">
-   <div class="practice-action-controls"><button id="submit" class="btn primary" ${(!answerKnown||!visit.selected||visit.submitted)?'disabled':''}>提交答案</button><button id="show" class="btn" type="button" aria-expanded="${analysisExpanded}">${analysisExpanded?'收起解析':'查看解析'}</button><label class="switch muted"><input type="checkbox" id="review" ${r.review?'checked':''}> 加入待复习</label></div>
+   <div class="practice-action-controls"><button id="submit" class="btn primary" ${(!answerKnown||!visit.selected||visit.submitted)?'disabled':''}>提交答案</button><button id="show" class="btn" type="button" aria-expanded="${analysisExpanded}">${analysisExpanded?'收起解析':'查看解析'}</button><label class="switch muted"><input type="checkbox" id="review" ${r.review?'checked':''}> 加入待复习</label><button type="button" id="importantToggle" class="btn practice-important-toggle${r.personalImportant===true?' is-active':''}" aria-pressed="${isImportant}" ${curatedImportant?'disabled title="此题已由题库预设为重点题"':''}>${curatedImportant?'★ 题库重点':r.personalImportant===true?'★ 已标重点':'☆ 标记重点'}</button></div>
    <nav class="practice-inline-nav" aria-label="练习题目导航"><button id="prev" class="btn" ${ix===0?'disabled':''}>← 上一题</button><span class="pill" aria-label="当前分类题号">${position}</span><button id="next" class="btn" ${ix===sequence.length-1?'disabled':''}>下一题 →</button></nav>
   </div>
  ${answerKnown&&q.sourceIncomplete?'<p class="muted verbal-answer-status">原图仅显示 A–C 三项</p>':''}

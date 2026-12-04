@@ -7,10 +7,10 @@ const moduleNames={argument:'论证逻辑',formal:'形式逻辑',data:'资料分
 const moduleTabs={argument:'',formal:'Formal',data:'Data',verbal:'Verbal'};
 let lastKnowledgeModule='argument';
 const moduleStates={
- argument:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,searchTerm:'',knowledgeQuery:'',knowledgeExpanded:new Set(['foundation']),lastNavActive:null},
- formal:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,searchTerm:'',knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
- data:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,searchTerm:'',knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
- verbal:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,searchTerm:'',knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null}
+ argument:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(['foundation']),lastNavActive:null},
+ formal:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
+ data:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
+ verbal:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null}
 };
 const KEY='gongkao_logic_errorbook_v1';
 const APP_SCHEMA_VERSION=3;
@@ -35,7 +35,7 @@ let syncTasks=0,syncProblem=false,syncFailureMessage='',localSaveProblem=false,l
 let noteDrafts=readJSON(KEY+'_note_drafts');
 const noteViewModes=new Map();
 let noteReplacementDialog=null;
-let state=readJSON(KEY), guestStartState=clone(readJSON(KEY)), active=null,category='全部',wrongOnly=false,reviewOnly=false,importantOnly=false,searchTerm='',lastNavActive=null;
+let state=readJSON(KEY), guestStartState=clone(readJSON(KEY)), active=null,category='全部',wrongOnly=false,reviewOnly=false,importantOnly=false,lastNavActive=null;
 // UI-only collapsed state; do not add a field to the question progress cloud schema.
 // Practice selection and immediate feedback are visit-only. Nothing is saved or synced.
 function noteText(id,r){
@@ -349,7 +349,7 @@ function activateModule(next){
  releaseReadingRestore();
  pendingModuleNavigation=true;
  moduleStates[currentModule]={
-  active,selectedTopic,category,wrongOnly,reviewOnly,importantOnly,searchTerm,knowledgeQuery,
+  active,selectedTopic,category,wrongOnly,reviewOnly,importantOnly,knowledgeQuery,
   knowledgeExpanded:new Set(knowledgeExpanded),lastNavActive
  };
  currentModule=next;
@@ -362,11 +362,10 @@ function activateModule(next){
  category=saved.category;
  if(next==='data'&&category!=='全部'){const match=DATA_QUESTIONS.find(q=>q.knowledgeNodeId===category||q.category===category);category=match?.knowledgeNodeId||'全部'}
  wrongOnly=saved.wrongOnly;reviewOnly=saved.reviewOnly;importantOnly=saved.importantOnly;
- searchTerm=saved.searchTerm;knowledgeQuery=saved.knowledgeQuery;
+ knowledgeQuery=saved.knowledgeQuery;
  knowledgeExpanded=new Set(saved.knowledgeExpanded);lastNavActive=saved.lastNavActive;
  if(selectedTopic&&!knowledgeExpanded.size)expandKnowledgeSectionForTopic(selectedTopic);
- $('questionSearch').value=searchTerm;
- $('knowledgeSearch').value=knowledgeQuery;
+  $('knowledgeSearch').value=knowledgeQuery;
 }
 // Rebind freshly loaded module resources only if that module is currently selected.
 function refreshLoadedModule(module){
@@ -626,9 +625,8 @@ function openKnowledge(id,scrollToArticle=false,source='button'){
 function openPractice(id){
  if(!QUESTIONS.some(q=>q.id===id))return;
  active=id;
- category='全部';wrongOnly=false;reviewOnly=false;importantOnly=false;searchTerm='';
- $('questionSearch').value='';
- switchView('practice',true,false);
+ category='全部';wrongOnly=false;reviewOnly=false;importantOnly=false;
+  switchView('practice',true,false);
  rememberDevicePage();
  window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -747,8 +745,7 @@ window.addEventListener('hashchange',restoreHashView);
 
 const practiceModel=ExamPracticeViewModel.create({ctx:{get currentModule(){return currentModule},
  get DATA_KNOWLEDGE(){return DATA_KNOWLEDGE},
- get searchTerm(){return searchTerm},
- get QUESTIONS(){return QUESTIONS},
+  get QUESTIONS(){return QUESTIONS},
  get category(){return category},
  get wrongOnly(){return wrongOnly},
  get reviewOnly(){return reviewOnly},
@@ -827,7 +824,7 @@ function navigatePracticeQuestion(id,source='button'){
   }
  });
 }
-// Wheel anywhere on the catalog header / search / filters / list scrolls the question list.
+// Wheel anywhere on the catalog header / filters / list scrolls the question list.
 // Use non-passive listeners only in this sidebar zone. On list boundaries let the page scroll.
 function initQuestionListWheel(){
  const list=$('questionList');
@@ -842,19 +839,19 @@ function initQuestionListWheel(){
   list.scrollTop=next;
   event.preventDefault();
  };
- [list,$('filters'),$('questionSearch'),$('navCount').closest('.nav-heading')].forEach(el=>
+ [list,$('filters'),$('navCount').closest('.nav-heading')].forEach(el=>
   el.addEventListener('wheel',onWheel,{passive:false}));
 }
 initQuestionListWheel();
 const practiceCard=ExamPracticeCard.create({safe,DataAnalysis});
 function render(){if(ExamLayout.isWide())category='全部';const f=filtered();if(!f.some(q=>q.id===active)&&f.length)active=f[0].id;
 const verbalMode=currentModule==='verbal',hasTitle=hasPracticeTitle();
-const unfilteredDirectory=category==='全部'&&!searchTerm.trim()&&!wrongOnly&&!reviewOnly&&!importantOnly;
-const directoryCategories=verbalMode&&!searchTerm.trim()&&!wrongOnly&&!reviewOnly&&!importantOnly?VERBAL_CATEGORIES:
+const unfilteredDirectory=category==='全部'&&!wrongOnly&&!reviewOnly&&!importantOnly;
+const directoryCategories=verbalMode&&!wrongOnly&&!reviewOnly&&!importantOnly?VERBAL_CATEGORIES:
  currentModule==='formal'&&unfilteredDirectory?ExamPractice.formalCategoryOrder(QUESTIONS):[];
 const emptyMessage=verbalMode&&verbalLoadFailed?'言语理解题库暂时无法加载，请刷新页面重试。':
  (verbalMode||currentModule==='formal')&&(!QUESTIONS.length||category!=='全部'&&!QUESTIONS.some(q=>q.category===category))?'暂无题目':
- !QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无练习题。'):'没有符合条件的题目，请调整搜索词或筛选条件。';
+ !QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无练习题。'):'没有符合条件的题目，请调整筛选条件。';
 const categoryItems=[],seenCategoryKeys=new Set();
 if(verbalMode)categoryItems.push(...VERBAL_CATEGORIES.map(label=>({key:label,label})));
 else if(currentModule==='formal')categoryItems.push(...ExamPractice.formalCategoryOrder(QUESTIONS).map(label=>({key:label,label})));
@@ -879,7 +876,7 @@ list.innerHTML=f.length?f.map((q,i)=>{
   const questionTitle=practiceQuestionNumber(q);
   return groupHeading+'<button type="button" class="nav-item '+(active===q.id?'active':'')+'" data-id="'+safe(q.id)+'" data-history-count="'+status.total+'" title="'+safe(status.tooltipText)+'" aria-current="'+(active===q.id?'true':'false')+'" aria-label="'+safe(q.category+' · 第'+questionTitle+'题，'+status.tooltipText)+'">'+'<span class="nav-copy"><span class="nav-title">'+safe(questionTitle)+'</span>'+metaRow+'</span>'+reviewFold+'</button>';
 }).join(''):(verbalMode||currentModule==='formal')?'<div class="empty">'+safe(emptyMessage)+'</div>':
- '<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无题目。'):'未找到匹配的题目，请调整搜索或筛选条件')+'</div>';
+ '<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无题目。'):'未找到符合条件的题目，请调整筛选条件')+'</div>';
 list.scrollTop=oldScroll;
 list.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{if(active!==b.dataset.id)ExamPractice.leave();active=b.dataset.id;render();if(currentView==='practice')updateViewHash()});
 if(activeChanged){
@@ -928,6 +925,13 @@ $('card').querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{ExamPracti
   render();
  };
 $('review').onchange=e=>{record(q.id).review=e.target.checked;save();render()};
+const importantToggle=$('importantToggle');
+if(importantToggle&&q.important!==true)importantToggle.onclick=()=>{
+ const currentRecord=record(q.id);
+ currentRecord.personalImportant=currentRecord.personalImportant!==true;
+ save();render();
+ $('importantToggle')?.focus({preventScroll:true});
+};
 const noteField=$('note'),notePreviewPanel=$('notePreview'),noteModeButton=$('toggleNoteMode');
  resizeNoteField(noteField);
  if(noteModeButton&&notePreviewPanel)noteModeButton.onclick=()=>{
@@ -1001,7 +1005,6 @@ function submit(q,r){
  save();
  render();
 }
-$('questionSearch').oninput=e=>{searchTerm=e.target.value;render();if(currentView==='practice')updateViewHash()};
 
 function downloadBackup(label=''){
  const progress=Object.fromEntries(Object.entries(state).map(([id,r])=>[id,cloudRecord(r)]));
@@ -1036,7 +1039,7 @@ $('reset').onclick=async()=>{
  const moduleName=moduleNames[currentModule];
  const ids=QUESTIONS.map(q=>q.id);
  if(!ids.length){setStatus('当前模块暂无题目记录需要清空','good');return}
- if(!confirm(user?'确定清空此账号「'+moduleName+'」模块的答题记录、复习标记及普通笔记吗？已锁定的个人解析会保留。':'确定清空本地「'+moduleName+'」模块的答题记录、复习标记及普通笔记吗？已锁定的个人解析会保留。'))return;
+ if(!confirm(user?'确定清空此账号「'+moduleName+'」模块的答题记录、复习/重点标记及普通笔记吗？已锁定的个人解析会保留。':'确定清空本地「'+moduleName+'」模块的答题记录、复习/重点标记及普通笔记吗？已锁定的个人解析会保留。'))return;
  downloadBackup('清空前备份');
  let remoteRows=[];
  if(user){

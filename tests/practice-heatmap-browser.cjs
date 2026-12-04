@@ -24,13 +24,13 @@ const modules=[
      {history:[],attempts:0,correct:0,submissions:0,review:false,wrong:false,star:false},
      {history:[true],attempts:1,correct:1,submissions:1,review:false,wrong:false,star:false},
      {history:[true,false],attempts:2,correct:1,submissions:2,review:true,wrong:true,star:false},
-     {history:[true,false,true,false,true],attempts:5,correct:3,submissions:6,review:true,wrong:true,star:false},
-     {history:[true,false,true,true,false,true],attempts:6,correct:4,submissions:7,review:false,wrong:false,star:true},
+     {history:[true,false,true,false,true],attempts:5,correct:3,submissions:6,review:true,wrong:true,star:false,personalStar:true},
+     {history:[true,false,true,true,false,true],attempts:6,correct:4,submissions:7,review:false,wrong:false,star:true,personalStar:false},
      {history:null,attempts:10,correct:7,submissions:12,review:true,wrong:false,star:false}
     ];
     const questions=QUESTIONS.slice(0,specs.length);
     const items=questions.map((q,index)=>{
-     const spec=specs[index],row={...(state[q.id]||{}),wrong:spec.wrong,review:spec.review,
+     const spec=specs[index],row={...(state[q.id]||{}),wrong:spec.wrong,review:spec.review,personalImportant:spec.personalStar===true,
       practiceSubmissions:spec.submissions,practiceAttempts:spec.attempts,practiceCorrect:spec.correct};
      if(spec.history){
       row.history=spec.history.slice();
@@ -58,7 +58,7 @@ const modules=[
      dots:el?.querySelectorAll('.nav-dot').length,trailMode:trail?.classList.contains('nav-trail-dots')?'dots':trail?.classList.contains('nav-trail-bar')?'bar':'none',
      summary:el?.querySelector('.nav-summary')?.textContent||'',
      summaryVisible:!!el?.querySelector('.nav-summary')&&getComputedStyle(el.querySelector('.nav-summary')).display!=='none',
-     star:!!el?.querySelector('.nav-star'),starColor:el?.querySelector('.nav-star')?getComputedStyle(el.querySelector('.nav-star')).color:null,
+     star:!!el?.querySelector('.nav-star'),personalImportant:state[item.id]?.personalImportant===true,curatedImportant:QUESTIONS.find(q=>q.id===item.id)?.important===true,starColor:el?.querySelector('.nav-star')?getComputedStyle(el.querySelector('.nav-star')).color:null,
      fold:!!el?.querySelector('.nav-review-fold'),
      foldColor:el?.querySelector('.nav-review-fold')?getComputedStyle(el.querySelector('.nav-review-fold')).borderTopColor:null,
      reviewColor:el?.querySelector('.nav-review-mark')?getComputedStyle(el.querySelector('.nav-review-mark')).color:null,
@@ -84,7 +84,8 @@ const modules=[
     module.name+' tooltip distinguishes all accepted submissions from counted attempts');
    assert.equal(source[5].summary,'7/10 · 70%',module.name+' legacy aggregate remains visible without fabricated dots');
    assert.ok(source[5].title.includes('逐次轨迹仅从本次升级后开始记录'),module.name+' legacy history limitation is explicit');
-   assert.ok(source[4].star&&source[4].starColor==='rgb(168, 123, 45)',module.name+' important marker uses the gold token');
+   assert.ok(source[4].star&&source[4].starColor==='rgb(168, 123, 45)'&&source[4].curatedImportant,module.name+' curated important marker uses the gold token');
+    assert.ok(source[3].star&&source[3].personalImportant&&!source[3].curatedImportant,module.name+' personal important mark uses the shared star metadata without mutating question data');
    assert.ok(source[2].fold&&source[2].foldColor==='rgb(47, 82, 62)',module.name+' review corner uses the deep green token');
    assert.ok(source[3].review&&source[3].title.includes('待复习'),module.name+' review flag remains independent of result history');
    assert.ok(source.every(x=>!x.className.includes('practice-heat-')),module.name+' removes the old heat-level backgrounds');
@@ -104,6 +105,7 @@ const modules=[
      module.name+' desktop directory uses the shared grid');
     assert.match(await entry.locator('.exam-related-title').innerText(),/^\d{2,}$/);
     assert.equal(await entry.locator('.exam-related-number').count(),0);
+    if(item.index===3)assert.equal(await entry.locator('.nav-star').count(),1,module.name+' directory clone preserves a personal important mark');
     if(item.index===4){
      assert.equal(await entry.locator('.nav-trail-bar').count(),1,module.name+' directory clone preserves the accuracy bar');
      assert.equal(await entry.locator('.nav-summary').textContent(),'4/6 · 67%');
@@ -133,6 +135,8 @@ const modules=[
    assert.equal(await page.locator('#questionList .nav-index').count(),0);
    const one=page.locator('#questionList .nav-item[data-id="'+seededByModule[module.name][1].id+'"]');
    assert.equal(await one.locator('.nav-trail-dots .nav-dot').count(),1,module.name+' mobile drawer renders single-attempt dot');
+   const personalStar=page.locator('#questionList .nav-item[data-id="'+seededByModule[module.name][3].id+'"]');
+   assert.equal(await personalStar.locator('.nav-star').count(),1,module.name+' mobile drawer renders the user-defined important star');
    const review=page.locator('#questionList .nav-item[data-id="'+seededByModule[module.name][2].id+'"]');
    assert.equal(await review.locator('.nav-review-fold').isVisible(),true,module.name+' mobile review uses a folded corner');
    assert.equal(await review.locator('.nav-review-mark svg').isVisible(),false,module.name+' mobile grid hides the list bookmark');

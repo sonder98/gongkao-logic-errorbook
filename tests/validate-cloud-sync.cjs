@@ -1,7 +1,30 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const {merge,rebaseGuest,resolveProtectedAnalysis,protectRecord,eq}=require('../src/sync/cloud-sync.js');
+const ExamCloudSync=require('../src/sync/cloud-sync.js');
+const {merge,rebaseGuest,resolveProtectedAnalysis,protectRecord,eq}=ExamCloudSync;
+const ExamPractice=require('../src/practice/practice-session.js');
+const ExamProgressRepository=require('../src/core/progress-repository.js');
+const importanceBase={personalImportant:false};
+assert.equal(merge(importanceBase,{personalImportant:true},importanceBase).personalImportant,true,
+ 'A personal important mark is merged from the editing device');
+assert.equal(merge({personalImportant:true},{personalImportant:false},{personalImportant:true}).personalImportant,false,
+ 'Removing a personal important mark syncs as a deliberate false value');
+assert.equal(rebaseGuest(importanceBase,{personalImportant:true},importanceBase).personalImportant,true,
+ 'Guest-to-account recovery preserves personal important marks');
+const progressMemory=new Map();
+const progressRepository=ExamProgressRepository.create({
+ ctx:{user:null,state:{},pending:new Set(),cloudMeta:{},noteDrafts:{},localSaveProblem:false},
+ storage:{getItem:key=>progressMemory.has(key)?progressMemory.get(key):null,setItem:(key,value)=>progressMemory.set(key,String(value)),removeItem:key=>progressMemory.delete(key)},
+ KEY:'personal-important-test',ExamPractice,ExamCloudSync,setStatus(){},renderCloudEntry(){}
+});
+const personalRecord=progressRepository.record('personal-important-question');
+assert.equal(personalRecord.personalImportant,false,'New progress records start without a personal important mark');
+personalRecord.personalImportant=true;
+assert.equal(progressRepository.hasMeaningfulProgress(personalRecord),true,'A personal important mark alone is meaningful progress');
+assert.equal(progressRepository.cloudRecord(personalRecord).personalImportant,true,'Cloud serialization keeps the personal important mark');
+assert.equal(progressRepository.normalizeImportedRecord({personalImportant:true},{}).personalImportant,true,'Backup import restores the personal important mark');
+assert.equal(progressRepository.normalizeImportedRecord({personalImportant:false},{}).personalImportant,false,'Backup import restores an explicitly removed mark');
 const base={practiceAttempts:3,practiceCorrect:2,practiceSubmissions:3,review:false,note:'base'};
 assert.equal(eq(
  {practiceAttempts:3,details:{note:'base',flags:{wrong:false,review:true}}},

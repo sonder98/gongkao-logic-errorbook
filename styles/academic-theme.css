@@ -74,9 +74,9 @@ header.academic-topbar{height:calc(74px + env(safe-area-inset-top,0px));min-heig
 .kb-aside-top,.nav-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0 13px;margin:0 0 12px;border-bottom:1px solid #e1e5de}
 .kb-aside-top strong,.aside-title.nav-heading{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#667b6c}
 .kb-count,.nav-count{color:#91a196;font-size:11px;font-family:Georgia,serif;font-weight:500;white-space:nowrap}
-.kb-search,.question-search{border:1px solid #dfe4dc;background:#fffefa;border-radius:8px;min-height:41px;padding:10px 12px;color:var(--ink);font-size:12px;outline-offset:2px;box-shadow:none}
-.kb-search::placeholder,.question-search::placeholder{color:#9ba79d}
-.kb-search:focus,.question-search:focus{outline:2px solid #afccbb;border-color:var(--academic-green)}
+.kb-search{border:1px solid #dfe4dc;background:#fffefa;border-radius:8px;min-height:41px;padding:10px 12px;color:var(--ink);font-size:12px;outline-offset:2px;box-shadow:none}
+.kb-search::placeholder{color:#9ba79d}
+.kb-search:focus{outline:2px solid #afccbb;border-color:var(--academic-green)}
 .kb-nav{max-height:400px;overflow-y:auto;overflow-x:hidden;margin:20px 0 0;padding-right:4px;scrollbar-width:thin;scrollbar-color:#c8d6c9 transparent}
 .kb-chapter{font-size:10px;letter-spacing:1.4px;color:#9aa69a;margin:25px 0 12px}
 .kb-chapter:first-child{margin-top:4px}
@@ -239,7 +239,6 @@ html.note-replacement-dialog-open,body.note-replacement-dialog-open{overflow:hid
 #practiceView .auth-panel{order:25;border-top:1px solid var(--line)}
 #practiceView .question-list{max-height:380px;margin-bottom:18px}
 #practiceView .nav-heading{order:0}
-#practiceView #questionSearch{order:1}
 #practiceView #filters{order:2}
 #practiceView #questionList{order:3}
 #practiceView .nav-item{min-height:41px;border-radius:7px;color:#64776a;gap:8px}
@@ -473,8 +472,8 @@ body{
  letter-spacing:.8px;
 }
 .kb-count,.nav-count{color:#485b4f;font-size:12px;font-weight:700}
-.kb-search,.question-search{font-size:14px;color:#293b31}
-.kb-search::placeholder,.question-search::placeholder{color:#596b5f}
+.kb-search{font-size:14px;color:#293b31}
+.kb-search::placeholder{color:#596b5f}
 .kb-chapter{
  color:#3e5847;
  font-size:13px;

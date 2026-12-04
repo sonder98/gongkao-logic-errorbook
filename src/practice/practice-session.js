@@ -60,7 +60,7 @@
   const allTimeWrong=attempts-allTimeCorrect;
   const overallAccuracy=attempts?Math.round(allTimeCorrect/attempts*100):0;
   const submissionCount=submissions(record);
-  const isStarred=question?.important===true;
+  const isStarred=question?.important===true||record?.personalImportant===true;
   const isReview=!!record?.review;
   const displayMode=total===0?'none':total<=5?'dots':'bar';
   const hasMetaRow=total>0||attempts>0||submissionCount>0||isStarred||isReview;
