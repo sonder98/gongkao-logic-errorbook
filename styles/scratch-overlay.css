@@ -164,7 +164,7 @@ html.scratch-session-active :is(.scratch-toolbar button,.scratch-fab,.scratch-co
 .annotation-layer .annotation-arrow{position:absolute;overflow:visible}
 .annotation-layer .annotation-arrow svg{width:100%;height:100%;overflow:visible}
 .annotation-layer .annotation-text{position:absolute;min-width:1ch;color:#cf483b;font:600 15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;pointer-events:auto;cursor:text}
-.annotation-layer .annotation-text-editor{position:absolute;min-width:2ch;max-width:calc(100vw - 32px);min-height:1.65em;padding:0;border:0;outline:1px dashed rgba(207,72,59,.55);background:rgba(255,254,250,.72);color:#cf483b;font:600 15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;pointer-events:auto;user-select:text;-webkit-user-select:text}
+.annotation-layer .annotation-text-editor{position:absolute;min-width:2ch;max-width:calc(100vw - 32px);min-height:1.65em;padding:0;border:0;outline:0;background:transparent;color:#cf483b;caret-color:#cf483b;font:600 15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;pointer-events:auto;user-select:text;-webkit-user-select:text}
 .annotation-text-editor:empty:before{content:attr(data-placeholder);color:rgba(207,72,59,.55)}
 .annotation-confirm-backdrop{position:fixed;inset:0;z-index:145;display:grid;place-items:center;background:rgba(32,43,41,.34)}
 .annotation-confirm{width:min(380px,calc(100vw - 32px));padding:20px;border-radius:9px;background:var(--paper,#fffefa);box-shadow:0 16px 48px rgba(0,0,0,.2)}
