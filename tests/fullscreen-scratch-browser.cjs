@@ -12,6 +12,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
    return {id:el?.id,tag:el?.tagName,overlay:!!el?.closest('#scratchOverlay')};
  },{x,y});
  try{
+  await page.addInitScript(()=>{Object.defineProperty(navigator,'userAgent',{get:()=> 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'});Object.defineProperty(navigator,'maxTouchPoints',{get:()=>5})});
   await page.goto(target,{waitUntil:'domcontentloaded',timeout:30000});
   await page.locator('#examRelatedList .exam-related-entry').first().waitFor({state:'visible',timeout:20000});
   assert.equal(await page.locator('#scratchOverlay').evaluate(el=>el.parentElement===document.body),true,

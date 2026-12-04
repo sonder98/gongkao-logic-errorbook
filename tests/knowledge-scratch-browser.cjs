@@ -29,7 +29,8 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     send('pointerup',Math.min(190,rect.width-15),235);
    },{pointerType,pointerId});
    try{
-    await page.goto(target,{waitUntil:'domcontentloaded',timeout:30000});
+    await page.addInitScript(()=>{Object.defineProperty(navigator,'userAgent',{get:()=> 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'});Object.defineProperty(navigator,'maxTouchPoints',{get:()=>5})});
+  await page.goto(target,{waitUntil:'domcontentloaded',timeout:30000});
     await page.waitForFunction(()=>typeof devicePositionReady!=='undefined'&&devicePositionReady);
     await page.evaluate(()=>{
      activateModule('data');
