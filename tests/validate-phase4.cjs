@@ -21,12 +21,12 @@ assert.ok(!app.includes('localStorage.'),'Storage access goes through repository
 assert.ok(!read('src/sync/cloud-service.js').includes("db.rpc("),'Cloud orchestration uses gateway');
 const q1={id:'a',category:'x',title:'One',stem:'text',options:['A','B'],answer:'A',structure:'s',reason:'r',trap:'t'};
 const q2={...q1,id:'b',title:'Two',important:true};
-const ctx={QUESTIONS:[q1,q2],currentModule:'argument',DATA_KNOWLEDGE:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,searchTerm:'',active:'a',state:{a:{practiceAttempts:2,practiceCorrect:1,wrong:true,lastSubmittedAt:'2026-01-01T00:00:00Z'},b:{review:true}}};
+const ctx={QUESTIONS:[q1,q2],currentModule:'argument',DATA_KNOWLEDGE:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,searchTerm:'',active:'a',state:{a:{practiceAttempts:2,practiceCorrect:1,wrong:true,personalImportant:true,lastSubmittedAt:'2026-01-01T00:00:00Z'},b:{review:true}}};
 const model=View.create({ctx,ExamPractice,DataAnalysis:{},record:id=>ctx.state[id]||{}});
 assert.deepEqual(model.filtered().map(q=>q.id),['a','b']);
 ctx.wrongOnly=true;assert.deepEqual(model.filtered().map(q=>q.id),['a']);ctx.wrongOnly=false;
-ctx.importantOnly=true;assert.deepEqual(model.filtered().map(q=>q.id),['b']);assert.equal(model.practiceQuestionNumber(q2),'02');ctx.importantOnly=false;
-ctx.searchTerm='two';assert.deepEqual(model.filtered().map(q=>q.id),['b']);ctx.searchTerm='';
+ctx.importantOnly=true;assert.deepEqual(model.filtered().map(q=>q.id),['a','b'],'Personal and curated important flags both participate in filtering');assert.equal(model.practiceQuestionNumber(q2),'02');ctx.state.a.personalImportant=false;assert.deepEqual(model.filtered().map(q=>q.id),['b'],'Removing the personal flag leaves curated importance intact');ctx.importantOnly=false;
+ctx.searchTerm='two';assert.deepEqual(model.filtered().map(q=>q.id),['a','b'],'Question-bank navigation no longer filters by search text');delete ctx.searchTerm;
 assert.equal(model.latestSubmittedPractice().id,'a');assert.equal(model.statistics().accuracy,'50%');
 assert.equal(model.statistics().need,1);
 ctx.QUESTIONS=[q2];assert.deepEqual(model.filtered().map(q=>q.id),['b'],'View must read live module state');
