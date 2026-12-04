@@ -239,6 +239,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
    assert.equal(await toggle.getAttribute('aria-pressed'),'false',subject+' starts unmarked');
    await toggle.click();
    assert.equal(await page.locator('#importantToggle').getAttribute('aria-pressed'),'true',subject+' toggles the personal mark on');
+   assert.equal(await page.locator('#importantToggle .practice-state-icon').evaluate(el=>getComputedStyle(el).color),'rgb(150, 120, 60)',subject+' uses the restrained gold star accent');
    assert.equal(await page.evaluate(id=>state[id]?.personalImportant===true,id),true,subject+' saves the user flag into progress');
    assert.notEqual(await page.evaluate(id=>QUESTIONS.find(q=>q.id===id)?.important===true,id),true,subject+' does not mutate curated question data');
    assert.equal(await page.locator('#examRelatedList .exam-related-entry[data-question-id="'+id+'"] .nav-star').count(),1,subject+' shows the star in the desktop directory');
@@ -366,6 +367,12 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.ok(mobileType.title===null&&mobileType.stem===null&&mobileType.option>=16
     &&mobileType.ask>=17,
     'Phone type hierarchy should also emphasize the actual stem: '+JSON.stringify(mobileType));
+  const mobileStateControls=await page.evaluate(()=>{
+   const review=document.querySelector('.practice-review-toggle'),important=document.querySelector('#importantToggle');
+   return {review:review.getBoundingClientRect().height,important:important.getBoundingClientRect().height};
+  });
+  assert.equal(mobileStateControls.review,mobileStateControls.important,'Phone review and important controls remain aligned');
+  assert.ok(mobileStateControls.review>=44,'Phone state controls retain 44px touch targets');
   await page.waitForFunction(()=>document.querySelector('.site-tabs')?.parentElement===document.body);
   assert.equal(await page.locator('header.academic-topbar #authPanel').count(),1);
   assert.equal(await page.locator('#practiceView #authPanel').count(),0);
