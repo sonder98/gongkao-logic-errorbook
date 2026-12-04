@@ -132,7 +132,7 @@ button,a{-webkit-tap-highlight-color:transparent}
  .nav-item{min-height:44px}
 }
 .practice-actions{align-items:center;gap:10px}
-.practice-action-controls{display:flex;align-items:center;gap:4px;flex:1 1 auto;flex-wrap:nowrap;min-width:0}
+.practice-action-controls{display:flex;align-items:center;gap:4px;flex:0 0 auto;flex-wrap:nowrap;min-width:0}
 #practiceView .practice-action-controls .practice-icon-button{
  box-sizing:border-box;position:relative;display:inline-grid;place-items:center;
  flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;margin:0;
@@ -162,4 +162,4 @@ button,a{-webkit-tap-highlight-color:transparent}
 .practice-inline-nav .btn{min-height:44px;padding:10px 12px}
 .practice-inline-nav .pill{flex:none}
 @media(max-width:800px){.practice-action-controls{gap:8px}.practice-inline-nav{gap:7px}.practice-inline-nav .btn{padding:10px 12px}}
-@media(max-width:600px){.practice-action-controls{flex:1 1 100%}}
+@media(max-width:600px){.practice-action-controls{flex:0 0 auto}}

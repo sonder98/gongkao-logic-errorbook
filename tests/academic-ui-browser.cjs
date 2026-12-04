@@ -286,11 +286,11 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
      const nav=document.querySelector('.practice-inline-nav').getBoundingClientRect();
      const controls=document.querySelector('.practice-action-controls').getBoundingClientRect();
      return {rowRight:row.right,rowWidth:row.width,controlsWidth:controls.width,navWidth:nav.width,
-      navRight:nav.right,submitTop:submit.top,navTop:nav.top};
+      navRight:nav.right,submitTop:submit.top,submitBottom:submit.bottom,navTop:nav.top};
     });
     assert.ok(actionLayout.navRight>=actionLayout.rowRight-2,'Previous/next controls stay flush to the right edge of the answer action row');
-    if(width>=1024)assert.ok(Math.abs(actionLayout.submitTop-actionLayout.navTop)<2,
-     'Desktop/iPad-width navigation shares the submit-answer line: '+JSON.stringify({width,...actionLayout}));
+    assert.ok(Math.abs(actionLayout.submitTop-actionLayout.navTop)<2||actionLayout.navTop>=actionLayout.submitBottom-2,
+     'Question navigation shares the icon row when space allows, otherwise wraps below without overlapping: '+JSON.stringify({width,...actionLayout}));
     const directory=page.locator('#examRelatedList');
     const toggles=directory.locator('.exam-category-toggle');
     const original=await page.evaluate(isData=>({active,groups:isData?KNOWLEDGE.sections.flatMap(section=>(section.topics||[]).flatMap(topic=>(topic.contentSections||[]).map(leaf=>({category:leaf.id,ids:QUESTIONS.filter(q=>q.knowledgeNodeId===leaf.id).map(q=>q.id)})).filter(group=>group.ids.length))):(currentModule==='formal'?ExamPractice.formalCategoryOrder(QUESTIONS):[...new Set(QUESTIONS.map(q=>q.category))]).map(category=>({category,ids:QUESTIONS.filter(q=>q.category===category).map(q=>q.id)}))}),moduleTab==='#tabDataPractice');
@@ -431,6 +431,8 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   const dims=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
   assert.ok(dims.page<=dims.viewport+1,'Mobile horizontal overflow '+JSON.stringify(dims));
   await page.setViewportSize({width:320,height:720});
+  const narrowActionGroup=await page.locator('.practice-action-controls').boundingBox();
+  assert.equal(narrowActionGroup.height,44,'320px phone still keeps all four action icons on one line');
   const narrow=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
   assert.ok(narrow.page<=narrow.viewport+1,'320px viewport must not overflow after typography enlargement '+JSON.stringify(narrow));
   if(await page.locator('#card .da-table-scroll').count()){

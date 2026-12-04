@@ -427,5 +427,5 @@
 - [ ] 四个练习模块中，提交、解析、待复习、重点四个操作均为单行扁平图标；无可见文字、描边、常驻背景或换行。
 - [ ] 四个控件统一 44×44px 点击热区、20px SVG、颜色与对齐；保留 title/aria-label，键盘焦点可见。
 - [ ] 待复习原生 checkbox 可鼠标/触屏/键盘切换，激活书签为绿色；重点仍可添加/取消、题库重点不可取消，激活星形为克制金色；解析展开状态可辨识。
-- [ ] 手机四图标仍在同一行；窄屏时题号导航可另起一行，桌面/平板导航保持原位。四模块的数据与学习记录不变。
+- [ ] 手机四图标仍在同一行；题号导航在空间足够时与图标同排，空间不足时独立另起一行并右对齐。四模块的数据与学习记录不变。
 - [ ] 运行 `tests/academic-ui-browser.cjs`、`tests/smoke.cjs`、`tests/compact-editorial-browser.cjs`、`node tests/validate-css-governance.cjs` 与 `node tests/validate-pwa.cjs`。
