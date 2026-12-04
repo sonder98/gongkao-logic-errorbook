@@ -276,6 +276,7 @@
   if(activeClearDialog?.owner===mounted)activeClearDialog.close(false);
   finish(mounted);
   removeSelectionGuard(mounted);
+  if(deviceType()==='desktop')document.dispatchEvent(new CustomEvent('exam:scratch-close',{detail:{key:mounted.key}}));
   // Overlay is now outside the question card; hide it explicitly before
   // changing exercise or module, but preserve openKey for same-question redraw.
   mounted.overlay.hidden=true;
