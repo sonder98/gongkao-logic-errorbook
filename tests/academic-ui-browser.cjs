@@ -261,6 +261,19 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     assert.equal(await actionRow.locator('#submit').count(),1,'Submit stays in the left action group');
     assert.equal(await actionRow.locator('#prev').count(),1,'Previous navigation is in the answer action row');
     assert.equal(await actionRow.locator('#next').count(),1,'Next navigation is in the answer action row');
+    const stateControlMetrics=await page.evaluate(()=>{
+      const review=document.querySelector('.practice-review-toggle');
+      const important=document.querySelector('#importantToggle');
+      const measure=el=>{const rect=el.getBoundingClientRect(),style=getComputedStyle(el);return {height:rect.height,radius:style.borderRadius,fontSize:style.fontSize}};
+      return {review:measure(review),important:measure(important)};
+    });
+    assert.equal(stateControlMetrics.review.height,stateControlMetrics.important.height,'Review and important controls share the same height');
+    assert.equal(stateControlMetrics.review.radius,stateControlMetrics.important.radius,'Review and important controls share the same corner radius');
+    assert.equal(stateControlMetrics.review.fontSize,stateControlMetrics.important.fontSize,'Review and important controls share the same type size');
+    assert.ok(stateControlMetrics.review.height>=44,'State controls keep a comfortable touch target');
+    await page.locator('#review').check();
+    assert.ok(await page.locator('.practice-review-toggle').evaluate(el=>el.classList.contains('is-active')),'Review toggle gets a unified active state');
+    await page.locator('#review').uncheck();
     const actionLayout=await page.evaluate(()=>{
      const row=document.querySelector('.practice-actions').getBoundingClientRect();
      const submit=document.querySelector('#submit').getBoundingClientRect();

@@ -131,11 +131,36 @@ button,a{-webkit-tap-highlight-color:transparent}
  .site-tab,.btn,.auth-panel button{min-height:44px}
  .nav-item{min-height:44px}
 }
-.practice-actions{align-items:flex-start;gap:10px}
+.practice-actions{align-items:center;gap:10px}
 .practice-action-controls{display:flex;align-items:center;gap:8px;flex:1 1 0;flex-wrap:wrap;min-width:0}
-.practice-important-toggle{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 12px;border-color:#e4dac3;background:#fffdf8;color:#80612c;font-size:13px}
-.practice-important-toggle.is-active{border-color:#d9c18a;background:#f8f1e3;color:#7d5f27}
+.practice-action-controls>.btn{min-height:44px}
+.practice-state-toggle{
+ box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:44px;padding:8px 12px;border:1px solid #dbe2d9;border-radius:10px;
+ background:#fffefa;color:#53645a;font-size:13px;font-weight:700;line-height:1.4;
+ white-space:nowrap;transition:background-color .15s,border-color .15s,color .15s;
+}
+.practice-review-toggle{cursor:pointer;user-select:none}
+.practice-review-toggle input{
+ -webkit-appearance:none;appearance:none;display:grid;place-items:center;
+ width:17px;height:17px;flex:0 0 17px;margin:0;
+ border:1.5px solid #9ca99e;border-radius:4px;background:#fffefa;
+ transition:background-color .15s,border-color .15s;
+}
+.practice-review-toggle input:checked{border-color:#557b5d;background:#557b5d}
+.practice-review-toggle input:checked::before{
+ content:'✓';color:#fff;font-size:12px;font-weight:800;line-height:1;
+}
+.practice-review-toggle.is-active{border-color:#cbd8cc;background:#f1f5ef;color:#365441}
+.practice-review-toggle:focus-within{outline:2px solid #9fb8a4;outline-offset:2px}
+.practice-important-toggle{gap:7px;font-size:13px;font-weight:700}
+.practice-state-icon{font-size:16px;line-height:1;color:#8f815f}
+.practice-important-toggle.is-active{border-color:#cbd8cc;background:#f1f5ef;color:#365441}
+.practice-important-toggle.is-active .practice-state-icon{color:#96783c}
 .practice-important-toggle:disabled{opacity:1;cursor:default}
+.practice-state-toggle:hover{border-color:#b8c8bb;background:#f7f9f5}
+.practice-state-toggle.is-active:hover{background:#eaf1e8}
+.practice-state-toggle:focus-visible{outline:2px solid #9fb8a4;outline-offset:2px}
 .practice-inline-nav{display:flex;align-items:center;gap:6px;margin-left:auto;flex:0 0 auto;white-space:nowrap}
 .practice-inline-nav .btn{min-height:44px;padding:10px 12px}
 .practice-inline-nav .pill{flex:none}
