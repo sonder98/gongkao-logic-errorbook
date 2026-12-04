@@ -144,7 +144,7 @@ button,a{-webkit-tap-highlight-color:transparent}
  display:block;width:20px;height:20px;fill:none;stroke:currentColor;
  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
 }
-#practiceView .practice-action-controls .practice-icon-button:hover:not(:disabled){background:transparent;color:#315b48;border-color:transparent;filter:none}
+#practiceView #practiceView .practice-action-controls .practice-icon-button:hover:not(:disabled){background:transparent;color:#315b48;border-color:transparent;filter:none}
 .practice-action-controls .practice-icon-button:focus-visible,
 .practice-action-controls .practice-review-toggle:focus-within{outline:2px solid #9fb8a4;outline-offset:1px}
 .practice-action-controls .practice-icon-button:disabled{opacity:.35;cursor:not-allowed}
