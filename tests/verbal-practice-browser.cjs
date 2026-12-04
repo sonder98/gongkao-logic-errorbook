@@ -49,11 +49,9 @@ async function testDesktop(page) {
   assert.equal(await page.locator('.verbal-analysis').count(), 0);
   assert.equal(await page.locator('.choice.chosen').count(), 0);
   assert.match(await page.locator('#resumeLastPractice').getAttribute('aria-label'), /言语理解.*第5题/);
-  await page.locator('#questionSearch').fill('不存在的检索词XYZ');
-  assert.equal(await page.locator('#examRelatedList .exam-related-entry').count(), 0);
-  await page.locator('#questionSearch').fill('土豆');
-  assert.equal(await page.locator('#examRelatedList .exam-related-entry').count(), 1);
-  await page.locator('#questionSearch').fill('');
+  assert.equal(await page.locator('#questionSearch').count(),0,'Verbal question navigation has no search input');
+  const activeCategory=await page.evaluate(()=>QUESTIONS.find(q=>q.id===active).category);
+  assert.equal(await page.locator('#examRelatedList .exam-related-entry').count(),questions.filter(question=>question.category===activeCategory).length);
   await page.locator('#academicKnowledgeMode').click();
   assert.equal(await page.locator('#verbalModuleTab').isVisible(), false);
   assert.equal(await page.locator('#knowledgeView').isVisible(), true);

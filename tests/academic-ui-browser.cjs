@@ -10,6 +10,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
  try{
   await page.goto(target,{waitUntil:'domcontentloaded',timeout:30000});
   await page.locator('#examRelatedList .exam-related-entry').first().waitFor({state:'visible',timeout:20000});
+  assert.equal(await page.locator('#questionSearch').count(),0,'Question-bank search is removed from desktop navigation');
   assert.equal(await page.locator('header.academic-topbar').isVisible(),true);
   assert.equal(await page.locator('#academicPracticeMode').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('#practiceView > aside > .site-tabs').count(),1);
@@ -181,18 +182,20 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   const tabsAfterSwitch=await page.locator('#practiceView>aside>.site-tabs').boundingBox();
   assert.ok(Math.abs(tabsAfterSwitch.y-railScroll.before)<1,'Module switching must not move the fixed upper region');
   await page.locator('#tabDataPractice').click();
-  // Search is retained in the wide sidebar, using the original filter handler.
-  await page.locator('#questionSearch').fill('2019年四个一线城市通勤高峰拥堵程度排序');
-  assert.equal(await page.locator('#examRelatedList .exam-related-entry').count(),1);
-  await page.locator('#examRelatedList .exam-related-entry').click();
+  const dataTargetId='data-2019-tier-one-city-congestion-ranking-from-2020';
+  const dataCategory=await page.evaluate(id=>QUESTIONS.find(q=>q.id===id)?.knowledgeNodeId,dataTargetId);
+  const targetCategory=page.locator('#examRelatedList .exam-category-toggle[data-category="'+dataCategory+'"]');
+  if(await targetCategory.getAttribute('aria-expanded')!=='true')await targetCategory.click();
+  const targetEntry=page.locator('#examRelatedList .exam-related-entry[data-question-id="'+dataTargetId+'"]');
+  await targetEntry.waitFor({state:'visible'});
+  await targetEntry.click();
   assert.equal(await page.locator('#examLibraryDrawer').isVisible(),false);
   assert.equal(await page.evaluate(()=>active),'data-2019-tier-one-city-congestion-ranking-from-2020');
   assert.equal(await page.locator('#card .ask').innerText(),await page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ask));
   assert.equal(await page.locator('#card .title,#card .stem,#card .da-overline,#card .da-material-header,#card [data-da-toggle]').count(),0);
   assert.match(await page.locator('#examRelatedList .exam-related-title').first().innerText(),/^\d{2,}$/);
   assert.equal(await page.locator('#card .da-table-scroll').first().evaluate(el=>getComputedStyle(el).overflowX),'visible');
-  await page.locator('#questionSearch').fill('');
-  assert.equal(await page.locator('#examRelatedList .exam-related-entry').count(),await page.evaluate(()=>QUESTIONS.filter(q=>q.category===QUESTIONS.find(q=>q.id===active).category).length));
+  assert.equal(await page.locator('#examRelatedList .exam-related-entry').count(),await page.evaluate(id=>{const key=QUESTIONS.find(q=>q.id===id).knowledgeNodeId;return QUESTIONS.filter(q=>q.knowledgeNodeId===key).length},dataTargetId));
   assert.equal(await page.locator('.da-table-view-btn').count(),3,'Two metric tabs plus full data');
   assert.equal(await page.locator('.da-table-pane').count(),1,'Default shows one coherent group');
   assert.equal(await page.locator('.da-table-pane tbody tr').count(),19);
@@ -225,6 +228,26 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     assert.ok(m.ask>=m.stem,'Actual question should be visually prominent: '+JSON.stringify(m));
     assert.ok(m.title<=m.option,'Generated heading must not be larger than the options');
     assert.ok(m.titleWeight<=m.optionWeight,'Generated heading should not be heavier than answer choices');
+  }
+  // Personal important marks are user progress, available in every practice module.
+  for(const subject of ['#tabPractice','#tabFormalPractice','#tabDataPractice','#tabVerbalPractice']){
+   await page.locator(subject).click();
+   const id=await page.evaluate(()=>QUESTIONS.find(q=>q.important!==true)?.id);
+   assert.ok(id,'Each module has a question available for a personal important mark: '+subject);
+   await page.evaluate(id=>openPractice(id),id);
+   const toggle=page.locator('#importantToggle');
+   assert.equal(await toggle.getAttribute('aria-pressed'),'false',subject+' starts unmarked');
+   await toggle.click();
+   assert.equal(await page.locator('#importantToggle').getAttribute('aria-pressed'),'true',subject+' toggles the personal mark on');
+   assert.equal(await page.evaluate(id=>state[id]?.personalImportant===true,id),true,subject+' saves the user flag into progress');
+   assert.notEqual(await page.evaluate(id=>QUESTIONS.find(q=>q.id===id)?.important===true,id),true,subject+' does not mutate curated question data');
+   assert.equal(await page.locator('#examRelatedList .exam-related-entry[data-question-id="'+id+'"] .nav-star').count(),1,subject+' shows the star in the desktop directory');
+   await page.locator('#importantFilter').click();
+   assert.equal(await page.locator('#examRelatedList .exam-related-entry[data-question-id="'+id+'"]').count(),1,subject+' personal marks participate in the important filter');
+   await page.locator('#importantFilter').click();
+   await page.locator('#importantToggle').click();
+   assert.equal(await page.evaluate(id=>state[id]?.personalImportant===true,id),false,subject+' can remove the personal mark');
+   assert.equal(await page.locator('#examRelatedList .exam-related-entry[data-question-id="'+id+'"] .nav-star').count(),0,subject+' removes the star from the desktop directory');
   }
   await page.locator('#tabDataPractice').click();
 
@@ -325,7 +348,6 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   await page.locator('#show').click();
   assert.equal(await page.locator('.result').count(),0,'Explanation still closes');
   await page.evaluate(()=>openPractice(QUESTIONS[0].id));
-  await page.locator('#questionSearch').fill('');
   await page.setViewportSize({width:390,height:844});
   const mobileType=await practiceSizes();
   assert.ok(mobileType.title===null&&mobileType.stem===null&&mobileType.option>=16
@@ -362,7 +384,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
 
   assert.equal(await page.locator('#examLibraryDrawer').isVisible(),false,
     'Full bank stays closed in normal mobile reading mode');
-  assert.equal(await page.locator('#examLibraryDrawer #questionSearch').count(),1,'Phone search returns to original drawer');
+  assert.equal(await page.locator('#examLibraryDrawer #questionSearch').count(),0,'Phone drawer has no question-bank search input');
   assert.equal(await page.locator('#questionList .exam-mobile-category-heading').count(),await page.evaluate(()=>new Set(QUESTIONS.map(q=>q.category)).size));
   assert.equal(await page.locator('#questionList .nav-item.active .nav-title').innerText(),'01');
   const navFont=await page.locator('#questionList .nav-title').first()

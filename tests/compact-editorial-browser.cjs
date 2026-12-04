@@ -59,12 +59,13 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8000/';
     await page.evaluate(()=>document.querySelector('#examPracticeSide').scrollTop=0);
     const gaps=await page.evaluate(isData=>{
      const rect=s=>document.querySelector(s).getBoundingClientRect();
-     const heading=rect('.exam-side-heading>span'),search=rect('#questionSearch');
+     const heading=rect('.exam-side-heading>span');
      const first=rect(isData?'#examRelatedList .exam-taxonomy-chapter':'#examRelatedList .exam-category-toggle');
-     return {headingSearch:search.top-heading.bottom,searchList:first.top-search.bottom};
+     return {headingList:first.top-heading.bottom};
     },tab==='tabDataPractice');
-    assert.ok(gaps.headingSearch>=0&&gaps.headingSearch<=32&&gaps.searchList>=0&&gaps.searchList<=24,
-      'Directory rows must stay compact for '+tab+' at '+width+': '+JSON.stringify(gaps));
+    assert.ok(gaps.headingList>=0&&gaps.headingList<=42,
+      'Directory heading and first category must stay compact without a search row for '+tab+' at '+width+': '+JSON.stringify(gaps));
+    assert.equal(await page.locator('#questionSearch').count(),0);
    }
   }
   await page.setViewportSize({width:1024,height:768});

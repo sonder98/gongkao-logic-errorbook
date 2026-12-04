@@ -925,6 +925,13 @@ $('card').querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{ExamPracti
   render();
  };
 $('review').onchange=e=>{record(q.id).review=e.target.checked;save();render()};
+const importantToggle=$('importantToggle');
+if(importantToggle&&q.important!==true)importantToggle.onclick=()=>{
+ const currentRecord=record(q.id);
+ currentRecord.personalImportant=currentRecord.personalImportant!==true;
+ save();render();
+ $('importantToggle')?.focus({preventScroll:true});
+};
 const noteField=$('note'),notePreviewPanel=$('notePreview'),noteModeButton=$('toggleNoteMode');
  resizeNoteField(noteField);
  if(noteModeButton&&notePreviewPanel)noteModeButton.onclick=()=>{
@@ -1032,7 +1039,7 @@ $('reset').onclick=async()=>{
  const moduleName=moduleNames[currentModule];
  const ids=QUESTIONS.map(q=>q.id);
  if(!ids.length){setStatus('当前模块暂无题目记录需要清空','good');return}
- if(!confirm(user?'确定清空此账号「'+moduleName+'」模块的答题记录、复习标记及普通笔记吗？已锁定的个人解析会保留。':'确定清空本地「'+moduleName+'」模块的答题记录、复习标记及普通笔记吗？已锁定的个人解析会保留。'))return;
+ if(!confirm(user?'确定清空此账号「'+moduleName+'」模块的答题记录、复习/重点标记及普通笔记吗？已锁定的个人解析会保留。':'确定清空本地「'+moduleName+'」模块的答题记录、复习/重点标记及普通笔记吗？已锁定的个人解析会保留。'))return;
  downloadBackup('清空前备份');
  let remoteRows=[];
  if(user){
