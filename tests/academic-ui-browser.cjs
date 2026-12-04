@@ -215,7 +215,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   });
   for(const subject of ['#tabPractice','#tabFormalPractice','#tabDataPractice']){
     await page.locator(subject).click();
-    assert.equal(await page.locator('#card .label').count(),0,'Practice cards must not show a redundant original-stem label');
+    assert.equal(await page.locator('#card .label').filter({hasText:/^原始题干$/}).count(),0,'Practice cards must not show a redundant original-stem label');
     const m=await practiceSizes();
     if(subject==='#tabDataPractice'){assert.equal(m.title,null);assert.equal(m.stem,null);assert.ok(m.ask>=18&&m.option>=16);continue;}
     assert.ok(m.title<=16,'Generated title should be small metadata: '+JSON.stringify(m));
