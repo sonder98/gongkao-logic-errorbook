@@ -215,10 +215,12 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   });
   for(const subject of ['#tabPractice','#tabFormalPractice','#tabDataPractice']){
     await page.locator(subject).click();
+    assert.equal(await page.locator('#card .label').count(),0,'Practice cards must not show a redundant original-stem label');
     const m=await practiceSizes();
     if(subject==='#tabDataPractice'){assert.equal(m.title,null);assert.equal(m.stem,null);assert.ok(m.ask>=18&&m.option>=16);continue;}
     assert.ok(m.title<=16,'Generated title should be small metadata: '+JSON.stringify(m));
     assert.ok(m.stem>=18,'Stem must be comfortable to read: '+JSON.stringify(m));
+    assert.equal(await page.locator('#card .stem').textContent(),await page.evaluate(()=>QUESTIONS.find(q=>q.id===active)?.stem),'Removing the label must preserve the full original stem');
     assert.ok(m.option>=16&&m.stem>m.option,'Stem must be larger than options: '+JSON.stringify(m));
     assert.ok(m.ask>=m.stem,'Actual question should be visually prominent: '+JSON.stringify(m));
     assert.ok(m.title<=m.option,'Generated heading must not be larger than the options');
