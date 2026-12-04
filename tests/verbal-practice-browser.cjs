@@ -138,7 +138,7 @@ async function testMobile(page) {
       await context.close();
     }
     assert.deepEqual(errors, []);
-    console.log('Verbal practice: five transcriptions, grading, analyses, search, category navigation, module switching and mobile deep links OK');
+    console.log('Verbal practice: five transcriptions, grading, analyses, category navigation, module switching and mobile deep links OK');
   } finally {
     await browser.close();
   }
