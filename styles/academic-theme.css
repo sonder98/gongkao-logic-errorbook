@@ -187,6 +187,50 @@ header.academic-topbar{height:calc(74px + env(safe-area-inset-top,0px));min-heig
 .result p{font-size:14px;line-height:1.95;color:#465b4d;margin:13px 0}
 .note{border-radius:5px;line-height:1.9;border-color:#dde5db;background:#fffefa;color:#35483b}
 .note-toolbar{margin-top:13px}
+
+/* Personal-note replacement confirmation */
+html.note-replacement-dialog-open,body.note-replacement-dialog-open{overflow:hidden}
+.note-replacement-confirm-backdrop{
+ position:fixed;inset:0;z-index:160;display:grid;place-items:center;
+ padding:calc(20px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));
+ background:rgba(32,43,37,.38);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+ overscroll-behavior:contain;touch-action:none;
+}
+.note-replacement-confirm-dialog{
+ width:min(440px,100%);padding:25px 26px 21px;
+ border:1px solid var(--line);border-top:3px solid var(--academic-green);
+ border-radius:8px;background:var(--paper);color:var(--ink);
+ box-shadow:0 20px 58px rgba(24,39,31,.2);
+ animation:note-replacement-confirm-enter .16s ease-out both;
+}
+.note-replacement-confirm-dialog h2{
+ margin:0;color:#263d32;
+ font:650 21px/1.45 var(--academic-serif);letter-spacing:.1px;
+}
+.note-replacement-confirm-description{margin-top:11px;color:#637268;font-size:14px;line-height:1.85}
+.note-replacement-confirm-description p{margin:0}
+.note-replacement-confirm-description p+p{margin-top:5px}
+.note-replacement-confirm-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
+.note-replacement-confirm-actions button{
+ min-width:88px;min-height:42px;padding:9px 17px;
+ border:1px solid #dbe2d9;border-radius:6px;background:#fffefa;color:#53645a;
+ font:700 13px/1.4 var(--academic-sans);
+}
+.note-replacement-confirm-actions button:hover{border-color:#9eb6a4;background:#f3f7f1}
+.note-replacement-confirm-actions .note-replacement-confirm-primary{
+ border-color:var(--academic-green);background:var(--academic-green);color:#fff;
+}
+.note-replacement-confirm-actions .note-replacement-confirm-primary:hover{
+ border-color:var(--academic-green-dark);background:var(--academic-green-dark);
+}
+.note-replacement-confirm-actions button:focus-visible{outline:3px solid #b6cdbc;outline-offset:2px}
+@keyframes note-replacement-confirm-enter{from{opacity:0;transform:translateY(7px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:500px){
+ .note-replacement-confirm-dialog{padding:22px 19px 18px}
+ .note-replacement-confirm-dialog h2{font-size:19px}
+ .note-replacement-confirm-actions{margin-top:19px}
+}
+@media(prefers-reduced-motion:reduce){.note-replacement-confirm-dialog{animation:none}}
 .auth-panel{background:#fafbf8;border:1px solid #e5e8e2;border-radius:5px;padding:17px;gap:10px;box-shadow:none;margin-top:12px}
 .auth-panel h3{font-size:12px;color:#476453}
 .auth-panel p{color:#839187;font-size:11px}

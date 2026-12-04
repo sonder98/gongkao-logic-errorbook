@@ -266,7 +266,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     if(moduleTab==='#tabFormalPractice'){
      const formalLeaves=directory.locator('.exam-taxonomy-course .exam-category-toggle');
      assert.deepEqual(await formalLeaves.locator('.exam-category-name').allTextContents(),['入选名额','一一对应','排队方式','分组方式','宫格推理','其他']);
-     assert.deepEqual(await formalLeaves.locator('.exam-category-count').allTextContents(),['1','3','1','5','0','0']);
+     assert.deepEqual(await formalLeaves.locator('.exam-category-count').allTextContents(),['1','4','1','5','0','0']);
      assert.equal(await directory.locator('.exam-taxonomy-course-title').innerText(),'综合推理');
      assert.equal(await directory.locator('.exam-directory-empty').innerText(),'暂无题目');
     }

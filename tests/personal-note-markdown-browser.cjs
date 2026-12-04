@@ -97,6 +97,71 @@ const base=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.ok(mobile.pageWidth<=mobile.viewport+1,'Markdown tables must not overflow the page on mobile');
   assert.equal(mobile.tableOverflow,'auto','Wide tables scroll inside the preview');
   assert.ok(mobile.tableWidth>mobile.tableClient,'The test table exercises horizontal scrolling');
+
+  const nativeDialogs=[];
+  page.on('dialog',dialog=>{nativeDialogs.push(dialog.type);dialog.dismiss()});
+  await page.locator('#show').click();
+  await page.locator('#replaceAnalysis').waitFor({state:'visible'});
+  const replacementDialog=page.locator('.note-replacement-confirm-dialog');
+  const replacementBackdrop=page.locator('.note-replacement-confirm-backdrop');
+  const storedBeforeReplacement=await page.evaluate(()=>JSON.parse(localStorage.getItem('gongkao_logic_errorbook_v1')||'{}'));
+  const originalRecord=Object.values(storedBeforeReplacement).find(record=>record&&record.note&&record.note.startsWith('# Gemini response'));
+  assert.ok(originalRecord,'Saved note is available before replacement');
+  const openReplacementDialog=async()=>{
+   await page.locator('#replaceAnalysis').click();
+   await replacementDialog.waitFor({state:'visible'});
+   await page.waitForFunction(()=>document.activeElement?.classList.contains('note-replacement-confirm-cancel'));
+  };
+  await openReplacementDialog();
+  assert.equal(await replacementDialog.getAttribute('role'),'alertdialog');
+  assert.equal(await replacementDialog.getAttribute('aria-modal'),'true');
+  assert.ok(await replacementDialog.getAttribute('aria-labelledby'));
+  assert.ok(await replacementDialog.getAttribute('aria-describedby'));
+  assert.equal(await replacementDialog.locator('h2').innerText(),'用笔记替换解析？');
+  assert.deepEqual(await replacementDialog.locator('.note-replacement-confirm-description p').allTextContents(),[
+   '当前个人复盘笔记将替换本题解析。','新笔记会先保存，再锁定为个人解析。'
+  ]);
+  assert.doesNotMatch(await replacementDialog.innerText(),/\\n/,'Dialog copy must render real paragraphs, not literal newline escape sequences');
+  assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('note-replacement-dialog-open')),true,
+   'The modal locks background page scrolling');
+  const dialogBox=await replacementDialog.boundingBox();
+  assert.ok(dialogBox&&dialogBox.width<=358&&dialogBox.x>=15&&dialogBox.x+dialogBox.width<=375,
+   'The confirmation dialog fits a 390px phone viewport: '+JSON.stringify(dialogBox));
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await page.evaluate(()=>document.activeElement?.classList.contains('note-replacement-confirm-primary')),true,
+   'Shift+Tab keeps keyboard focus inside the modal');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(()=>document.activeElement?.classList.contains('note-replacement-confirm-cancel')),true,
+   'Tab cycles keyboard focus inside the modal');
+  await page.locator('.note-replacement-confirm-cancel').click();
+  assert.equal(await replacementDialog.isVisible(),false,'Cancel closes the custom confirmation');
+  assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('note-replacement-dialog-open')),false,
+   'Cancel restores page scrolling');
+  assert.equal(await page.evaluate(()=>document.activeElement?.id),'replaceAnalysis','Cancel restores focus to the invoking action');
+  const afterCancel=await page.evaluate(()=>JSON.parse(localStorage.getItem('gongkao_logic_errorbook_v1')||'{}'));
+  const recordAfterCancel=Object.values(afterCancel).find(record=>record&&record.note&&record.note.startsWith('# Gemini response'));
+  assert.equal(recordAfterCancel.note,updatedMarkdown,'Cancel leaves the saved note untouched');
+  assert.equal(recordAfterCancel.analysisOverride,undefined,'Cancel does not create a personal explanation');
+  assert.equal(recordAfterCancel._pendingAnalysisReplacementNote,undefined,'Cancel does not queue a replacement');
+  await openReplacementDialog();
+  await page.keyboard.press('Escape');
+  assert.equal(await replacementDialog.isVisible(),false,'Escape cancels the custom confirmation');
+  await openReplacementDialog();
+  await replacementBackdrop.click({position:{x:5,y:5}});
+  assert.equal(await replacementDialog.isVisible(),false,'Clicking the backdrop cancels the custom confirmation');
+  await openReplacementDialog();
+  await page.locator('.note-replacement-confirm-primary').click();
+  await page.waitForFunction(note=>{
+   const state=JSON.parse(localStorage.getItem('gongkao_logic_errorbook_v1')||'{}');
+   return Object.values(state).some(record=>record&&record._pendingAnalysisReplacementNote===note);
+  },updatedMarkdown,{timeout:10000});
+  const afterConfirm=await page.evaluate(()=>JSON.parse(localStorage.getItem('gongkao_logic_errorbook_v1')||'{}'));
+  const queued=Object.values(afterConfirm).find(record=>record&&record._pendingAnalysisReplacementNote===updatedMarkdown);
+  assert.ok(queued,'Confirm queues the existing protected replacement flow');
+  assert.equal(queued.note,updatedMarkdown,'The current note is saved before replacement');
+  assert.equal(queued.analysisOverride,undefined,'The UI does not bypass the dedicated server-side replacement flow');
+  assert.equal(await page.locator('#replaceAnalysis').isDisabled(),true,'A queued replacement cannot be submitted twice');
+  assert.deepEqual(nativeDialogs,[],'Note replacement must not invoke a browser-native confirmation');
   assert.deepEqual(errors,[],'No browser errors during Markdown editing and preview');
   console.log('Personal note Markdown browser regression: edit/preview, save/reload, tables and XSS OK');
  }finally{await context.close();await browser.close()}

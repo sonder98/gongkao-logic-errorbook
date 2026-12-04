@@ -44,8 +44,9 @@
 - [ ] 已有非空笔记默认预览；切换编辑后原始 Markdown 完整可编辑；点击保存后立即切回格式化预览，无需刷新；保存后重载仍显示格式化内容。
 - [ ] 原始 Markdown 作为普通笔记、云端同步、JSON 备份及笔记替换解析的内容来源，不将 HTML 写入存储；锁定解析保持既有保护规则。
 - [ ] 390px 手机及平板表格可在笔记预览容器内横向滚动，页面本身不产生横向溢出。
-- [ ] 执行 `node tests/validate-note-markdown.cjs` 与 `tests/personal-note-markdown-browser.cjs`。
+- [ ] 执行 `node tests/validate-note-markdown.cjs` 与 `tests/personal-note-markdown-browser.cjs`；后者同时覆盖笔记替换确认弹窗。
 
+- [ ] 「笔记替换解析」使用站内 `alertdialog` 而非浏览器原生确认；检查正常段落、取消/确认、Esc/遮罩取消、焦点循环/恢复及手机布局，无原生弹窗。
 - [ ] 首次从个人笔记替换解析后，analysisOverride 非空、analysisOverrideLocked=true、analysisOverrideRevision=1；界面显示「我的解析 · 已锁定」。
 - [ ] 再次使用新笔记覆盖时，版本递增；普通保存笔记不改变解析；不存在「恢复原解析」入口。
 - [ ] 云端空值/旧版本不能清除本地锁定解析；另一设备更高版本可同步；同版本不同内容必须保留冲突。
