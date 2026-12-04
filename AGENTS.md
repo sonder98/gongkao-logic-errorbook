@@ -87,6 +87,12 @@
 - 点击保存后必须立即切换到 Markdown 预览，无需手动再点预览或刷新；云端上传可继续异步进行，失败时仍保留本机内容并显示真实同步状态。笔记保存、云同步、备份和笔记替换解析继续传输原始 Markdown，不得保存渲染后的 HTML；锁定个人解析也使用同一安全渲染器。
 - 运行 `node tests/validate-note-markdown.cjs` 和 `tests/personal-note-markdown-browser.cjs`，检查默认预览、编辑往返、保存重载、表格移动端横向滚动与 XSS 防护。
 
+## 笔记替换解析二次确认弹窗（2026-12-04）
+
+- 「笔记替换解析」和「用新笔记覆盖解析」必须使用网站内自定义 `alertdialog`，不得调用浏览器原生 `confirm()`。弹窗采用 Academic Edition 视觉、正常段落排版、明确的取消/确认按钮，并兼容手机、iPad 与桌面端。
+- 弹窗打开时锁定背景滚动并管理焦点；Tab/Shift+Tab 留在弹窗内，Esc、取消或点击遮罩均视为取消且不修改笔记、冲突状态或锁定解析。确认后才执行既有保存、专用 RPC 和版本锁定流程，不得绕过 `analysisOverrideRevision` 保护。
+- 说明文字使用独立段落节点，禁止把 `\\n` 等转义字符直接显示给用户。运行 `tests/personal-note-markdown-browser.cjs` 与 `node tests/validate-cloud-sync.cjs`。
+
 ## 笔记替换解析的保护规则（2026-12-01，三个模块强制）
 
 - 个人笔记通过「笔记替换解析」写入 analysisOverride 后，该内容立即锁定；论证逻辑、形式逻辑、资料分析全部适用。已有非空 analysisOverride 一律视为已锁定，旧记录自动按版本1规范化。

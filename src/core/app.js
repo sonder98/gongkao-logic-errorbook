@@ -34,6 +34,7 @@ let user=null, db=null, pending=new Set(), cloudMeta={}, syncQueue=Promise.resol
 let syncTasks=0,syncProblem=false,syncFailureMessage='',localSaveProblem=false,lastSyncSuccess=null,authRestoring=true;
 let noteDrafts=readJSON(KEY+'_note_drafts');
 const noteViewModes=new Map();
+let noteReplacementDialog=null;
 let state=readJSON(KEY), guestStartState=clone(readJSON(KEY)), active=null,category='全部',wrongOnly=false,reviewOnly=false,importantOnly=false,searchTerm='',lastNavActive=null;
 // UI-only collapsed state; do not add a field to the question progress cloud schema.
 // Practice selection and immediate feedback are visit-only. Nothing is saved or synced.
@@ -67,6 +68,83 @@ function showNotePreview(id,value){
  field.hidden=true;panel.hidden=false;
  if(button){button.textContent='编辑';button.setAttribute('aria-pressed','true')}
  DataAnalysis.renderMath(panel);
+}
+function confirmNoteReplacement(hasPersonalAnalysis){
+ if(noteReplacementDialog)return noteReplacementDialog.promise;
+ let resolvePromise;
+ const promise=new Promise(resolve=>{resolvePromise=resolve});
+ const previousFocus=document.activeElement;
+ const backdrop=document.createElement('div');
+ backdrop.className='note-replacement-confirm-backdrop';
+ const dialog=document.createElement('section');
+ dialog.className='note-replacement-confirm-dialog';
+ dialog.setAttribute('role','alertdialog');
+ dialog.setAttribute('aria-modal','true');
+ dialog.setAttribute('aria-labelledby','noteReplacementConfirmTitle');
+ dialog.setAttribute('aria-describedby','noteReplacementConfirmDescription');
+ const title=document.createElement('h2');
+ title.id='noteReplacementConfirmTitle';
+ title.textContent=hasPersonalAnalysis?'更新已锁定的个人解析？':'用笔记替换解析？';
+ const description=document.createElement('div');
+ description.id='noteReplacementConfirmDescription';
+ description.className='note-replacement-confirm-description';
+ const paragraphs=hasPersonalAnalysis
+  ?['当前个人复盘笔记将覆盖本题的个人解析。','新笔记会先保存，再通过专用流程更新已锁定的个人解析。']
+  :['当前个人复盘笔记将替换本题解析。','新笔记会先保存，再锁定为个人解析。'];
+ for(const text of paragraphs){const paragraph=document.createElement('p');paragraph.textContent=text;description.append(paragraph)}
+ const actions=document.createElement('div');
+ actions.className='note-replacement-confirm-actions';
+ const cancel=document.createElement('button');
+ cancel.type='button';
+ cancel.className='note-replacement-confirm-cancel';
+ cancel.textContent='取消';
+ const confirm=document.createElement('button');
+ confirm.type='button';
+ confirm.className='note-replacement-confirm-primary';
+ confirm.textContent='确认替换';
+ actions.append(cancel,confirm);
+ dialog.append(title,description,actions);
+ backdrop.append(dialog);
+ let settled=false;
+ const settle=result=>{
+  if(settled)return;
+  settled=true;
+  document.removeEventListener('keydown',onKeydown,true);
+  backdrop.removeEventListener('click',onBackdropClick);
+  backdrop.removeEventListener('wheel',preventScroll);
+  backdrop.removeEventListener('touchmove',preventScroll);
+  document.documentElement.classList.remove('note-replacement-dialog-open');
+  document.body.classList.remove('note-replacement-dialog-open');
+  backdrop.remove();
+  if(noteReplacementDialog?.backdrop===backdrop)noteReplacementDialog=null;
+  if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
+  resolvePromise(result);
+ };
+ const onKeydown=event=>{
+  if(event.key==='Escape'){
+   event.preventDefault();event.stopImmediatePropagation();settle(false);return;
+  }
+  if(event.key!=='Tab')return;
+  event.preventDefault();event.stopImmediatePropagation();
+  const focused=document.activeElement;
+  if(event.shiftKey&&focused===cancel)confirm.focus();
+  else if(!event.shiftKey&&focused===confirm)cancel.focus();
+  else if(!dialog.contains(focused))cancel.focus();
+ };
+ const onBackdropClick=event=>{if(event.target===backdrop)settle(false)};
+ const preventScroll=event=>{if(event.cancelable)event.preventDefault()};
+ cancel.addEventListener('click',()=>settle(false));
+ confirm.addEventListener('click',()=>settle(true));
+ backdrop.addEventListener('click',onBackdropClick);
+ backdrop.addEventListener('wheel',preventScroll,{passive:false});
+ backdrop.addEventListener('touchmove',preventScroll,{passive:false});
+ document.documentElement.classList.add('note-replacement-dialog-open');
+ document.body.classList.add('note-replacement-dialog-open');
+ document.addEventListener('keydown',onKeydown,true);
+ noteReplacementDialog={backdrop,promise};
+ document.body.append(backdrop);
+ requestAnimationFrame(()=>cancel.focus({preventScroll:true}));
+ return promise;
 }
 async function submitNote(id){
  const r=record(id);
@@ -880,7 +958,7 @@ const noteField=$('note'),notePreviewPanel=$('notePreview'),noteModeButton=$('to
    const text=noteText(q.id,r);
   if(!text.trim()||r._pendingAnalysisReplacementNote)return;
   const conflict=r._syncConflict;
-  if(!confirm(hasPersonalAnalysis?'确定用当前笔记覆盖已锁定的个人解析吗？\\n\\n新笔记会先保存，再通过专用流程更新锁定解析。':'确定用当前个人复盘笔记替换本题解析吗？\\n\\n新笔记会先保存，再锁定为个人解析。'))return;
+  if(!await confirmNoteReplacement(hasPersonalAnalysis))return;
   if(conflict){
    cloudMeta[q.id]={version:conflict.cloudVersion,updatedAt:conflict.cloudUpdatedAt,baseData:cloudRecord(conflict.cloudData)};
    delete r._syncConflict;
@@ -891,6 +969,7 @@ const noteField=$('note'),notePreviewPanel=$('notePreview'),noteModeButton=$('to
   persistNoteDrafts();
   save();
   render();
+  $('toggleNoteMode')?.focus({preventScroll:true});
   if(user&&navigator.onLine!==false){clearTimeout(syncTimer);await pushCloud()}
  };
 if($('toggleImage'))$('toggleImage').onclick=async()=>{

@@ -165,4 +165,7 @@ assert.match(html,/replace_question_analysis/);
 assert.match(html,/_pendingAnalysisReplacementNote/);
 assert.match(html,/delete copy\._pendingAnalysisReplacementNote/);
 assert.match(html,/p_expected_version:expected/);
+assert.match(html,/function confirmNoteReplacement\(hasPersonalAnalysis\)/,'Note replacement must use the in-app accessible confirmation dialog');
+assert.match(html,/await confirmNoteReplacement\(hasPersonalAnalysis\)/,'The replacement action must await explicit confirmation');
+assert.doesNotMatch(html,/if\(!confirm\(hasPersonalAnalysis\?/, 'Note replacement must not use browser-native confirm()');
 console.log('Automatic cloud sync: conflict-safe merge and database-authorized note replacement checks OK');

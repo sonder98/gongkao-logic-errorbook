@@ -42,6 +42,8 @@ for(const selector of ['.kb-heading','.kb-summary','.kb-structured-jump',
  '.kb-topic-list','.academic-brand','.academic-view-switch'])
  assert.ok(css.includes(selector),'Missing styling '+selector);
 assert.match(css,/prefers-reduced-motion/);
+for(const selector of ['.note-replacement-confirm-backdrop','.note-replacement-confirm-dialog','.note-replacement-confirm-actions'])
+ assert.ok(css.includes(selector),'Missing in-app note replacement dialog styling '+selector);
 assert.match(css,/safe-area-inset-top/);
 assert.ok(css.includes('.kb-structured-head{position:sticky'),'Structured lesson main headings must keep sticky behavior');
 assert.ok(css.includes('Readability pass · 2026-11-20'),'Readability contrast revision should remain in the theme');
