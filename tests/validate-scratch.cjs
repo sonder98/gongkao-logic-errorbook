@@ -7,7 +7,7 @@ const vm=require('node:vm');
 class Element {
  constructor(id){
   this.id=id;this.hidden=true;this.disabled=false;this.textContent='';
-  this.attrs={};this.handlers=new Map();this.width=0;this.height=0;
+  this.attrs={};this.dataset={};this.handlers=new Map();this.width=0;this.height=0;
   this.children=[];this.parentElement=null;this.isConnected=false;this.className='';
   this.clientWidth=680;this.clientHeight=720;
   const flags=new Set();
@@ -65,6 +65,7 @@ function pointer(type,x,y,id=9){
    cancelable:true,preventDefault(){}};
 }
 const context={
+ navigator:{userAgent:'Macintosh',maxTouchPoints:5},
  window:{
   devicePixelRatio:2,scrollX:0,scrollY:0,getSelection:()=>selection,
   addEventListener:(type,handler)=>windowHandlers.set(type,handler),

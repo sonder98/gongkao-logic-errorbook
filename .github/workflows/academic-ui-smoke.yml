@@ -69,6 +69,8 @@ jobs:
           run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/knowledge-swipe-browser.cjs
           run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/knowledge-sheet-browser.cjs
           run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/device-resume-browser.cjs
+          run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/desktop-annotation-browser.cjs
+          run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/phone-scratch-browser.cjs
           run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/fullscreen-scratch-browser.cjs
           run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/knowledge-scratch-browser.cjs
           run_check env TEST_URL=http://127.0.0.1:8000/ BROWSER_CHANNEL=chrome node tests/pwa-layout-browser.cjs

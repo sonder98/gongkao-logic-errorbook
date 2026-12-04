@@ -39,6 +39,7 @@ jobs:
           run_check node tests/validate-note-markdown.cjs
           run_check node tests/validate-single-scroll.cjs
           run_check node tests/validate-scratch.cjs
+          run_check node tests/validate-annotation-tools.cjs
           run_check node tests/validate-repeat-practice.cjs
           run_check node tests/validate-practice-heatmap.cjs
           run_check node tests/validate-cloud-sync.cjs

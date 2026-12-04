@@ -6,6 +6,7 @@
  const MAX_POINTS=1000;
  let mounted=null,openKey=null,activeClearDialog=null;
 
+ function deviceType(){const ua=navigator.userAgent||'',tp=navigator.maxTouchPoints||0;if(/iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua))return 'mobile';if(/iPad/i.test(ua)||(/Macintosh|MacIntel/.test(ua)&&tp>1))return 'tablet';if(/Android/i.test(ua))return 'tablet';return 'desktop'}
  function storageKey(key){return PREFIX+key}
  function load(key){
   try {
@@ -110,8 +111,11 @@
  }
  function start(m,e){
   if(mounted!==m||!m.open||m.scrolling)return;
-  // Apple Pencil takes priority; fingers and palms never paint.
-  if(e.pointerType==='touch'||e.isPrimary===false){if(e.cancelable)e.preventDefault();return}
+  // Tablet uses Pencil; phones accept one finger; desktop mouse is reserved for annotation tools.
+  if(e.isPrimary===false){if(e.cancelable)e.preventDefault();return}
+  const device=deviceType();
+  if(e.pointerType==='touch'&&(device!=='mobile'||m.scrolling)){if(e.cancelable)e.preventDefault();return}
+  if(e.pointerType==='mouse'&&device==='desktop')return
   if(e.pointerType==='mouse'&&e.button!==0)return;
   if(m.pointerId!==null)return;
   const pos=point(m,e);if(!pos)return;
@@ -123,7 +127,7 @@
   resize(m);
  }
  function move(m,e){
-  if(e.pointerType==='touch'){if(m.open&&!m.scrolling&&e.cancelable)e.preventDefault();return}
+  if(e.pointerType==='touch'&&deviceType()!=='mobile'){if(m.open&&!m.scrolling&&e.cancelable)e.preventDefault();return}
   if(e.pointerId!==m.pointerId||m.pointerId===null)return;
   const stroke=m.strokes[m.strokes.length-1];
   const events=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[e];
@@ -219,6 +223,7 @@
   const cancel=e=>{if(e.cancelable)e.preventDefault()};
   const onTouch=e=>{
    if(m.scrolling||e.target?.closest?.('.scratch-toolbar,.scratch-fab,.scratch-confirm-backdrop'))return;
+   if(deviceType()==='mobile'&&e.target?.closest?.('#scratchCanvas'))return;
    cancel(e);
   };
   m.selectionGuard={contextmenu:cancel,selectstart:cancel,selectionchange:clearSelection,
@@ -241,6 +246,7 @@
   finish(m);
   m.open=false;openKey=null;
   removeSelectionGuard(m);
+  if(deviceType()==='desktop')document.dispatchEvent(new CustomEvent('exam:scratch-close',{detail:{key:m.key}}));
   m.overlay.hidden=true;
   m.zone.classList.remove('scratch-active');
   if(m.observer){m.observer.disconnect();m.observer=null}
@@ -250,9 +256,11 @@
  function open(m){
   if(mounted!==m)return;
   m.open=true;openKey=m.key;m.scrolling=false;
-  m.zone.classList.add('scratch-active');
+  if(deviceType()!=='desktop')m.zone.classList.add('scratch-active');
   m.overlay.hidden=false;
-  installSelectionGuard(m);
+  if(deviceType()!=='desktop')installSelectionGuard(m);
+  m.overlay.dataset.scratchKey=m.key;
+  if(deviceType()==='desktop')document.dispatchEvent(new CustomEvent('exam:scratch-open',{detail:{key:m.key,zone:m.zone,kind:m.kind}}));
   m.overlay.classList.remove('is-scrolling');
   m.mode.textContent='滚动页面';
   updateLauncher(m);
@@ -268,6 +276,7 @@
   if(activeClearDialog?.owner===mounted)activeClearDialog.close(false);
   finish(mounted);
   removeSelectionGuard(mounted);
+  if(deviceType()==='desktop')document.dispatchEvent(new CustomEvent('exam:scratch-close',{detail:{key:mounted.key}}));
   // Overlay is now outside the question card; hide it explicitly before
   // changing exercise or module, but preserve openKey for same-question redraw.
   mounted.overlay.hidden=true;
@@ -332,7 +341,7 @@
   // Block wheel movement in writing mode. Switching to scroll mode allows
   // the normal browser page scroll without touching controls underneath.
   m.overlay.onwheel=e=>{
-   if(!m.scrolling&&e.cancelable)e.preventDefault();
+   if(deviceType()!=='desktop'&&!m.scrolling&&e.cancelable)e.preventDefault();
    if(m.scrolling)requestAnimationFrame(()=>resize(m));
   };
   m.handlers={
