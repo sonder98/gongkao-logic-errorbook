@@ -65,6 +65,7 @@ function pointer(type,x,y,id=9){
    cancelable:true,preventDefault(){}};
 }
 const context={
+ navigator:{userAgent:'Macintosh',maxTouchPoints:5},
  window:{
   devicePixelRatio:2,scrollX:0,scrollY:0,getSelection:()=>selection,
   addEventListener:(type,handler)=>windowHandlers.set(type,handler),

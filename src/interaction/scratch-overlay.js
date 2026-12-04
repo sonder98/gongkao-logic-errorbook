@@ -245,7 +245,7 @@
   finish(m);
   m.open=false;openKey=null;
   removeSelectionGuard(m);
-  document.dispatchEvent(new CustomEvent('exam:scratch-close',{detail:{key:m.key}}));
+  if(deviceType()==='desktop')document.dispatchEvent(new CustomEvent('exam:scratch-close',{detail:{key:m.key}}));
   m.overlay.hidden=true;
   m.zone.classList.remove('scratch-active');
   if(m.observer){m.observer.disconnect();m.observer=null}
