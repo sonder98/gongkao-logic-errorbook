@@ -121,7 +121,7 @@ const base=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.deepEqual(await replacementDialog.locator('.note-replacement-confirm-description p').allTextContents(),[
    '当前个人复盘笔记将替换本题解析。','新笔记会先保存，再锁定为个人解析。'
   ]);
-  assert.doesNotMatch(await replacementDialog.innerText(),/\\\\n/,'Dialog copy must render real paragraphs, not literal newline escape sequences');
+  assert.doesNotMatch(await replacementDialog.innerText(),/\\n/,'Dialog copy must render real paragraphs, not literal newline escape sequences');
   assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('note-replacement-dialog-open')),true,
    'The modal locks background page scrolling');
   const dialogBox=await replacementDialog.boundingBox();
