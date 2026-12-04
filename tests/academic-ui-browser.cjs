@@ -289,6 +289,10 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
       navRight:nav.right,submitTop:submit.top,submitBottom:submit.bottom,navTop:nav.top};
     });
     assert.ok(actionLayout.navRight>=actionLayout.rowRight-2,'Previous/next controls stay flush to the right edge of the answer action row');
+    const navControlMetrics=await page.evaluate(()=>{const nav=document.querySelector('.practice-inline-nav');return [...nav.querySelectorAll('.practice-nav-icon')].map(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {id:el.id,width:r.width,height:r.height,text:el.textContent.trim(),svg:el.querySelector('svg')!==null,aria:el.getAttribute('aria-label'),title:el.title,border:s.borderTopWidth}})});
+    assert.equal(navControlMetrics.length,2,'Question navigation has two icon controls');
+    assert.ok(navControlMetrics.every(c=>c.width===44&&c.height===44&&c.text===''&&c.svg&&c.aria&&c.title&&c.border==='0px'),'Previous/next match the flat 44px icon-control style: '+JSON.stringify(navControlMetrics));
+
     assert.ok(Math.abs(actionLayout.submitTop-actionLayout.navTop)<2||actionLayout.navTop>=actionLayout.submitBottom-2,
      'Question navigation shares the icon row when space allows, otherwise wraps below without overlapping: '+JSON.stringify({width,...actionLayout}));
     const directory=page.locator('#examRelatedList');

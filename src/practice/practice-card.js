@@ -215,7 +215,7 @@ ${dataMode&&q.optionImage?`<figure class="da-option-image"><img src="${safe(q.op
      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="${isImportant?'currentColor':'none'}"/></svg>
     </button>
    </div>
-   <nav class="practice-inline-nav" aria-label="练习题目导航"><button id="prev" class="btn" ${ix===0?'disabled':''}>← 上一题</button><span class="pill" aria-label="当前分类题号">${position}</span><button id="next" class="btn" ${ix===sequence.length-1?'disabled':''}>下一题 →</button></nav>
+   <nav class="practice-inline-nav" aria-label="练习题目导航"><button type="button" id="prev" class="practice-nav-icon" aria-label="上一题" title="上一题" ${ix===0?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button><span class="pill" aria-label="当前分类题号">${position}</span><button type="button" id="next" class="practice-nav-icon" aria-label="下一题" title="下一题" ${ix===sequence.length-1?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button></nav>
   </div>
  ${answerKnown&&q.sourceIncomplete?'<p class="muted verbal-answer-status">原图仅显示 A–C 三项</p>':''}
  ${!answerKnown&&!analysisExpanded?`<p class="muted verbal-answer-status">${answerPending}</p>`:''}

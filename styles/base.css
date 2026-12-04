@@ -158,8 +158,12 @@ button,a{-webkit-tap-highlight-color:transparent}
 #practiceView .practice-action-controls .practice-review-toggle.is-active{color:#557b5d}
 #practiceView .practice-action-controls .practice-important-toggle.is-active{color:#96783c}
 #practiceView .practice-action-controls .practice-important-toggle:disabled{opacity:1;color:#96783c;cursor:default}
-.practice-inline-nav{display:flex;align-items:center;gap:6px;margin-left:auto;flex:0 0 auto;white-space:nowrap}
-.practice-inline-nav .btn{min-height:44px;padding:10px 12px}
+.practice-inline-nav{display:flex;align-items:center;gap:4px;margin-left:auto;flex:0 0 auto;white-space:nowrap}
+.practice-inline-nav .practice-nav-icon{box-sizing:border-box;display:inline-grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;margin:0;border:0;border-radius:8px;background:transparent;color:#748277;box-shadow:none;font-size:0;line-height:1;cursor:pointer;transition:color .15s,background-color .15s}
+.practice-inline-nav .practice-nav-icon svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.practice-inline-nav .practice-nav-icon:hover:not(:disabled){background:transparent;color:#315b48}
+.practice-inline-nav .practice-nav-icon:focus-visible{outline:2px solid #9fb8a4;outline-offset:1px}
+.practice-inline-nav .practice-nav-icon:disabled{opacity:.35;cursor:not-allowed}
 .practice-inline-nav .pill{flex:none}
-@media(max-width:800px){.practice-action-controls{gap:8px}.practice-inline-nav{gap:7px}.practice-inline-nav .btn{padding:10px 12px}}
+@media(max-width:800px){.practice-action-controls{gap:8px}.practice-inline-nav{gap:4px}}
 @media(max-width:600px){.practice-action-controls{flex:0 0 auto}}

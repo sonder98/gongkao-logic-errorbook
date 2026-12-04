@@ -34,7 +34,7 @@ const safe=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').repla
 const card=Card.create({safe,DataAnalysis:{}});
 const args={q:q1,r:{analysisOverride:'<locked>',analysisOverrideRevision:2,review:true},position:'1 / 2',visit:{expanded:false,submitted:false,selected:''},accuracyHistory:{attempts:0,correct:0,rate:null},dataMode:false,verbalMode:false,hasTitle:true,material:null,user:null,sequence:[q1,q2],ix:0,letters:'ABCDE',noteText:()=>'<draft>'};
 const hidden=card.render(args);assert.ok(!hidden.html.includes('&lt;locked&gt;'),'No answer spoiler before reveal');
-assert.ok(hidden.html.includes('&lt;draft&gt;'));assert.ok(hidden.html.includes('id="prev" class="btn" disabled'));
+assert.ok(hidden.html.includes('&lt;draft&gt;'));assert.ok(hidden.html.includes('id="prev" class="practice-nav-icon" aria-label="上一题" title="上一题" disabled'));
 const shown=card.render({...args,visit:{...args.visit,expanded:true}});assert.ok(shown.hasPersonalAnalysis);assert.ok(shown.html.includes('&lt;locked&gt;'));assert.ok(shown.html.includes('用新笔记覆盖解析'));
 const kv=new Map(),storage={getItem:k=>kv.get(k)??null,setItem:(k,v)=>kv.set(k,v),removeItem:k=>kv.delete(k)};
 const state={user:null,state:{},pending:new Set(),cloudMeta:{},localSaveProblem:false,noteDrafts:{}};
