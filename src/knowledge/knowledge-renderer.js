@@ -16,10 +16,39 @@
   }
   
   function knowledgeTableMarkup(table){
+   if(table.errorCurves){const comparison=knowledgeErrorCurvesMarkup(table);if(comparison)return comparison;}
+
    const cells=(row,tag)=>'<tr>'+row.map(value=>'<'+tag+'>'+rich(value)+'</'+tag+'>').join('')+'</tr>';
    return '<div class="da-table-scroll kb-table-scroll"><table class="kb-formula-table"><thead>'+cells(table.headers,'th')+'</thead><tbody>'+
     table.rows.map(row=>cells(row,'td')).join('')+'</tbody></table></div>'+
     (table.note?'<p class="kb-table-note">'+rich(table.note)+'</p>':'');
+  }
+  // The supplied table remains the source of the rules; the chart only plots its supplied sample values.
+  function knowledgeErrorCurvesMarkup(table){
+   const data=table.errorCurves;
+   if(!Array.isArray(data?.actual)||data.actual.length<2||!data.actual.every(Number.isFinite)||
+      !Array.isArray(data.computed)||data.computed.length!==3||table.rows?.length!==3||table.headers?.length!==4||
+      !data.computed.every(row=>Array.isArray(row)&&row.length===data.actual.length&&row.every((v,i)=>Number.isFinite(v)&&v>=0&&(i===0||v>row[i-1]))))return '';
+   const x=v=>36+v/20*218, y=v=>12+(3-v)/5*130;
+   const num=v=>Number(v.toFixed(6));
+   const coord=(a,b)=>num(x(a))+','+num(y(b));
+   const chart=(values,i)=>{
+    const samples=values.map((v,j)=>({x:v,y:num(data.actual[j]-v)}));
+    const visible=samples.filter(p=>p.x<=20);
+    const next=samples.find(p=>p.x>20),last=visible.at(-1);
+    const points=visible.slice();
+    if(last&&next&&last.x<20)points.push({x:20,y:last.y+(next.y-last.y)*(20-last.x)/(next.x-last.x)});
+    const ticksY=[-2,-1,0,1,2,3].map(v=>'<line class="'+(v===0?'kb-error-zero':'kb-error-gridline')+'" x1="36" x2="254" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="29" y="'+(y(v)+4)+'" text-anchor="end">'+(v>0?'+'+v:v)+'</text>').join('');
+    const ticksX=[0,5,10,15,20].map(v=>'<text x="'+x(v)+'" y="158" text-anchor="middle">'+v+'%</text>').join('');
+    const path=points.length?'<polyline class="kb-error-line" data-last-x="'+points.at(-1).x+'" points="'+points.map(p=>coord(p.x,p.y)).join(' ')+'"/>':'';
+    const markers=visible.map(p=>'<circle class="kb-error-dot" cx="'+num(x(p.x))+'" cy="'+num(y(p.y))+'" r="2.8" data-computed="'+p.x+'" data-error="'+p.y+'"><title>计算值 '+p.x+'%，误差 '+(p.y>0?'+':'')+p.y+' 个百分点</title></circle>').join('');
+    return '<svg class="kb-error-chart" viewBox="0 0 274 168" role="img" aria-label="n = '+(i+3)+'，计算值0%至20%，准确值减计算值，误差单位为百分点">'+ticksY+ticksX+'<path class="kb-error-axis" d="M36 12V142H254"/>'+path+markers+'</svg>';
+   };
+   return '<div class="kb-error-comparison"><p class="kb-error-guide">横轴：计算值（%）；纵轴：准确值 − 计算值（百分点）。<br>零线上方表示估算偏小，零线下方表示估算偏大。</p><div class="kb-error-cards">'+table.rows.map((row,i)=>
+    '<section class="kb-error-card kb-error-n'+(i+3)+'" aria-label="n = '+(i+3)+' 误差方向">'+
+    '<div class="kb-error-card-title">n = '+(i+3)+'</div>'+chart(data.computed[i],i)+
+    '<dl class="kb-error-rule">'+row.slice(1).map((value,j)=>'<div><dt>'+safe(table.headers[j+1])+'</dt><dd>'+safe(value)+'</dd></div>').join('')+'</dl></section>').join('')+
+    '</div></div>'+(table.note?'<p class="kb-table-note">'+rich(table.note)+'</p>':'');
   }
   function knowledgeTablesHtml(tables){
    if(!isData()||!Array.isArray(tables)||!tables.length)return '';

@@ -141,6 +141,33 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   }));
   assert.ok(topInfo.top>=topInfo.header-3,'Sticky subsection heading should stay below masthead: '+JSON.stringify(topInfo));
 
+
+  // Lesson 10.2: shared axes, original rules, exact source points and responsive cards.
+  const annualTopic=page.locator('[data-knowledge-topic="data-topic-course-10-annual-change"]');
+  if(await annualTopic.count()===0)await page.locator('[data-knowledge-section="data-annual-contribution"]').click();
+  await annualTopic.click();
+  const curveCards=page.locator('#knowledgeCard .kb-error-card');
+  assert.equal(await curveCards.count(),3);
+  assert.equal(await page.locator('#knowledgeCard .kb-error-chart').count(),3);
+  assert.equal(await page.locator('#knowledgeCard .kb-error-line[data-last-x="20"]').count(),3);
+  assert.equal(await page.locator('#knowledgeCard .kb-error-zero').count(),3);
+  assert.equal(await page.locator('#knowledgeCard .kb-error-comparison table').count(),0);
+  assert.match(await curveCards.nth(0).innerText(),/低于20%[\s\S]*偏小[\s\S]*向上取/);
+  assert.match(await curveCards.nth(1).innerText(),/低于18%[\s\S]*偏大[\s\S]*向下取/);
+  assert.match(await curveCards.nth(2).innerText(),/低于20%[\s\S]*偏大[\s\S]*向下取/);
+  for(const width of [1500,1024,390,320]){
+   await page.setViewportSize({width,height:900});
+   const layout=await page.locator('#knowledgeCard .kb-error-cards').evaluate(el=>{
+    const box=el.getBoundingClientRect(),cards=[...el.children].map(c=>c.getBoundingClientRect());
+    return {columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,width:box.width,
+     fits:cards.every(c=>c.left>=box.left-1&&c.right<=box.right+1),
+     noOverflow:document.documentElement.scrollWidth<=document.documentElement.clientWidth+1};
+   });
+   assert.equal(layout.columns,layout.width>=600?3:1,'Curve card count follows available content width');
+   assert.ok(layout.fits&&layout.noOverflow,'Curve comparison stays within the page at '+width);
+  }
+  await page.setViewportSize({width:1500,height:950});
+
   await page.locator('#academicPracticeMode').click();
   await page.locator('.choice').first().waitFor({state:'visible'});
   assert.equal(await page.locator('#practiceView>aside .site-tabs').count(),1);

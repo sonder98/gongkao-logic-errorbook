@@ -48,3 +48,20 @@ assert.equal(renderer.listHtml(['A < B']),
 assert.equal(renderer.sectionHtml('规则',['内容']).includes('<rich>'),false);
 
 console.log('Knowledge renderer unit checks: escaping, module-aware rich text, tables and nested structure OK');
+
+const sourceBook=require('../data/analysis/data-knowledge.json');
+const growth=sourceBook.sections.flatMap(s=>s.topics).find(t=>t.id==='data-topic-course-10-annual-change').contentSections.find(s=>s.id==='annual-change-average-growth-rate');
+dataMode=true;
+const comparison=renderer.structuredKnowledgeHtml({contentSections:[growth]});
+assert.equal((comparison.match(/class="kb-error-card kb-error-n[345]"/g)||[]).length,3);
+assert.equal((comparison.match(/data-last-x="20"/g)||[]).length,3,'All three lines stop at calculation value 20%');
+assert.equal((comparison.match(/class="kb-error-zero"/g)||[]).length,3);
+assert.ok(!comparison.includes('class="kb-formula-table"'),'Error cards replace the table, not duplicate it');
+assert.ok(comparison.includes('data-computed="18.38" data-error="1.62"'));
+assert.ok(comparison.includes('data-computed="17.96" data-error="0.04"'));
+assert.ok(comparison.includes('data-computed="19.12" data-error="-1.12"'));
+assert.ok(!comparison.includes('data-computed="20.46"'));
+assert.ok(!comparison.includes('data-computed="20.9"'));
+assert.ok(comparison.includes('向上取')&&comparison.includes('向下取')&&comparison.includes('低于18%'));
+const invalid=JSON.parse(JSON.stringify(growth));invalid.items.find(i=>i.table).table.errorCurves.computed[0][0]='<script>';
+assert.ok(renderer.structuredKnowledgeHtml({contentSections:[invalid]}).includes('class="kb-formula-table"'),'Invalid curve data falls back to original table');
