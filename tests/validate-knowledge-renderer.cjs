@@ -61,7 +61,7 @@ const binomialHtml=renderer.structuredKnowledgeHtml({contentSections:[{...growth
 assert.ok(!binomialHtml.includes('class="kb-formula-table"'),'Error cards replace the table, not duplicate it');
 assert.ok(comparison.includes('方法一：二项式展开估算法')&&comparison.includes('方法二：代入验证法'));
 assert.ok(comparison.includes('路线一：增长倍数验证')&&comparison.includes('路线二：乘积增长率验证')&&comparison.includes('735.21'));
-assert.equal((comparison.match(/class="kb-formula-table"/g)||[]).length,3,'Comparison and both validation tables remain visible');
+assert.equal((comparison.match(/class="kb-formula-table"/g)||[]).length,2,'Only the two route-specific validation tables remain visible');
 assert.ok(comparison.includes('data-computed="18.38" data-error="1.62"'));
 assert.ok(comparison.includes('data-computed="17.96" data-error="0.04"'));
 assert.ok(comparison.includes('data-computed="19.12" data-error="-1.12"'));
@@ -71,3 +71,10 @@ assert.ok(comparison.includes('向上取')&&comparison.includes('向下取')&&co
 const invalid=JSON.parse(JSON.stringify(growth));invalid.subtopics[0].items.find(i=>i.table).table.errorCurves.computed[0][0]='<script>';
 const fallback=renderer.structuredKnowledgeHtml({contentSections:[{...invalid,items:[],subtopics:[invalid.subtopics[0]]}]});
 assert.ok(fallback.includes('class="kb-formula-table"')&&!fallback.includes('class="kb-error-card '),'Invalid curve data falls back to original table');
+
+assert.ok(!comparison.includes('两条验证路线对照')&&!comparison.includes('>计算顺序<'),'Do not append unsolicited summaries');
+const constant=sourceBook.sections.flatMap(s=>s.topics).find(t=>t.id==='data-topic-course-10-annual-change').contentSections.find(s=>s.id==='annual-change-constant-growth');
+const constantHtml=renderer.structuredKnowledgeHtml({contentSections:[constant]});
+assert.ok(constantHtml.includes('达到目标所需用时')&&constantHtml.includes('追及用时'));
+assert.equal((constantHtml.match(/class="kb-structured-item"/g)||[]).length,2);
+assert.ok(!constantHtml.includes('kb-formula-table'));
