@@ -59,14 +59,14 @@ assert.deepEqual([...new Set(truthSection.topics.flatMap(t=>t.questionIds))].sor
 assert.ok(truthSection.topics[0].patterns.some(s=>s.includes('集合矛盾')&&s.includes('有些A不是B')));
 assert.ok(truthSection.topics[1].patterns.some(s=>s.includes('不能同假')));
 assert.equal(formalQuestions.filter(q=>q.category==='真假推理').length,6);
-assert.equal(formalQuestions.filter(q=>q.category.startsWith('综合推理-')).length,11);
+assert.equal(formalQuestions.filter(q=>q.category.startsWith('综合推理-')).length,12);
 const comprehensiveSection=formalBook.sections.find(s=>s.id==='formal-comprehensive');
 assert.deepEqual(comprehensiveSection.topics.map(t=>t.id),["formal-comprehensive-overview","formal-comprehensive-selection","formal-comprehensive-matching","formal-comprehensive-order","formal-comprehensive-grouping"]);
 const comprehensiveIds=["formal-unknown-seven-villages-choose-four","formal-unknown-five-skiers-four-events","formal-unknown-four-roads-paired-survey","formal-unknown-weekly-movies-cover-days","formal-unknown-professors-provinces-subjects","formal-unknown-roommates-provinces-universities","formal-unknown-four-streets-income-rank","formal-unknown-five-students-age-major-groups","formal-unknown-four-roommates-graduation-choices-disjoint-options","formal-unknown-four-villages-awards-income-tiers-casework","formal-unknown-cultural-centers-acquaintance-graph"];
 assert.deepEqual([...new Set(comprehensiveSection.topics.flatMap(t=>t.questionIds))].sort(),comprehensiveIds.slice().sort());
-assert.equal(comprehensiveSection.topics[0].questionIds.length,11);
+assert.equal(comprehensiveSection.topics[0].questionIds.length,12);
 const comprehensiveMapping={'入选名额':'selection','一一对应':'matching','排队方式':'order','分组方式':'grouping'};
-const comprehensiveCounts={'入选名额':1,'一一对应':4,'排队方式':1,'分组方式':5};
+const comprehensiveCounts={'入选名额':1,'一一对应':4,'排队方式':2,'分组方式':5};
 const comprehensiveQuestions=formalQuestions.filter(q=>q.category.startsWith('综合推理-'));
 for(const [label,suffix] of Object.entries(comprehensiveMapping)){
  const group=comprehensiveQuestions.filter(q=>q.category==='综合推理-'+label);

@@ -282,7 +282,7 @@ assert.ok(trainingCourses&&trainingCourses.answer==='B'&&trainingCourses.categor
 assert.ok(villageAward.reason.includes('同处中档')&&villageAward.reason.includes('同处低档'),'retain two cases');
 assert.ok(trainingCourses.reason.includes('①与④')&&trainingCourses.reason.includes('③必然为真'),'retain truth slot shortcut');
 assert.ok(!Object.hasOwn(villageAward,'rule')&&!Object.hasOwn(trainingCourses,'rule'),'reuse existing topic methods');
-assert.equal(formal.length,36,'formal catalog count');
+assert.equal(formal.length,37,'formal catalog count');
 const fujian=formal.find(q=>q.id==='formal-2015-fujian-disaster-unless-disagreement');
 assert.match(fujian.trap,/D.*可.*推出/);
 require('./validate-explanation-style.cjs');
@@ -314,3 +314,5 @@ console.log('题库校验通过：论证'+q.length+'道、形式'+formal.length+
 {const entry=q.find(item=>item.id==='unknown-cloned-sheep-aging-molecular-markers');assert.equal(entry.answer,'D');assert.equal(entry.primaryTopicId,'two-patterns');assert.equal(entry.analysisFormat,'markdown');assert.ok(entry.reason.includes('反向加强')&&entry.reason.includes('变相拆桥'));}
 
 {const entry=formal.find(item=>item.id==='formal-unknown-cultural-centers-acquaintance-graph');assert.equal(entry.answer,'B');assert.equal(entry.primaryTopicId,'formal-comprehensive-matching');require('../src/core/data-analysis.js');const renderer=require('../src/practice/practice-card.js').create({safe:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),DataAnalysis:globalThis.DataAnalysis});const html=renderer.renderMarkdown(entry.reason);for(const token of ['<table','<pre','<code','data-da-tex=','A(丁,1)','<ol>'])assert.ok(html.includes(token),token);}
+
+{const entry=formal.find(item=>item.id==='formal-unknown-seven-poetry-recitation-slot-pairs');assert.equal(entry.answer,'A');assert.equal(entry.primaryTopicId,'formal-comprehensive-order');assert.equal(entry.analysisFormat,'markdown');require('../src/core/data-analysis.js');const renderer=require('../src/practice/practice-card.js').create({safe:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),DataAnalysis:globalThis.DataAnalysis});const html=renderer.renderMarkdown(entry.reason);for(const token of ['<table','<code','<del>','data-da-tex=','槽位配对'])assert.ok(html.includes(token),token);}
