@@ -79,7 +79,7 @@ assert.ok(constantHtml.includes('达到目标所需用时')&&constantHtml.includ
 assert.equal((constantHtml.match(/class="kb-structured-item"/g)||[]).length,4);
 assert.ok(!constantHtml.includes('kb-formula-table'));
 
-assert.equal((constantHtml.match(/class="kb-structured-worked-example"/g)||[]).length,3);
+assert.equal((constantHtml.match(/class="kb-structured-worked-example"/g)||[]).length,4);
 assert.ok(constantHtml.includes('拓展例题：保持增长率不变的追及问题')&&constantHtml.includes("assets/data-analysis/lesson-10-supercomputing-services-2016-2021.svg")&&constantHtml.includes('32.6')&&constantHtml.includes('2023'));
 
 assert.ok(constantHtml.includes('<h6>题型变化：倍数追及问题</h6>'),'倍数追及作为追及用时的子项呈现');
@@ -88,3 +88,5 @@ assert.ok(constantHtml.includes('同时乘以 k')&&constantHtml.includes('同时
 assert.ok(constantHtml.includes('id="kb-structured-subtopic-annual-change-constant-rate"'));
 assert.ok(constantHtml.includes('方法一：相同时间间隔，增长倍数相同')&&constantHtml.includes('方法二：从增长量的角度估算'));
 assert.ok(constantHtml.includes('2025年')&&constantHtml.includes('800')&&constantHtml.includes('绝对误差更小'));
+
+assert.ok(constantHtml.includes('例题：中部地区文化和旅游事业费')&&constantHtml.includes("assets/data-analysis/lesson-10-culture-tourism-expenditure.svg")&&constantHtml.includes('374+105r')&&constantHtml.includes('选C（443.0）'));

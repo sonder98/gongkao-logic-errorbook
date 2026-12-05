@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 760" role="img" aria-labelledby="title desc">
+<title id="title">全国文化和旅游事业费区域分布情况</title>
+<desc id="desc">全国文化和旅游事业费区域分布情况（单位：亿元）。1995、2000、2005、2010、2015、2019、2020年；全国：33.4、63.2、133.8、323.1、686.0、1065.0、1088.3；东部地区：13.4、28.9、64.4、143.4、287.9、478.2、491.6；中部地区：9.5、15.1、30.6、78.7、164.3、265.3、269.8；西部地区：8.3、13.7、27.6、85.8、193.9、278.0、301.6。注：因东北地区文化和旅游事业费较低，不再单独列出</desc>
+<style>text{font-family:"Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","PingFang SC",sans-serif;fill:#283a32}.title{font-size:31px;font-weight:650}.heading{font-size:25px;font-weight:650}.value{font-size:27px}.note{font-size:25px}</style>
+<rect width="1220" height="760" fill="#fff"/>
+<text x="610" y="67" class="title" text-anchor="middle">全国文化和旅游事业费区域分布情况</text>
+<text x="1180" y="136" class="note" text-anchor="end">单位：亿元</text>
+<rect x="40" y="174" width="164" height="89" fill="#e9f0ec" stroke="#7c9086" stroke-width="1.4"/><text x="122" y="228" text-anchor="middle" class="heading">项目</text>
+<rect x="204" y="174" width="139" height="89" fill="#e9f0ec" stroke="#7c9086" stroke-width="1.4"/><text x="273.5" y="228" text-anchor="middle" class="heading">1995</text>
+<rect x="343" y="174" width="139" height="89" fill="#e9f0ec" stroke="#7c9086" stroke-width="1.4"/><text x="412.5" y="228" text-anchor="middle" class="heading">2000</text>
+<rect x="482" y="174" width="139" height="89" fill="#e9f0ec" stroke="#7c9086" stroke-width="1.4"/><text x="551.5" y="228" text-anchor="middle" class="heading">2005</text>
+<rect x="621" y="174" width="139" height="89" fill="#e9f0ec" stroke="#7c9086" stroke-width="1.4"/><text x="690.5" y="228" text-anchor="middle" class="heading">2010</text>
+<rect x="760" y="174" width="139" height="89" fill="#e9f0ec" stroke="#7c9086" stroke-width="1.4"/><text x="829.5" y="228" text-anchor="middle" class="heading">2015</text>
+<rect x="899" y="174" width="139" height="89" fill="#e9f0ec" stroke="#7c9086" stroke-width="1.4"/><text x="968.5" y="228" text-anchor="middle" class="heading">2019</text>
+<rect x="1038" y="174" width="142" height="89" fill="#e9f0ec" stroke="#7c9086" stroke-width="1.4"/><text x="1109" y="228" text-anchor="middle" class="heading">2020</text>
+<rect x="40" y="263" width="164" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="122" y="317" text-anchor="middle" class="value">全国</text>
+<rect x="204" y="263" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="273.5" y="317" text-anchor="middle" class="value">33.4</text>
+<rect x="343" y="263" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="412.5" y="317" text-anchor="middle" class="value">63.2</text>
+<rect x="482" y="263" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="551.5" y="317" text-anchor="middle" class="value">133.8</text>
+<rect x="621" y="263" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="690.5" y="317" text-anchor="middle" class="value">323.1</text>
+<rect x="760" y="263" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="829.5" y="317" text-anchor="middle" class="value">686.0</text>
+<rect x="899" y="263" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="968.5" y="317" text-anchor="middle" class="value">1065.0</text>
+<rect x="1038" y="263" width="142" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="1109" y="317" text-anchor="middle" class="value">1088.3</text>
+<rect x="40" y="352" width="164" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="122" y="406" text-anchor="middle" class="value">东部地区</text>
+<rect x="204" y="352" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="273.5" y="406" text-anchor="middle" class="value">13.4</text>
+<rect x="343" y="352" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="412.5" y="406" text-anchor="middle" class="value">28.9</text>
+<rect x="482" y="352" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="551.5" y="406" text-anchor="middle" class="value">64.4</text>
+<rect x="621" y="352" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="690.5" y="406" text-anchor="middle" class="value">143.4</text>
+<rect x="760" y="352" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="829.5" y="406" text-anchor="middle" class="value">287.9</text>
+<rect x="899" y="352" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="968.5" y="406" text-anchor="middle" class="value">478.2</text>
+<rect x="1038" y="352" width="142" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="1109" y="406" text-anchor="middle" class="value">491.6</text>
+<rect x="40" y="441" width="164" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="122" y="495" text-anchor="middle" class="value">中部地区</text>
+<rect x="204" y="441" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="273.5" y="495" text-anchor="middle" class="value">9.5</text>
+<rect x="343" y="441" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="412.5" y="495" text-anchor="middle" class="value">15.1</text>
+<rect x="482" y="441" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="551.5" y="495" text-anchor="middle" class="value">30.6</text>
+<rect x="621" y="441" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="690.5" y="495" text-anchor="middle" class="value">78.7</text>
+<rect x="760" y="441" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="829.5" y="495" text-anchor="middle" class="value">164.3</text>
+<rect x="899" y="441" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="968.5" y="495" text-anchor="middle" class="value">265.3</text>
+<rect x="1038" y="441" width="142" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="1109" y="495" text-anchor="middle" class="value">269.8</text>
+<rect x="40" y="530" width="164" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="122" y="584" text-anchor="middle" class="value">西部地区</text>
+<rect x="204" y="530" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="273.5" y="584" text-anchor="middle" class="value">8.3</text>
+<rect x="343" y="530" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="412.5" y="584" text-anchor="middle" class="value">13.7</text>
+<rect x="482" y="530" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="551.5" y="584" text-anchor="middle" class="value">27.6</text>
+<rect x="621" y="530" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="690.5" y="584" text-anchor="middle" class="value">85.8</text>
+<rect x="760" y="530" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="829.5" y="584" text-anchor="middle" class="value">193.9</text>
+<rect x="899" y="530" width="139" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="968.5" y="584" text-anchor="middle" class="value">278.0</text>
+<rect x="1038" y="530" width="142" height="89" fill="#fff" stroke="#7c9086" stroke-width="1.4"/><text x="1109" y="584" text-anchor="middle" class="value">301.6</text>
+<text x="40" y="685" class="note">注：因东北地区文化和旅游事业费较低，不再单独列出</text>
+</svg>
