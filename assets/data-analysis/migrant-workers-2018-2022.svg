@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 710" role="img" aria-labelledby="title desc">
+<title id="title">2018—2022年我国农民工人数（单位：万人）</title><desc id="desc">2018—2022年我国农民工人数（单位：万人）。2018年：28836万人；2019年：29077万人；2020年：28560万人；2021年：29251万人；2022年：29562万人。纵轴从28000至29800。</desc>
+<style>text{font-family:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif;fill:#283a32}.tick{font-size:24px}.value{font-size:26px;font-weight:600}.caption{font-size:30px;font-weight:650}</style>
+<rect width="1220" height="710" fill="#fff"/>
+<text x="610" y="65" text-anchor="middle" class="caption">2018—2022年我国农民工人数（单位：万人）</text>
+<path d="M170 590.00H1160" stroke="#dce4e0" stroke-width="1"/><text x="151" y="598.00" text-anchor="end" class="tick">28000</text>
+<path d="M170 537.78H1160" stroke="#dce4e0" stroke-width="1"/><text x="151" y="545.78" text-anchor="end" class="tick">28200</text>
+<path d="M170 485.56H1160" stroke="#dce4e0" stroke-width="1"/><text x="151" y="493.56" text-anchor="end" class="tick">28400</text>
+<path d="M170 433.33H1160" stroke="#dce4e0" stroke-width="1"/><text x="151" y="441.33" text-anchor="end" class="tick">28600</text>
+<path d="M170 381.11H1160" stroke="#dce4e0" stroke-width="1"/><text x="151" y="389.11" text-anchor="end" class="tick">28800</text>
+<path d="M170 328.89H1160" stroke="#dce4e0" stroke-width="1"/><text x="151" y="336.89" text-anchor="end" class="tick">29000</text>
+<path d="M170 276.67H1160" stroke="#dce4e0" stroke-width="1"/><text x="151" y="284.67" text-anchor="end" class="tick">29200</text>
+<path d="M170 224.44H1160" stroke="#dce4e0" stroke-width="1"/><text x="151" y="232.44" text-anchor="end" class="tick">29400</text>
+<path d="M170 172.22H1160" stroke="#dce4e0" stroke-width="1"/><text x="151" y="180.22" text-anchor="end" class="tick">29600</text>
+<path d="M170 120.00H1160" stroke="#dce4e0" stroke-width="1"/><text x="151" y="128.00" text-anchor="end" class="tick">29800</text>
+<rect x="215" y="371.71" width="90" height="218.29" fill="#526c60"/><text x="260" y="356.71" text-anchor="middle" class="value">28836</text><text x="260" y="637" class="tick" text-anchor="middle">2018年</text>
+<rect x="407" y="308.78" width="90" height="281.22" fill="#526c60"/><text x="452" y="293.78" text-anchor="middle" class="value">29077</text><text x="452" y="637" class="tick" text-anchor="middle">2019年</text>
+<rect x="599" y="443.78" width="90" height="146.22" fill="#526c60"/><text x="644" y="428.78" text-anchor="middle" class="value">28560</text><text x="644" y="637" class="tick" text-anchor="middle">2020年</text>
+<rect x="791" y="263.35" width="90" height="326.65" fill="#526c60"/><text x="836" y="248.35" text-anchor="middle" class="value">29251</text><text x="836" y="637" class="tick" text-anchor="middle">2021年</text>
+<rect x="983" y="182.14" width="90" height="407.86" fill="#526c60"/><text x="1028" y="167.14" text-anchor="middle" class="value">29562</text><text x="1028" y="637" class="tick" text-anchor="middle">2022年</text>
+<path d="M170 120V590H1160" stroke="#82928a" fill="none" stroke-width="1.5"/>
+</svg>
