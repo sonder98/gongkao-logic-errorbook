@@ -78,3 +78,6 @@ const constantHtml=renderer.structuredKnowledgeHtml({contentSections:[constant]}
 assert.ok(constantHtml.includes('达到目标所需用时')&&constantHtml.includes('追及用时'));
 assert.equal((constantHtml.match(/class="kb-structured-item"/g)||[]).length,2);
 assert.ok(!constantHtml.includes('kb-formula-table'));
+
+assert.equal((constantHtml.match(/class="kb-structured-worked-example"/g)||[]).length,1);
+assert.ok(constantHtml.includes('拓展例题：保持增长率不变的追及问题')&&constantHtml.includes("assets/data-analysis/lesson-10-supercomputing-services-2016-2021.svg")&&constantHtml.includes('32.6')&&constantHtml.includes('2023'));

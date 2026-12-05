@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 760" role="img" aria-labelledby="title desc">
+<title id="title">2016～2021年中国第三方超算服务市场规模</title>
+<desc id="desc">2016～2021年中国第三方超算服务市场规模（亿元）。独立超算服务商：6.0、7.1、8.7、11.7、15.0、18.3；互联网超算服务商：1.2、2.3、4.2、6.6、9.5、13.8。</desc>
+<style>text{font-family:"Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","PingFang SC",sans-serif;fill:#283a32}.tick{font-size:24px}.value{font-size:25px}.legend{font-size:25px}.caption{font-size:30px;font-weight:650}</style>
+<rect width="1220" height="760" fill="#fff"/>
+<text x="65" y="54" class="tick">亿元</text>
+<path d="M122 90V570H1150" fill="none" stroke="#354239" stroke-width="2"/>
+<line x1="122" x2="132" y1="570" y2="570" stroke="#354239" stroke-width="2"/><text x="105" y="578" class="tick" text-anchor="end">0.0</text>
+<line x1="122" x2="132" y1="450" y2="450" stroke="#354239" stroke-width="2"/><text x="105" y="458" class="tick" text-anchor="end">10.0</text>
+<line x1="122" x2="132" y1="330" y2="330" stroke="#354239" stroke-width="2"/><text x="105" y="338" class="tick" text-anchor="end">20.0</text>
+<line x1="122" x2="132" y1="210" y2="210" stroke="#354239" stroke-width="2"/><text x="105" y="218" class="tick" text-anchor="end">30.0</text>
+<line x1="122" x2="132" y1="90" y2="90" stroke="#354239" stroke-width="2"/><text x="105" y="98" class="tick" text-anchor="end">40.0</text>
+<g><rect x="166" y="498" width="80" height="72" fill="#fff" stroke="#283a32" stroke-width="2"/><rect x="166" y="483.6" width="80" height="14.399999999999999" fill="#34463d" stroke="#283a32" stroke-width="2"/><text x="206" y="541" class="value" text-anchor="middle">6.0</text><text x="206" y="471.6" class="value" text-anchor="middle">1.2</text><text x="206" y="612" class="tick" text-anchor="middle">2016年</text></g>
+<g><rect x="326" y="484.8" width="80" height="85.19999999999999" fill="#fff" stroke="#283a32" stroke-width="2"/><rect x="326" y="457.20000000000005" width="80" height="27.599999999999998" fill="#34463d" stroke="#283a32" stroke-width="2"/><text x="366" y="534.4" class="value" text-anchor="middle">7.1</text><text x="366" y="445.20000000000005" class="value" text-anchor="middle">2.3</text><text x="366" y="612" class="tick" text-anchor="middle">2017年</text></g>
+<g><rect x="486" y="465.6" width="80" height="104.39999999999999" fill="#fff" stroke="#283a32" stroke-width="2"/><rect x="486" y="415.20000000000005" width="80" height="50.400000000000006" fill="#34463d" stroke="#283a32" stroke-width="2"/><text x="526" y="524.8" class="value" text-anchor="middle">8.7</text><text x="526" y="403.20000000000005" class="value" text-anchor="middle">4.2</text><text x="526" y="612" class="tick" text-anchor="middle">2018年</text></g>
+<g><rect x="646" y="429.6" width="80" height="140.39999999999998" fill="#fff" stroke="#283a32" stroke-width="2"/><rect x="646" y="350.40000000000003" width="80" height="79.19999999999999" fill="#34463d" stroke="#283a32" stroke-width="2"/><text x="686" y="506.8" class="value" text-anchor="middle">11.7</text><text x="686" y="338.40000000000003" class="value" text-anchor="middle">6.6</text><text x="686" y="612" class="tick" text-anchor="middle">2019年</text></g>
+<g><rect x="806" y="390" width="80" height="180" fill="#fff" stroke="#283a32" stroke-width="2"/><rect x="806" y="276" width="80" height="114" fill="#34463d" stroke="#283a32" stroke-width="2"/><text x="846" y="487" class="value" text-anchor="middle">15.0</text><text x="846" y="264" class="value" text-anchor="middle">9.5</text><text x="846" y="612" class="tick" text-anchor="middle">2020年</text></g>
+<g><rect x="966" y="350.4" width="80" height="219.60000000000002" fill="#fff" stroke="#283a32" stroke-width="2"/><rect x="966" y="184.79999999999995" width="80" height="165.60000000000002" fill="#34463d" stroke="#283a32" stroke-width="2"/><text x="1006" y="467.2" class="value" text-anchor="middle">18.3</text><text x="1006" y="172.79999999999995" class="value" text-anchor="middle">13.8</text><text x="1006" y="612" class="tick" text-anchor="middle">2021年</text></g>
+<rect x="260" y="648" width="24" height="24" fill="#fff" stroke="#283a32" stroke-width="2"/><text x="298" y="669" class="legend">独立超算服务商</text>
+<rect x="650" y="648" width="24" height="24" fill="#34463d" stroke="#283a32" stroke-width="2"/><text x="688" y="669" class="legend">互联网超算服务商</text>
+<text x="610" y="725" text-anchor="middle" class="caption">2016～2021年中国第三方超算服务市场规模</text>
+</svg>
