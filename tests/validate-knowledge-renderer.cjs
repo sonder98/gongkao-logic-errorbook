@@ -76,11 +76,15 @@ assert.ok(!comparison.includes('两条验证路线对照')&&!comparison.includes
 const constant=sourceBook.sections.flatMap(s=>s.topics).find(t=>t.id==='data-topic-course-10-annual-change').contentSections.find(s=>s.id==='annual-change-constant-growth');
 const constantHtml=renderer.structuredKnowledgeHtml({contentSections:[constant]});
 assert.ok(constantHtml.includes('达到目标所需用时')&&constantHtml.includes('追及用时'));
-assert.equal((constantHtml.match(/class="kb-structured-item"/g)||[]).length,2);
+assert.equal((constantHtml.match(/class="kb-structured-item"/g)||[]).length,4);
 assert.ok(!constantHtml.includes('kb-formula-table'));
 
-assert.equal((constantHtml.match(/class="kb-structured-worked-example"/g)||[]).length,1);
+assert.equal((constantHtml.match(/class="kb-structured-worked-example"/g)||[]).length,3);
 assert.ok(constantHtml.includes('拓展例题：保持增长率不变的追及问题')&&constantHtml.includes("assets/data-analysis/lesson-10-supercomputing-services-2016-2021.svg")&&constantHtml.includes('32.6')&&constantHtml.includes('2023'));
 
 assert.ok(constantHtml.includes('<h6>题型变化：倍数追及问题</h6>'),'倍数追及作为追及用时的子项呈现');
 assert.ok(constantHtml.includes('同时乘以 k')&&constantHtml.includes('同时乘以2'));
+
+assert.ok(constantHtml.includes('id="kb-structured-subtopic-annual-change-constant-rate"'));
+assert.ok(constantHtml.includes('方法一：相同时间间隔，增长倍数相同')&&constantHtml.includes('方法二：从增长量的角度估算'));
+assert.ok(constantHtml.includes('2025年')&&constantHtml.includes('800')&&constantHtml.includes('绝对误差更小'));
