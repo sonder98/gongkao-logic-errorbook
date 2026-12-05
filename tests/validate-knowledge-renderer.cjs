@@ -81,3 +81,6 @@ assert.ok(!constantHtml.includes('kb-formula-table'));
 
 assert.equal((constantHtml.match(/class="kb-structured-worked-example"/g)||[]).length,1);
 assert.ok(constantHtml.includes('拓展例题：保持增长率不变的追及问题')&&constantHtml.includes("assets/data-analysis/lesson-10-supercomputing-services-2016-2021.svg")&&constantHtml.includes('32.6')&&constantHtml.includes('2023'));
+
+assert.ok(constantHtml.includes('<h6>题型变化：倍数追及问题</h6>'),'倍数追及作为追及用时的子项呈现');
+assert.ok(constantHtml.includes('同时乘以 k')&&constantHtml.includes('同时乘以2'));
