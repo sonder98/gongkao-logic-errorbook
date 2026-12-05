@@ -90,3 +90,6 @@ assert.ok(constantHtml.includes('方法一：相同时间间隔，增长倍数�
 assert.ok(constantHtml.includes('2025年')&&constantHtml.includes('800')&&constantHtml.includes('绝对误差更小'));
 
 assert.ok(constantHtml.includes('例题：中部地区文化和旅游事业费')&&constantHtml.includes("assets/data-analysis/lesson-10-culture-tourism-expenditure.svg")&&constantHtml.includes('374+105r')&&constantHtml.includes('选C（443.0）'));
+
+assert.ok(comparison.includes('年均增长倍数为 n，年份差为 m')&&comparison.includes('n^m'));
+assert.ok(!comparison.includes('(1+r_0)^n'));
