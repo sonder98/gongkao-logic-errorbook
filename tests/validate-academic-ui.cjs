@@ -92,5 +92,5 @@ for(const material of materials)for(const block of material.blocks||[]){
  if(block.caption)assert.ok(!/（(?:按原题|按原图|根据原图)/u.test(block.caption),
   '资料图表标题不应含录入过程备注');
 }
-assert.equal(dataQuestions.length,37,'目录映射调整不得删题');
+assert.equal(dataQuestions.length,38,'目录映射调整不得删题');
 console.log('Academic UI structure, lesson hierarchy, PWA cache and existing controls: OK');

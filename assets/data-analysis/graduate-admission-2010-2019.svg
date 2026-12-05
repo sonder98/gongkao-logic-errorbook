@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 760" role="img" aria-labelledby="title desc">
+<title id="title">2010—2019年我国研究生报考人数、录取人数及报考人数增长率</title><desc id="desc">2010—2019年我国研究生报考人数、录取人数及报考人数增长率。报考人数（万人）依次为140.6、151.6、165.6、176.0、172.0、164.9、177.0、201.0、238.0、290.0；录取人数（万人）依次为47.4、49.5、52.1、54.0、54.9、57.1、59.0、72.0、76.3、80.6；报考人数增长率按原图三角形折线呈现，右轴范围−0.10至0.25。</desc>
+<style>text{font-family:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif;fill:#283a32}.tick{font-size:22px}.value{font-size:23px}.legend{font-size:24px}.caption{font-size:27px;font-weight:650}</style>
+<rect width="1220" height="760" fill="#fff"/>
+<path d="M125 555H1090" stroke="#d4dfd8" stroke-width="1"/><text x="107" y="562" text-anchor="end" class="tick">0</text><text x="1108" y="562" class="tick">-0.10</text>
+<path d="M125 490H1090" stroke="#d4dfd8" stroke-width="1"/><text x="107" y="497" text-anchor="end" class="tick">50</text><text x="1108" y="497" class="tick">-0.05</text>
+<path d="M125 425H1090" stroke="#d4dfd8" stroke-width="1"/><text x="107" y="432" text-anchor="end" class="tick">100</text><text x="1108" y="432" class="tick">0.00</text>
+<path d="M125 360H1090" stroke="#d4dfd8" stroke-width="1"/><text x="107" y="367" text-anchor="end" class="tick">150</text><text x="1108" y="367" class="tick">0.05</text>
+<path d="M125 295H1090" stroke="#d4dfd8" stroke-width="1"/><text x="107" y="302" text-anchor="end" class="tick">200</text><text x="1108" y="302" class="tick">0.10</text>
+<path d="M125 230H1090" stroke="#d4dfd8" stroke-width="1"/><text x="107" y="237" text-anchor="end" class="tick">250</text><text x="1108" y="237" class="tick">0.15</text>
+<path d="M125 165H1090" stroke="#d4dfd8" stroke-width="1"/><text x="107" y="172" text-anchor="end" class="tick">300</text><text x="1108" y="172" class="tick">0.20</text>
+<path d="M125 100H1090" stroke="#d4dfd8" stroke-width="1"/><text x="107" y="107" text-anchor="end" class="tick">350</text><text x="1108" y="107" class="tick">0.25</text>
+<polyline points="174,372.22 270,357.92 366,339.72 462,326.20 558,331.40 654,340.63 750,324.90 846,293.70 942,245.60 1038,178.00" stroke="#34463d" stroke-width="2.5" fill="none"/>
+<path d="M174 365.22L181 372.22L174 379.22L167 372.22Z" fill="#34463d"/><text x="174" y="404.22" text-anchor="middle" class="value">140.6</text>
+<path d="M270 350.92L277 357.92L270 364.92L263 357.92Z" fill="#34463d"/><text x="270" y="389.92" text-anchor="middle" class="value">151.6</text>
+<path d="M366 332.72L373 339.72L366 346.72L359 339.72Z" fill="#34463d"/><text x="366" y="371.72" text-anchor="middle" class="value">165.6</text>
+<path d="M462 319.2L469 326.2L462 333.2L455 326.2Z" fill="#34463d"/><text x="462" y="310.2" text-anchor="middle" class="value">176.0</text>
+<path d="M558 324.4L565 331.4L558 338.4L551 331.4Z" fill="#34463d"/><text x="558" y="363.4" text-anchor="middle" class="value">172.0</text>
+<path d="M654 333.63L661 340.63L654 347.63L647 340.63Z" fill="#34463d"/><text x="654" y="372.63" text-anchor="middle" class="value">164.9</text>
+<path d="M750 317.9L757 324.9L750 331.9L743 324.9Z" fill="#34463d"/><text x="750" y="308.9" text-anchor="middle" class="value">177.0</text>
+<path d="M846 286.7L853 293.7L846 300.7L839 293.7Z" fill="#34463d"/><text x="846" y="325.7" text-anchor="middle" class="value">201.0</text>
+<path d="M942 238.59999999999997L949 245.59999999999997L942 252.59999999999997L935 245.59999999999997Z" fill="#34463d"/><text x="942" y="277.59999999999997" text-anchor="middle" class="value">238.0</text>
+<path d="M1038 171L1045 178L1038 185L1031 178Z" fill="#34463d"/><text x="1038" y="210" text-anchor="middle" class="value">290.0</text>
+<polyline points="174,493.38 270,490.65 366,487.27 462,484.80 558,483.63 654,480.77 750,478.30 846,461.40 942,455.81 1038,450.22" stroke="#34463d" stroke-width="2.5" fill="none"/>
+<rect x="167" y="486.38" width="14" height="14" fill="#34463d"/><text x="174" y="525.38" text-anchor="middle" class="value">47.4</text>
+<rect x="263" y="483.65" width="14" height="14" fill="#34463d"/><text x="270" y="522.65" text-anchor="middle" class="value">49.5</text>
+<rect x="359" y="480.27" width="14" height="14" fill="#34463d"/><text x="366" y="519.27" text-anchor="middle" class="value">52.1</text>
+<rect x="455" y="477.8" width="14" height="14" fill="#34463d"/><text x="462" y="516.8" text-anchor="middle" class="value">54.0</text>
+<rect x="551" y="476.63" width="14" height="14" fill="#34463d"/><text x="558" y="515.63" text-anchor="middle" class="value">54.9</text>
+<rect x="647" y="473.77" width="14" height="14" fill="#34463d"/><text x="654" y="512.77" text-anchor="middle" class="value">57.1</text>
+<rect x="743" y="471.3" width="14" height="14" fill="#34463d"/><text x="750" y="510.3" text-anchor="middle" class="value">59.0</text>
+<rect x="839" y="454.4" width="14" height="14" fill="#34463d"/><text x="846" y="493.4" text-anchor="middle" class="value">72.0</text>
+<rect x="935" y="448.81" width="14" height="14" fill="#34463d"/><text x="942" y="487.81" text-anchor="middle" class="value">76.3</text>
+<rect x="1031" y="443.22" width="14" height="14" fill="#34463d"/><text x="1038" y="482.22" text-anchor="middle" class="value">80.6</text>
+<polyline points="174,265.15 270,321.96 366,308.48 462,348.93 558,459.67 654,477.00 750,327.74 846,243.00 942,191.00 1038,144.78" stroke="#34463d" stroke-width="2.5" fill="none"/>
+<path d="M174 257.14814814814815L182 272.14814814814815L166 272.14814814814815Z" fill="#34463d"/>
+<path d="M270 313.96296296296293L278 328.96296296296293L262 328.96296296296293Z" fill="#34463d"/>
+<path d="M366 300.48148148148147L374 315.48148148148147L358 315.48148148148147Z" fill="#34463d"/>
+<path d="M462 340.92592592592587L470 355.92592592592587L454 355.92592592592587Z" fill="#34463d"/>
+<path d="M558 451.6666666666667L566 466.6666666666667L550 466.6666666666667Z" fill="#34463d"/>
+<path d="M654 469L662 484L646 484Z" fill="#34463d"/>
+<path d="M750 319.74074074074076L758 334.74074074074076L742 334.74074074074076Z" fill="#34463d"/>
+<path d="M846 234.99999999999994L854 249.99999999999994L838 249.99999999999994Z" fill="#34463d"/>
+<path d="M942 182.99999999999994L950 197.99999999999994L934 197.99999999999994Z" fill="#34463d"/>
+<path d="M1038 136.77777777777771L1046 151.77777777777771L1030 151.77777777777771Z" fill="#34463d"/>
+<text x="174" y="590" class="tick" text-anchor="end" transform="rotate(-40 174 590)">2010年</text>
+<text x="270" y="590" class="tick" text-anchor="end" transform="rotate(-40 270 590)">2011年</text>
+<text x="366" y="590" class="tick" text-anchor="end" transform="rotate(-40 366 590)">2012年</text>
+<text x="462" y="590" class="tick" text-anchor="end" transform="rotate(-40 462 590)">2013年</text>
+<text x="558" y="590" class="tick" text-anchor="end" transform="rotate(-40 558 590)">2014年</text>
+<text x="654" y="590" class="tick" text-anchor="end" transform="rotate(-40 654 590)">2015年</text>
+<text x="750" y="590" class="tick" text-anchor="end" transform="rotate(-40 750 590)">2016年</text>
+<text x="846" y="590" class="tick" text-anchor="end" transform="rotate(-40 846 590)">2017年</text>
+<text x="942" y="590" class="tick" text-anchor="end" transform="rotate(-40 942 590)">2018年</text>
+<text x="1038" y="590" class="tick" text-anchor="end" transform="rotate(-40 1038 590)">2019年</text>
+<path d="M125 100H1090V555H125Z" fill="none" stroke="#82928a" stroke-width="1.5"/>
+<path d="M112 659H160M136 652L143 659L136 666L129 659Z" fill="#34463d" stroke="#34463d" stroke-width="2"/><text x="170" y="666" class="legend">报考人数（万人）</text>
+<path d="M445 659H493" stroke="#34463d" stroke-width="2"/><rect x="462" y="652" width="14" height="14" fill="#34463d"/><text x="503" y="666" class="legend">录取人数（万人）</text>
+<path d="M782 659H830M806 651L814 666L798 666Z" stroke="#34463d" fill="#34463d" stroke-width="2"/><text x="840" y="666" class="legend">报考人数增长率</text>
+<text x="610" y="725" class="caption" text-anchor="middle">2010—2019年我国研究生报考人数、录取人数及报考人数增长率</text></svg>

@@ -1983,7 +1983,9 @@
           "recognize": [],
           "patterns": [],
           "pitfalls": [],
-          "questionIds": [],
+          "questionIds": [
+            "data-2010-2019-graduate-applicant-annual-growth-comparison"
+          ],
           "contentSections": [
             {
               "id": "annual-change-average-increment",

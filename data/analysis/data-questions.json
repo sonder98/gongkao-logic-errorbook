@@ -945,5 +945,33 @@
       "trap": ""
     },
     "knowledgeNodeId": "share-special-ratio-conversion"
+  },
+  {
+    "id": "data-2010-2019-graduate-applicant-annual-growth-comparison",
+    "materialId": "data-material-2010-2019-graduate-admissions",
+    "type": "年均增长率",
+    "difficulty": "未知",
+    "ask": "2010—2019年报考人数的年增长率超过2015—2019年均增长率的有（ ）。",
+    "options": [
+      "2年",
+      "3年",
+      "4年",
+      "5年"
+    ],
+    "answer": "A",
+    "knowledgeNodeId": "annual-change-average-growth-rate",
+    "analysis": {
+      "identify": "年均增长率。先估算2015—2019年均增长率，再与折线图中各年的同比增长率比较。",
+      "locate": "2015年报考人数164.9万人，2019年290.0万人，年份差为4年。",
+      "formulaTitle": "步骤一 · 百化分与年均增长率估算",
+      "formula": "将164.9粗估为165，利用百化分：\n\\[\\frac{290}{165}\\approx\\frac{290}{1000}\\times6=1.74\\]\n总增长率约为74%。按10.2的平方修正估算法：\n\\[\\frac{74\\%}{4}=18.5\\%\\]\n\\[\\begin{aligned}r&\\approx18.5\\%-(18.5\\%)^2\\\\&\\approx15.1\\%\\end{aligned}\\]\n由 n=4 的估算误差曲线可知，计算值在15%左右时误差很小。",
+      "formulaImage": {
+        "src": "assets/data-analysis/annual-growth-error-n4.svg",
+        "alt": "四年期年均增长率估算误差曲线。横轴为计算值（%），纵轴为准确值减计算值（百分点）。计算值15.22%时误差为−0.22个百分点，17.96%时误差为0.04个百分点。"
+      },
+      "quickTitle": "步骤二 · 读图比较",
+      "quick": "以约15%为标准，直接观察报考人数增长率折线：2019年明显超过，2018年也超过；2017年及此前各年均低于这一水平。符合条件的是2018年和2019年，共2年，结合选项选A。",
+      "trap": ""
+    }
   }
 ]

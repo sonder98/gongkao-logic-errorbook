@@ -29,7 +29,7 @@ const formalBook=JSON.parse(fs.readFileSync(path.join(root,'data/formal/formal-k
 assert.ok(DA.validate(materials,questions,book,
   [...argument,...formal].map(q=>q.id),
   [...argumentBook.sections,...formalBook.sections].flatMap(s=>s.topics.map(t=>t.id))));
-const expectedKnowledgeMap={"data-2022-g-legal-aid-average-q1":"division","data-2018-q-passenger-average-distance":"division","data-2017-jiangsu-neighbors-unaware-count":"multiplication","data-2015-hebei-2013-highway-passengers":"division-to-multiplication","data-2020-fujian-2018-industrial-profits":"division-to-multiplication","data-2015-2016-micro-service-quarterly-average":"add-sub","data-2018-export-cross-border-b2c-growth-rate":"multiplication","data-2020-national-disposable-income-2019-base":"division-to-multiplication","data-manufacturing-profit-2010-from-high-tech-share":"scaling-fallback","data-2014-civil-aviation-turnover-growth-jan-nov":"division-to-multiplication","data-2020-poverty-alleviated-counties-rural-income-base":"division","data-2022-chemical-api-monthly-growth-over-three":"parts-method","data-2020-rural-income-growth-amount-6p9":"division-to-multiplication","data-2018-tea-export-value-growth-rate":"compound-interval-growth","data-2012-surveying-services-2006-multiple":"compound-interval-growth","data-2018-social-retail-sales-2015-multiple":"compound-interval-growth","data-2016-national-cotton-yield-per-area-growth":"growth-rate-decomposition","data-2020-real-estate-development-funding-2019-increase":"growth-rate-decomposition","data-2008-autumn-grain-share-of-total":"flatten-growth-basics","data-2016-may-imported-drug-mom-growth":"growth-quick-calculation","data-2022-q4-iron-ore-monthly-mom-trend":"growth-quick-calculation","data-2012-jiangsu-export-regions-base-comparison":"flatten-growth-base-comparison","data-2020-industrial-enterprise-profit-smallest-by-type":"flatten-growth-base-comparison","data-2019-city-congestion-highest-from-2020":"flatten-growth-base-comparison","data-2019-tier-one-city-congestion-ranking-from-2020":"flatten-growth-base-comparison","data-2016-s-city-processing-vs-special-customs-mobile-export-multiple":"flatten-growth-basics","data-2021-s-city-wholesale-retail-vs-accommodation-increase-multiple":"flatten-growth-increment-comparison","data-2020-g-province-import-commodity-unit-price-decline":"flatten-growth-increment-comparison","data-2019-express-nonlocal-vs-intracity-base-ratio":"flatten-growth-basics","data-2019-telecom-revenue-increase-under-1000":"fraction-mix-flexible-recognition","data-2017-a-province-telecom-postal-total-growth-range":"fraction-mix-quantitative","data-2022-s-city-primary-secondary-fdi-growth-range":"fraction-mix-quantitative","data-2008-industrial-new-product-sales-share":"flatten-growth-basics","data-2023-q1-eastern-trade-share-change":"share-special-two-period-difference","data-2021-china-digital-economy-global-share":"division","data-2020-s-province-primary-industry-employment-change":"share-special-two-period-partial-difference","data-forest-inventory-first-ninth-coverage-change":"share-special-ratio-conversion"};
+const expectedKnowledgeMap={"data-2022-g-legal-aid-average-q1":"division","data-2018-q-passenger-average-distance":"division","data-2017-jiangsu-neighbors-unaware-count":"multiplication","data-2015-hebei-2013-highway-passengers":"division-to-multiplication","data-2020-fujian-2018-industrial-profits":"division-to-multiplication","data-2015-2016-micro-service-quarterly-average":"add-sub","data-2018-export-cross-border-b2c-growth-rate":"multiplication","data-2020-national-disposable-income-2019-base":"division-to-multiplication","data-manufacturing-profit-2010-from-high-tech-share":"scaling-fallback","data-2014-civil-aviation-turnover-growth-jan-nov":"division-to-multiplication","data-2020-poverty-alleviated-counties-rural-income-base":"division","data-2022-chemical-api-monthly-growth-over-three":"parts-method","data-2020-rural-income-growth-amount-6p9":"division-to-multiplication","data-2018-tea-export-value-growth-rate":"compound-interval-growth","data-2012-surveying-services-2006-multiple":"compound-interval-growth","data-2018-social-retail-sales-2015-multiple":"compound-interval-growth","data-2016-national-cotton-yield-per-area-growth":"growth-rate-decomposition","data-2020-real-estate-development-funding-2019-increase":"growth-rate-decomposition","data-2008-autumn-grain-share-of-total":"flatten-growth-basics","data-2016-may-imported-drug-mom-growth":"growth-quick-calculation","data-2022-q4-iron-ore-monthly-mom-trend":"growth-quick-calculation","data-2012-jiangsu-export-regions-base-comparison":"flatten-growth-base-comparison","data-2020-industrial-enterprise-profit-smallest-by-type":"flatten-growth-base-comparison","data-2019-city-congestion-highest-from-2020":"flatten-growth-base-comparison","data-2019-tier-one-city-congestion-ranking-from-2020":"flatten-growth-base-comparison","data-2016-s-city-processing-vs-special-customs-mobile-export-multiple":"flatten-growth-basics","data-2021-s-city-wholesale-retail-vs-accommodation-increase-multiple":"flatten-growth-increment-comparison","data-2020-g-province-import-commodity-unit-price-decline":"flatten-growth-increment-comparison","data-2019-express-nonlocal-vs-intracity-base-ratio":"flatten-growth-basics","data-2019-telecom-revenue-increase-under-1000":"fraction-mix-flexible-recognition","data-2017-a-province-telecom-postal-total-growth-range":"fraction-mix-quantitative","data-2022-s-city-primary-secondary-fdi-growth-range":"fraction-mix-quantitative","data-2008-industrial-new-product-sales-share":"flatten-growth-basics","data-2023-q1-eastern-trade-share-change":"share-special-two-period-difference","data-2021-china-digital-economy-global-share":"division","data-2020-s-province-primary-industry-employment-change":"share-special-two-period-partial-difference","data-forest-inventory-first-ninth-coverage-change":"share-special-ratio-conversion","data-2010-2019-graduate-applicant-annual-growth-comparison":"annual-change-average-growth-rate"};
 assert.equal(Object.keys(expectedKnowledgeMap).length,questions.length,'全部正式题目均须映射到三级知识点');
 for(const q of questions){assert.equal(q.knowledgeNodeId,expectedKnowledgeMap[q.id],'题目映射到既有知识节点：'+q.id);assert.equal(Object.hasOwn(q,'category'),false,'题库不再独立维护 category：'+q.id)}
 const runtimeQuestions=DA.applyKnowledgeCategories(questions.map(q=>({...q})),book);
@@ -896,8 +896,8 @@ assert.ok(!newExample.formula.includes('2534')&&!newExample.formula.includes('25
 assert.ok(!newExample.note,'删除学生正文中的旧笔误与额外精度辩护');
 assert.deepEqual(scaling.questionIds,['data-2022-g-legal-aid-average-q1','data-2018-q-passenger-average-distance','data-2017-jiangsu-neighbors-unaware-count','data-2015-2016-micro-service-quarterly-average','data-2018-export-cross-border-b2c-growth-rate','data-2020-poverty-alleviated-counties-rural-income-base','data-2021-china-digital-economy-global-share'],'第3课应关联七道正式题');
 assert.ok(division.items.some(item=>item.title==='精度与量级判断'&&item.example.includes('连续两个步骤')),'应保留有效数字、量级判断连续两步');
-assert.equal(materials.length,36,'材料共36份');
-assert.equal(questions.length,37,'正式习题共37道');
+assert.equal(materials.length,37,'材料共37份');
+assert.equal(questions.length,38,'正式习题共38道');
 const povertyMaterial=materials.find(m=>m.id==='data-material-2021-poverty-alleviated-counties-rural-income');
 const povertyQuestion=questions.find(q=>q.id==='data-2020-poverty-alleviated-counties-rural-income-base');
 assert.ok(povertyMaterial&&povertyQuestion,'脱贫县人均收入基期量习题与材料必须存在');
@@ -1510,7 +1510,7 @@ assert.ok(DA.explanationHtml(expressBaseQuestion).includes('data-da-tex'),'快�
 const exactExpressBaseRatio=(693.6/(1+.359))/(121.7/(1+.102));
 assert.ok(exactExpressBaseRatio>4.6&&exactExpressBaseRatio<4.65,'快递基期比约4.62，对应C选项4.6');
 assert.equal(lesson06.questionIds.filter(x=>x==='data-2020-g-province-import-commodity-unit-price-decline'||x==='data-2019-express-nonlocal-vs-intracity-base-ratio').length,2,'两道题各关联第6课一次');
-assert.equal(materials.length,36,'材料共36份');
+assert.equal(materials.length,37,'材料共37份');
 // Lesson 7 after-class exercise: telecom revenue change, direct component-increment strategy.
 const telecomQid='data-2019-telecom-revenue-increase-under-1000';
 const telecomMid='data-material-2019-telecom-fixed-mobile-revenue';
@@ -1721,7 +1721,7 @@ assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTrade
  const lesson=courseTopics.find(t=>t.id==='data-topic-course-10-annual-change');
  const section=lesson.contentSections.find(s=>s.id==='annual-change-average-increment');
  assert.deepEqual(section,{"id":"annual-change-average-increment","title":"10.1 年均增量","items":[{"title":"定义","description":"从基期到现期平均每一年的增量。"},{"title":"计算公式","formula":"\\[\\text{年均增量}=\\frac{\\text{现期量}-\\text{基期量}}{\\text{年份差}}\\]"},{"title":"年份差的计算","description":"年份差直接用现期年份减去基期年份。例如，基期为2020年，现期为2024年。","formula":"\\[2024-2020=4\\]\n\\[\\text{年均增量}=\\frac{\\text{2024年数值}-\\text{2020年数值}}{4}\\]"},{"title":"五年计划题型","description":"五年计划题型中，基期需要在计划起始年份的基础上再往前推一年。例如，计算“十三五”时期（2016—2020年）的年均增量，基期为2015年，现期为2020年，年份差为5年。","formula":"\\[\\text{年均增量}=\\frac{\\text{2020年数值}-\\text{2015年数值}}{5}\\]"}]});
- assert.deepEqual(lesson.questionIds,[]);
+ assert.deepEqual(lesson.questionIds,['data-2010-2019-graduate-applicant-annual-growth-comparison']);
  assert.ok(DA.rich(section.items[1].formula).includes('data-da-tex'));
 }
 
@@ -1762,7 +1762,7 @@ assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTrade
  assert.ok(chart.includes('独立超算服务商')&&chart.includes('互联网超算服务商')&&chart.includes('亿元'));
  assert.ok(DA.rich(ex.formula).includes('data-da-tex'));
  for(const token of ['32.6','19','20','44','2023'])assert.ok(ex.formula.includes(token));
- assert.deepEqual(lesson.questionIds,[]);
+ assert.deepEqual(lesson.questionIds,['data-2010-2019-graduate-applicant-annual-growth-comparison']);
 }
 
 // 10.3 倍数追及：用户明确要求推广至任意 k 倍，仅追加原追及条目。
@@ -1772,7 +1772,7 @@ assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTrade
  assert.deepEqual(item.subitems,[{"title":"题型变化：倍数追及问题","description":"常规追及题型询问：若保持增量不变，A在哪一年首次超过B？","formula":"\\[\\text{追及用时}=\\frac{B_{\\text{现期}}-A_{\\text{现期}}}{\\Delta A-\\Delta B}\\]\n若题目变为：保持增量不变，A在哪一年首次超过B的 k 倍？\n将B的现期量和增长量同时乘以 k，将倍数追及问题转化为常规追及问题。\n\\[\\text{当前总差距}=kB_{\\text{现期}}-A_{\\text{现期}}\\]\n\\[\\text{每年相对增量}=\\Delta A-k\\Delta B\\]\n仍然沿用常规追及用时公式：\n\\[\\boxed{\\text{追及用时}=\\frac{kB_{\\text{现期}}-A_{\\text{现期}}}{\\Delta A-k\\Delta B}}\\]\n其中，k 为题目要求的倍数。\n例如，若题目要求A首次超过B的2倍，则将B的现期量和增长量同时乘以2，再按常规追及题型计算即可。"}]);
  assert.ok(DA.rich(item.subitems[0].formula).includes('data-da-tex'));
  assert.equal(item.workedExamples.length,1);
- assert.deepEqual(lesson.questionIds,[]);
+ assert.deepEqual(lesson.questionIds,['data-2010-2019-graduate-applicant-annual-growth-comparison']);
 }
 
 // 10.3保持增速不变：两种用户讲授的方法和原有例子。
@@ -1782,7 +1782,7 @@ assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTrade
  assert.deepEqual(group,{"id":"annual-change-constant-rate","title":"保持增速不变","items":[{"title":"方法一：相同时间间隔，增长倍数相同","description":"保持增长率不变时，经过相同的时间间隔，增长倍数相同。若A、B、C为三个等时间间隔的时期所对应的数值，则：","formula":"\\[\\boxed{\\frac{B}{A}=\\frac{C}{B}}\\]","workedExamples":[{"title":"例题","description":"2010年为100，2015年为200，若保持增长率不变，求2020年的数值。","formula":"2010年至2015年的增长倍数：\n\\[\\frac{200}{100}=2\\]\n2015年至2020年的时间间隔同样为5年，因此增长倍数仍为2。\n\\[\\text{2020年数值}=200\\times2=400\\]"}]},{"title":"方法二：从增长量的角度估算","description":"保持增长率不变时，经过相同的时间间隔，增长量也按照相同的增长率增长。设 r 为一个时间间隔内的增长率，Δ 为基期到现期的增长量。","formula":"\\[\\text{下一期增长量}=\\Delta(1+r)\\]\n经过下一个相同时间间隔：\n\\[\\boxed{\\text{远期值}=\\text{现期值}+\\Delta(1+r)}\\]","workedExamples":[{"title":"例题","description":"2010年为100，2015年为200，若保持增长率不变，求2025年的数值。","formula":"第一步：计算增长率及初始增长量。\n\\[r=\\frac{200-100}{100}=100\\%\\]\n\\[\\Delta_{2010-2015}=200-100=100\\]\n第二步：依次计算后续时间段的增长量。\n\\[\\Delta_{2015-2020}=100\\times(1+100\\%)=200\\]\n\\[\\Delta_{2020-2025}=200\\times(1+100\\%)=400\\]\n第三步：现期量加上后续增长量。\n\\[\\text{2025年数值}=200+200+400=800\\]"},{"title":"例题：中部地区文化和旅游事业费","description":"若“十四五”期间中部地区文化和旅游事业费的年均增速与本地区“十三五”期间的年均增速保持一致，则到“十四五”末年，中部地区文化和旅游事业费将达到约多少亿元？\nA. 274.4；B. 375.3；C. 443.0；D. 539.4。","materialImage":"assets/data-analysis/lesson-10-culture-tourism-expenditure.svg","materialAlt":"全国文化和旅游事业费区域分布情况（单位：亿元）。1995、2000、2005、2010、2015、2019、2020年；全国：33.4、63.2、133.8、323.1、686.0、1065.0、1088.3；东部地区：13.4、28.9、64.4、143.4、287.9、478.2、491.6；中部地区：9.5、15.1、30.6、78.7、164.3、265.3、269.8；西部地区：8.3、13.7、27.6、85.8、193.9、278.0、301.6。注：因东北地区文化和旅游事业费较低，不再单独列出","formula":"先估算“十三五”时期（2015年末至2020年末）的增长量：\n\\[\\Delta\\approx269-164=105\\]\n设“十三五”时期的总增长率为 r，则“十四五”末年的数值为：\n\\[\\begin{aligned}\\text{远期值}&\\approx269+105(1+r)\\\\&=269+105+105r\\\\&=374+105r\\end{aligned}\\]\n105相对于164的增长明显不是接近零的增长，因此结果明显高于375.3；同时增长率不足100%，即使按100%估算，也仅为：\n\\[374+105=479\\]\n无需具体计算增长率，即可排除A、B、D，选C（443.0）。"}],"subitems":[{"title":"为什么从增长量的角度估算？","description":"当增长率较小时，增长量相对于现期量也较小。直接使用增长倍数计算远期值，需要对较大的现期量进行乘法估算，误差容易被放大。从增长量的角度计算时，保留现期量不变，仅对较小的增长量进行估算，同等程度的计算近似所产生的绝对误差更小，因此可以对增长量的变化进行粗略估算。两种方法精确计算的结果一致，第二种方法的优势在于速算时更便于控制估算误差。"}]}]});
  assert.deepEqual(group.items.map(item=>item.workedExamples.length),[1,2]);
  for(const item of group.items){assert.ok(DA.rich(item.formula).includes('data-da-tex'));for(const example of item.workedExamples)assert.ok(DA.rich(example.formula).includes('data-da-tex'));}
- assert.deepEqual(lesson.questionIds,[]);
+ assert.deepEqual(lesson.questionIds,['data-2010-2019-graduate-applicant-annual-growth-comparison']);
 }
 
 // 10.3方法二教材例题：完整原表、选项、增长量估算路线。
@@ -1795,4 +1795,17 @@ assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTrade
  assert.ok(chart.includes("注：因东北地区文化和旅游事业费较低，不再单独列出")&&chart.includes('单位：亿元'));
  for(const option of ['A. 274.4','B. 375.3','C. 443.0','D. 539.4'])assert.ok(ex.description.includes(option));
  for(const token of ['269-164=105','374+105r','374+105=479','选C（443.0）'])assert.ok(ex.formula.includes(token));
+}
+
+// 10.2 年均增长率正式习题：原图、百化分、平方修正与四年误差曲线。
+{
+ const q=questions.find(q=>q.id==='data-2010-2019-graduate-applicant-annual-growth-comparison'),m=materials.find(m=>m.id==='data-material-2010-2019-graduate-admissions');
+ assert.deepEqual(q.options,['2年','3年','4年','5年']);assert.equal(q.answer,'A');assert.equal(q.materialId,m.id);
+ assert.equal(q.analysis.formulaImage.src,'assets/data-analysis/annual-growth-error-n4.svg');
+ const html=DA.explanationHtml(q);assert.ok(html.includes('da-analysis-image')&&html.includes('assets/data-analysis/annual-growth-error-n4.svg'));
+ const invalid=JSON.parse(JSON.stringify(questions));invalid.find(x=>x.id===q.id).analysis.formulaImage.src='javascript:alert(1)';assert.throws(()=>DA.validate(materials,invalid,book),/解析图表路径/);
+ assert.ok(!DA.explanationHtml(invalid.find(x=>x.id===q.id)).includes('javascript:alert(1)'));
+ for(const p of [m.blocks[0].src,q.analysis.formulaImage.src]){const svg=fs.readFileSync(path.join(root,p),'utf8');assert.ok(!/<(?:script|foreignObject)\\b|\\son\\w+\\s*=|(?:href|src)\\s*=/i.test(svg));}
+ const chart=fs.readFileSync(path.join(root,m.blocks[0].src),'utf8');for(const value of ["140.6","151.6","165.6","176.0","172.0","164.9","177.0","201.0","238.0","290.0","47.4","49.5","52.1","54.0","54.9","57.1","59.0","72.0","76.3","80.6"])assert.ok(chart.includes('>'+value+'</text>'));
+ assert.ok(q.analysis.formula.includes('15.1')&&q.analysis.quick.includes('2018年和2019年'));
 }
