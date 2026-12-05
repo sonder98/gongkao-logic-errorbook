@@ -160,7 +160,7 @@ function renderKnowledge(directoryOnly=false){
  const relatedHtml=related.length?'<section class="kb-footer"><div class="kb-breadcrumb">配套真题 · '+related.length+' 道</div><div class="kb-related-list">'+
    related.map(q=>'<button type="button" class="kb-related-link" data-open-question="'+safe(q.id)+'"><span>'+safe(practiceQuestionLabel(q))+'</span><span class="kb-related-sub" aria-hidden="true">→</span></button>').join('')+
    '</div></section>':'';
- const summaryHtml=topic.summary==='暂无内容'?'<div class="kb-load-state">暂无内容</div>':'<p class="kb-summary">'+(ctx.currentModule==='data'?DataAnalysis.rich(topic.summary):safe(topic.summary))+'</p>';
+ const summaryHtml=topic.summary==='暂无内容'?'<div class="kb-load-state">暂无内容</div>':topic.summary?.trim()?'<details class="kb-summary-disclosure"><summary>课程概述</summary><p class="kb-summary">'+(ctx.currentModule==='data'?DataAnalysis.rich(topic.summary):safe(topic.summary))+'</p></details>':'';
  $('knowledgeCard').innerHTML='<h2 class="kb-heading">'+safe(topic.title)+'</h2>'+mindmapHtml+summaryHtml+
   (topic.contentSections?.length?structuredKnowledgeHtml(topic):
    sectionHtml('快速识别',topic.recognize)+sectionHtml('结构与核心规则',topic.patterns)+

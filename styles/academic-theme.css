@@ -602,3 +602,11 @@ body{
  }
 }
 
+
+/* Course overview is optional reading; native disclosure defaults closed. */
+.kb-summary-disclosure{margin:0 0 16px;color:#4b6756}
+.kb-summary-disclosure>summary{display:flex;align-items:center;gap:8px;width:fit-content;min-height:32px;font-size:14px;font-weight:600;cursor:pointer;list-style:none}
+.kb-summary-disclosure>summary::-webkit-details-marker{display:none}
+.kb-summary-disclosure>summary::before{content:'';width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);margin:0 4px}
+.kb-summary-disclosure[open]>summary::before{transform:rotate(45deg)}
+.kb-summary-disclosure>.kb-summary{margin-top:8px}

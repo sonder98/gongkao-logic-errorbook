@@ -57,6 +57,14 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   await page.evaluate(()=>window.scrollTo(0,0));
   await page.locator('#academicKnowledgeMode').click();
 
+  const overview=page.locator('#knowledgeCard .kb-summary-disclosure');
+  assert.equal(await overview.count(),1);
+  assert.equal(await overview.evaluate(el=>el.open),false,'Course overview starts collapsed');
+  assert.equal(await overview.locator('.kb-summary').isVisible(),false);
+  await overview.locator('summary').click();
+  assert.equal(await overview.locator('.kb-summary').isVisible(),true);
+  await overview.locator('summary').click();
+  assert.equal(await overview.evaluate(el=>el.open),false);
   // Browser-computed legibility checks, not just CSS source assertions.
   const metrics=await page.evaluate(()=>{
    const get=selector=>{
