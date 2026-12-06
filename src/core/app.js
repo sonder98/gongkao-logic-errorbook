@@ -1098,7 +1098,6 @@ $('reset').onclick=async()=>{
  if(user&&protectedIds.length)await pushCloud();
  setStatus('已清空「'+moduleName+'」模块的学习记录，保留 '+protectedIds.length+' 条已锁定解析','good');
 };
-document.addEventListener('keydown',e=>{if(currentView!=='practice'||ExamScratch.isOpen()||ExamLayout.isDrawerOpen()||cloudPanelOpen()||['TEXTAREA','INPUT','BUTTON','SUMMARY'].includes(document.activeElement.tagName))return;const f=practiceSequence(),q=f.find(x=>x.id===active);if(!q)return;const r=record(active),visit=ExamPractice.view(active),c=e.key.toUpperCase(),i=letters.indexOf(c);if(i>=0&&i<q.options.length&&!visit.submitted){ExamPractice.select(q.id,c);render()}else if(e.key==='Enter'&&!visit.submitted&&visit.selected){submit(q,r)}else if(e.key==='ArrowRight'&&f.indexOf(q)<f.length-1){ExamPractice.leave();active=f[f.indexOf(q)+1].id;render();updateViewHash()}else if(e.key==='ArrowLeft'&&f.indexOf(q)>0){ExamPractice.leave();active=f[f.indexOf(q)-1].id;render();updateViewHash()}})
 async function boot(){
  ExamSwipe.install({
   getState:()=>{

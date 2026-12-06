@@ -410,10 +410,10 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     assert.equal(await page.evaluate(()=>active),nextCategoryFirst,'Next advances to the first question in the next category');
     assert.equal(await directory.locator('.exam-category-toggle[aria-expanded="true"]').getAttribute('data-category'),secondGroup.category,
      'Directory follows the category entered by continuous navigation');
-    await page.keyboard.press('ArrowLeft');
-    assert.equal(await page.evaluate(()=>active),firstBoundary,'Keyboard previous crosses back over the category boundary');
-    await page.keyboard.press('ArrowRight');
-    assert.equal(await page.evaluate(()=>active),nextCategoryFirst,'Keyboard next crosses into the next category');
+    await page.evaluate(()=>document.activeElement?.blur());
+    const beforeKeys=await page.evaluate(()=>({id:active,visit:JSON.stringify(ExamPractice.view(active))}));
+    for(const key of ['a','b','c','d','e','Control+c','Meta+c','Enter','ArrowLeft','ArrowRight'])await page.keyboard.press(key);
+    assert.deepEqual(await page.evaluate(()=>({id:active,visit:JSON.stringify(ExamPractice.view(active))})),beforeKeys,'Global study shortcuts must not select, submit or navigate');
     const targetId=populatedGroups.at(-1).ids.at(-1);
     const lastGroup=directory.locator('.exam-category-group').filter({has:page.locator('.exam-category-toggle[data-category="'+populatedGroups.at(-1).category+'"]')});
     const lastToggle=lastGroup.locator('.exam-category-toggle');
@@ -429,12 +429,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     assert.equal(await page.evaluate(()=>active),orderedIds.at(-2));
     await page.locator('#next').click();
     assert.equal(await page.evaluate(()=>active),targetId);
-    await page.keyboard.press('ArrowLeft');
-    assert.equal(await page.evaluate(()=>active),orderedIds.at(-2));
-    await page.keyboard.press('ArrowRight');
-    assert.equal(await page.evaluate(()=>active),targetId);
-    await page.keyboard.press('ArrowRight');
-    assert.equal(await page.evaluate(()=>active),targetId,'Keyboard stops only at the end of the module-visible sequence');
+
     // Same category toggle can collapse and expand without changing current visit.
     await directory.locator('[aria-expanded="true"]').click();
     assert.equal(await directory.locator('[aria-expanded="true"]').count(),0);
