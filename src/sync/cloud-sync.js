@@ -141,7 +141,7 @@
   return key(local)>=key(remote)?local:remote;
  }
  function merge(base,local,remote){
-  if(local?.personalLayout||remote?.personalLayout)return layoutWinner(local,remote);
+  if((local?.personalLayout||remote?.personalLayout)&&!local?.analysisOverride&&!remote?.analysisOverride&&!base?.analysisOverride)return layoutWinner(local,remote);
   if(!base||typeof base!=='object'||!local||!remote)return null;
   const protectedChoice=resolveProtectedAnalysis(local,remote,base);
   if(!protectedChoice)return null;
@@ -185,7 +185,7 @@
   return applyProtectedAnalysis(merged,protectedChoice.fields);
  }
  function rebaseGuest(base,guest,current){
-  if(guest?.personalLayout||current?.personalLayout)return layoutWinner(guest,current);
+  if((guest?.personalLayout||current?.personalLayout)&&!guest?.analysisOverride&&!current?.analysisOverride&&!base?.analysisOverride)return layoutWinner(guest,current);
   if(!base||!guest||!current)return null;
   const protectedChoice=resolveProtectedAnalysis(guest,current,base);
   if(!protectedChoice)return null;
