@@ -136,7 +136,8 @@
  function layoutWinner(local,remote){
   if(!local?.personalLayout)return remote;
   if(!remote?.personalLayout)return local;
-  const key=r=>String(r.personalLayoutSavedAt||'')+'|'+JSON.stringify(r.personalLayout);
+  const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])])):value;
+  const key=r=>String(r.personalLayoutSavedAt||'')+'|'+JSON.stringify(canonical(r.personalLayout));
   return key(local)>=key(remote)?local:remote;
  }
  function merge(base,local,remote){

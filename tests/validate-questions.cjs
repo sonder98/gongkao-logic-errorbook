@@ -13,7 +13,7 @@ assert.ok(!ui.includes('safe(q.category)</span>')&&!ui.includes('safe(q.type)</s
 assert.ok(!ui.includes('主知识点')&&!ui.includes('相关知识')&&!ui.includes('kb-question-resources')&&!ui.includes('linkedTopics('),'Question card must not show generated knowledge summaries or links');
 assert.ok(ui.includes('practiceCategoryKey(q)')&&ui.includes('DataAnalysis.categoryOrder(ctx.DATA_KNOWLEDGE)'),'Data-analysis catalog filters must derive categories and order from the knowledge taxonomy');
 assert.ok(require('fs').readFileSync(path.join(root,'src/practice/practice-session.js'),'utf8').includes('q?.knowledgeNodeId'),'Practice numbering must group data questions by stable knowledge-node ID');
-assert.ok(ui.includes('ExamPractice.categoryNumber(ctx.QUESTIONS,q)'),'Category-based question numbering must remain active');
+assert.ok(ui.includes('ExamPractice.categoryNumber(orderedQuestions(),q)'),'Category-based question numbering must remain active');
 const legacy=["2008-yumi","2022-dingcan","fruit","2025-fish","medical","2024-hebei-diet-cognition","2025-guangdong-sanzhiyifu-adhd-intervention","unknown-peach-bagging-small-fruit"];
 assert.ok(Array.isArray(q)&&q.length>=legacy.length,'历史题目不得减少');
 assert.deepEqual(q.slice(0,legacy.length).map(x=>x.id),legacy,'历史题目ID及顺序不可更改');

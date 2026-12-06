@@ -624,6 +624,7 @@ function openKnowledge(id,scrollToArticle=false,source='button'){
  else window.scrollTo({top:0,behavior:'smooth'});
 }
 function openPractice(id){
+ groupPracticeIds=null;
  if(!QUESTIONS.some(q=>q.id===id))return;
  active=id;
  category='全部';wrongOnly=false;reviewOnly=false;importantOnly=false;
@@ -817,7 +818,7 @@ function renderPracticeResumeAction(){
   if(!position)return;
   const alreadyCurrent=currentView==='practice'&&active===id;
   if(active!==id)ExamPractice.leave();
-  openPractice(id);
+  groupPracticeIds=null;openPractice(id);
   const currentButton=$('resumeLastPractice');
   if(currentButton){
    const feedback=alreadyCurrent?'当前已在第 '+position.number+' 题，已定位':'已定位到第 '+position.number+' 题';
@@ -1066,16 +1067,22 @@ $('importBackup').onchange=async e=>{
  try{payload=JSON.parse(await file.text())}catch(err){setStatus('不是有效 JSON 文件','bad');return}
  const items=payload.progress||payload;
  if(!items||Array.isArray(items)||typeof items!=='object'){setStatus('备份结构不正确','bad');return}
- const layouts=Object.keys(items).filter(id=>ExamPractice.isLayoutKey(id)&&Array.isArray(items[id]?.personalLayout?.order));
+ const layoutBanks={argument:ARGUMENT_QUESTIONS,formal:FORMAL_QUESTIONS,data:DATA_QUESTIONS,verbal:VERBAL_QUESTIONS};
+ const layoutIds=new Map();
+ for(const [module,bank] of Object.entries(layoutBanks))for(const q of bank){
+  const id=ExamPractice.layoutKey(module,q.knowledgeNodeId||q.category||'');
+  if(!layoutIds.has(id))layoutIds.set(id,[]);layoutIds.get(id).push(q.id)
+ }
+ const layouts=Object.keys(items).filter(id=>layoutIds.has(id)&&Array.isArray(items[id]?.personalLayout?.order)&&!state[id]?._syncConflict);
  const ids=Object.keys(items).filter(id=>[...ARGUMENT_QUESTIONS,...FORMAL_QUESTIONS,...DATA_QUESTIONS,...VERBAL_QUESTIONS].some(q=>q.id===id)&&items[id]&&typeof items[id]==='object');
  if(!ids.length&&!layouts.length)return setStatus('备份中没有当前题库的有效记录','bad');
  if(!confirm('导入 '+ids.length+' 道题的记录及 '+layouts.length+' 个分类的排序？答题记录和普通笔记将按备份更新；已锁定的个人解析保持不变。'+(user?'导入后同步到云端。':'')))return;
- layouts.forEach(id=>{if(!state[id]?._syncConflict){state[id]={personalLayout:items[id].personalLayout,personalLayoutSavedAt:new Date().toISOString()};markDirty(id)}});
+ layouts.forEach(id=>{if(!state[id]?._syncConflict){state[id]={personalLayout:ExamPractice.normalizeLayout(layoutIds.get(id),items[id].personalLayout),personalLayoutSavedAt:new Date().toISOString()};markDirty(id)}});
  ids.forEach(id=>{state[id]=normalizeImportedRecord(items[id],state[id]);delete noteDrafts[id];noteViewModes.delete(id);markDirty(id)});
  ExamPractice.leave();
  persistNoteDrafts();
  persistUserState();
- render();if(user)await pushCloud();setStatus('已导入 '+ids.length+' 道题的记录','good');
+ render();if(user)await pushCloud();setStatus('已导入 '+ids.length+' 道题的记录及 '+layouts.length+' 个分类的排序','good');
 };
 $('reset').onclick=async()=>{
  const moduleName=moduleNames[currentModule];

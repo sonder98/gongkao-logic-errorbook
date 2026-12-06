@@ -374,6 +374,7 @@
    if(!e.options.canEdit()){cancelLayoutEdit();return}
    if(e.options.conflict(e.key)){message.textContent='请先解决同步差异';return}
    if(e.mode==='group'&&e.selected.size){message.textContent='请先创建或更新已选择的题组，或取消选择';return}
+   if(root.ExamCloudSync.eq(e.value,e.baseline)){cancelLayoutEdit();return}
    if(e.options.commit(e.key,e.value,e.baseline)){if(edit===e)cancelLayoutEdit()}else message.textContent='排序已更新，请取消后重新编辑';
   },'primary'));
   editor.append(heading);
@@ -397,7 +398,7 @@
    if(!root.matchMedia('(prefers-reduced-motion: reduce)').matches)
     for(const el of editor.querySelectorAll('[data-layout-id]')){
      const r=old.get(el.dataset.layoutId),next=el.getBoundingClientRect();
-     if(r&&el.animate)el.animate([{transform:'translate('+(r.left-next.left)+'px,'+(r.top-next.top)+'px)'},{transform:'none'}],{duration:150,easing:'ease-out'});
+     if(r&&el.animate){const anim=el.animate([{transform:'translate('+(r.left-next.left)+'px,'+(r.top-next.top)+'px)'},{transform:'none'}],{duration:150,easing:'ease-out'});anim.onfinish=()=>{if(edit===e)paintEditorGroups()}}
     }
   };
   for(const id of e.value.order){
