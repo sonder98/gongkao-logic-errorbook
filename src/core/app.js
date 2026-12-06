@@ -331,7 +331,7 @@ function expandKnowledgeSectionForTopic(id){
  const section=knowledgeSectionForTopic(id);
  if(section)knowledgeExpanded=new Set([section.id]);
 }
-const knowledgeController=ExamKnowledgeController.create({ctx:{get KNOWLEDGE(){return KNOWLEDGE},
+const knowledgeController=ExamKnowledgeController.create({ctx:{orderedQuestions:()=>orderedQuestions(),get KNOWLEDGE(){return KNOWLEDGE},
  get QUESTIONS(){return QUESTIONS},
  get knowledgeTopics(){return knowledgeTopics},
  get knowledgeCatalog(){return knowledgeCatalog},
@@ -345,6 +345,7 @@ const knowledgeController=ExamKnowledgeController.create({ctx:{get KNOWLEDGE(){r
 function renderKnowledge(directoryOnly=false){return knowledgeController.renderKnowledge(directoryOnly)}
 function activateModule(next){
  if(next===currentModule)return;
+ groupPracticeIds=null;ExamLayout.cancelLayoutEdit?.();
  flushDeviceReading();
  releaseReadingRestore();
  pendingModuleNavigation=true;
@@ -577,7 +578,7 @@ function switchView(view,updateHash=true,restoreReading=true){
  if(currentView==='knowledge')lastKnowledgeModule=currentModule;
  $('verbalModuleTab').hidden=currentView==='knowledge';
  $('knowledgeDirectoryFab')?.classList.toggle('is-visible',currentView==='knowledge');
- if(currentView==='knowledge'){ExamLayout.closeLibrary();ExamScratch.close();}
+ if(currentView==='knowledge'){groupPracticeIds=null;ExamLayout.cancelLayoutEdit?.();ExamLayout.closeLibrary();ExamScratch.close();}
  $('knowledgeView').hidden=currentView!=='knowledge';
  $('practiceView').hidden=currentView!=='practice';
  academicPlaceTabs();
@@ -623,6 +624,7 @@ function openKnowledge(id,scrollToArticle=false,source='button'){
  else window.scrollTo({top:0,behavior:'smooth'});
 }
 function openPractice(id){
+ groupPracticeIds=null;
  if(!QUESTIONS.some(q=>q.id===id))return;
  active=id;
  category='全部';wrongOnly=false;reviewOnly=false;importantOnly=false;
@@ -743,6 +745,7 @@ $('knowledgeSearch').oninput=e=>{
 };
 window.addEventListener('hashchange',restoreHashView);
 
+let groupPracticeIds=null,groupPracticeScope=null;
 const practiceModel=ExamPracticeViewModel.create({ctx:{get currentModule(){return currentModule},
  get DATA_KNOWLEDGE(){return DATA_KNOWLEDGE},
   get QUESTIONS(){return QUESTIONS},
@@ -751,8 +754,31 @@ const practiceModel=ExamPracticeViewModel.create({ctx:{get currentModule(){retur
  get reviewOnly(){return reviewOnly},
  get importantOnly(){return importantOnly},
  get active(){return active},
- get state(){return state}},ExamPractice,DataAnalysis,record});
-const {practiceCategoryKey,practiceCategoryOrder,filtered,practiceQuestionNumber,hasPracticeTitle,practiceQuestionLabel,practiceSequence,latestSubmittedPractice}=practiceModel;
+ get groupPracticeIds(){return groupPracticeIds},get state(){return state}},ExamPractice,DataAnalysis,record});
+const {orderedQuestions,practiceCategoryKey,practiceCategoryOrder,filtered,practiceQuestionNumber,hasPracticeTitle,practiceQuestionLabel,practiceSequence,latestSubmittedPractice}=practiceModel;
+function layoutFor(key){
+ const ids=QUESTIONS.filter(q=>practiceCategoryKey(q)===key).map(q=>q.id);
+ return ExamPractice.normalizeLayout(ids,state[ExamPractice.layoutKey(currentModule,key)]?.personalLayout);
+}
+function layoutOptions(){
+ const module=currentModule,scope=user?.id||'guest';
+ return {module,scope,ordered:orderedQuestions(),get:layoutFor,original:key=>QUESTIONS.filter(q=>practiceCategoryKey(q)===key).map(q=>q.id),
+  canEdit:()=>currentModule===module&&(user?.id||'guest')===scope,
+  commit(key,value,baseline){
+   if(currentModule!==module||(user?.id||'guest')!==scope)return false;
+   const id=ExamPractice.layoutKey(module,key);
+   if(state[id]?._syncConflict||!ExamCloudSync.eq(layoutFor(key),baseline)){
+    setStatus('题组或排序已在其他设备更新，请重新打开排序后编辑','bad');return false;
+   }
+   const ids=QUESTIONS.filter(q=>practiceCategoryKey(q)===key).map(q=>q.id);
+   state[id]={personalLayout:ExamPractice.normalizeLayout(ids,value),personalLayoutSavedAt:new Date().toISOString()};
+   groupPracticeIds=null;
+   markDirty(id);persistUserState();if(user)scheduleSync();render();return true;
+  },
+  conflict:key=>!!state[ExamPractice.layoutKey(module,key)]?._syncConflict,
+  resolve:(key,local)=>{const id=ExamPractice.layoutKey(module,key);if(local)useLocalConflict(id);else useCloudConflict(id)}
+ };
+}
 function practiceIcon(name,progress=0){
  const paths={progress:'<circle cx="12" cy="12" r="9" opacity=".23"/><circle cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="'+progress+' 100" transform="rotate(-90 12 12)" stroke-width="2.8"/>',resume:'<path d="M4 5h10v14H4zM8 9h3M8 13h3M14 12h7m-3-3 3 3-3 3"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',review:'<path d="M6 4h12v16l-6-4-6 4z"/>',wrong:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',important:'<path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z"/>',arrow:'<path d="M5 12h14m-5-5 5 5-5 5"/>'};
  return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[name]+'</svg>';
@@ -776,6 +802,7 @@ function renderPracticeResumeAction(){
  $('stats').addEventListener('click',event=>{
   const filter=event.target.closest('[data-practice-filter]');
   if(filter){
+   groupPracticeIds=null;
    const key=filter.dataset.practiceFilter;
    if(key==='review'){reviewOnly=!reviewOnly;if(reviewOnly)wrongOnly=false}
    if(key==='wrong'){wrongOnly=!wrongOnly;if(wrongOnly)reviewOnly=false}
@@ -787,11 +814,11 @@ function renderPracticeResumeAction(){
   if(!button||!$('stats').contains(button))return;
   event.preventDefault();
   const id=button.dataset.resumeQuestion;
-  const position=ExamPractice.catalogPosition(QUESTIONS,id);
+  const position=ExamPractice.catalogPosition(orderedQuestions(),id,practiceCategoryOrder());
   if(!position)return;
   const alreadyCurrent=currentView==='practice'&&active===id;
   if(active!==id)ExamPractice.leave();
-  openPractice(id);
+  groupPracticeIds=null;openPractice(id);
   const currentButton=$('resumeLastPractice');
   if(currentButton){
    const feedback=alreadyCurrent?'当前已在第 '+position.number+' 题，已定位':'已定位到第 '+position.number+' 题';
@@ -844,7 +871,7 @@ function initQuestionListWheel(){
 }
 initQuestionListWheel();
 const practiceCard=ExamPracticeCard.create({safe,DataAnalysis});
-function render(){if(ExamLayout.isWide())category='全部';const f=filtered();if(!f.some(q=>q.id===active)&&f.length)active=f[0].id;
+function render(){if(groupPracticeScope!==(user?.id||'guest')){groupPracticeIds=null;groupPracticeScope=user?.id||'guest'}if(ExamLayout.isWide())category='全部';const f=filtered();if(!f.some(q=>q.id===active)&&f.length)active=f[0].id;
 const verbalMode=currentModule==='verbal',hasTitle=hasPracticeTitle();
 const unfilteredDirectory=category==='全部'&&!wrongOnly&&!reviewOnly&&!importantOnly;
 const directoryCategories=verbalMode&&!wrongOnly&&!reviewOnly&&!importantOnly?VERBAL_CATEGORIES:
@@ -857,7 +884,7 @@ if(verbalMode)categoryItems.push(...VERBAL_CATEGORIES.map(label=>({key:label,lab
 else if(currentModule==='formal')categoryItems.push(...ExamPractice.formalCategoryOrder(QUESTIONS).map(label=>({key:label,label})));
 else for(const q of ExamPractice.catalogOrder(QUESTIONS,practiceCategoryOrder())){const key=practiceCategoryKey(q);if(!seenCategoryKeys.has(key)){seenCategoryKeys.add(key);categoryItems.push({key,label:q.category})}}
 const cats=[{key:'全部',label:'全部'},...categoryItems];$('filters').innerHTML=cats.map(item=>`<button class="${category===item.key?'active':''}" data-cat="${safe(item.key)}">${safe(item.label)}</button>`).join('');
-$('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{category=b.dataset.cat;render();if(currentView==='practice')updateViewHash()});
+$('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{groupPracticeIds=null;category=b.dataset.cat;render();if(currentView==='practice')updateViewHash()});
 $('navCount').textContent=f.length+' / '+QUESTIONS.length+' 题';
 const list=$('questionList'),oldScroll=list.scrollTop,activeChanged=lastNavActive!==active;
 list.classList.add('exam-number-grid');
@@ -891,9 +918,9 @@ lastNavActive=active;
 const {practiced,need,accuracy}=practiceModel.statistics();
 $('stats').innerHTML=`<div class="practice-pill-group" role="group" aria-label="练习统计"><span class="practice-pill" title="已练题数" aria-label="已练题数 ${practiced} / ${QUESTIONS.length}">${practiceIcon('progress',QUESTIONS.length?practiced/QUESTIONS.length*100:0)}<span class="num">${practiced}<small> / ${QUESTIONS.length}</small></span></span><span id="practiceResume"></span><span class="practice-pill" title="累计正确率" aria-label="累计正确率 ${accuracy}">${practiceIcon('target')}<span class="num">${accuracy}</span></span></div><div class="practice-pill-group" role="group" aria-label="练习筛选">${practiceFilterButton('review','待复习',reviewOnly,need)}${practiceFilterButton('wrong','错题',wrongOnly)}${practiceFilterButton('important','重点',importantOnly)}</div>`;
 renderPracticeResumeAction();
-if(!f.length){$('card').innerHTML='<div class="empty">'+safe(emptyMessage)+'</div>';if(currentView==='practice')ExamScratch.unmount();ExamLayout.onRender(null,f,QUESTIONS,currentModule,KNOWLEDGE,directoryCategories);return}
+if(!f.length){$('card').innerHTML='<div class="empty">'+safe(emptyMessage)+'</div>';if(currentView==='practice')ExamScratch.unmount();ExamLayout.onRender(null,f,QUESTIONS,currentModule,KNOWLEDGE,directoryCategories,layoutOptions());return}
 const q=f.find(q=>q.id===active),r=record(q.id),sequence=ExamPractice.sequence(f,active),ix=sequence.findIndex(q=>q.id===active);
- const position=ExamPractice.categoryNumber(QUESTIONS,q)+' / '+ExamPractice.categoryTotal(QUESTIONS,q);
+ const position=ExamPractice.categoryNumber(orderedQuestions(),q)+' / '+ExamPractice.categoryTotal(QUESTIONS,q);
 const visit=ExamPractice.view(q.id),accuracyHistory=ExamPractice.totals(r);
 const dataMode=currentModule==='data';
 const previousMaterialScroll=$('card').querySelector('.da-material-body')?.scrollTop||0;
@@ -901,6 +928,20 @@ const material=dataMode?DATA_MATERIALS.find(m=>m.id===q.materialId):null;
 const notePreview=noteViewModes.has(q.id)?noteViewModes.get(q.id):!!noteText(q.id,r).trim();
 const {html:cardHtml,hasPersonalAnalysis}=practiceCard.render({q,r,position,visit,accuracyHistory,submissionCount:ExamPractice.submissions(r),dataMode,verbalMode,hasTitle,material,user,sequence,ix,letters,noteText,notePreview});
 $('card').innerHTML=cardHtml;
+ const relatedGroup=layoutFor(practiceCategoryKey(q)).groups.find(g=>g.ids.includes(q.id));
+ if(relatedGroup||groupPracticeIds){
+  const row=document.createElement('div');row.className='practice-similar-group';
+  const label=document.createElement('span');label.textContent=relatedGroup?.name||'相似题组';row.append(label);
+  for(const id of relatedGroup?.ids||[]){
+   const member=QUESTIONS.find(item=>item.id===id);if(!member)continue;
+   const button=document.createElement('button');button.type='button';button.textContent=practiceQuestionNumber(member);button.className=id===q.id?'active':'';
+   button.setAttribute('aria-label','相似题第'+button.textContent+'题');
+   button.onclick=()=>{if(!filtered().some(item=>item.id===id)){groupPracticeIds=null;category='全部';wrongOnly=reviewOnly=importantOnly=false}navigatePracticeQuestion(id)};row.append(button);
+  }
+  const action=document.createElement('button');action.type='button';action.className='similar-practice-action';action.textContent=groupPracticeIds?'退出题组练习':'练习本组';
+  action.onclick=()=>{groupPracticeIds=groupPracticeIds?null:relatedGroup.ids.slice();category='全部';wrongOnly=reviewOnly=importantOnly=false;render();updateViewHash()};row.append(action);
+  $('card').querySelector('.qtop')?.after(row);
+ }
 if(dataMode){
  const body=$('card').querySelector('.da-material-body');
  if(body)body.scrollTop=previousMaterialScroll;
@@ -993,7 +1034,7 @@ $('next').onclick=()=>{if(ix<sequence.length-1)navigatePracticeQuestion(sequence
  if($('retry'))$('retry').onclick=()=>{ExamPractice.restart(q.id);render()};
  if($('keepLocal'))$('keepLocal').onclick=()=>useLocalConflict(q.id);
  if($('useCloud'))$('useCloud').onclick=()=>useCloudConflict(q.id);
- ExamLayout.onRender(q,f,QUESTIONS,currentModule,KNOWLEDGE,directoryCategories);
+ ExamLayout.onRender(q,f,QUESTIONS,currentModule,KNOWLEDGE,directoryCategories,layoutOptions());
 }
 function submit(q,r){
  if(q.answer===null)return;
@@ -1026,14 +1067,22 @@ $('importBackup').onchange=async e=>{
  try{payload=JSON.parse(await file.text())}catch(err){setStatus('不是有效 JSON 文件','bad');return}
  const items=payload.progress||payload;
  if(!items||Array.isArray(items)||typeof items!=='object'){setStatus('备份结构不正确','bad');return}
+ const layoutBanks={argument:ARGUMENT_QUESTIONS,formal:FORMAL_QUESTIONS,data:DATA_QUESTIONS,verbal:VERBAL_QUESTIONS};
+ const layoutIds=new Map();
+ for(const [module,bank] of Object.entries(layoutBanks))for(const q of bank){
+  const id=ExamPractice.layoutKey(module,q.knowledgeNodeId||q.category||'');
+  if(!layoutIds.has(id))layoutIds.set(id,[]);layoutIds.get(id).push(q.id)
+ }
+ const layouts=Object.keys(items).filter(id=>layoutIds.has(id)&&Array.isArray(items[id]?.personalLayout?.order)&&!state[id]?._syncConflict);
  const ids=Object.keys(items).filter(id=>[...ARGUMENT_QUESTIONS,...FORMAL_QUESTIONS,...DATA_QUESTIONS,...VERBAL_QUESTIONS].some(q=>q.id===id)&&items[id]&&typeof items[id]==='object');
- if(!ids.length)return setStatus('备份中没有当前题库的有效记录','bad');
- if(!confirm('导入 '+ids.length+' 道题的记录？答题记录和普通笔记将按备份更新；已锁定的个人解析保持不变。'+(user?'导入后同步到云端。':'')))return;
+ if(!ids.length&&!layouts.length)return setStatus('备份中没有当前题库的有效记录','bad');
+ if(!confirm('导入 '+ids.length+' 道题的记录及 '+layouts.length+' 个分类的排序？答题记录和普通笔记将按备份更新；已锁定的个人解析保持不变。'+(user?'导入后同步到云端。':'')))return;
+ layouts.forEach(id=>{if(!state[id]?._syncConflict){state[id]={personalLayout:ExamPractice.normalizeLayout(layoutIds.get(id),items[id].personalLayout),personalLayoutSavedAt:new Date().toISOString()};markDirty(id)}});
  ids.forEach(id=>{state[id]=normalizeImportedRecord(items[id],state[id]);delete noteDrafts[id];noteViewModes.delete(id);markDirty(id)});
  ExamPractice.leave();
  persistNoteDrafts();
  persistUserState();
- render();if(user)await pushCloud();setStatus('已导入 '+ids.length+' 道题的记录','good');
+ render();if(user)await pushCloud();setStatus('已导入 '+ids.length+' 道题的记录及 '+layouts.length+' 个分类的排序','good');
 };
 $('reset').onclick=async()=>{
  const moduleName=moduleNames[currentModule];

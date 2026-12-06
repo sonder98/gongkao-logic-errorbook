@@ -143,10 +143,16 @@ assert.ok(html.includes('const questions=practiceSequence()'));
 assert.ok(html.includes('navigatePracticeQuestion(sequence[ix+1].id)'));
 assert.ok(html.includes('id="practiceResume"'));
 assert.ok(html.includes('ExamPractice.latestSubmittedQuestion(ctx.QUESTIONS,ctx.state)'));
-assert.ok(html.includes('ExamPractice.catalogPosition(ctx.QUESTIONS,bookmark?.id,practiceCategoryOrder())'));
+assert.ok(html.includes('ExamPractice.catalogPosition(orderedQuestions(),bookmark?.id,practiceCategoryOrder())'));
 assert.ok(html.includes('上次提交第')&&html.includes('data-resume-question'));
 assert.ok(!html.includes('上次刷到第 '));
 assert.ok(html.includes("event.target.closest('[data-resume-question]')"));
 assert.ok(html.includes("card.classList.add('resume-target-pulse')"));
 assert.ok(html.includes('rememberDevicePage();'));
 console.log('Category-local numbering, continuous cross-category navigation, filtering and append: OK');
+
+const personal=study.normalizeLayout(['a','b','c','d','e'],{order:['d','b','a'],groups:[{ids:['d','a'],name:'相似'}]});
+assert.deepEqual(personal.order,['d','a','b','c','e']);
+assert.deepEqual(study.moveLayout(personal,'a','e').order,['b','c','e','d','a']);
+assert.deepEqual(study.setLayoutGroup(personal,['b','e'],'新组').order,['d','a','b','e','c']);
+assert.deepEqual(study.normalizeLayout(['a','b','c'],{order:['gone','b','b'],groups:[{ids:['gone','b']}]}),{order:['b','a','c'],groups:[]});

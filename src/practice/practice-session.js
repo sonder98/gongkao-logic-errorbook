@@ -202,7 +202,54 @@
   const index=ordered.findIndex(item=>item.id===id);
   return index<0?null:{number:index+1,total:ordered.length};
  }
- const api={view,leave,restart,select,toggleAnalysis,submit,totals,submissions,historyEvents,
+ // Personal layouts use a reserved record key, never a question ID.
+ const layoutKey=(module,key)=>'@personal-layout/'+module+'/'+encodeURIComponent(key);
+ const isLayoutKey=id=>typeof id==='string'&&/^@personal-layout\/(argument|formal|data|verbal)\//.test(id);
+ function normalizeLayout(ids,value){
+  const valid=new Set(ids),seen=new Set(),order=[];
+  for(const id of [...(Array.isArray(value?.order)?value.order:[]),...ids])
+   if(valid.has(id)&&!seen.has(id)){seen.add(id);order.push(id)}
+  const used=new Set(),groups=[];
+  for(const g of Array.isArray(value?.groups)?value.groups:[]){
+   if(!g||!Array.isArray(g.ids))continue;
+   const members=order.filter(id=>g.ids.includes(id)&&!used.has(id));
+   if(members.length<2)continue;
+   members.forEach(id=>used.add(id));
+   groups.push({ids:members,name:typeof g.name==='string'?g.name.trim().slice(0,80):''});
+  }
+  for(const g of groups){
+   const at=order.indexOf(g.ids[0]);
+   const rest=order.filter(id=>!g.ids.includes(id));
+   rest.splice(at,0,...g.ids);order.splice(0,order.length,...rest);
+  }
+  return {order,groups};
+ }
+ function personalOrder(all,module,state){
+  const byCategory=new Map();
+  for(const q of all){const key=categoryKey(q);if(!byCategory.has(key))byCategory.set(key,[]);byCategory.get(key).push(q)}
+  return [...byCategory].flatMap(([key,questions])=>{
+   const map=new Map(questions.map(q=>[q.id,q]));
+   return normalizeLayout([...map.keys()],state?.[layoutKey(module,key)]?.personalLayout).order.map(id=>map.get(id));
+  });
+ }
+ function moveLayout(value,from,to){
+  const block=id=>value.groups.find(g=>g.ids.includes(id))?.ids||[id];
+  const moving=block(from),target=block(to);
+  if(moving.some(id=>target.includes(id))||!value.order.includes(from)||!value.order.includes(to))return value;
+  const forward=value.order.indexOf(moving[0])<value.order.indexOf(target[0]);
+  const rest=value.order.filter(id=>!moving.includes(id));
+  rest.splice(rest.indexOf(forward?target.at(-1):target[0])+(forward?1:0),0,...moving);
+  return {...value,order:rest};
+ }
+ function setLayoutGroup(value,selection,name,editing=null){
+  const selected=new Set(selection);
+  const members=value.order.filter(id=>selected.has(id));
+  if(members.length<2)return value;
+  const groups=value.groups.filter(g=>g!==editing).map(g=>({...g,ids:g.ids.filter(id=>!selected.has(id))})).filter(g=>g.ids.length>1);
+  groups.push({ids:members,name:String(name||'').trim().slice(0,80)});
+  return normalizeLayout(value.order,{order:value.order,groups});
+ }
+ const api={layoutKey,isLayoutKey,normalizeLayout,personalOrder,moveLayout,setLayoutGroup,view,leave,restart,select,toggleAnalysis,submit,totals,submissions,historyEvents,
   getQuestionStatusMeta,cleanLegacy,latestSubmittedQuestion,
   categoryNumber,categoryTotal,catalogOrder,catalogPosition,sequence,comprehensiveCategories,formalCategoryOrder};
  root.ExamPractice=api;

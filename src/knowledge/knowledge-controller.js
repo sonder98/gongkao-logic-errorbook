@@ -156,7 +156,7 @@ function renderKnowledge(directoryOnly=false){
   '<button type="button" class="btn" data-kb-next="'+safe(nextTopic?.id||'')+'" title="'+safe(nextTopic?.title||'已经是最后一节')+'" '+(nextTopic?'':'disabled')+'>下一节 →</button>'+
   '</nav>';
  const mindmapHtml=(ctx.currentModule==='data'&&topic.mindmapImage)?'<figure class="kb-lesson-mindmap"><a href="'+safe(topic.mindmapImage)+'" target="_blank" rel="noopener noreferrer" aria-label="查看第6课拉平增长率思维导图大图"><img src="'+safe(topic.mindmapImage)+'" alt="第6课拉平增长率思维导图：基期比、基期比较、增量比较、基期和差四大知识分支及公式、计算方法" width="1440" height="1120" decoding="async" loading="eager"></a></figure>':'';
- const related=ExamPractice.catalogOrder(ctx.QUESTIONS).filter(q=>(topic.questionIds||[]).includes(q.id));
+ const related=ExamPractice.catalogOrder(ctx.orderedQuestions?ctx.orderedQuestions():ctx.QUESTIONS).filter(q=>(topic.questionIds||[]).includes(q.id));
  const relatedHtml=related.length?'<section class="kb-footer"><div class="kb-breadcrumb">配套真题 · '+related.length+' 道</div><div class="kb-related-list">'+
    related.map(q=>'<button type="button" class="kb-related-link" data-open-question="'+safe(q.id)+'"><span>'+safe(practiceQuestionLabel(q))+'</span><span class="kb-related-sub" aria-hidden="true">→</span></button>').join('')+
    '</div></section>':'';

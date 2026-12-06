@@ -192,3 +192,9 @@ assert.match(html,/function confirmNoteReplacement\(hasPersonalAnalysis\)/,'Note
 assert.match(html,/await confirmNoteReplacement\(hasPersonalAnalysis\)/,'The replacement action must await explicit confirmation');
 assert.doesNotMatch(html,/if\(!confirm\(hasPersonalAnalysis\?/, 'Note replacement must not use browser-native confirm()');
 console.log('Automatic cloud sync: conflict-safe merge and database-authorized note replacement checks OK');
+
+const layoutOld={personalLayout:{order:['a','b'],groups:[]},personalLayoutSavedAt:'2026-12-05T10:00:00Z'};
+const layoutNew={personalLayout:{order:['b','a'],groups:[{ids:['b','a'],name:'相似'}]},personalLayoutSavedAt:'2026-12-06T10:00:00Z'};
+assert.deepEqual(merge(layoutOld,layoutNew,layoutOld),layoutNew,'Personal layout sync uses whole snapshots');
+assert.deepEqual(merge(layoutOld,layoutOld,layoutNew),layoutNew);
+assert.deepEqual(rebaseGuest(layoutOld,layoutNew,layoutOld),layoutNew);
