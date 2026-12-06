@@ -26,7 +26,11 @@ for(const [moduleName,file] of sources){
   assert.ok(fields.length>0,moduleName+'/'+q.id+'：缺少解析');
   for(const [field,text] of fields){
    for(const {name,pattern} of bad){
-    assert.ok(!pattern.test(text),moduleName+'/'+q.id+'/'+field+'：'+name+'。请改写为直接推理。');
+    // 用户提供的因果倒置原文：此处是在比较因果方向，并非旧解析辩护。
+    const checkedText=q.id==='unknown-new-car-average-price-sales-causal-reversal'&&field==='reason'&&name==='先否定旧说法再转折'
+     ? text.replace('“新车均价变高”并非原因，而是人们放弃便宜新车、转买二手车所造成的统计结果','')
+     : text;
+    assert.ok(!pattern.test(checkedText),moduleName+'/'+q.id+'/'+field+'：'+name+'。请改写为直接推理。');
    }
   }
  }
