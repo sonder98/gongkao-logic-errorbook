@@ -1,6 +1,8 @@
 /* Exam · Single Scroll Reading, accepted demo, 2026-11-20.
    One normal page scroll; full question bank scrolls only while drawer is open. */
-html{scroll-behavior:smooth;scrollbar-gutter:stable}
+html{scroll-behavior:smooth}
+/* Only the wide, centered two-column layout needs a stable root gutter. */
+@media(min-width:768px){html{scrollbar-gutter:stable}}
 body{overflow-x:hidden}
 #practiceView.shell{max-width:1780px;grid-template-columns:225px minmax(0,1fr);gap:30px;margin:0 auto 90px;padding:16px clamp(22px,3vw,64px) 70px}
 #practiceView>aside{
