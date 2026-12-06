@@ -185,7 +185,7 @@ assert.ok(vegetarian.trap.includes('相关性直接推出因果关系'),'共同�
 const commonCauseTopic=topicById.get('direction-confounding');
 assert.ok(commonCauseTopic.questionIds.includes(vegetarian.id),'共同原因知识点须反向关联素食与智商题');
 assert.ok(commonCauseTopic.patterns.some(pattern=>pattern.includes('C→A')&&pattern.includes('C→B'))&&commonCauseTopic.patterns.some(pattern=>pattern.includes('共现或相关不够格')),'共同原因知识点须明确因果证据要求');
-assert.equal(q.length,79,'argument catalog count');
+assert.equal(q.length,80,'argument catalog count');
 const formal=JSON.parse(fs.readFileSync(path.join(root,'data/formal/formal-questions.json'),'utf8'));
 assert.ok(Array.isArray(formal),'形式逻辑题库应是数组');
 const allIds=new Set(q.map(item=>item.id));
@@ -316,3 +316,5 @@ console.log('题库校验通过：论证'+q.length+'道、形式'+formal.length+
 {const entry=formal.find(item=>item.id==='formal-unknown-cultural-centers-acquaintance-graph');assert.equal(entry.answer,'B');assert.equal(entry.primaryTopicId,'formal-comprehensive-matching');require('../src/core/data-analysis.js');const renderer=require('../src/practice/practice-card.js').create({safe:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),DataAnalysis:globalThis.DataAnalysis});const html=renderer.renderMarkdown(entry.reason);for(const token of ['<table','<pre','<code','data-da-tex=','A(丁,1)','<ol>'])assert.ok(html.includes(token),token);}
 
 {const entry=formal.find(item=>item.id==='formal-unknown-seven-poetry-recitation-slot-pairs');assert.equal(entry.answer,'A');assert.equal(entry.primaryTopicId,'formal-comprehensive-order');assert.equal(entry.analysisFormat,'markdown');require('../src/core/data-analysis.js');const renderer=require('../src/practice/practice-card.js').create({safe:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),DataAnalysis:globalThis.DataAnalysis});const html=renderer.renderMarkdown(entry.reason);for(const token of ['<table','<code','<del>','data-da-tex=','槽位配对'])assert.ok(html.includes(token),token);}
+
+{const entry=q.find(item=>item.id==='unknown-new-car-average-price-sales-causal-reversal');assert.equal(entry.answer,'D');assert.equal(entry.primaryTopicId,'causal-reversal');assert.equal(entry.analysisFormat,'markdown');assert.ok(entry.reason.includes('结构性均价变化'));}
