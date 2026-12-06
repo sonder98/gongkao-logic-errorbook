@@ -13,6 +13,10 @@ assert.match(css,/--exam-drawer-safe-top:env\(safe-area-inset-top,0px\)/,'Drawer
 assert.match(css,/\.exam-drawer-head\{[^}]*var\(--exam-drawer-safe-top\)/);
 assert.match(css,/\.exam-drawer-close\{[^}]*min-width:44px;min-height:44px/,'Accessible close target');
 assert.ok(css.includes('.exam-library-drawer'),'Full library drawer style missing');
+assert.match(css,/@media\(min-width:768px\)\{html\{scrollbar-gutter:stable\}\}/);
+assert.match(css,/\.exam-drawer-content\{[^}]*scrollbar-gutter:stable/);
+assert.match(css,/#practiceView>aside>\.exam-practice-side\{[^}]*scrollbar-gutter:stable/);
+assert.match(css,/@supports\(scrollbar-gutter:stable\)/);
 assert.ok(css.includes('body.exam-drawer-open'),'Drawer background scroll-lock missing');
 assert.ok(script.includes("wideMedia=root.matchMedia('(min-width:768px)')"));
 assert.ok(script.includes('for(const [label,questions] of byCategory)')&&script.includes('for(const group of groups)'));

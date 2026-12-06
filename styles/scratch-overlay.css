@@ -68,7 +68,9 @@ html.scratch-session-active :is(.scratch-toolbar button,.scratch-fab,.scratch-co
 #scratchOverlay{
  position:fixed;
  inset:0;
- width:100%;
+ right:auto;
+ /* Cover the full viewport even when the document reserves a scrollbar gutter. */
+ width:100vw;
  height:100%;
  height:100dvh;
  z-index:110;
