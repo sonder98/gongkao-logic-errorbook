@@ -15,6 +15,22 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.equal(await page.locator('#academicPracticeMode').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('#practiceView > aside > .site-tabs').count(),1);
   assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(246, 246, 243)');
+  await page.locator('#examPracticeSide [data-layout-mode="sort"]').click();
+  const editGrid=page.locator('.personal-layout-grid');
+  await editGrid.locator('button').first().waitFor({state:'visible'});
+  const beforeOrder=await editGrid.locator('button').evaluateAll(els=>els.map(el=>el.dataset.layoutId));
+  if(beforeOrder.length>1){
+   await editGrid.locator('button').first().click();await editGrid.locator('button').nth(1).click();
+   assert.equal(await editGrid.locator('button').first().getAttribute('data-layout-id'),beforeOrder[1]);
+  }
+  await page.locator('.personal-layout-heading button').filter({hasText:'取消'}).click();
+  await page.locator('#examPracticeSide [data-layout-mode="group"]').click();
+  if(await editGrid.locator('button').count()>1){
+   await editGrid.locator('button').first().click();await editGrid.locator('button').nth(1).click();
+   await page.locator('.personal-layout-editor button').filter({hasText:'创建题组'}).click();
+   assert.equal(await page.locator('.personal-layout-group-row').count(),1);
+  }
+  await page.locator('.personal-layout-heading button').filter({hasText:'取消'}).click();
   await page.locator('#academicKnowledgeMode').click();
   await page.locator('#knowledgeCard h2').waitFor({state:'visible'});
   assert.equal(await page.locator('#academicKnowledgeMode').getAttribute('aria-pressed'),'true');
