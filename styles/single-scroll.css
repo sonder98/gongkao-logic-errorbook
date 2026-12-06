@@ -1,6 +1,6 @@
 /* Exam · Single Scroll Reading, accepted demo, 2026-11-20.
    One normal page scroll; full question bank scrolls only while drawer is open. */
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scrollbar-gutter:stable}
 body{overflow-x:hidden}
 #practiceView.shell{max-width:1780px;grid-template-columns:225px minmax(0,1fr);gap:30px;margin:0 auto 90px;padding:16px clamp(22px,3vw,64px) 70px}
 #practiceView>aside{
@@ -87,7 +87,7 @@ body.exam-drawer-open{overflow:hidden!important}
 .exam-drawer-title{font:750 27px var(--academic-serif);margin:5px 0;color:#2c4836}
 
 .exam-drawer-close{border:1px solid #d9e3db;background:#fffefa;border-radius:5px;color:#456149;font-size:20px;font-weight:750;flex:none;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;line-height:1}
-.exam-drawer-content{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px max(28px,env(safe-area-inset-right,0px)) calc(30px + env(safe-area-inset-bottom,0px)) max(28px,env(safe-area-inset-left,0px))}
+.exam-drawer-content{min-height:0;min-width:0;flex:1;overflow-y:scroll;overflow-x:hidden;scrollbar-gutter:stable;overscroll-behavior:contain;padding:20px max(28px,env(safe-area-inset-right,0px)) calc(30px + env(safe-area-inset-bottom,0px)) max(28px,env(safe-area-inset-left,0px))}
 .exam-drawer-content .nav-heading{display:flex;padding:9px 0;margin:0}
 .exam-drawer-content .filter{margin:9px 0;gap:7px}
 .exam-drawer-content .filter button{padding:7px 10px;font-size:12px}
@@ -868,8 +868,13 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
  #practiceView>aside>.exam-practice-side{
   flex:1 1 auto;
   min-height:0;
-  overflow-y:auto;
+  overflow-y:scroll;
   overflow-x:hidden;
+  scrollbar-gutter:stable;
+  grid-template-columns:minmax(0,1fr);
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
   overscroll-behavior-y:contain;
   -webkit-overflow-scrolling:touch;
   scrollbar-width:thin;
@@ -1156,3 +1161,16 @@ html:has(#practiceView:not([hidden])){scroll-padding-top:calc(var(--exam-header-
 .practice-similar-group button{border:1px solid #c4d3c3;background:#e7eee6;color:#355744;border-radius:6px;min-height:30px;padding:4px 8px;font:inherit}
 .practice-similar-group button.active{background:#315b48;color:#fff}
 .practice-similar-group .similar-practice-action{margin-left:auto;background:transparent}
+
+/* Keep the catalog content width independent of overflow and intrinsic child sizes.
+   Stable gutters reserve the same space in short/long lists; older engines
+   retain the scroll fallback above. Overlay scrollbars reserve no space. */
+@supports(scrollbar-gutter:stable){
+ #practiceView>aside>.exam-practice-side,.exam-drawer-content{overflow-y:auto}
+}
+#practiceView .exam-related-list,#practiceView .exam-taxonomy-chapter,#practiceView .exam-taxonomy-course,.personal-layout-editor{
+ grid-template-columns:minmax(0,1fr);
+ min-width:0;
+ max-width:100%;
+}
+#practiceView .personal-layout-category,#examLibraryDrawer .personal-layout-category{max-width:100%}

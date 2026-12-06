@@ -15,6 +15,47 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.equal(await page.locator('#academicPracticeMode').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('#practiceView > aside > .site-tabs').count(),1);
   assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(246, 246, 243)');
+  // Force classic scrollbars in the test, even on overlay-scrollbar platforms.
+  // Verify actual client widths with and without overflow, not just CSS declarations.
+  const widthTestStyle=await page.addStyleTag({content:
+   '#examPracticeSide,.exam-drawer-content{scrollbar-width:auto!important} #examPracticeSide::-webkit-scrollbar,.exam-drawer-content::-webkit-scrollbar{width:15px!important}'});
+  const assertStableGutter=async selector=>{
+   const result=await page.locator(selector).evaluate(el=>{
+    const children=[...el.children],before=children.map(c=>c.style.display);
+    const probe=document.createElement('div');probe.style.cssText='width:100%;height:8px;min-width:0;flex:none;grid-column:1/-1';
+    try{
+     children.forEach(c=>c.style.display='none');el.append(probe);
+     const measure=()=>({outer:el.getBoundingClientRect().width,inner:el.clientWidth,probe:probe.getBoundingClientRect().width,overflow:el.scrollHeight>el.clientHeight});
+     const short=measure();probe.style.height=(el.clientHeight+300)+'px';const long=measure();
+     return {short,long};
+    }finally{probe.remove();children.forEach((c,i)=>c.style.display=before[i])}
+   });
+   assert.equal(result.short.overflow,false,selector+' short catalog must fit');
+   assert.equal(result.long.overflow,true,selector+' long catalog must overflow');
+   for(const key of ['outer','inner','probe'])assert.ok(Math.abs(result.short[key]-result.long[key])<0.1,selector+' '+key+' changed across scrollbar threshold: '+JSON.stringify(result));
+  };
+  const sidebarWidths=()=>page.evaluate(()=>['#practiceView>aside','#examPracticeSide','.exam-side-heading','#examRelatedList'].map(s=>{
+   const e=document.querySelector(s);return [e.getBoundingClientRect().width,e.clientWidth];
+  }));
+  for(const width of [1280,1024,768]){
+   await page.setViewportSize({width,height:900});
+   await assertStableGutter('#examPracticeSide');
+   const expected=await sidebarWidths();
+   const open=page.locator('#examRelatedList .exam-category-toggle[aria-expanded="true"]');
+   if(await open.count()){
+    await open.click();assert.deepEqual(await sidebarWidths(),expected,'Collapsing a category must not resize navigation');
+    const first=page.locator('#examRelatedList .exam-category-toggle').first();
+    await first.click();assert.deepEqual(await sidebarWidths(),expected,'Expanding a category must not resize navigation');
+   }
+   const entries=page.locator('#examRelatedList .exam-related-entry');
+   if(await entries.count()>1){await entries.nth(1).click();assert.deepEqual(await sidebarWidths(),expected,'Selecting another question must not resize navigation');await entries.first().click();}
+  }
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('#examMobileLibrary').click();
+  await assertStableGutter('.exam-drawer-content');
+  await page.locator('#examDrawerClose').click();
+  await widthTestStyle.evaluate(el=>el.remove());
+  await page.setViewportSize({width:1280,height:900});
   // Exercise persistence, re-numbering, same-group continuity and cross-row open edges.
   const sort=page.locator('#examPracticeSide [data-layout-mode="sort"]');
   const group=page.locator('#examPracticeSide [data-layout-mode="group"]');
