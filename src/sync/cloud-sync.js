@@ -132,7 +132,15 @@
   if(key==='note')return record?.[key]||'';
   return record?.[key];
  }
+ // Layout snapshots merge atomically. Concurrent edits use the latest explicit save.
+ function layoutWinner(local,remote){
+  if(!local?.personalLayout)return remote;
+  if(!remote?.personalLayout)return local;
+  const key=r=>String(r.personalLayoutSavedAt||'')+'|'+JSON.stringify(r.personalLayout);
+  return key(local)>=key(remote)?local:remote;
+ }
  function merge(base,local,remote){
+  if(local?.personalLayout||remote?.personalLayout)return layoutWinner(local,remote);
   if(!base||typeof base!=='object'||!local||!remote)return null;
   const protectedChoice=resolveProtectedAnalysis(local,remote,base);
   if(!protectedChoice)return null;
@@ -176,6 +184,7 @@
   return applyProtectedAnalysis(merged,protectedChoice.fields);
  }
  function rebaseGuest(base,guest,current){
+  if(guest?.personalLayout||current?.personalLayout)return layoutWinner(guest,current);
   if(!base||!guest||!current)return null;
   const protectedChoice=resolveProtectedAnalysis(guest,current,base);
   if(!protectedChoice)return null;

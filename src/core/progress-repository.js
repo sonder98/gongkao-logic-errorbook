@@ -36,7 +36,7 @@ function persistUserState(){
 }
 function hasMeaningfulProgress(r){
  if(!r)return false;
- return ExamPractice.submissions(r)>0||!!r.wrong||!!r.review||r.personalImportant===true||
+ return !!r.personalLayout||ExamPractice.submissions(r)>0||!!r.wrong||!!r.review||r.personalImportant===true||
   !!r.note||!!r.analysisOverride||!!ExamPractice.cleanLegacy(r).lastSubmittedAt;
 }
 function record(id){return ctx.state[id]||(ctx.state[id]={wrong:false,review:false,personalImportant:false,note:'',practiceAttempts:0,practiceCorrect:0})}
