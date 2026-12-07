@@ -3,7 +3,30 @@
 'use strict';
 const modules=['argument','formal','verbal'],letters='ABCDE';
 const text=v=>typeof v==='string'?v:'',newline=s=>text(s).replace(/\r\n?/g,'\n');
-function cleanAnalysis(value){return newline(value).split('\n').filter(line=>!/^#\s+gemini response\s*$/i.test(line.trim())&&!/^Powered by \[AI Exporter\]\(https:\/\/saveai\.net\/?\)\s*$/i.test(line.trim())).join('\n').replace(/^(?:[ \t]*\n)+|(?:\n[ \t]*)+$/g,'')}
+// Match only complete exporter lines; do not erase mentions inside teaching text.
+function isExportMarker(value){
+ const line=text(value).trim();
+ return /^(?:#\s+)?gemini response$/i.test(line)||/^power(?:e)?d by (?:\[AI Exporter\]\(https:\/\/saveai\.net\/?\)|AI Exporter(?:\s+https:\/\/saveai\.net\/?)?)$/i.test(line);
+}
+function cleanAnalysis(value){
+ const source=text(value),lines=newline(source).split('\n');
+ if(!lines.some(isExportMarker))return source;
+ return lines.filter(line=>!isExportMarker(line)).join('\n').replace(/^(?:[ \t]*\n)+|(?:\n[ \t]*)+$/g,'');
+}
+// Formatted verbal-analysis runs may split a single watermark across style boundaries.
+function cleanAnalysisRuns(runs){
+ const all=runs.map(r=>text(r.text)).join('');
+ const chunks=all.match(/[^\n]*\n|[^\n]+$/g)||[];
+ const remove=[];let at=0;
+ for(const line of chunks){if(isExportMarker(line))remove.push([at,at+line.length]);at+=line.length}
+ if(!remove.length)return runs;
+ let pos=0;
+ return runs.flatMap(run=>{
+  const value=text(run.text);let kept='',start=pos;
+  for(let i=0;i<value.length;i++)if(!remove.some(([a,b])=>start+i>=a&&start+i<b))kept+=value[i];
+  pos+=value.length;return kept?[{...run,text:kept}]:[];
+ });
+}
 function parse(raw){
  const lines=newline(raw).trim().split('\n'),marks=[];
  const option=/^[ \t]*(?:[-*•][ \t]+)?([A-EＡ-Ｅ])(?:[.．、:：)）][ \t]*|[ \t]*$|[ \t]+)(.*)$/;
@@ -41,5 +64,5 @@ function toQuestion(r){return {id:r.id,category:r.category,title:r.title,stem:r.
 const norm=s=>text(s).replace(/[\s_\u00a0\u3000]+/g,'');
 function fingerprint(q){return JSON.stringify([norm(q.stem),norm(q.ask),...(q.options||[]).map(norm)])}
 function isDesktop(nav,width){const ua=nav.userAgent||'';return width>=768&&!/iPhone|iPod|iPad|Android|Windows Phone|Mobile/i.test(ua)&&!(/Macintosh|MacIntel/.test(ua)&&(nav.maxTouchPoints||0)>1)}
-const api={modules,letters,parse,cleanAnalysis,valid,toQuestion,fingerprint,isDesktop};root.ExamPersonalImport=api;if(typeof module==='object'&&module.exports)module.exports=api;
+const api={modules,letters,parse,cleanAnalysis,isExportMarker,cleanAnalysisRuns,valid,toQuestion,fingerprint,isDesktop};root.ExamPersonalImport=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

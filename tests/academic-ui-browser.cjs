@@ -334,7 +334,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.match(await contribution.innerText(),/选D/);
   assert.match(await contribution.innerText(),/部分增量占整体基期量的比重/);
   const conversion=page.locator('#kb-structured-growth-contribution-formula-conversion');
-  assert.deepEqual(await conversion.locator('.kb-structured-item > h5').allTextContents(),['增长贡献率的公式转换','拉动增长率的公式转换']);
+  assert.deepEqual(await conversion.locator('.kb-structured-item > h4').allTextContents(),['增长贡献率的公式转换','拉动增长率的公式转换']);
   assert.match(await conversion.innerText(),/当增速比或现期比比较明显时/);
   assert.match(await conversion.innerText(),/百化分、份数法/);
   assert.match(await conversion.innerText(),/分式值之比等于分母比的倒数/);

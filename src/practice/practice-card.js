@@ -2,21 +2,26 @@
 (function(root){
  'use strict';
  function create({safe,DataAnalysis}){
+ const {cleanAnalysis,isExportMarker,cleanAnalysisRuns}=root.ExamPersonalImport||(typeof module==='object'&&module.exports?require('./personal-question-import.js'):null);
+ const cleanText=value=>typeof value==='string'?cleanAnalysis(value):value;
+ const markerOnly=value=>typeof value==='string'&&!!value.trim()&&!cleanAnalysis(value).trim();
+ function cleanDeep(value){if(typeof value==='string')return cleanAnalysis(value);if(Array.isArray(value))return value.map(cleanDeep);if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,cleanDeep(item)]));return value}
+ function cleanDataAnalysis(q){return {...q,analysis:cleanDeep(q.analysis||{}),rule:cleanText(q.rule),longDivision:cleanText(q.longDivision)}}
 function renderVerbalAnalysis(analysis){
  if(Array.isArray(analysis.sections)){
   return '<div class="verbal-analysis" aria-label="我的解析">'+analysis.sections.map(section=>
-   '<section><h4>'+safe(section.label)+'</h4>'+section.blocks.map(renderVerbalAnalysisBlock).join('')+'</section>'
+   '<section>'+(!markerOnly(section.label)?'<h4>'+safe(cleanText(section.label))+'</h4>':'')+section.blocks.map(renderVerbalAnalysisBlock).join('')+'</section>'
   ).join('')+'</div>';
  }
  const sections=[['文段解析',analysis.passage],['选项分析',analysis.options]];
  return '<div class="verbal-analysis" aria-label="我的解析">'+sections.filter(([,lines])=>lines.length).map(([label,lines])=>
-  '<section><h4>'+label+'</h4>'+lines.map(line=>Array.isArray(line)
-   ?'<ol type="a">'+line.map(item=>'<li>'+safe(item)+'</li>').join('')+'</ol>'
-   :'<p>'+safe(line)+'</p>').join('')+'</section>'
+  '<section><h4>'+label+'</h4>'+lines.filter(line=>!markerOnly(line)).map(line=>Array.isArray(line)
+   ?'<ol type="a">'+line.filter(item=>!markerOnly(item)).map(item=>'<li>'+safe(cleanText(item))+'</li>').join('')+'</ol>'
+   :'<p>'+safe(cleanText(line))+'</p>').join('')+'</section>'
  ).join('')+'</div>';
 }
 function renderVerbalRuns(runs){
- return runs.map(run=>{
+ return cleanAnalysisRuns(runs).map(run=>{
     let text=safe(run.text);
     if(run.bold)text='<strong>'+text+'</strong>';
     if(run.underline)text='<u>'+text+'</u>';
@@ -25,18 +30,18 @@ function renderVerbalRuns(runs){
    }).join('');
 }
 function renderVerbalCell(cell){
- return Array.isArray(cell)?renderVerbalRuns(cell):safe(cell);
+ return Array.isArray(cell)?renderVerbalRuns(cell):safe(cleanText(cell));
 }
 function renderVerbalAnalysisBlock(block){
  switch(block.type){
   case 'heading':
-   return '<h5>'+renderVerbalRuns(block.runs)+'</h5>';
+   return markerOnly(block.runs.map(r=>r.text).join(''))?'':'<h5>'+renderVerbalRuns(block.runs)+'</h5>';
   case 'paragraph':
-   return '<p>'+renderVerbalRuns(block.runs)+'</p>';
+   return markerOnly(block.runs.map(r=>r.text).join(''))?'':'<p>'+renderVerbalRuns(block.runs)+'</p>';
   case 'list': {
    const tag=block.ordered?'ol':'ul';
    const style=block.ordered&&block.numberStyle==='a'?' type="a"':'';
-   return '<'+tag+style+'>'+block.items.map(item=>'<li>'+item.map(renderVerbalAnalysisBlock).join('')+'</li>').join('')+'</'+tag+'>';
+   return '<'+tag+style+'>'+block.items.map(item=>item.map(renderVerbalAnalysisBlock).join('')).filter(Boolean).map(body=>'<li>'+body+'</li>').join('')+'</'+tag+'>';
   }
   case 'table':
    return '<div class="verbal-analysis-table"><table><thead><tr>'+block.headers.map(cell=>'<th scope="col">'+renderVerbalCell(cell)+'</th>').join('')+
@@ -52,7 +57,7 @@ function renderVerbalAnalysisBlock(block){
 
  // Render common Markdown safely. Raw HTML is always escaped.
  function renderMarkdown(source,preserveHeadingLevels=false){
-  const lines=String(source??'').replace(/\r\n?/g,'\n').split('\n');
+  const lines=cleanAnalysis(String(source??'')).replace(/\r\n?/g,'\n').split('\n');
   const tick=String.fromCharCode(96);
   const richInline=s=>DataAnalysis?.rich?DataAnalysis.rich(String(s).replace(/\$([^$\n]+)\$/g,(_m,tex)=>'\\('+tex+'\\)')):safe(s);
   function inline(value){
@@ -180,11 +185,11 @@ const resultTitle=!answerKnown?answerPending:visit.submitted&&visit.correct?'✓
  visit.submitted?'✕ 答错了 · 正确答案 '+q.answer:'解析 · 正确答案 '+q.answer;
 const dataStart=dataMode?'<div class="da-layout"><div class="da-material-column">'+DataAnalysis.materialHtml(material)+'</div><div class="da-question-column">':'';
 const dataEnd=dataMode?'</div></div>':'';
-const originalAnalysisContent=q.personalQuestion?(q.personalAnalysis.trim()?renderMarkdown(q.personalAnalysis,true):'<p>暂无解析</p>'):dataMode?DataAnalysis.explanationHtml(q):verbalMode?renderVerbalAnalysis(q.analysis):q.analysisFormat==='markdown'?renderMarkdown(q.reason):[
- '<p><b>逻辑结构：</b>'+safe(q.structure)+'</p>',
- '<p><b>为什么选 '+safe(q.answer)+'：</b>'+safe(q.reason)+'</p>',
- '<p><b>易错陷阱：</b>'+safe(q.trap)+'</p>',
- ...(typeof q.rule==='string'&&q.rule.trim()?['<p><b>可迁移方法：</b>'+safe(q.rule.trim())+'</p>']:[])
+const originalAnalysisContent=q.personalQuestion?(cleanAnalysis(q.personalAnalysis).trim()?renderMarkdown(q.personalAnalysis,true):'<p>暂无解析</p>'):dataMode?DataAnalysis.explanationHtml(cleanDataAnalysis(q)):verbalMode?renderVerbalAnalysis(q.analysis):q.analysisFormat==='markdown'?renderMarkdown(q.reason):[
+ '<p><b>逻辑结构：</b>'+safe(cleanText(q.structure))+'</p>',
+ '<p><b>为什么选 '+safe(q.answer)+'：</b>'+safe(cleanText(q.reason))+'</p>',
+ '<p><b>易错陷阱：</b>'+safe(cleanText(q.trap))+'</p>',
+ ...(typeof q.rule==='string'&&q.rule.trim()?['<p><b>可迁移方法：</b>'+safe(cleanAnalysis(q.rule).trim())+'</p>']:[])
 ].join('');
 // Personal overrides live in per-question progress; source JSON explanations stay untouched.
 const pendingPersonalAnalysis=typeof r._pendingAnalysisReplacementNote==='string'&&r._pendingAnalysisReplacementNote.trim();
@@ -221,8 +226,8 @@ ${dataMode&&q.optionImage?`<figure class="da-option-image"><img src="${safe(q.op
  ${!answerKnown&&!analysisExpanded?`<p class="muted verbal-answer-status">${answerPending}</p>`:''}
  ${analysisExpanded?`<section class="result ${visit.submitted?(visit.correct?'good':'bad'):''}"><h3>${resultTitle}</h3>${analysisContent}<div class="result-analysis-actions"><button type="button" class="btn" id="replaceAnalysis" ${!noteText(q.id,r).trim()?'disabled':''}>${hasPersonalAnalysis?'用新笔记覆盖解析':'笔记替换解析'}</button><button id="retry" class="btn" type="button">重做本题</button></div></section>`:''}
  ${r._syncConflict?`<section class="sync-conflict"><h3>这道题在另一台设备也被修改过</h3><p>为了避免静默覆盖，请选择保留当前本机版本，或采用云端版本。</p><div class="actions"><button id="keepLocal" class="btn primary">保留本机并覆盖云端</button><button id="useCloud" class="btn">采用云端版本</button></div></section>`:''}
- <p class="label">个人复盘笔记</p><textarea id="note" class="note" maxlength="20000" placeholder="记录：我当时为什么会选错？下次怎么避免？" ${notePreview?'hidden':''}>${safe(noteText(q.id,r))}</textarea>
- <div id="notePreview" class="note-markdown-preview" role="region" aria-label="个人复盘笔记预览" ${notePreview?'':'hidden'}>${notePreview?(noteText(q.id,r).trim()?renderMarkdown(noteText(q.id,r),true):'<p class="note-preview-empty">暂无笔记内容</p>'):''}</div>
+ <p class="label">个人复盘笔记</p><textarea id="note" class="note" maxlength="20000" placeholder="记录：我当时为什么会选错？下次怎么避免？" ${notePreview?'hidden':''}>${safe(cleanAnalysis(noteText(q.id,r)))}</textarea>
+ <div id="notePreview" class="note-markdown-preview" role="region" aria-label="个人复盘笔记预览" ${notePreview?'':'hidden'}>${notePreview?(cleanAnalysis(noteText(q.id,r)).trim()?renderMarkdown(noteText(q.id,r),true):'<p class="note-preview-empty">暂无笔记内容</p>'):''}</div>
  <div class="note-toolbar"><span id="noteStatus" class="muted note-status" role="status" aria-live="polite"></span><button type="button" id="toggleNoteMode" class="btn" aria-pressed="${notePreview}">${notePreview?'编辑':'预览'}</button><button type="button" id="saveNote" class="btn primary">${user?'保存并同步':'保存笔记'}</button></div>
 ${q.image?`<button class="outline" id="toggleImage">查看 / 隐藏原题截图</button><img class="shot" id="shot" alt="题目原始截图">`:``}
 ${dataEnd}`;

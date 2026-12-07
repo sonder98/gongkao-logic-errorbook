@@ -121,21 +121,42 @@ if ('serviceWorker' in navigator) {
 <script src="src/sync/cloud-gateway.js"></script>
 <script src="src/sync/cloud-service.js"></script>
 <dialog id="personalQuestionDialog" aria-labelledby="pqHeading">
- <div class="pq-heading"><h2 id="pqHeading">录入题目</h2><button id="pqClose" type="button" aria-label="关闭录题">×</button></div>
- <div class="pq-management"><label for="pqManage">个人题库</label><select id="pqManage"><option value="">新建题目</option></select></div>
- <div class="pq-columns">
-  <section class="pq-source"><label for="pqRaw">原始题目</label><textarea id="pqRaw" rows="16" placeholder="粘贴完整题目"></textarea><button id="pqParse" type="button" class="pq-primary">识别题目</button></section>
-  <section class="pq-fields">
-   <div class="pq-category-row"><label>所属模块<select id="pqModule"><option value="">请选择模块</option><option value="argument">论证逻辑</option><option value="formal">形式逻辑</option><option value="verbal">言语理解</option></select></label><label>所属分类<select id="pqCategory"><option value="">请选择分类</option></select></label></div>
-   <label>题目标题（选填）<input id="pqTitle" maxlength="300"></label>
-   <label>题干<textarea id="pqStem" rows="5"></textarea></label>
-   <label>提问<textarea id="pqAsk" rows="2"></textarea></label>
-   <span class="pq-field-label">选项</span><div id="pqOptions"></div><div class="pq-option-actions"><button type="button" id="pqAddOption">增加选项</button><button type="button" id="pqRemoveOption">减少选项</button></div>
-   <label>正确答案<select id="pqAnswer"></select></label>
-  </section>
+ <div class="pq-heading">
+  <div><h2 id="pqHeading">录入题目</h2><p>粘贴题目后识别，再核对题干、选项与分类</p></div>
+  <button id="pqClose" type="button" aria-label="关闭录题" title="关闭">
+   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/></svg>
+  </button>
  </div>
- <label class="pq-analysis">解析（选填）<textarea id="pqAnalysis" rows="5" placeholder="粘贴 Markdown 解析"></textarea></label>
+ <div class="pq-scroll">
+  <div class="pq-management"><span id="pqManageLabel">个人题库</span><div id="pqManage" class="pq-select" aria-labelledby="pqManageLabel"></div></div>
+  <div class="pq-columns">
+   <section class="pq-source">
+    <label for="pqRaw">原始题目</label>
+    <textarea id="pqRaw" rows="16" placeholder="粘贴完整题目"></textarea>
+    <button id="pqParse" type="button" class="pq-primary">识别题目</button>
+   </section>
+   <section class="pq-fields">
+    <div class="pq-category-row">
+     <div class="pq-field"><span id="pqModuleLabel">所属模块</span><div id="pqModule" class="pq-select" aria-labelledby="pqModuleLabel"></div></div>
+     <div class="pq-field"><span id="pqCategoryLabel">所属分类</span><div id="pqCategory" class="pq-select" aria-labelledby="pqCategoryLabel"></div></div>
+    </div>
+    <label>题目标题（选填）<input id="pqTitle" maxlength="300" placeholder="可不填写"></label>
+    <label>题干<textarea id="pqStem" rows="5" maxlength="30000" placeholder="识别后可在这里修改"></textarea></label>
+    <label>提问<textarea id="pqAsk" rows="2" maxlength="5000" placeholder="例如：以下哪项正确？"></textarea></label>
+    <div class="pq-option-section"><span class="pq-field-label">选项</span><div id="pqOptions"></div>
+     <div class="pq-option-actions"><button type="button" id="pqAddOption">增加选项</button><button type="button" id="pqRemoveOption">减少选项</button></div>
+    </div>
+    <div class="pq-field"><span id="pqAnswerLabel">正确答案</span><div id="pqAnswer" class="pq-select" aria-labelledby="pqAnswerLabel"></div></div>
+   </section>
+  </div>
+  <label class="pq-analysis">解析（选填）<textarea id="pqAnalysis" rows="5" maxlength="100000" placeholder="粘贴 Markdown 解析"></textarea></label>
+ </div>
  <div class="pq-footer"><span id="pqStatus" role="status" aria-live="polite"></span><button type="button" id="pqArchive" hidden>归档题目</button><button type="button" id="pqSave" class="pq-primary">确认入库</button></div>
+ <dialog id="pqConfirmDialog" class="pq-confirm-dialog" role="alertdialog" aria-labelledby="pqConfirmTitle" aria-describedby="pqConfirmMessage">
+  <div class="pq-confirm-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10m0 5v.01M5.6 5.6a9 9 0 1 0 12.8 0"/></svg></div>
+  <h3 id="pqConfirmTitle">确认操作</h3><p id="pqConfirmMessage"></p>
+  <div class="pq-confirm-actions"><button id="pqConfirmCancel" type="button">取消</button><button id="pqConfirmAccept" type="button" class="pq-primary">确定</button></div>
+ </dialog>
 </dialog>
 <script src="src/practice/personal-question-import.js"></script><script src="src/practice/personal-question-bank.js"></script><script src="src/practice/personal-question-editor.js"></script>
 <script src="src/core/app.js"></script></body></html>
