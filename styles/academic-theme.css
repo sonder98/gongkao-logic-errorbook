@@ -42,6 +42,7 @@ header.academic-topbar{height:calc(74px + env(safe-area-inset-top,0px));min-heig
 .verbal-analysis-table{overflow-x:auto;margin:12px 0}
 .verbal-analysis-table table{width:100%;min-width:34rem;border-collapse:collapse}
 .verbal-analysis-table th,.verbal-analysis-table td{padding:8px 10px;border:1px solid var(--line);text-align:left;vertical-align:top}
+.verbal-analysis-table td{white-space:pre-line}
 .verbal-answer-status{margin:8px 0 0}
 .note-markdown-preview{width:100%;min-height:124px;padding:15px 17px;border:1px solid #dfe4dc;border-radius:9px;background:#fffefa;color:#405448;overflow:hidden}
 .note-markdown-preview[hidden],#note[hidden]{display:none!important}

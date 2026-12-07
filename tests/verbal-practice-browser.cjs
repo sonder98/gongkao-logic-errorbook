@@ -99,6 +99,41 @@ async function testFullBank(page) {
   }
 }
 
+async function testRecoveredQuestions(page) {
+  const original = questions.find(question => question.id === 'verbal-b536e9f19d44bd64');
+  assert.ok(original, 'The literary-criticism question must remain');
+  const index = questions.findIndex(question => question.id === original.id);
+  const recovered = questions.slice(index + 1, index + 3);
+  assert.deepEqual(recovered.map(question => question.id), [
+    'verbal-palace-museum-cultural-ip-path',
+    'verbal-nine-countries-historical-lessons',
+  ], 'The two recovered questions must immediately follow the original question');
+  assert.deepEqual(recovered.map(question => question.answer), ['C', 'B']);
+
+  await page.evaluate(id => openPractice(id), original.id);
+  await page.locator('#show').click();
+  const table = page.locator('.verbal-analysis-table table').first();
+  assert.equal(await table.locator('thead th').count(), 2);
+  assert.equal(await table.locator('tbody tr').count(), 4);
+  assert.deepEqual(await table.locator('thead th').allTextContents(), ['词语', '辨析']);
+  const detailCell = table.locator('tbody tr').first().locator('td').nth(1);
+  assert.equal(await detailCell.evaluate(element => getComputedStyle(element).whiteSpace), 'pre-line');
+  assert.match(await detailCell.innerText(), /含义：[\s\S]*侧重点：[\s\S]*例句：/);
+  assert.match(await table.innerText(), /阐述[\s\S]*阐释[\s\S]*阐明[\s\S]*阐发/);
+
+  for (const [question, answer, marker] of [
+    [recovered[0], 'C', '阐发'],
+    [recovered[1], 'B', '大有裨益'],
+  ]) {
+    await page.evaluate(id => openPractice(id), question.id);
+    assert.equal(await page.locator('#card .stem').textContent(), question.stem);
+    assert.deepEqual(await page.locator('#card .choice span:last-child').allTextContents(), question.options);
+    assert.equal(question.answer, answer);
+    await page.locator('#show').click();
+    assert.ok((await page.locator('.verbal-analysis').innerText()).includes(marker));
+  }
+}
+
 async function testMobile(page) {
   await open(page, questionUrl(firstFive[2]));
   assert.equal(await page.locator('#tabVerbalPractice').getAttribute('aria-selected'), 'true');
@@ -126,7 +161,7 @@ async function testMobile(page) {
   const errors = [];
   try {
     for (const [options, test] of [
-      [{ viewport: { width: 1440, height: 1060 } }, async page => { await testDesktop(page); await testFullBank(page); }],
+      [{ viewport: { width: 1440, height: 1060 } }, async page => { await testDesktop(page); await testFullBank(page); await testRecoveredQuestions(page); }],
       [{ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, testMobile],
     ]) {
       const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
