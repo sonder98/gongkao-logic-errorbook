@@ -77,11 +77,12 @@ assert.ok(!html.includes('academic-progress-track'),'知识点位置不应冒充
 assert.ok(html.includes("meta.textContent='当前位置'"),'阅读导航应明确当前位置');
 assert.ok(html.includes("topic.summary==='暂无内容'"),'空课程不应渲染绿色摘要卡');
 for(const id of ['data-topic-course-02-data-analysis',
- 'data-topic-course-11-growth-contribution','data-topic-course-12-inclusion-exclusion',
+ 'data-topic-course-12-inclusion-exclusion',
  'data-topic-course-13-assumption-substitution']){
  const topic=dataTopics.find(t=>t.id===id);
  assert.equal(topic?.summary,'暂无内容','课程保留，编辑占位说明移除：'+id);
 }
+assert.ok(dataTopics.find(t=>t.id==='data-topic-course-11-growth-contribution')?.contentSections?.some(s=>s.id==='growth-contribution-concepts'),'第11课已开始授课，显示真实知识内容');
 assert.ok(!read('data/analysis/data-knowledge.json').includes('不能写成2534'),'不在教材展示历史笔误');
 assert.ok(!read('data/analysis/data-questions.json').includes('按照用户的判断顺序'),'题解不展示内部编辑口吻');
 assert.ok(!read('data/argument/questions.json').includes('题库保留B作为待核对'),'争议题不展示维护记录');
