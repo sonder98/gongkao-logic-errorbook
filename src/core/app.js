@@ -40,7 +40,7 @@ let state=readJSON(KEY), guestStartState=clone(readJSON(KEY)), active=null,categ
 // UI-only collapsed state; do not add a field to the question progress cloud schema.
 // Practice selection and immediate feedback are visit-only. Nothing is saved or synced.
 function noteText(id,r){
- return Object.prototype.hasOwnProperty.call(noteDrafts,id)?noteDrafts[id]:(r.note||'');
+ return ExamPersonalImport.cleanAnalysis(Object.prototype.hasOwnProperty.call(noteDrafts,id)?noteDrafts[id]:(r.note||''));
 }
 function noteDirty(id,r){return noteText(id,r)!==(r.note||'')}
 function resizeNoteField(field){
@@ -988,8 +988,14 @@ const noteField=$('note'),notePreviewPanel=$('notePreview'),noteModeButton=$('to
   }
  };
  updateNoteControls(q.id);
+ noteField.addEventListener('paste',event=>{
+  const raw=event.clipboardData?.getData('text/plain');if(typeof raw!=='string')return;
+  const cleaned=ExamPersonalImport.cleanAnalysis(raw);if(raw===cleaned)return;
+  event.preventDefault();noteField.setRangeText(cleaned,noteField.selectionStart,noteField.selectionEnd,'end');noteField.dispatchEvent(new Event('input',{bubbles:true}));
+ });
  noteField.oninput=e=>{
-  const value=e.target.value;
+  const raw=e.target.value,value=ExamPersonalImport.cleanAnalysis(raw);
+  if(!e.isComposing&&value!==raw){const caret=e.target.selectionStart;e.target.value=value;e.target.setSelectionRange(Math.min(caret,value.length),Math.min(caret,value.length))}
   noteViewModes.set(q.id,false);
   if(value===(record(q.id).note||''))delete noteDrafts[q.id];
   else noteDrafts[q.id]=value;

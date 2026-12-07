@@ -2,6 +2,7 @@
 (function(root){
  'use strict';
  function create({ctx,storage,KEY,ExamPractice,ExamCloudSync,setStatus,renderCloudEntry}){
+ const cleanAnalysis=(root.ExamPersonalImport|| (typeof module==='object'&&module.exports?require('../practice/personal-question-import.js'):null)).cleanAnalysis;
 function readJSON(key,fall={}){try{return JSON.parse(storage.getItem(key)||'null')||fall}catch(e){return fall}}
 function clone(value){return JSON.parse(JSON.stringify(value))}
 function cloudRecord(value){const copy=ExamPractice.cleanLegacy(clone(value||{}));delete copy._syncConflict;delete copy._pendingAnalysisReplacementNote;return ExamCloudSync.protectRecord(copy)}
@@ -47,7 +48,7 @@ function normalizeImportedRecord(item,current){
   wrong:!!item.wrong,
   review:!!item.review,
   personalImportant:item.personalImportant===true,
-  note:typeof item.note==='string'?item.note.slice(0,20000):'',
+  note:typeof item.note==='string'?cleanAnalysis(item.note).slice(0,20000):'',
   practiceAttempts:totals.attempts,
   practiceCorrect:totals.correct,
   practiceSubmissions:ExamPractice.submissions(item)
