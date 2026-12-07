@@ -48,6 +48,9 @@ const base=process.env.TEST_URL||'http://127.0.0.1:8000/';
   // if a browser profile happens to restore the same text from a prior run.
   await page.locator('#note').fill('');
   await page.locator('#note').fill(markdown);
+  await page.waitForFunction(()=>document.querySelector('#note')?.value.includes('正式解析标题'),null,{timeout:5000});
+  const noteState=await page.evaluate(()=>({value:document.querySelector('#note')?.value,saveDisabled:document.querySelector('#saveNote')?.disabled,status:document.querySelector('#noteStatus')?.textContent,active:document.querySelector('#card')?.dataset.questionId}));
+  if(noteState.saveDisabled)throw new Error('Note sanitization did not enable save: '+JSON.stringify(noteState));
   await page.waitForFunction(()=>{
    const button=document.querySelector('#saveNote');
    return button&&!button.disabled;
