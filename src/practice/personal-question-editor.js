@@ -18,7 +18,7 @@ function create({bank,getUser,getReady,categories,allQuestions,onSaved,onLogin})
  function management(){const m=el('pqManage');m.replaceChildren(option('','新建题目'),...bank.list().map(r=>option(r.id,(r.deleted?'[已归档] ':'')+r.category+' · '+(r.title||r.stem).slice(0,45))));m.value=selected?.id||''}
  function reset(row=null){
   selected=row;draftId=row?.id||null;fields.forEach(id=>el(id).value='');el('pqModule').value=row?.module||'';el('pqModule').disabled=!!row;fillCategories(row?.category||'');
-  for(const [id,k] of [['pqTitle','title'],['pqStem','stem'],['pqAsk','ask'],['pqAnalysis','analysis']])el(id).value=row?.[k]||'';
+  for(const [id,k] of [['pqTitle','title'],['pqStem','stem'],['pqAsk','ask'],['pqAnalysis','analysis']])el(id).value=k==='analysis'?P.cleanAnalysis(row?.[k]||''):(row?.[k]||'');
   options(row?.options||['','','','']);el('pqAnswer').value=row?.answer||'';el('pqArchive').hidden=!row;el('pqArchive').textContent=row?.deleted?'恢复题目':'归档题目';el('pqSave').textContent=row?'保存修改':'确认入库';el('pqManage').value=row?.id||'';dirty=false;msg('');
  }
  function syncDevice(){entry.hidden=!desktop();entry.disabled=!getReady();if(dialog.open&&(!desktop()||scope!==getUser()?.id)){token++;dialog.close();reset();scope=null}}

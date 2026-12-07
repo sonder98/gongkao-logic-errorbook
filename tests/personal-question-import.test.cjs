@@ -16,3 +16,11 @@ assert.equal(P.isDesktop({userAgent:'Macintosh',maxTouchPoints:5},1024),false);a
 console.log('Personal question parser, exact footer cleaning and desktop gating OK');
 
 assert.equal(P.parse('甲题？\nA. 甲\nB. 乙\n乙题？\nA. 丙\nB. 丁').ok,false,'Multiple pasted questions require manual separation');
+
+const footer='Powered by [AI Exporter](https://saveai.net)';
+assert.equal(P.cleanAnalysis(' \n# gemini response\n正文\n'+footer+'\n'),'正文');
+assert.equal(P.cleanAnalysis('gemini response\n正文\nPowerd by AI Exporter'),'正文');
+assert.equal(P.cleanAnalysis('正文中提到 gemini response 和 '+footer),'正文中提到 gemini response 和 '+footer);
+assert.equal(P.cleanAnalysis(' \n  正文\n\n'),' \n  正文\n\n','Do not trim unrelated Markdown');
+assert.deepEqual(P.cleanAnalysisRuns([{text:'# gemini ',bold:true},{text:'response\n正文',italic:true}]),[{text:'正文',italic:true}]);
+assert.deepEqual(P.cleanAnalysisRuns([{text:'Powered by ',bold:true},{text:'AI Exporter'}]),[]);
