@@ -1,7 +1,7 @@
 /* Desktop-only form. User chooses module/category, answer and analysis. */
 (function(root){
 'use strict';
-function create({bank,getUser,categories,allQuestions,onSaved,onLogin}){
+function create({bank,getUser,getReady,categories,allQuestions,onSaved,onLogin}){
  const P=root.ExamPersonalImport,entry=document.getElementById('personalQuestionEntry'),dialog=document.getElementById('personalQuestionDialog'),el=id=>dialog.querySelector('#'+id);
  let selected=null,draftId=null,busy=false,scope=null,dirty=false,token=0;
  const fields=['pqRaw','pqTitle','pqStem','pqAsk','pqModule','pqCategory','pqAnswer','pqAnalysis'],desktop=()=>P.isDesktop(navigator,innerWidth);
@@ -21,10 +21,10 @@ function create({bank,getUser,categories,allQuestions,onSaved,onLogin}){
   for(const [id,k] of [['pqTitle','title'],['pqStem','stem'],['pqAsk','ask'],['pqAnalysis','analysis']])el(id).value=row?.[k]||'';
   options(row?.options||['','','','']);el('pqAnswer').value=row?.answer||'';el('pqArchive').hidden=!row;el('pqArchive').textContent=row?.deleted?'恢复题目':'归档题目';el('pqSave').textContent=row?'保存修改':'确认入库';el('pqManage').value=row?.id||'';dirty=false;msg('');
  }
- function syncDevice(){entry.hidden=!desktop();if(dialog.open&&(!desktop()||scope!==getUser()?.id)){token++;dialog.close();reset();scope=null}}
- async function open(){if(!desktop()||dialog.open)return;if(!getUser()){onLogin();return}scope=getUser().id;const t=++token;reset();management();dialog.showModal();msg('正在读取个人题库…');const ok=await bank.refresh(true);if(t!==token||!dialog.open)return;management();msg(ok?'':'个人题库暂时不可用：'+bank.status(),!ok)}
+ function syncDevice(){entry.hidden=!desktop();entry.disabled=!getReady();if(dialog.open&&(!desktop()||scope!==getUser()?.id)){token++;dialog.close();reset();scope=null}}
+ async function open(){if(!desktop()||!getReady()||dialog.open)return;if(!getUser()){onLogin();return}scope=getUser().id;const t=++token;reset();management();dialog.showModal();msg('正在读取个人题库…');const ok=await bank.refresh(true);if(t!==token||!dialog.open)return;management();msg(ok?'':'个人题库暂时不可用：'+bank.status(),!ok)}
  async function save(archive=false){
-  if(busy||!dialog.open||!desktop()||scope!==getUser()?.id)return;
+  if(busy||!dialog.open||!desktop()||!getReady()||scope!==getUser()?.id)return;
   const module=el('pqModule').value,category=el('pqCategory').value;
   if(!selected&&!draftId&&P.modules.includes(module))draftId=module+'-personal-'+crypto.randomUUID();
   const row=archive&&selected?{...selected,deleted:!selected.deleted}:{id:draftId,module,category,title:el('pqTitle').value.trim(),stem:el('pqStem').value.trim(),ask:el('pqAsk').value.trim(),options:values().map(v=>v.trim()),answer:el('pqAnswer').value,analysis:P.cleanAnalysis(el('pqAnalysis').value),deleted:selected?.deleted||false,version:selected?.version||1};
@@ -42,7 +42,7 @@ function create({bank,getUser,categories,allQuestions,onSaved,onLogin}){
  el('pqModule').onchange=()=>{draftId=null;fillCategories();dirty=true};
  el('pqManage').onchange=()=>{const id=el('pqManage').value;if(dirty&&!root.confirm('放弃未保存的题目修改？')){el('pqManage').value=selected?.id||'';return}reset(bank.list().find(r=>r.id===id)||null)};
  for(const id of fields)el(id).addEventListener('input',()=>dirty=true);
- el('pqParse').onclick=()=>{const r=P.parse(el('pqRaw').value);if(!r.ok){msg(r.message,true);return}if(r.title)el('pqTitle').value=r.title;el('pqStem').value=r.stem;el('pqAsk').value=r.ask;options(r.options);el('pqAnswer').value='';dirty=true;msg(r.message,!r.ask)};
+ el('pqParse').onclick=()=>{const r=P.parse(el('pqRaw').value);if(!r.ok){msg(r.message,true);return}el('pqTitle').value=r.title;el('pqStem').value=r.stem;el('pqAsk').value=r.ask;options(r.options);el('pqAnswer').value='';dirty=true;msg(r.message,!r.ask)};
  el('pqAnalysis').addEventListener('paste',event=>{const raw=event.clipboardData?.getData('text/plain');if(typeof raw!=='string')return;event.preventDefault();const field=el('pqAnalysis');field.setRangeText(P.cleanAnalysis(raw),field.selectionStart,field.selectionEnd,'end');dirty=true});
  el('pqAddOption').onclick=()=>{options([...values(),'']);dirty=true};el('pqRemoveOption').onclick=()=>{options(values().slice(0,-1));dirty=true};
  el('pqSave').onclick=()=>save();el('pqArchive').onclick=()=>save(true);

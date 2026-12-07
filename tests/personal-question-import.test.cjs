@@ -14,3 +14,5 @@ assert.equal(P.cleanAnalysis('# gemini response\n\n## 解题\n正文\n\nPowered 
 assert.equal(P.cleanAnalysis('## gemini response\n正文'),'## gemini response\n正文');
 assert.equal(P.isDesktop({userAgent:'Macintosh',maxTouchPoints:5},1024),false);assert.equal(P.isDesktop({userAgent:'Macintosh',maxTouchPoints:0},1280),true);
 console.log('Personal question parser, exact footer cleaning and desktop gating OK');
+
+assert.equal(P.parse('甲题？\nA. 甲\nB. 乙\n乙题？\nA. 丙\nB. 丁').ok,false,'Multiple pasted questions require manual separation');

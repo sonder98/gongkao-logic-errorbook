@@ -1151,7 +1151,9 @@ $('reset').onclick=async()=>{
 function updatePersonalCount(){ $('questionCount').textContent=ARGUMENT_QUESTIONS.length+FORMAL_QUESTIONS.length+DATA_QUESTIONS.length+VERBAL_QUESTIONS.length+personalBank.list().filter(r=>!r.deleted).length; }
 const personalBank=ExamPersonalBank.create({getClient:()=>db,getUser:()=>user,storage:progressRepository,onChange:()=>{
  if(!personalReady)return;
- const prior=active;bindModuleResources(currentModule);updatePersonalCount();
+ const prior=active,oldQuestion=QUESTIONS.find(q=>q.id===active);bindModuleResources(currentModule);updatePersonalCount();
+ const nextQuestion=QUESTIONS.find(q=>q.id===active);
+ if(oldQuestion?.personalQuestion&&nextQuestion&&JSON.stringify(oldQuestion)!==JSON.stringify(nextQuestion))ExamPractice.leave();
  if(!QUESTIONS.some(q=>q.id===active)){groupPracticeIds=null;ExamPractice.leave();active=QUESTIONS[0]?.id||null}
  if(prior!==active||(!ExamScratch.isDrawing()&&document.activeElement?.id!=='note')){if(currentView==='knowledge')renderKnowledge();else render()}
 }});
@@ -1161,7 +1163,7 @@ function personalCategories(module){
  if(module==='argument')return [...new Set(ARGUMENT_QUESTIONS.map(q=>q.category))];
  return [];
 }
-const personalEditor=ExamPersonalEditor.create({bank:personalBank,getUser:()=>user,categories:personalCategories,allQuestions:module=>moduleResources(module).questions,onLogin:()=>toggleCloudPanel(true),onSaved:row=>{if(!row.deleted){activateModule(row.module);openPractice(row.id)}}});
+const personalEditor=ExamPersonalEditor.create({bank:personalBank,getUser:()=>user,getReady:()=>personalReady,categories:personalCategories,allQuestions:module=>moduleResources(module).questions,onLogin:()=>toggleCloudPanel(true),onSaved:row=>{if(!row.deleted){activateModule(row.module);openPractice(row.id)}}});
 function syncPersonalAccount(){
  const changed=personalBank.account();personalEditor.syncDevice();
  if(changed){bindModuleResources(currentModule);if(!QUESTIONS.some(q=>q.id===active))active=QUESTIONS[0]?.id||null;updatePersonalCount()}
@@ -1172,7 +1174,7 @@ document.addEventListener('visibilitychange',()=>{if(personalReady&&user&&!docum
 async function boot(){
  ExamSwipe.install({
   getState:()=>{
-   if(currentView!=='practice'||ExamScratch.isOpen()||ExamLayout.isDrawerOpen()||cloudPanelOpen())return {enabled:false};
+   if(currentView!=='practice'||ExamScratch.isOpen()||ExamLayout.isDrawerOpen()||cloudPanelOpen()||personalEditor.isOpen())return {enabled:false};
    const questions=practiceSequence(),index=questions.findIndex(q=>q.id===active);
    return {enabled:index>=0&&questions.length>1,at:index,ids:questions.map(q=>q.id)};
   },
@@ -1180,7 +1182,7 @@ async function boot(){
  });
  ExamSwipe.installKnowledge({
   getState:()=>{
-   if(currentView!=='knowledge'||ExamScratch.isOpen()||ExamLayout.isDrawerOpen()||ExamKnowledgeSheet.isOpen()||cloudPanelOpen()||!KNOWLEDGE||
+   if(currentView!=='knowledge'||ExamScratch.isOpen()||ExamLayout.isDrawerOpen()||ExamKnowledgeSheet.isOpen()||cloudPanelOpen()||personalEditor.isOpen()||!KNOWLEDGE||
       !$('knowledgeCard').querySelector('.kb-heading'))return {enabled:false};
    // Match the existing ← 上一节 / 下一节 → buttons exactly: course order
    // covers all real topics, including transitions across chapter boundaries.
@@ -1204,8 +1206,8 @@ async function boot(){
  await loadFormalData();
  await loadDataAnalysis();
  await loadVerbalData();
- personalReady=true;syncPersonalAccount();await personalBank.refresh(true);updatePersonalCount();
  restoreDeviceLastPage();
+ personalReady=true;syncPersonalAccount();updatePersonalCount();
 }
 boot().catch(error=>{
  console.error('题库加载失败',error);

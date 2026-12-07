@@ -12,13 +12,13 @@ function parse(raw){
   if(marks.length>=2&&/^[ \t]*(?:#{1,6}[ \t]+)?(?:正确答案|参考答案|答案|参考解析|题目解析|解析)[ \t]*[:：]/.test(lines[i])){endLine=i;break}
   const m=lines[i].match(option);if(m)marks.push({index:i,letter:m[1].normalize('NFKC'),inline:m[2]});
  }
- const candidates=[];
+ const candidates=[],completeRuns=[];
  for(let i=0;i<marks.length;i++){
   if(marks[i].letter!=='A')continue;
   let end=i+1;while(end<marks.length&&end-i<5&&marks[end].letter===letters[end-i])end++;
-  if(end-i>=2&&end===marks.length)candidates.push(marks.slice(i,end));
+  if(end-i>=2){completeRuns.push(marks.slice(i,end));if(end===marks.length)candidates.push(marks.slice(i,end));}
  }
- if(candidates.length!==1)return {ok:false,message:'未能确定连续选项，请手动填写。'};
+ if(candidates.length!==1||completeRuns.length!==1)return {ok:false,message:'未能确定连续选项，请手动填写。'};
  const run=candidates[0],options=run.map((m,i)=>[m.inline,...lines.slice(m.index+1,run[i+1]?.index??endLine)].join('\n').trim());
  if(options.some(v=>!v))return {ok:false,message:'存在空选项，请手动核对。'};
  let head=lines.slice(0,run[0].index).join('\n').trim(),title='';

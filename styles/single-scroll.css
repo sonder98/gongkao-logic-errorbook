@@ -1197,3 +1197,6 @@ html:has(#practiceView:not([hidden])){scroll-padding-top:calc(var(--exam-header-
 #personalQuestionDialog .pq-option{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;gap:6px;margin-bottom:5px}
 .pq-option span{padding-top:10px}.pq-analysis{margin-top:14px}.pq-footer{margin-top:14px;flex-wrap:wrap}.pq-footer #pqStatus{flex:1;min-width:0;overflow-wrap:anywhere}.pq-footer #pqStatus.bad{color:#9b4545}
 @media(max-width:767px){#personalQuestionEntry{display:none!important}}
+
+#personalQuestionDialog .pq-footer{position:sticky;bottom:-22px;background:#fffefa;padding:12px 0 4px;border-top:1px solid #e4e9e2;z-index:1}
+#personalQuestionEntry:disabled{opacity:.5;cursor:default}

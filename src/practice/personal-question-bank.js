@@ -7,14 +7,15 @@ function create({getClient,getUser,storage,onChange}){
  function account(){const uid=getUser()?.id||null;if(uid===owner)return false;owner=uid;epoch++;lastPull=0;inflight=null;error='';rows=[];if(owner)try{const d=JSON.parse(storage.getItem(key(owner))||'[]');if(Array.isArray(d))rows=sorted(d.filter(r=>r.user_id===owner&&P.valid(r)))}catch(_){}return true}
  const list=()=>owner&&owner===getUser()?.id?rows.slice():[];
  const questions=module=>list().filter(r=>!r.deleted&&r.module===module).map(P.toQuestion);
- function notify(){if(owner!==getUser()?.id)return;try{storage.setItem(key(owner),JSON.stringify(rows))}catch(_){}onChange?.()}
+ function notify(){if(owner!==getUser()?.id)return;try{storage.setItem(key(owner),JSON.stringify(rows))}catch(_){}try{onChange?.()}catch(e){console.warn('个人题库显示刷新失败',e)}}
  async function refresh(force=false){
-  account();if(!owner||!getClient())return false;if(inflight)return inflight;if(!force&&Date.now()-lastPull<5000)return !error;
+  account();if(!owner||!getClient()||root.navigator?.onLine===false)return false;if(inflight)return inflight;if(!force&&Date.now()-lastPull<5000)return !error;
   const uid=owner,stamp=epoch,client=getClient();lastPull=Date.now();
   const task=(async()=>{try{
    const fetched=[];
    for(let offset=0;;offset+=200){
-    const res=await client.from('personal_questions').select('*').eq('user_id',uid).order('created_at').order('id').range(offset,offset+199);
+    const query=client.from('personal_questions').select('*').eq('user_id',uid).order('created_at').order('id').range(offset,offset+199);
+    const res=await (typeof query.abortSignal==='function'&&typeof AbortSignal.timeout==='function'?query.abortSignal(AbortSignal.timeout(10000)):query);
     if(res.error)throw Error(res.error.message);if(!Array.isArray(res.data)||res.data.some(r=>r.user_id!==uid||!P.valid(r)))throw Error('题库数据格式不正确');
     fetched.push(...res.data);if(res.data.length<200)break;
    }
