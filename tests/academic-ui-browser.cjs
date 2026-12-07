@@ -339,6 +339,16 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.match(await conversion.innerText(),/百化分、份数法/);
   assert.match(await conversion.innerText(),/分式值之比等于分母比的倒数/);
   assert.ok(await conversion.locator('[data-da-tex]').count()>=6);
+  const otherFormulas=page.locator('#kb-structured-growth-contribution-other-formulas');
+  assert.deepEqual(await otherFormulas.locator('.kb-structured-item > h4').allTextContents(),['拉动增长率与增长贡献率的关系','增长贡献率与基期比重、现期比重的关系']);
+  const contributionExamples=otherFormulas.locator('.kb-structured-worked-example');
+  assert.equal(await contributionExamples.count(),2);
+  assert.match(await contributionExamples.nth(0).innerText(),/2707.0/);
+  assert.match(await contributionExamples.nth(0).innerText(),/判断正确/);
+  assert.match(await contributionExamples.nth(1).innerText(),/39.15/);
+  assert.match(await contributionExamples.nth(1).innerText(),/排除A、B/);
+  assert.match(await contributionExamples.nth(1).innerText(),/选C/);
+  assert.ok(await otherFormulas.locator('[data-da-tex]').count()>=10);
 
   await page.locator('#academicPracticeMode').click();
   await page.locator('.choice').first().waitFor({state:'visible'});
