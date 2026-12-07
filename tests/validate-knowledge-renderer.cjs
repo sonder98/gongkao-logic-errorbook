@@ -93,3 +93,9 @@ assert.ok(constantHtml.includes('例题：中部地区文化和旅游事业费')
 
 assert.ok(comparison.includes('年均增长倍数为 n，年份差为 m')&&comparison.includes('n^m'));
 assert.ok(!comparison.includes('(1+r_0)^n'));
+
+const contributionLesson=sourceBook.sections.flatMap(s=>s.topics).find(t=>t.id==='data-topic-course-11-growth-contribution');
+const contributionHtml=renderer.structuredKnowledgeHtml(contributionLesson);
+assert.ok(contributionHtml.includes('11.1 概念认识')&&contributionHtml.includes('部分增量占整体增量的比重。'));
+assert.equal((contributionHtml.match(/class="kb-structured-worked-example"/g)||[]).length,1);
+assert.ok(contributionHtml.includes('24221.98')&&contributionHtml.includes('8296.63')&&contributionHtml.includes('1.72')&&contributionHtml.includes('选D'));

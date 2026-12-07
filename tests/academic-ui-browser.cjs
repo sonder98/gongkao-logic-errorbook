@@ -324,6 +324,15 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   }
   await page.setViewportSize({width:1500,height:950});
 
+  const contributionTopic=page.locator('[data-knowledge-topic="data-topic-course-11-growth-contribution"]');
+  await contributionTopic.click();
+  const contribution=page.locator('#kb-structured-growth-contribution-concepts');
+  await contribution.waitFor({state:'visible'});
+  assert.equal(await contribution.locator('.kb-structured-worked-example').count(),1);
+  assert.match(await contribution.innerText(),/部分增量占整体增量的比重/);
+  assert.match(await contribution.innerText(),/24221.98/);
+  assert.match(await contribution.innerText(),/选D/);
+
   await page.locator('#academicPracticeMode').click();
   await page.locator('.choice').first().waitFor({state:'visible'});
   assert.equal(await page.locator('#practiceView>aside .site-tabs').count(),1);

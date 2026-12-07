@@ -1832,3 +1832,13 @@ assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTrade
  assert.ok(group.items[0].description.includes('增长倍数或增长率'));
  assert.ok(DA.rich(route.subitems[1].formula).includes('data-da-tex'));
 }
+
+// 第11课11.1：仅录入用户讲授的增长贡献率定义与确认的教材例题。
+{
+ const lesson=courseTopics.find(t=>t.id==='data-topic-course-11-growth-contribution');
+ assert.deepEqual(lesson.contentSections,[{"id":"growth-contribution-concepts","title":"11.1 概念认识","items":[{"title":"增长贡献率","description":"部分增量占整体增量的比重。","formula":"\\[\\boxed{\\text{增长贡献率}=\\frac{\\text{部分增量}}{\\text{整体增量}}}\\]","workedExamples":[{"title":"例题：各产业对地区生产总值增长的贡献率比较","description":"2018年，某市实现地区生产总值24221.98亿元，比上年增长7.6%。其中，第一产业增加值22.09亿元，增长3.9%；第二产业增加值9961.95亿元，增长9.3%；第三产业增加值14237.94亿元，增长6.4%。现代产业中，现代服务业增加值10090.59亿元，增长7.1%；先进制造业增加值6564.83亿元，增长12.0%；高技术制造业增加值6131.20亿元，增长13.3%。四大支柱产业中，金融业增加值3067.21亿元，增长3.6%；物流业增加值2541.58亿元，增长9.4%；文化及相关产业（规模以上）增加值1560.52亿元，增长6.3%；高新技术产业增加值8296.63亿元，增长12.7%。\n\n2018年，下列产业对该市地区生产总值增长的贡献率最大的是：\nA. 第三产业；B. 现代服务业；C. 文化及相关产业；D. 高新技术产业。","formula":"1. 将增长贡献率比较转化为增量比较。\n\\[\\text{增长贡献率}=\\frac{\\text{部分增量}}{\\text{整体增量}}\\]\n四个选项的分母均为该市地区生产总值的增长量，只需比较各产业的增长量。\n2. A与C比较。\n第三产业的现期量和增长率均大于文化及相关产业，根据“大大则大”，排除C。\n3. A与B比较。\n第三产业现期量约14238亿元，增长率6.4%；现代服务业现期量约10090亿元，增长率7.1%。\n沿用第6课「增量大小比较」中现期与增速不同边的比较方法：\n\\[\\frac{14238}{10090}>1.4,\\qquad\\frac{7.1\\%}{6.4\\%}\\approx1.1\\]\n现期比明显大于反向增速比，拉平修正后基期比还会增大，因此第三产业增量更大，排除B。\n4. A与D比较。\n第三产业现期量约14238亿元，增长率6.4%；高新技术产业现期量约8296亿元，增长率12.7%。\n增长量之比可拆为基期比与增长率之比：\n\\[\\frac{\\Delta A}{\\Delta D}=\\frac{\\text{基期A}}{\\text{基期D}}\\times\\frac{r_A}{r_D}\\]\n先比较现期比与反向增速比：\n\\[\\frac{14238}{8296}\\approx1.72,\\qquad\\frac{12.7\\%}{6.4\\%}\\approx2\\]\nA的增速更低，利用拉平增长率给现期比分子补正：\n\\[r_{\\text{补}}=\\frac{12.7\\%-6.4\\%}{1+6.4\\%}\\approx6\\%\\]\n\\[\\text{基期比}\\approx1.72\\times(1+6\\%)\\]\n现期比距离2倍尚有10%以上的差距，约6%的拉平修正不足以弥补这一差距。因此基期比仍小于反向增速比：\n\\[\\frac{\\Delta A}{\\Delta D}=\\frac{\\text{基期比}}{\\text{反向增速比}}<1\\]\n高新技术产业的增长量更大，增长贡献率最大，选D。"}]}]}]);
+ assert.deepEqual(lesson.questionIds,[]);
+ const item=lesson.contentSections[0].items[0];
+ assert.ok(DA.rich(item.formula).includes('data-da-tex'));
+ assert.ok(DA.rich(item.workedExamples[0].formula).includes('data-da-tex'));
+}
