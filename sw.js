@@ -3,7 +3,7 @@
  * still use cache:'no-cache'; this worker only refreshes the offline fallback.
  */
 const CACHE_PREFIX = 'gongkao-pwa-';
-const CACHE_VERSION = 'v76';
+const CACHE_VERSION = 'v77';
 const SHELL_CACHE = CACHE_PREFIX + CACHE_VERSION + '-shell';
 const DATA_CACHE = CACHE_PREFIX + CACHE_VERSION + '-data';
 const APP_BASE = new URL(self.registration.scope);
@@ -31,6 +31,9 @@ const SHELL_FILES = [
   './src/core/progress-repository.js',
   './src/sync/cloud-gateway.js',
   './src/sync/cloud-service.js',
+  './src/practice/personal-question-import.js',
+  './src/practice/personal-question-bank.js',
+  './src/practice/personal-question-editor.js',
   './src/core/app.js',
   './styles/scratch-overlay.css',
   './src/interaction/scratch-overlay.js',

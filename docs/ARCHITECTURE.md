@@ -247,3 +247,7 @@ flowchart TD
 主页面仍拥有 `selectedTopic`、`knowledgeQuery`、`knowledgeExpanded` 等交互状态，并继续负责 DOM 渲染、事件绑定、设备阅读位置、手写和路由。目录模块只接收知识树与搜索词，不保存搜索状态，也不更改知识 JSON。
 
 原搜索字段集合和递归结构保持不变；本批次只迁移查找/搜索纯逻辑，不改变搜索文案、排序、目录展开行为、阅读导航或关联真题。新增 Node 单元测试与边界校验，Service Worker shell cache 更新为 v44。
+
+## 个人录题
+
+`src/practice/personal-question-import.js` 纯解析与校验；`personal-question-bank.js` 独立账号缓存和 Supabase 访问；`personal-question-editor.js` 电脑端表单；app 组合只读原库和个人库。`supabase/migrations/20261207_personal_questions.sql` 新表 RLS 与版本触发器，不影响既有进度表。数据库迁移未执行时功能明确报错，原始练习可继续。
