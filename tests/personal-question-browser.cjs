@@ -1,0 +1,105 @@
+// Independent mocked personal bank, no production credentials or writes.
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
+const account={id:'00000000-0000-4000-8000-000000000011',email:'exam-personal@example.test'};
+const other={id:'00000000-0000-4000-8000-000000000022',email:'other@example.test'};
+const rows=new Map(),progress=new Map();
+let fail=false;
+async function setup(browser,{viewport={width:1280,height:900},userAgent,uid=account.id,touch=0}={}){
+ const context=await browser.newContext({viewport,userAgent,serviceWorkers:'block'});
+ await context.exposeFunction('__personalRequest',async cmd=>{
+  if(cmd.table==='personal_questions'){
+   if(fail)return {data:null,error:{message:'table unavailable'}};
+   const key=cmd.filters.user_id+':'+cmd.filters.id;
+   if(cmd.mode==='list')return {data:[...rows.values()].filter(r=>r.user_id===cmd.filters.user_id).slice(cmd.start||0,(cmd.end??199)+1),error:null};
+   if(cmd.mode==='insert'){
+    const row={...cmd.payload,version:1,created_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+    const k=row.user_id+':'+row.id;
+    if(rows.has(k))return {data:null,error:{message:'duplicate id'}};
+    rows.set(k,row);return {data:row,error:null}
+   }
+   if(cmd.mode==='update'){
+    const prev=rows.get(key);if(!prev||prev.version!==cmd.filters.version)return {data:null,error:null};
+    const row={...prev,...cmd.payload,version:prev.version+1,updated_at:new Date().toISOString()};rows.set(key,row);return {data:row,error:null}
+   }
+  }
+  if(cmd.mode==='rpc'){
+   const id=cmd.payload.p_question_id,prev=progress.get(id);
+   const row={question_id:id,data:cmd.payload.p_data,version:(prev?.version||0)+1,updated_at:new Date().toISOString(),conflict:false};
+   progress.set(id,row);return {data:[row],error:null}
+  }
+  if(cmd.mode==='read')return {data:progress.get(cmd.filters.question_id)||null,error:null};
+  return {data:[...progress.values()],error:null}
+ });
+ await context.addInitScript(({uid,account,other,touch})=>{
+  const user=uid===account.id?account:other;
+  if(touch)Object.defineProperty(navigator,'maxTouchPoints',{get:()=>touch});
+  window.__fakeSupabase={createClient:()=>({
+   auth:{getSession:async()=>({data:{session:{user}},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
+   from:table=>{
+    let mode='list',payload=null,filters={},start=0,end=199;
+    const request=()=>window.__personalRequest({table,mode,payload,filters,start,end});
+    const q={select(){return q},eq(k,v){filters[k]=v;return q},order(){return q},range(s,e){start=s;end=e;return q},insert(v){mode='insert';payload=v;return q},update(v){mode='update';payload=v;return q},maybeSingle(){if(mode==='list')mode='read';return request()},then(resolve,reject){return request().then(resolve,reject)}};
+    return q
+   },
+   rpc:(_name,payload)=>window.__personalRequest({table:'question_progress',mode:'rpc',payload,filters:{}})
+  })};
+ },{uid,account,other,touch});
+ const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('https://cdn.jsdelivr.net/npm/@supabase/**',r=>r.fulfill({contentType:'application/javascript',body:'window.supabase=window.__fakeSupabase;'}));
+ await page.goto(target,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>typeof personalReady!=='undefined'&&personalReady);
+ return {context,page,errors}
+}
+(async()=>{
+ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true});
+ try{
+  const {context,page,errors}=await setup(browser);
+  const entry=page.locator('#personalQuestionEntry');
+  assert.equal(await entry.isVisible(),true);
+  assert.equal(await entry.evaluate(el=>el.nextElementSibling.id),'cloudEntry');
+  const count=Number(await page.locator('#questionCount').textContent());
+  await entry.click();await page.locator('#personalQuestionDialog').waitFor({state:'visible'});
+  const stem='测试材料：只用于浏览器回归。',ask='以下哪项正确？',options=['甲','乙','丙','丁'];
+  await page.locator('#pqRaw').fill(stem+'\n\n'+ask+'\n\n- A\n  甲\n- B\n  乙\n- C\n  丙\n- D\n  丁');
+  await page.locator('#pqParse').click();
+  assert.equal(await page.locator('#pqStem').inputValue(),stem);
+  assert.equal(await page.locator('#pqAsk').inputValue(),ask);
+  assert.deepEqual(await page.locator('#pqOptions textarea').evaluateAll(els=>els.map(e=>e.value)),options);
+  for(const id of ['pqModule','pqCategory','pqAnswer'])assert.equal(await page.locator('#'+id).inputValue(),'');
+  await page.locator('#pqModule').selectOption('verbal');await page.locator('#pqCategory').selectOption('中心理解');await page.locator('#pqAnswer').selectOption('B');
+  await page.locator('#pqAnalysis').fill('# gemini response\n\n## 手动解析\n保留内容\n\nPowered by [AI Exporter](https://saveai.net)');
+  await page.locator('#pqSave').click();await page.waitForFunction(()=>document.querySelector('#pqStatus').textContent==='已保存');
+  assert.equal(rows.size,1);const row=[...rows.values()][0];assert.equal(row.analysis,'## 手动解析\n保留内容');
+  assert.equal(await page.locator('#questionCount').textContent(),String(count+1));
+  await page.locator('#pqClose').click();await page.waitForFunction(id=>active===id,row.id);
+  assert.equal(await page.locator('#card .stem').innerText(),stem);
+  await page.locator('#show').click();assert.ok((await page.locator('#card .result').innerText()).includes('保留内容'));
+  await entry.click();await page.locator('#pqManage').selectOption(row.id);await page.locator('#pqAnalysis').fill('修改解析');
+  await page.locator('#pqSave').click();await page.waitForFunction(()=>document.querySelector('#pqStatus').textContent==='已保存');
+  assert.equal([...rows.values()][0].version,2);
+  page.once('dialog',d=>d.accept());await page.locator('#pqArchive').click();await page.waitForFunction(()=>document.querySelector('#pqStatus').textContent==='已归档');
+  assert.equal([...rows.values()][0].deleted,true);assert.equal(await page.locator('#questionCount').textContent(),String(count));
+  page.once('dialog',d=>d.accept());await page.locator('#pqArchive').click();await page.waitForFunction(()=>document.querySelector('#pqStatus').textContent==='已保存');
+  assert.equal([...rows.values()][0].deleted,false);assert.equal([...rows.values()][0].id,row.id);
+  await page.locator('#pqClose').click();await page.reload();await page.waitForFunction(id=>personalReady&&personalBank.list().some(r=>r.id===id),row.id);
+  assert.equal(await page.locator('#questionCount').textContent(),String(count+1));
+  assert.deepEqual(errors,[]);await context.close();
+  const mobile=await setup(browser,{viewport:{width:390,height:844},userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',touch:5});
+  await mobile.page.waitForFunction(id=>personalBank.list().some(r=>r.id===id),row.id);
+  assert.equal(await mobile.page.locator('#personalQuestionEntry').isVisible(),false);
+  await mobile.page.evaluate(id=>{activateModule('verbal');openPractice(id)},row.id);
+  assert.equal(await mobile.page.locator('#card .stem').innerText(),stem);
+  assert.deepEqual(mobile.errors,[]);await mobile.context.close();
+  const tablet=await setup(browser,{viewport:{width:1024,height:768},userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Safari/605.1.15',touch:5});
+  assert.equal(await tablet.page.locator('#personalQuestionEntry').isVisible(),false);await tablet.context.close();
+  const separate=await setup(browser,{uid:other.id});
+  assert.equal(await separate.page.evaluate(()=>personalBank.list().length),0);
+  assert.equal(await separate.page.locator('#questionCount').textContent(),String(count));await separate.context.close();
+  fail=true;const unavailable=await setup(browser);await unavailable.page.locator('#personalQuestionEntry').click();
+  await unavailable.page.waitForFunction(()=>document.querySelector('#pqStatus').textContent.includes('table unavailable'));
+  await unavailable.page.locator('#pqClose').click();assert.ok(await unavailable.page.locator('#card .choice').count()>0);
+  assert.deepEqual(unavailable.errors,[]);await unavailable.context.close();
+  console.log('Personal question browser: parse, manual category/answer, cleanup, create/edit/archive/restore, phone reading, iPad/phone gate, isolated account and unavailable table OK');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});

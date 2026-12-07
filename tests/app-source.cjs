@@ -9,6 +9,7 @@ const files=[
  "src/core/progress-repository.js",
  "src/sync/cloud-gateway.js",
  "src/sync/cloud-service.js",
+ "src/practice/personal-question-import.js","src/practice/personal-question-bank.js","src/practice/personal-question-editor.js",
  "src/core/app.js"
 ];
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');

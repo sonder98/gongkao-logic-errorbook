@@ -23,6 +23,7 @@ const scripts=[
  'src/core/progress-repository.js',
  'src/sync/cloud-gateway.js',
  'src/sync/cloud-service.js',
+ 'src/practice/personal-question-import.js','src/practice/personal-question-bank.js','src/practice/personal-question-editor.js',
  'src/core/app.js'
 ];
 const styles=['styles/scratch-overlay.css','styles/base.css','styles/data-analysis.css','styles/academic-theme.css','styles/single-scroll.css'];

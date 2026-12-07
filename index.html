@@ -11,7 +11,7 @@
   <button type="button" id="academicKnowledgeMode" class="academic-mode" aria-pressed="false">知识体系</button>
   <button type="button" id="academicPracticeMode" class="academic-mode" aria-pressed="true">习题练习</button>
  </nav>
- <div class="academic-top-meta"><span class="academic-top-count"><span id="questionCount">…</span> 道收录</span><button type="button" id="cloudEntry" class="cloud-entry" data-cloud-state="syncing" aria-label="正在恢复云端登录" aria-expanded="false" aria-controls="authPanel" aria-haspopup="dialog" title="正在恢复云端登录"><svg id="cloudEntryIcon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M20 12a8 8 0 0 0-14-5M4 12a8 8 0 0 0 14 5"/></svg></button></div>
+ <div class="academic-top-meta"><span class="academic-top-count"><span id="questionCount">…</span> 道收录</span><button type="button" id="personalQuestionEntry" class="cloud-entry personal-question-entry" hidden aria-label="录入题目" title="录入题目" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 11v7M8.5 14.5h7"/></svg></button><button type="button" id="cloudEntry" class="cloud-entry" data-cloud-state="syncing" aria-label="正在恢复云端登录" aria-expanded="false" aria-controls="authPanel" aria-haspopup="dialog" title="正在恢复云端登录"><svg id="cloudEntryIcon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M20 12a8 8 0 0 0-14-5M4 12a8 8 0 0 0 14 5"/></svg></button></div>
 <section class="auth-panel" id="authPanel" role="dialog" aria-labelledby="cloudPanelTitle" aria-busy="false" hidden>
 <div class="cloud-panel-heading"><h3 id="cloudPanelTitle">云端自动同步</h3><button id="closeCloudPanel" type="button" aria-label="关闭云端同步浮窗"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <p id="authStatus" class="status" role="status">正在恢复登录与同步进度…</p>
@@ -120,4 +120,22 @@ if ('serviceWorker' in navigator) {
 <script src="src/core/progress-repository.js"></script>
 <script src="src/sync/cloud-gateway.js"></script>
 <script src="src/sync/cloud-service.js"></script>
+<dialog id="personalQuestionDialog" aria-labelledby="pqHeading">
+ <div class="pq-heading"><h2 id="pqHeading">录入题目</h2><button id="pqClose" type="button" aria-label="关闭录题">×</button></div>
+ <div class="pq-management"><label for="pqManage">个人题库</label><select id="pqManage"><option value="">新建题目</option></select></div>
+ <div class="pq-columns">
+  <section class="pq-source"><label for="pqRaw">原始题目</label><textarea id="pqRaw" rows="16" placeholder="粘贴完整题目"></textarea><button id="pqParse" type="button" class="pq-primary">识别题目</button></section>
+  <section class="pq-fields">
+   <div class="pq-category-row"><label>所属模块<select id="pqModule"><option value="">请选择模块</option><option value="argument">论证逻辑</option><option value="formal">形式逻辑</option><option value="verbal">言语理解</option></select></label><label>所属分类<select id="pqCategory"><option value="">请选择分类</option></select></label></div>
+   <label>题目标题（选填）<input id="pqTitle" maxlength="300"></label>
+   <label>题干<textarea id="pqStem" rows="5"></textarea></label>
+   <label>提问<textarea id="pqAsk" rows="2"></textarea></label>
+   <span class="pq-field-label">选项</span><div id="pqOptions"></div><div class="pq-option-actions"><button type="button" id="pqAddOption">增加选项</button><button type="button" id="pqRemoveOption">减少选项</button></div>
+   <label>正确答案<select id="pqAnswer"></select></label>
+  </section>
+ </div>
+ <label class="pq-analysis">解析（选填）<textarea id="pqAnalysis" rows="5" placeholder="粘贴 Markdown 解析"></textarea></label>
+ <div class="pq-footer"><span id="pqStatus" role="status" aria-live="polite"></span><button type="button" id="pqArchive" hidden>归档题目</button><button type="button" id="pqSave" class="pq-primary">确认入库</button></div>
+</dialog>
+<script src="src/practice/personal-question-import.js"></script><script src="src/practice/personal-question-bank.js"></script><script src="src/practice/personal-question-editor.js"></script>
 <script src="src/core/app.js"></script></body></html>

@@ -30,6 +30,7 @@ const progressRepository=ExamProgressRepository.create({ctx:{get user(){return u
  get localSaveProblem(){return localSaveProblem},set localSaveProblem(value){localSaveProblem=value},
  get noteDrafts(){return noteDrafts},set noteDrafts(value){noteDrafts=value}},storage:localStorage,KEY,ExamPractice,ExamCloudSync,setStatus,renderCloudEntry});
 const {readJSON,clone,cloudRecord,record,hasMeaningfulProgress,normalizeImportedRecord,persistUserState,loadNoteDrafts,persistNoteDrafts,userKey,pendingKey,guestPendingKey,guestBaselineKey,guestOwnerKey,lastAccountKey,metaKey,noteDraftKey}=progressRepository;
+let personalReady=false;
 let user=null, db=null, pending=new Set(), cloudMeta={}, syncQueue=Promise.resolve(), syncTimer=null, lastAutoPull=0;
 let syncTasks=0,syncProblem=false,syncFailureMessage='',localSaveProblem=false,lastSyncSuccess=null,authRestoring=true;
 let noteDrafts=readJSON(KEY+'_note_drafts');
@@ -204,7 +205,7 @@ document.addEventListener('click',event=>{if(cloudPanelOpen()&&!event.target.clo
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&cloudPanelOpen()){event.preventDefault();event.stopImmediatePropagation();toggleCloudPanel(false)}
 },true);
-function uiAuth(){const logged=!!user;$('guestAuth').style.display=logged?'none':'block';$('memberAuth').style.display=logged?'block':'none';$('memberEmail').textContent=logged?'已登录：'+(user.email||user.id):'';renderCloudEntry()}
+function uiAuth(){syncPersonalAccount();const logged=!!user;$('guestAuth').style.display=logged?'none':'block';$('memberAuth').style.display=logged?'block':'none';$('memberEmail').textContent=logged?'已登录：'+(user.email||user.id):'';renderCloudEntry()}
 function markDirty(id){
  if(!id)return;
  if(user){pending.add(id);if(!syncProblem&&!cloudBlocked())setStatus(navigator.onLine===false?'当前离线 · 修改保存在本机':'本机修改等待自动同步…');renderCloudEntry()}
@@ -384,7 +385,7 @@ function moduleResources(module){
   data:[DATA_QUESTIONS,DATA_KNOWLEDGE],
   verbal:[VERBAL_QUESTIONS,null]
  }[module];
- return {questions,knowledge,topics:knowledge?.sections.flatMap(section=>section.topics)||[]};
+ return {questions:[...questions,...personalBank.questions(module)],knowledge,topics:knowledge?.sections.flatMap(section=>section.topics)||[]};
 }
 function bindModuleResources(module){
  const resources=moduleResources(module);
@@ -403,7 +404,7 @@ function hydrateDevicePosition(){
   if(topic&&resources.topics.some(t=>t.id===topic.id))saved.selectedTopic=topic.id;
  }
  const argument=moduleStates.argument;
- if(argument.active&&ARGUMENT_QUESTIONS.some(q=>q.id===argument.active))active=argument.active;
+ if(argument.active&&moduleResources('argument').questions.some(q=>q.id===argument.active))active=argument.active;
  if(argument.selectedTopic&&knowledgeTopics.some(t=>t.id===argument.selectedTopic)){
   selectedTopic=argument.selectedTopic;
   expandKnowledgeSectionForTopic(selectedTopic);
@@ -1049,7 +1050,7 @@ function submit(q,r){
 
 function downloadBackup(label=''){
  const progress=Object.fromEntries(Object.entries(state).map(([id,r])=>[id,cloudRecord(r)]));
- const payload={format:'gongkao-logic-backup-v3',schema_version:APP_SCHEMA_VERSION,exported_at:new Date().toISOString(),progress};
+ const payload={format:'gongkao-logic-backup-v3',schema_version:APP_SCHEMA_VERSION,exported_at:new Date().toISOString(),progress,personalQuestions:personalBank.list().map(({user_id,...row})=>row)};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  const suffix=label?'_'+label:'';
@@ -1067,14 +1068,14 @@ $('importBackup').onchange=async e=>{
  try{payload=JSON.parse(await file.text())}catch(err){setStatus('不是有效 JSON 文件','bad');return}
  const items=payload.progress||payload;
  if(!items||Array.isArray(items)||typeof items!=='object'){setStatus('备份结构不正确','bad');return}
- const layoutBanks={argument:ARGUMENT_QUESTIONS,formal:FORMAL_QUESTIONS,data:DATA_QUESTIONS,verbal:VERBAL_QUESTIONS};
+ const layoutBanks=Object.fromEntries(Object.keys(moduleStates).map(module=>[module,moduleResources(module).questions]));
  const layoutIds=new Map();
  for(const [module,bank] of Object.entries(layoutBanks))for(const q of bank){
   const id=ExamPractice.layoutKey(module,q.knowledgeNodeId||q.category||'');
   if(!layoutIds.has(id))layoutIds.set(id,[]);layoutIds.get(id).push(q.id)
  }
  const layouts=Object.keys(items).filter(id=>layoutIds.has(id)&&Array.isArray(items[id]?.personalLayout?.order)&&!state[id]?._syncConflict);
- const ids=Object.keys(items).filter(id=>[...ARGUMENT_QUESTIONS,...FORMAL_QUESTIONS,...DATA_QUESTIONS,...VERBAL_QUESTIONS].some(q=>q.id===id)&&items[id]&&typeof items[id]==='object');
+ const ids=Object.keys(items).filter(id=>Object.values(layoutBanks).flat().some(q=>q.id===id)&&items[id]&&typeof items[id]==='object');
  if(!ids.length&&!layouts.length)return setStatus('备份中没有当前题库的有效记录','bad');
  if(!confirm('导入 '+ids.length+' 道题的记录及 '+layouts.length+' 个分类的排序？答题记录和普通笔记将按备份更新；已锁定的个人解析保持不变。'+(user?'导入后同步到云端。':'')))return;
  layouts.forEach(id=>{if(!state[id]?._syncConflict){state[id]={personalLayout:ExamPractice.normalizeLayout(layoutIds.get(id),items[id].personalLayout),personalLayoutSavedAt:new Date().toISOString()};markDirty(id)}});
@@ -1147,10 +1148,33 @@ $('reset').onclick=async()=>{
  if(user&&protectedIds.length)await pushCloud();
  setStatus('已清空「'+moduleName+'」模块的学习记录，保留 '+protectedIds.length+' 条已锁定解析','good');
 };
+function updatePersonalCount(){ $('questionCount').textContent=ARGUMENT_QUESTIONS.length+FORMAL_QUESTIONS.length+DATA_QUESTIONS.length+VERBAL_QUESTIONS.length+personalBank.list().filter(r=>!r.deleted).length; }
+const personalBank=ExamPersonalBank.create({getClient:()=>db,getUser:()=>user,storage:progressRepository,onChange:()=>{
+ if(!personalReady)return;
+ const prior=active,oldQuestion=QUESTIONS.find(q=>q.id===active);bindModuleResources(currentModule);updatePersonalCount();
+ const nextQuestion=QUESTIONS.find(q=>q.id===active);
+ if(oldQuestion?.personalQuestion&&nextQuestion&&JSON.stringify(oldQuestion)!==JSON.stringify(nextQuestion))ExamPractice.leave();
+ if(!QUESTIONS.some(q=>q.id===active)){groupPracticeIds=null;ExamPractice.leave();active=QUESTIONS[0]?.id||null}
+ if(prior!==active||(!ExamScratch.isDrawing()&&document.activeElement?.id!=='note')){if(currentView==='knowledge')renderKnowledge();else render()}
+}});
+function personalCategories(module){
+ if(module==='verbal')return VERBAL_CATEGORIES.slice();
+ if(module==='formal')return ExamPractice.formalCategoryOrder(FORMAL_QUESTIONS);
+ if(module==='argument')return [...new Set(ARGUMENT_QUESTIONS.map(q=>q.category))];
+ return [];
+}
+const personalEditor=ExamPersonalEditor.create({bank:personalBank,getUser:()=>user,getReady:()=>personalReady,categories:personalCategories,allQuestions:module=>moduleResources(module).questions,onLogin:()=>toggleCloudPanel(true),onSaved:row=>{if(!row.deleted){activateModule(row.module);openPractice(row.id)}}});
+function syncPersonalAccount(){
+ const changed=personalBank.account();personalEditor.syncDevice();
+ if(changed){bindModuleResources(currentModule);if(!QUESTIONS.some(q=>q.id===active))active=QUESTIONS[0]?.id||null;updatePersonalCount()}
+ if(personalReady&&user)void personalBank.refresh();
+}
+window.addEventListener('focus',()=>{if(personalReady&&user)void personalBank.refresh()});
+document.addEventListener('visibilitychange',()=>{if(personalReady&&user&&!document.hidden)void personalBank.refresh()});
 async function boot(){
  ExamSwipe.install({
   getState:()=>{
-   if(currentView!=='practice'||ExamScratch.isOpen()||ExamLayout.isDrawerOpen()||cloudPanelOpen())return {enabled:false};
+   if(currentView!=='practice'||ExamScratch.isOpen()||ExamLayout.isDrawerOpen()||cloudPanelOpen()||personalEditor.isOpen())return {enabled:false};
    const questions=practiceSequence(),index=questions.findIndex(q=>q.id===active);
    return {enabled:index>=0&&questions.length>1,at:index,ids:questions.map(q=>q.id)};
   },
@@ -1158,7 +1182,7 @@ async function boot(){
  });
  ExamSwipe.installKnowledge({
   getState:()=>{
-   if(currentView!=='knowledge'||ExamScratch.isOpen()||ExamLayout.isDrawerOpen()||ExamKnowledgeSheet.isOpen()||cloudPanelOpen()||!KNOWLEDGE||
+   if(currentView!=='knowledge'||ExamScratch.isOpen()||ExamLayout.isDrawerOpen()||ExamKnowledgeSheet.isOpen()||cloudPanelOpen()||personalEditor.isOpen()||!KNOWLEDGE||
       !$('knowledgeCard').querySelector('.kb-heading'))return {enabled:false};
    // Match the existing ← 上一节 / 下一节 → buttons exactly: course order
    // covers all real topics, including transitions across chapter boundaries.
@@ -1183,6 +1207,7 @@ async function boot(){
  await loadDataAnalysis();
  await loadVerbalData();
  restoreDeviceLastPage();
+ personalReady=true;syncPersonalAccount();updatePersonalCount();
 }
 boot().catch(error=>{
  console.error('题库加载失败',error);
