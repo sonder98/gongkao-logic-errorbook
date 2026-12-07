@@ -1285,3 +1285,6 @@ html:has(#practiceView:not([hidden])){scroll-padding-top:calc(var(--exam-header-
  #personalQuestionDialog .pq-category-row{grid-template-columns:minmax(0,1fr)}
  #personalQuestionDialog .pq-confirm-dialog{padding:19px}
 }
+
+/* Keep the action bar in normal flex layout; the former negative sticky offset is retired. */
+#personalQuestionDialog .pq-footer{position:static;inset:auto;bottom:auto;z-index:auto}

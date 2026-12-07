@@ -91,8 +91,9 @@ async function setup(browser,{viewport={width:1280,height:900},userAgent,uid=acc
   assert.equal(await page.locator('#pqStem').inputValue(),stem);
   assert.equal(await page.locator('#pqAsk').inputValue(),ask);
   assert.deepEqual(await page.locator('#pqOptions textarea').evaluateAll(els=>els.map(e=>e.value)),options);
-  for(const id of ['pqModule','pqCategory','pqAnswer'])assert.equal(await page.locator('#'+id).getAttribute('data-value'),'');
-  await choose('pqModule','verbal');await choose('pqCategory','中心理解');await choose('pqAnswer','B');
+  assert.equal(await page.locator('#pqModule').getAttribute('data-value'),'verbal');
+  assert.equal(await page.locator('#pqCategory').getAttribute('data-value'),'');assert.equal(await page.locator('#pqAnswer').getAttribute('data-value'),'');
+  await choose('pqCategory','中心理解');await choose('pqAnswer','B');
   await page.locator('#pqAnalysis').fill('# gemini response\n\n## 手动解析\n保留内容\n\nPowered by [AI Exporter](https://saveai.net)');
   await page.locator('#pqClose').click();const confirm=page.locator('#pqConfirmDialog');await confirm.waitFor({state:'visible'});
   assert.equal(await confirm.getAttribute('role'),'alertdialog');const confirmBox=await confirm.boundingBox();assert.ok(confirmBox&&confirmBox.x>=0&&confirmBox.y>=0&&confirmBox.x+confirmBox.width<=768&&confirmBox.y+confirmBox.height<=600,'Custom confirmation fits the narrow desktop viewport');
