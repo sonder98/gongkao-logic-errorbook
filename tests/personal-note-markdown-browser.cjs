@@ -13,6 +13,8 @@ const base=process.env.TEST_URL||'http://127.0.0.1:8000/';
   const markdown=[
    '# Gemini response',
    '',
+   '# 正式解析标题',
+   '',
    '**正确答案：B**',
    '',
    '### 1. 题干论证拆解',
@@ -37,8 +39,11 @@ const base=process.env.TEST_URL||'http://127.0.0.1:8000/';
    '[参考链接](https://example.com)',
    '[危险链接](javascript:alert(1))',
    '',
-   '<script>window.__noteXss = true</script>'
+   '<script>window.__noteXss = true</script>',
+   '',
+   'Powered by [AI Exporter](https://saveai.net)'
   ].join('\n');
+  const cleaned=markdown.replace(/^# Gemini response\n\n/,'').replace(/\n\nPowered by \[AI Exporter\]\(https:\/\/saveai\.net\)$/,'');
   // Start from a known editor value so the input event always fires even
   // if a browser profile happens to restore the same text from a prior run.
   await page.locator('#note').fill('');
@@ -55,7 +60,8 @@ const base=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.equal(await page.locator('#note').isVisible(),false,'Saving hides the editor');
   assert.equal(await preview.isVisible(),true,'Preview opens');
   assert.equal(await page.locator('#note').isVisible(),false,'Editor is hidden in preview mode');
-  assert.equal(await preview.locator('h1').innerText(),'Gemini response');
+  assert.equal(await preview.locator('h1').innerText(),'正式解析标题');
+  assert.ok(!/Gemini response|Powered by/.test(await preview.innerText()),'Export markers are hidden');
   assert.equal(await preview.locator('h3').innerText(),'1. 题干论证拆解');
   assert.equal(await preview.locator('table tbody tr').count(),2);
   assert.equal(await preview.locator('ul ul').count(),1);
@@ -68,8 +74,8 @@ const base=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.equal(await page.locator('#toggleNoteMode').innerText(),'编辑');
   await page.locator('#toggleNoteMode').click();
   assert.equal(await page.locator('#note').isVisible(),true,'Editor can be reopened');
-  assert.equal(await page.locator('#note').inputValue(),markdown,'Switching modes preserves the original Markdown');
-  const updatedMarkdown=markdown+'\n\n**保存后即时预览**';
+  assert.equal(await page.locator('#note').inputValue(),cleaned,'Switching modes preserves the cleaned Markdown');
+  const updatedMarkdown=cleaned+'\n\n**保存后即时预览**';
   await page.locator('#note').fill(updatedMarkdown);
   await page.locator('#saveNote').click();
   assert.equal(await preview.isVisible(),true,'Saving edited Markdown immediately returns to preview');
@@ -77,16 +83,16 @@ const base=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.equal(await page.locator('#note').isVisible(),false,'The editor closes after save');
   await page.waitForFunction(()=>{
    const state=JSON.parse(localStorage.getItem('gongkao_logic_errorbook_v1')||'{}');
-   return Object.values(state).some(record=>record&&typeof record.note==='string'&&record.note.startsWith('# Gemini response'));
+   return Object.values(state).some(record=>record&&typeof record.note==='string'&&record.note.startsWith('# 正式解析标题'));
   },null,{timeout:10000});
   const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('gongkao_logic_errorbook_v1')||'{}'));
-  const saved=Object.values(stored).find(record=>record&&record.note&&record.note.startsWith('# Gemini response'));
+  const saved=Object.values(stored).find(record=>record&&record.note&&record.note.startsWith('# 正式解析标题'));
   assert.ok(saved,'The original note is saved');
   assert.equal(saved.note,updatedMarkdown,'Storage keeps the latest original Markdown source, not rendered HTML');
   await page.reload({waitUntil:'domcontentloaded'});
   await page.locator('#notePreview h1').waitFor({state:'visible',timeout:30000});
   assert.equal(await page.locator('#note').isVisible(),false,'Saved non-empty notes default to preview');
-  assert.equal(await page.locator('#notePreview h1').innerText(),'Gemini response');
+  assert.equal(await page.locator('#notePreview h1').innerText(),'正式解析标题');
   await page.setViewportSize({width:390,height:844});
   const mobile=await page.evaluate(()=>{
    const preview=document.querySelector('#notePreview');
@@ -105,7 +111,7 @@ const base=process.env.TEST_URL||'http://127.0.0.1:8000/';
   const replacementDialog=page.locator('.note-replacement-confirm-dialog');
   const replacementBackdrop=page.locator('.note-replacement-confirm-backdrop');
   const storedBeforeReplacement=await page.evaluate(()=>JSON.parse(localStorage.getItem('gongkao_logic_errorbook_v1')||'{}'));
-  const originalRecord=Object.values(storedBeforeReplacement).find(record=>record&&record.note&&record.note.startsWith('# Gemini response'));
+  const originalRecord=Object.values(storedBeforeReplacement).find(record=>record&&record.note&&record.note.startsWith('# 正式解析标题'));
   assert.ok(originalRecord,'Saved note is available before replacement');
   const openReplacementDialog=async()=>{
    await page.locator('#replaceAnalysis').click();
@@ -139,7 +145,7 @@ const base=process.env.TEST_URL||'http://127.0.0.1:8000/';
    'Cancel restores page scrolling');
   assert.equal(await page.evaluate(()=>document.activeElement?.id),'replaceAnalysis','Cancel restores focus to the invoking action');
   const afterCancel=await page.evaluate(()=>JSON.parse(localStorage.getItem('gongkao_logic_errorbook_v1')||'{}'));
-  const recordAfterCancel=Object.values(afterCancel).find(record=>record&&record.note&&record.note.startsWith('# Gemini response'));
+  const recordAfterCancel=Object.values(afterCancel).find(record=>record&&record.note&&record.note.startsWith('# 正式解析标题'));
   assert.equal(recordAfterCancel.note,updatedMarkdown,'Cancel leaves the saved note untouched');
   assert.equal(recordAfterCancel.analysisOverride,undefined,'Cancel does not create a personal explanation');
   assert.equal(recordAfterCancel._pendingAnalysisReplacementNote,undefined,'Cancel does not queue a replacement');
