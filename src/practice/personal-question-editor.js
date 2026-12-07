@@ -39,7 +39,7 @@ function create({bank,getUser,getReady,categories,allQuestions,onSaved,onLogin})
  }
  function positionSelect(s){
   const rect=s.button.getBoundingClientRect(),margin=10,gap=6,below=innerHeight-rect.bottom-margin,above=rect.top-margin;
-  const down=below>=Math.min(220,above)||below>=above,space=Math.max(72,down?below:above),height=Math.min(320,space);
+  const down=below>=above,space=Math.max(0,down?below:above),height=Math.min(320,space);
   const width=Math.min(rect.width,innerWidth-margin*2),left=Math.max(margin,Math.min(rect.left,innerWidth-margin-width));
   s.menu.style.left=left+'px';s.menu.style.width=width+'px';s.menu.style.maxHeight=height+'px';
   const menuHeight=Math.min(s.menu.scrollHeight,height);

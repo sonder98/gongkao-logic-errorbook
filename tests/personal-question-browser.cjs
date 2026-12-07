@@ -78,6 +78,7 @@ async function setup(browser,{viewport={width:1280,height:900},userAgent,uid=acc
   const moduleMenu=page.locator('#pqModule-listbox');assert.equal(await moduleMenu.getAttribute('data-open'),'true');
   const moduleMenuBox=await moduleMenu.boundingBox();assert.ok(moduleMenuBox.x>=0&&moduleMenuBox.y>=0&&moduleMenuBox.x+moduleMenuBox.width<=768&&moduleMenuBox.y+moduleMenuBox.height<=600,'Module dropdown stays within viewport');
   await moduleTrigger.press('Enter');assert.equal(await page.locator('#pqModule').getAttribute('data-value'),'argument','Custom dropdown supports keyboard selection');
+  await moduleTrigger.focus();await moduleTrigger.press('ArrowDown');await moduleTrigger.press('Escape');assert.equal(await moduleMenu.getAttribute('data-open'),'false','Escape closes custom dropdown without native UI');
   await page.locator('#pqCategory .pq-select-trigger').click();const categoryMenu=page.locator('#pqCategory-listbox');
   const categoryMenuBox=await categoryMenu.boundingBox();assert.ok(categoryMenuBox.x>=0&&categoryMenuBox.y>=0&&categoryMenuBox.x+categoryMenuBox.width<=768&&categoryMenuBox.y+categoryMenuBox.height<=600,'Long category dropdown stays within viewport');
   await categoryMenu.locator('.pq-select-option').first().click();await choose('pqModule','verbal');

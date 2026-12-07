@@ -1177,31 +1177,6 @@ html:has(#practiceView:not([hidden])){scroll-padding-top:calc(var(--exam-header-
 }
 #practiceView .personal-layout-category,#examLibraryDrawer .personal-layout-category{max-width:100%}
 
-/* Desktop text import, outside the study layout. */
-#personalQuestionEntry[hidden],#personalQuestionDialog:not([open]),#pqArchive[hidden]{display:none!important}
-#personalQuestionEntry{background:#fffefa}
-#personalQuestionDialog{box-sizing:border-box;width:min(1050px,calc(100vw - 48px));max-height:calc(100dvh - 64px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:22px;border:1px solid #d6dfd5;border-radius:14px;background:#fffefa;color:#294439;box-shadow:0 18px 60px #24382a33;font:14px/1.6 var(--academic-sans);margin:auto}
-#personalQuestionDialog::backdrop{background:#1d302b55}
-.pq-heading,.pq-footer,.pq-management,.pq-option-actions{display:flex;align-items:center;gap:10px}
-.pq-heading h2{margin:0;flex:1;font-size:20px}.pq-heading button{width:40px;height:40px;font-size:23px}
-.pq-management{margin:12px 0;min-width:0}.pq-management select{flex:1;min-width:0}
-.pq-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
-.pq-source,.pq-fields{display:grid;align-content:start;gap:8px;min-width:0}
-.pq-category-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px}
-#personalQuestionDialog label{display:grid;gap:4px;min-width:0;color:#46604e;font-weight:650}
-#personalQuestionDialog :is(input,textarea,select){box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:9px;border:1px solid #d5ded4;border-radius:7px;background:#fff;color:#273e32;font:14px/1.6 var(--academic-sans)}
-#personalQuestionDialog textarea{resize:vertical;white-space:pre-wrap}
-#personalQuestionDialog button{border:1px solid #d5ded4;border-radius:7px;padding:7px 11px;background:#fffefa;color:#46604e;cursor:pointer}
-#personalQuestionDialog button.pq-primary{background:#315b48;color:#fff;border-color:#315b48}
-#personalQuestionDialog button:disabled{opacity:.5;cursor:default}
-#personalQuestionDialog .pq-option{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;gap:6px;margin-bottom:5px}
-.pq-option span{padding-top:10px}.pq-analysis{margin-top:14px}.pq-footer{margin-top:14px;flex-wrap:wrap}.pq-footer #pqStatus{flex:1;min-width:0;overflow-wrap:anywhere}.pq-footer #pqStatus.bad{color:#9b4545}
-@media(max-width:767px){#personalQuestionEntry{display:none!important}}
-
-#personalQuestionDialog .pq-footer{position:sticky;bottom:-22px;background:#fffefa;padding:12px 0 4px;border-top:1px solid #e4e9e2;z-index:1}
-#personalQuestionEntry:disabled{opacity:.5;cursor:default}
-
-
 /* Desktop personal-question editor: bounded, scroll-safe and theme-matched. */
 #personalQuestionEntry[hidden],#personalQuestionDialog:not([open]),#pqArchive[hidden]{display:none!important}
 #personalQuestionEntry{background:var(--paper,#fffefa)}
@@ -1285,6 +1260,3 @@ html:has(#practiceView:not([hidden])){scroll-padding-top:calc(var(--exam-header-
  #personalQuestionDialog .pq-category-row{grid-template-columns:minmax(0,1fr)}
  #personalQuestionDialog .pq-confirm-dialog{padding:19px}
 }
-
-/* Keep the action bar in normal flex layout; the former negative sticky offset is retired. */
-#personalQuestionDialog .pq-footer{position:static;inset:auto;bottom:auto;z-index:auto}
