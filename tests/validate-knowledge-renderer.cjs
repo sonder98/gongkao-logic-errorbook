@@ -99,3 +99,8 @@ const contributionHtml=renderer.structuredKnowledgeHtml(contributionLesson);
 assert.ok(contributionHtml.includes('11.1 概念认识')&&contributionHtml.includes('部分增量占整体增量的比重。'));
 assert.equal((contributionHtml.match(/class="kb-structured-worked-example"/g)||[]).length,1);
 assert.ok(contributionHtml.includes('24221.98')&&contributionHtml.includes('8296.63')&&contributionHtml.includes('1.72')&&contributionHtml.includes('选D'));
+
+assert.ok(contributionHtml.includes('11.2 公式转换')&&contributionHtml.includes('部分增量占整体基期量的比重。'));
+assert.ok(contributionHtml.includes('当增速比或现期比比较明显时')&&contributionHtml.includes('百化分、份数法'));
+assert.ok(contributionHtml.includes('从比重转化的角度理解')&&contributionHtml.includes('分式值之比等于分母比的倒数'));
+assert.ok(contributionHtml.includes('增长贡献率的公式转换')&&contributionHtml.includes('拉动增长率的公式转换'));
