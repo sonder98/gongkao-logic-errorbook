@@ -1154,6 +1154,7 @@ html:has(#practiceView:not([hidden])){scroll-padding-top:calc(var(--exam-header-
 .personal-layout-cell{position:relative;aspect-ratio:1;min-height:44px;border:1px solid #bfcbbf;border-radius:8px;color:#355744;background:#fffefa;font-weight:700;user-select:none;cursor:pointer}
 .personal-layout-grid.is-sorting .personal-layout-cell{touch-action:none;cursor:grab}
 .personal-layout-cell[aria-pressed=true],.personal-layout-cell.drop-target{border:2px solid #52765d;background:#dce9df}
+.personal-layout-cell.is-current{outline:2px solid #a16e45;outline-offset:2px;z-index:2}
 .personal-layout-cell.dragging{opacity:.55}
 .personal-layout-cell .nav-meta-row,.personal-layout-cell .nav-flags{display:contents}
 .personal-layout-cell .nav-summary,.personal-layout-cell .nav-review-mark{display:none}

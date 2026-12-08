@@ -153,16 +153,17 @@
    else if(item.bottom>bounds.bottom)pane.scrollTop+=item.bottom-bounds.bottom;
   });
  }
- function closeLibrary(){
+ function closeLibrary(preserveGroupEdit=false){
   if(!drawerOpen)return;
-  cancelLayoutEdit();
+  if(!preserveGroupEdit||edit?.mode!=='group')cancelLayoutEdit();
   drawerOpen=false;
   $('examLibraryDrawer').hidden=true;
   $('examDrawerBackdrop').hidden=true;
   document.body.classList.remove('exam-drawer-open');
   $('practiceView').inert=false;
   $('knowledgeView').inert=false;
-  if(lastFocused?.isConnected)lastFocused.focus({preventScroll:true});
+  if(preserveGroupEdit&&edit?.mode==='group'){$('examMobileLibrary')?.focus({preventScroll:true});updateMobileLibraryLabel()}
+  else if(lastFocused?.isConnected)lastFocused.focus({preventScroll:true});
  }
  function renderDirectory(){
   if(!directoryData)return;
@@ -281,6 +282,7 @@
   renderDirectory();
   paintMobileGroups();
   if(edit&&!edit.options.canEdit())cancelLayoutEdit();
+  else paintEditorCurrentQuestion();
  }
  function layoutToolbar(){
   const bar=node('span','personal-layout-toolbar');
@@ -341,10 +343,12 @@
    }
   });
  }
+ function updateMobileLibraryLabel(){const button=$('examMobileLibrary');if(button)button.textContent=edit?.mode==='group'?'☷ 继续编辑题组':'☷ 浏览完整题库'}
  function cancelLayoutEdit(){
   edit=null;editor?.remove();editor=null;
   $('examRelatedList')?.classList.remove('layout-edit-hidden');
   $('questionList')?.classList.remove('layout-edit-hidden');
+  updateMobileLibraryLabel();
   repaintGroups();
  }
  function beginLayoutEdit(mode){
@@ -354,6 +358,7 @@
   cancelLayoutEdit();
   const baseline=d.options.get(key);
   edit={module:d.module,scope:d.options.scope,options:d.options,key,baseline,value:JSON.parse(JSON.stringify(baseline)),mode,selected:new Set(),name:'',picked:null,editingGroup:null};
+  updateMobileLibraryLabel();
   editor=node('section','personal-layout-editor');editor.setAttribute('aria-label',mode==='sort'?'调整题目顺序':'编辑相似题组');
   const list=isWide()?$('examRelatedList'):$('questionList');
   list.classList.add('layout-edit-hidden');list.before(editor);
@@ -362,6 +367,17 @@
  function paintEditorGroups(){
   if(!edit||!editor)return;
   const grid=editor.querySelector('.personal-layout-grid');if(grid)decorate(grid,edit.value.order,edit.value.groups);
+ }
+ function paintEditorCurrentQuestion(){
+  if(!edit||edit.mode!=='group'||!editor)return;
+  const currentId=directoryData?.question?.id;
+  for(const button of editor.querySelectorAll('[data-layout-id]')){
+   const id=button.dataset.layoutId,isCurrent=id===currentId,isSelected=edit.selected.has(id);
+   button.classList.toggle('is-current',isCurrent);
+   button.setAttribute('aria-current',String(isCurrent));
+   button.setAttribute('aria-label','第'+(button.dataset.layoutNumber||'')+'题'+(isCurrent?'，当前预览':'')+(isSelected?'，已选择':'，未选择'));
+   button.title=isCurrent?'当前正在预览的题目':'点击预览题目，并选择或取消题组成员';
+  }
  }
  function renderEditor(){
   if(!editor||!edit)return;
@@ -385,7 +401,7 @@
    e.key=select.value;e.baseline=e.options.get(e.key);e.value=JSON.parse(JSON.stringify(e.baseline));e.selected.clear();e.picked=null;e.name='';e.editingGroup=null;renderEditor()
   };
   editor.append(select);
-  const message=node('p','personal-layout-help',e.mode==='sort'?'拖动题号或依次点击两个位置，完成后重新编号。':'选择至少两题，创建相似题组。');
+  const message=node('p','personal-layout-help',e.mode==='sort'?'拖动题号或依次点击两个位置，完成后重新编号。':'点击题号可预览对应题目，同时选择或取消题组成员；选择至少两题后创建题组。');
   editor.append(message);
   if(e.options.conflict(e.key)){
    editor.append(node('p','personal-layout-help','排序存在同步差异'),control('保留本机',()=>{cancelLayoutEdit();e.options.resolve(e.key,true)}),control('采用云端',()=>{cancelLayoutEdit();e.options.resolve(e.key,false)}));return;
@@ -402,13 +418,16 @@
     }
   };
   for(const id of e.value.order){
-   const b=node('button','personal-layout-cell',String(original.get(id)||0).padStart(2,'0'));b.type='button';b.dataset.layoutId=id;
+   const number=String(original.get(id)||0).padStart(2,'0');const b=node('button','personal-layout-cell',number);b.type='button';b.dataset.layoutId=id;b.dataset.layoutNumber=number;
    const source=$('questionList')?.querySelector('[data-id="'+CSS.escape(id)+'"]');
    if(source){const meta=source.querySelector('.nav-meta-row');if(meta)b.append(meta.cloneNode(true));const fold=source.querySelector('.nav-review-fold');if(fold)b.append(fold.cloneNode(true));}
    b.setAttribute('aria-pressed',String(e.mode==='group'?e.selected.has(id):e.picked===id));
    b.onclick=()=>{
-    if(e.mode==='group'){if(e.selected.has(id))e.selected.delete(id);else e.selected.add(id);renderEditor()}
-    else if(e.picked&&e.picked!==id)move(e.picked,id);else{e.picked=e.picked===id?null:id;renderEditor()}
+    if(e.mode==='group'){
+     if(e.selected.has(id))e.selected.delete(id);else e.selected.add(id);
+     renderEditor();
+     e.options.preview?.(id);
+    }else if(e.picked&&e.picked!==id)move(e.picked,id);else{e.picked=e.picked===id?null:id;renderEditor()}
    };
    if(e.mode==='sort'){
     let drag=null;
@@ -456,6 +475,7 @@
     e.value=P.normalizeLayout(e.options.original(e.key),{groups:e.value.groups});e.picked=null;renderEditor()
    }));
   }
+  paintEditorCurrentQuestion();
   paintEditorGroups();
  }
  function scrollToPracticeTarget(target,behavior='smooth'){
