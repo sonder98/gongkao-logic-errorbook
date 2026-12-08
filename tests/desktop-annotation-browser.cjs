@@ -13,7 +13,7 @@ assert.equal(await page.locator('#scratchZone .choice.chosen').count(),selectedB
 const optionDrag=await page.locator('#scratchZone .choice > span:not(.letter)').evaluateAll(nodes=>{
  for(const el of nodes){
   const node=el.firstChild;if(!node||node.nodeType!==Node.TEXT_NODE)continue;
-  const text=node.textContent,start=text.search(/\\S/),length=Math.min(5,text.length-start);
+  const text=node.textContent,start=text.search(/\S/),length=Math.min(5,text.length-start);
   if(start<0||length<2)continue;
   const range=document.createRange();range.setStart(node,start);range.setEnd(node,start+length);
   const rect=range.getClientRects()[0];if(rect&&rect.width>5)return {startX:rect.left+.5,endX:rect.right-.5,y:rect.top+rect.height/2};
