@@ -170,6 +170,7 @@ html.scratch-session-active :is(.scratch-toolbar button,.scratch-fab,.scratch-co
 .annotation-layer .annotation-highlight{position:absolute;background:rgba(220,72,62,.27);border-radius:2px;mix-blend-mode:multiply}
 .annotation-layer .annotation-strike{position:absolute;border-top:2px solid #cf483b;transform:translateY(50%)}
 .annotation-layer .annotation-circle{position:absolute;border:2.2px solid #cf483b;border-radius:50%;background:transparent;box-sizing:border-box}
+.annotation-layer .annotation-preview{opacity:.76;pointer-events:none}
 .annotation-layer .annotation-arrow{position:absolute;overflow:visible}
 .annotation-layer .annotation-arrow svg{width:100%;height:100%;overflow:visible}
  .annotation-layer .annotation-text{position:absolute;min-width:0;color:#cf483b;font:600 15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;pointer-events:auto;cursor:text}
