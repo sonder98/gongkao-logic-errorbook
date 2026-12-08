@@ -425,9 +425,8 @@
    b.onclick=()=>{
     if(e.mode==='group'){
      if(e.selected.has(id))e.selected.delete(id);else e.selected.add(id);
-     const shouldPreview=directoryData?.question?.id!==id;
      renderEditor();
-     if(shouldPreview)e.options.preview?.(id);
+     e.options.preview?.(id);
     }else if(e.picked&&e.picked!==id)move(e.picked,id);else{e.picked=e.picked===id?null:id;renderEditor()}
    };
    if(e.mode==='sort'){
