@@ -124,7 +124,7 @@ assert.ok(contributionHtml.includes('例题二：江苏省规模以上服务业�
  const lesson=sourceBook.sections.flatMap(s=>s.topics).find(t=>t.id==='data-topic-course-13-assumption-substitution');
  const html=renderer.structuredKnowledgeHtml(lesson);
  assert.ok(html.indexOf('判断基期范围')>html.indexOf('判断增量范围'));
- assert.equal((html.match(/class="kb-structured-worked-example"/g)||[]).length,3);
+ assert.equal((html.match(/class="kb-structured-worked-example"/g)||[]).length,4);
  for(const token of ['全国国有美术馆展览次数','6146','16.8','5000','5840','假设基期偏低'])assert.ok(html.includes(token),token);
 }
 
@@ -134,7 +134,7 @@ assert.ok(contributionHtml.includes('例题二：江苏省规模以上服务业�
  const lesson=sourceBook.sections.flatMap(s=>s.topics).find(t=>t.id==='data-topic-course-13-assumption-substitution');
  const html=renderer.structuredKnowledgeHtml(lesson);
  for(const token of ['判断整体量','全国接受康复救助的残疾儿童数量','3.57万人','8.84%','3.536','超过40万人','判断均值','南京市人均GDP','17421亿元','954.7万人','17184.6','超过18万元'])assert.ok(html.includes(token),token);
- assert.equal((html.match(/class="kb-structured-worked-example"/g)||[]).length,3);
+ assert.equal((html.match(/class="kb-structured-worked-example"/g)||[]).length,4);
  assert.ok(html.indexOf('判断整体量')<html.indexOf('判断均值'));
 }
 
@@ -148,5 +148,6 @@ assert.ok(contributionHtml.includes('例题二：江苏省规模以上服务业�
  assert.ok(html.includes('选项精度要求比较高、增速不大'));
  assert.ok(html.includes('增速的缩小效应缩小误差'));
  assert.ok(html.includes('就是一道“纸老虎”题。'));
+  for(const token of ['2010年全国增值税增长量','（2012山东）','21091.95亿元','11.4个百分点','21092-2602=18490','2607.09','2602','2606','2604','选择C'])assert.ok(html.includes(token),token);
  assert.ok(html.indexOf('13.2 代入选项精算')>html.indexOf('13.1 判断范围'));
 }

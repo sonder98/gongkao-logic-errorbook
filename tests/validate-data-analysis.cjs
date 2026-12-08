@@ -1917,7 +1917,18 @@ assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTrade
 {
  const lesson=courseTopics.find(t=>t.id==='data-topic-course-13-assumption-substitution');
  const section=lesson.contentSections[1];
- assert.deepEqual(section,{"id":"assumption-substitution-option-precision","title":"13.2 代入选项精算","description":"当选项精度要求比较高、增速不大时，反而可以借助差距很小的选项确定假设基期，令假设基期与实际结果误差很小，再利用增速的缩小效应缩小误差，得到非常准确的增量。所以选项越近，假设代入精算越准，就是一道“纸老虎”题。"});
- assert.equal(section.items,undefined);
+ assert.equal(section.id,'assumption-substitution-option-precision');
+ assert.equal(section.title,'13.2 代入选项精算');
  assert.equal(section.description.includes('选项越近，假设代入精算越准'),true);
+ assert.deepEqual(section.items,[{"title":"2010年全国增值税增长量","workedExamples":[{"title":"（2012山东）","description":"2010年增值税收入21091.95亿元，同比增长14.1%，比上年同期增速加快了11.4个百分点。\n\n问：2010年全国增值税比2009年增长了约多少亿元？\n\nA. 2610　B. 2608　C. 2606　D. 2604","formula":"观察到选项特别靠近，考虑代入精算。\n假设增量为2602，则基期：\n\\[21092-2602=18490\\]\n计算增量：\n\\[18490\\times14.1\\%=2607.09\\]\n计算增量大于假设增量，因此：\n\\[2602<\\text{实际增量}<2607.09\\]\n排除A、B。剩余C、D中，2606更接近计算增量2607.09，2604相距较远，选择C。"}]}]);
+ const ex=section.items[0].workedExamples[0];
+ assert.ok(ex.description.includes('21091.95亿元')&&ex.description.includes('14.1%')&&ex.description.includes('11.4个百分点'));
+ assert.ok(ex.description.includes('A. 2610')&&ex.description.includes('B. 2608')&&ex.description.includes('C. 2606')&&ex.description.includes('D. 2604'));
+ assert.ok(ex.formula.includes('21092-2602=18490')&&ex.formula.includes('18490\\\\times14.1\\\\%=2607.09'));
+ assert.ok(ex.formula.includes('2602<\\\\text{实际增量}<2607.09')&&ex.formula.includes('选择C'));
+ const assumedBase=21092-2602,calculatedIncrement=assumedBase*0.141;
+ assert.equal(assumedBase,18490);
+ assert.ok(Math.abs(calculatedIncrement-2607.09)<1e-9);
+ assert.ok(calculatedIncrement>2606&&calculatedIncrement<2608);
+ assert.ok(Math.abs(calculatedIncrement-2606)<Math.abs(calculatedIncrement-2604));
 }
