@@ -12,6 +12,11 @@
 
 - 练习和知识共用草稿开启期间，整页禁止文字选取、长按菜单及残留选区；在书写模式主动取消非工具区的触摸默认行为，保留 Pencil/鼠标笔迹和工具按钮点击。滚动模式不阻止原生触摸滚动，仍禁止文字选取菜单；退出、切题和卸载必须恢复正常网页选择能力并清理监听器。运行 `tests/validate-scratch.cjs` 与 `tests/knowledge-scratch-browser.cjs`；真实 iPadOS 菜单仍需实机验证。
 
+## 电脑端草稿文字批注期间选项防误选（2026-12-08）
+
+- 电脑端打开草稿后，题目选项不得响应鼠标点击、Enter 或 Space 作答；但高亮/删除线仍须允许在选项文字上正常拖选和添加批注。只拦截选项按钮的激活事件，不得通过禁用选项、`pointer-events:none` 或取消 `mousedown` 默认行为破坏文字选择。
+- 草稿关闭、切题或卸载时必须移除事件拦截；关闭后选项恢复正常作答。运行 `tests/desktop-annotation-browser.cjs`，覆盖鼠标点击、键盘激活、选项文字拖选批注及关闭后的正常作答。
+
 ## 题库导航状态与答题历史（2026-12-03）
 
 - 四个练习模块共用 ExamPractice.getQuestionStatusMeta(question, record)；宫格与列表必须从同一状态元数据渲染。重点题状态由题库全局字段 important 或用户个人进度 personalImportant 决定；用户标记只能写入 personalImportant，不得改题库 JSON。待复习只读个人进度 review，三者不互相覆盖答题结果。

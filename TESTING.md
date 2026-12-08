@@ -111,6 +111,13 @@
 - [ ] 390px 手机知识目录圆形按钮与草稿按钮互不重叠，目录可开关；1024px iPad、1280px 桌面布局正常，草稿开启时知识左右滑切节不生效。
 - [ ] 运行 `node tests/validate-scratch.cjs`、`tests/fullscreen-scratch-browser.cjs`、`tests/knowledge-scratch-browser.cjs`、`tests/knowledge-sheet-browser.cjs` 及原有知识手势、PWA、布局回归；**Apple Pencil 实机书写/手掌误触及 iPad Safari/PWA 横竖屏仍需单独验证**。
 
+## 电脑端草稿文字批注期间选项防误选（2026-12-08）
+
+- [ ] 1280px 桌面打开草稿后，点击选项、按 Enter/Space 均不应选择答案或触发作答。
+- [ ] 高亮/删除线模式下，仍可在选项文字上真实拖选并成功添加批注；拖选结束不得顺带选中该选项。
+- [ ] 关闭草稿后，选项点击恢复正常；事件监听器在关闭、切题和卸载时均被移除。
+- [ ] 运行 `tests/desktop-annotation-browser.cjs`，并执行完整静态、数据和浏览器回归。
+
 ## 全屏 Apple Pencil 草稿遮罩（2026-11-21）
 
 - [ ] 进入任意逻辑题、资料分析题，在顶部/左侧目录/题干/选项/共用材料的全部屏幕位置都能书写；除悬浮关闭按钮与草稿工具栏以外，没有底层可点控件。

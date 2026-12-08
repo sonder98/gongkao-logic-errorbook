@@ -148,6 +148,13 @@ html.scratch-session-active :is(.scratch-toolbar button,.scratch-fab,.scratch-co
 @media(prefers-reduced-motion:reduce){.scratch-confirm-dialog{animation:none}}
 
 #scratchOverlay.desktop-annotation-mode{pointer-events:none;background:transparent;touch-action:auto}
+/* Native buttons can suppress text selection in some browsers. While desktop
+   annotations are open, keep option text selectable for highlight/strike. */
+.scratch-zone.desktop-annotation-active .choice,
+.scratch-zone.desktop-annotation-active .choice *{
+ -webkit-user-select:text!important;
+ user-select:text!important;
+}
 #scratchOverlay.desktop-annotation-mode>.scratch-canvas{pointer-events:none}
 #scratchOverlay.desktop-annotation-mode>.scratch-toolbar:not(.annotation-toolbar){display:none!important}
 #scratchOverlay.desktop-annotation-mode>.annotation-layer{position:absolute;left:0;top:0;z-index:2;pointer-events:none;transform-origin:top left}
