@@ -97,7 +97,12 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   const groupIds=await editGrid.locator('button').evaluateAll(els=>[els[3].dataset.layoutId,els[4].dataset.layoutId]);
   const firstGroupCell=editGrid.locator('[data-layout-id="'+groupIds[0]+'"]');
   const secondGroupCell=editGrid.locator('[data-layout-id="'+groupIds[1]+'"]');
+  const excludedByPracticeGroup=beforeOrder.find(id=>!groupIds.includes(id));
+  await page.evaluate(id=>{groupPracticeIds=[id];render()},excludedByPracticeGroup);
+  assert.equal(await page.evaluate(()=>practiceSequence().length),1,'Fixture narrows practice to a different question');
   await firstGroupCell.click();
+  assert.equal(await page.evaluate(()=>practiceSequence().length),await page.evaluate(()=>QUESTIONS.length),
+    'Preview clears a practice-group filter that excludes the selected question');
   assert.equal(await page.evaluate(()=>active),groupIds[0],'Clicking a group-editor number previews that question');
   assert.equal(await firstGroupCell.getAttribute('aria-pressed'),'true','The previewed question is selected for the group');
   assert.equal(await firstGroupCell.getAttribute('aria-current'),'true','The current preview is identified separately from group selection');
