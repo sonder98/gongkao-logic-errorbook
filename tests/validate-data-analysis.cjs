@@ -1924,8 +1924,8 @@ assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTrade
  const ex=section.items[0].workedExamples[0];
  assert.ok(ex.description.includes('21091.95亿元')&&ex.description.includes('14.1%')&&ex.description.includes('11.4个百分点'));
  assert.ok(ex.description.includes('A. 2610')&&ex.description.includes('B. 2608')&&ex.description.includes('C. 2606')&&ex.description.includes('D. 2604'));
- assert.ok(ex.formula.includes('21092-2602=18490')&&ex.formula.includes('18490\\\\times14.1\\\\%=2607.09'));
- assert.ok(ex.formula.includes('2602<\\\\text{实际增量}<2607.09')&&ex.formula.includes('选择C'));
+ assert.ok(ex.formula.includes('21092-2602=18490')&&ex.formula.includes('14.1%')&&ex.formula.includes('2607.09'));
+ assert.ok(ex.formula.includes('2602<')&&ex.formula.includes('实际增量')&&ex.formula.includes('2607.09')&&ex.formula.includes('选择C'));
  const assumedBase=21092-2602,calculatedIncrement=assumedBase*0.141;
  assert.equal(assumedBase,18490);
  assert.ok(Math.abs(calculatedIncrement-2607.09)<1e-9);
