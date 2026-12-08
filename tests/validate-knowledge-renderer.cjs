@@ -108,3 +108,13 @@ assert.ok(contributionHtml.includes('增长贡献率的公式转换')&&contribut
 assert.ok(contributionHtml.includes('11.3 其他公式')&&contributionHtml.includes('拉动增长率与增长贡献率的关系'));
 assert.ok(contributionHtml.includes('例题一：六大重点行业的基期比重判断')&&contributionHtml.includes('2707.0')&&contributionHtml.includes('46.8'));
 assert.ok(contributionHtml.includes('例题二：江苏省规模以上服务业营业收入增速')&&contributionHtml.includes('39.15')&&contributionHtml.includes('21.89')&&contributionHtml.includes('排除A、B'));
+
+
+// 第13课增量范围四个方向示意正常进入结构化知识正文。
+{
+ const lesson=sourceBook.sections.flatMap(s=>s.topics).find(t=>t.id==='data-topic-course-13-assumption-substitution');
+ const html=renderer.structuredKnowledgeHtml(lesson);
+ for(const token of ['判断增量范围','计算增量大于假设增量','计算增量小于假设增量','计算减少量大于假设减少量','计算减少量小于假设减少量','实际减少量','统一判断'])assert.ok(html.includes(token),token);
+ assert.equal((html.match(/longrightarrow/g)||[]).length,4);
+ assert.equal((html.match(/longleftarrow/g)||[]).length,4);
+}

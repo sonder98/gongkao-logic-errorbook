@@ -1,6 +1,6 @@
 {
   "title": "资料分析 · 课程知识体系",
-  "version": "1.7.10",
+  "version": "1.7.11",
   "description": "按课程目录组织：第3课放缩运算；第4课快速估算包含化除为乘、份数思想及对应速查表。",
   "sections": [
     {
@@ -2477,11 +2477,79 @@
         {
           "id": "data-topic-course-13-assumption-substitution",
           "title": "第13课 · 假设代入",
-          "summary": "暂无内容",
+          "summary": "假设代入的两个应用场景：判断范围、缩小误差。",
           "recognize": [],
           "patterns": [],
           "pitfalls": [],
-          "questionIds": []
+          "questionIds": [],
+          "contentSections": [
+            {
+              "id": "assumption-substitution-range",
+              "title": "13.1 判断范围",
+              "items": [
+                {
+                  "title": "判断增量范围",
+                  "description": "先假设增量，反推出假设基期，再用假设基期乘增长率得到计算增量。通过假设值与计算值的大小关系，判断实际值所在的范围，将除法转化为乘法。",
+                  "subitems": [
+                    {
+                      "title": "正增长（r＞0）",
+                      "formula": "\\[\\text{假设基期}=\\text{现期}-\\text{假设增量}\\]\n\\[\\text{计算增量}=\\text{假设基期}\\times r\\]",
+                      "description": "假设增量越大，假设基期越小，计算增量也越小。实际增量位于假设增量与计算增量之间。",
+                      "subitems": [
+                        {
+                          "title": "计算增量大于假设增量",
+                          "formula": "\\[\\text{假设增量}\\longrightarrow\\boxed{\\text{实际增量}}\\longrightarrow\\text{计算增量}\\]"
+                        },
+                        {
+                          "title": "计算增量小于假设增量",
+                          "formula": "\\[\\text{计算增量}\\longleftarrow\\boxed{\\text{实际增量}}\\longleftarrow\\text{假设增量}\\]"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "负增长（r＜0）",
+                      "description": "使用减少量的绝对值，降幅记为 t（0＜t＜1）。假设减少量越大，假设基期越大，计算减少量也越大。实际减少量位于计算减少量的更外侧。",
+                      "formula": "\\[\\text{假设基期}=\\text{现期}+\\text{假设减少量}\\]\n\\[\\text{计算减少量}=\\text{假设基期}\\times t\\]",
+                      "subitems": [
+                        {
+                          "title": "计算减少量大于假设减少量",
+                          "formula": "\\[\\text{假设减少量}\\longrightarrow\\text{计算减少量}\\longrightarrow\\boxed{\\text{实际减少量}}\\]"
+                        },
+                        {
+                          "title": "计算减少量小于假设减少量",
+                          "formula": "\\[\\boxed{\\text{实际减少量}}\\longleftarrow\\text{计算减少量}\\longleftarrow\\text{假设减少量}\\]"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "统一判断",
+                      "description": "实际值朝着计算值的方向走，正增长走到中间，负增长走到外面。箭头表示从假设值出发的判断方向，图中从左至右数值递增。",
+                      "table": {
+                        "headers": [
+                          "计算值与假设值的关系",
+                          "实际值所在范围"
+                        ],
+                        "rows": [
+                          [
+                            "计算值＞假设值",
+                            "实际值＞假设值"
+                          ],
+                          [
+                            "计算值＜假设值",
+                            "实际值＜假设值"
+                          ],
+                          [
+                            "计算值＝假设值",
+                            "实际值＝假设值"
+                          ]
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }

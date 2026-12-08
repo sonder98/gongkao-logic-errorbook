@@ -1862,3 +1862,23 @@ assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTrade
  const ex=s.items[1].workedExamples[1];
  for(const token of ['39.15','40','21.2','21.89','22.6','排除A、B','排除D'])assert.ok(ex.formula.includes(token));
 }
+
+
+// 第13课：假设代入判断增量范围，保留方向示意，不加入数字例题。
+{
+ const lesson=courseTopics.find(t=>t.id==='data-topic-course-13-assumption-substitution');
+ assert.deepEqual(lesson.contentSections.map(s=>s.title),['13.1 判断范围']);
+ assert.deepEqual(lesson.questionIds,[]);
+ const item=lesson.contentSections[0].items[0];
+ assert.equal(item.title,'判断增量范围');
+ const [positive,negative,rule]=item.subitems;
+ assert.ok(positive.description.includes('之间')&&negative.description.includes('更外侧'));
+ assert.deepEqual(positive.subitems.map(s=>s.formula),["\\[\\text{假设增量}\\longrightarrow\\boxed{\\text{实际增量}}\\longrightarrow\\text{计算增量}\\]","\\[\\text{计算增量}\\longleftarrow\\boxed{\\text{实际增量}}\\longleftarrow\\text{假设增量}\\]"]);
+ assert.deepEqual(negative.subitems.map(s=>s.formula),["\\[\\text{假设减少量}\\longrightarrow\\text{计算减少量}\\longrightarrow\\boxed{\\text{实际减少量}}\\]","\\[\\boxed{\\text{实际减少量}}\\longleftarrow\\text{计算减少量}\\longleftarrow\\text{假设减少量}\\]"]);
+ for(const group of [positive,negative]) {
+  assert.ok(DA.rich(group.formula).includes('data-da-tex'));
+  for(const diagram of group.subitems) assert.ok(DA.rich(diagram.formula).includes('data-da-tex'));
+ }
+ assert.equal(rule.table.rows.length,3);
+ assert.ok(!JSON.stringify(lesson).includes('workedExamples'));
+}
