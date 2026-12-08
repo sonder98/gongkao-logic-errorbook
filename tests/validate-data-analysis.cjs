@@ -1867,7 +1867,7 @@ assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTrade
 // 第13课：假设代入判断增量范围，保留方向示意，不加入数字例题。
 {
  const lesson=courseTopics.find(t=>t.id==='data-topic-course-13-assumption-substitution');
- assert.deepEqual(lesson.contentSections.map(s=>s.title),['13.1 判断范围']);
+ assert.deepEqual(lesson.contentSections.map(s=>s.title),['13.1 判断范围','13.2 代入选项精算']);
  assert.deepEqual(lesson.questionIds,[]);
  const item=lesson.contentSections[0].items[0];
  assert.equal(item.title,'判断增量范围');
@@ -1910,4 +1910,14 @@ assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTrade
  assert.ok(mean.formula.includes('954.7\\times18=17184.6')&&mean.formula.includes('17184.6<17421')&&mean.formula.includes('超过18万元'));
  assert.equal(items[2].workedExamples.length,1);
  assert.equal(items[3].workedExamples.length,1);
+}
+
+
+// 第13课13.2代入选项精算：仅录入用户教材原文，不扩展公式或例题。
+{
+ const lesson=courseTopics.find(t=>t.id==='data-topic-course-13-assumption-substitution');
+ const section=lesson.contentSections[1];
+ assert.deepEqual(section,{"id":"assumption-substitution-option-precision","title":"13.2 代入选项精算","description":"当选项精度要求比较高、增速不大时，反而可以借助差距很小的选项确定假设基期，令假设基期与实际结果误差很小，再利用增速的缩小效应缩小误差，得到非常准确的增量。所以选项越近，假设代入精算越准，就是一道“纸老虎”题。"});
+ assert.equal(section.items,undefined);
+ assert.equal(section.description.includes('选项越近，假设代入精算越准'),true);
 }

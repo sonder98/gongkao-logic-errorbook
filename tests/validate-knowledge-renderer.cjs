@@ -137,3 +137,16 @@ assert.ok(contributionHtml.includes('例题二：江苏省规模以上服务业�
  assert.equal((html.match(/class="kb-structured-worked-example"/g)||[]).length,3);
  assert.ok(html.indexOf('判断整体量')<html.indexOf('判断均值'));
 }
+
+
+// 第13课13.2代入选项精算按独立章节显示原文。
+{
+ const lesson=sourceBook.sections.flatMap(s=>s.topics).find(t=>t.id==='data-topic-course-13-assumption-substitution');
+ const html=renderer.structuredKnowledgeHtml(lesson);
+ assert.ok(html.includes('id="kb-structured-assumption-substitution-option-precision"'));
+ assert.ok(html.includes('13.2 代入选项精算'));
+ assert.ok(html.includes('选项精度要求比较高、增速不大'));
+ assert.ok(html.includes('增速的缩小效应缩小误差'));
+ assert.ok(html.includes('就是一道“纸老虎”题。'));
+ assert.ok(html.indexOf('13.2 代入选项精算')>html.indexOf('13.1 判断范围'));
+}
