@@ -127,3 +127,13 @@ assert.ok(contributionHtml.includes('例题二：江苏省规模以上服务业�
  assert.equal((html.match(/class="kb-structured-worked-example"/g)||[]).length,1);
  for(const token of ['全国国有美术馆展览次数','6146','16.8','5000','5840','假设基期偏低'])assert.ok(html.includes(token),token);
 }
+
+
+// 第13课判断整体量、判断均值两个教材例题独立呈现并保留原文。
+{
+ const lesson=sourceBook.sections.flatMap(s=>s.topics).find(t=>t.id==='data-topic-course-13-assumption-substitution');
+ const html=renderer.structuredKnowledgeHtml(lesson);
+ for(const token of ['判断整体量','全国接受康复救助的残疾儿童数量','3.57万人','8.84%','3.536','超过40万人','判断均值','南京市人均GDP','17421亿元','954.7万人','17184.6','超过18万元'])assert.ok(html.includes(token),token);
+ assert.equal((html.match(/class="kb-structured-worked-example"/g)||[]).length,3);
+ assert.ok(html.indexOf('判断整体量')<html.indexOf('判断均值'));
+}

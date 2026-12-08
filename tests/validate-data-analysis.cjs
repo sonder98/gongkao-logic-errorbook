@@ -1895,3 +1895,19 @@ assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTrade
  assert.equal(5000*(1+0.168),5840);
  assert.ok(5840<6146);
 }
+
+
+// 第13课判断整体量、判断均值：按用户教材原例题录入。
+{
+ const lesson=courseTopics.find(t=>t.id==='data-topic-course-13-assumption-substitution');
+ const items=lesson.contentSections[0].items;
+ assert.deepEqual(items.map(i=>i.title),['判断增量范围','判断基期范围','判断整体量','判断均值']);
+ const total=items[2].workedExamples[0];
+ assert.ok(total.description.includes('3.57万人')&&total.description.includes('8.84%')&&total.description.includes('2090人'));
+ assert.ok(total.formula.includes('40\\times8.84\\%=3.536')&&total.formula.includes('3.536<3.57')&&total.formula.includes('超过40万人'));
+ const mean=items[3].workedExamples[0];
+ assert.ok(mean.description.includes('A市GDP')&&mean.description.includes('南京市人均GDP'));
+ assert.ok(mean.formula.includes('954.7\\times18=17184.6')&&mean.formula.includes('17184.6<17421')&&mean.formula.includes('超过18万元'));
+ assert.equal(items[2].workedExamples.length,1);
+ assert.equal(items[3].workedExamples.length,1);
+}
