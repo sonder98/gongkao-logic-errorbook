@@ -124,7 +124,7 @@ assert.ok(contributionHtml.includes('例题二：江苏省规模以上服务业�
  const lesson=sourceBook.sections.flatMap(s=>s.topics).find(t=>t.id==='data-topic-course-13-assumption-substitution');
  const html=renderer.structuredKnowledgeHtml(lesson);
  assert.ok(html.indexOf('判断基期范围')>html.indexOf('判断增量范围'));
- assert.equal((html.match(/class="kb-structured-worked-example"/g)||[]).length,1);
+ assert.equal((html.match(/class="kb-structured-worked-example"/g)||[]).length,3);
  for(const token of ['全国国有美术馆展览次数','6146','16.8','5000','5840','假设基期偏低'])assert.ok(html.includes(token),token);
 }
 

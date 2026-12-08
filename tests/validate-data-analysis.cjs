@@ -1888,7 +1888,7 @@ assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTrade
 {
  const lesson=courseTopics.find(t=>t.id==='data-topic-course-13-assumption-substitution');
  const items=lesson.contentSections[0].items;
- assert.deepEqual(items.map(i=>i.title),['判断增量范围','判断基期范围']);
+ assert.deepEqual(items.map(i=>i.title),['判断增量范围','判断基期范围','判断整体量','判断均值']);
  assert.deepEqual(items[1],{"title":"判断基期范围","description":"先假设基期量，再乘以增长倍数得到计算现期，与实际现期比较，判断假设基期偏大还是偏小。","formula":"\\[\\text{计算现期}=\\text{假设基期}\\times(1+r)\\]","workedExamples":[{"title":"例题：全国国有美术馆展览次数","description":"2016年全年全国国有美术馆共举办展览6146次，比上年增长16.8%。\n\n问：2015年，全国国有美术馆共举办展览是否超过5000次？","formula":"假设基期为5000，计算现期：\n\\[\\begin{aligned}5000\\times(1+16.8\\%)&=5000+840\\\\&=5840\\end{aligned}\\]\n\\[5840<6146\\]\n计算现期小于实际现期，说明假设基期偏低。\n\\[\\boxed{\\text{实际基期}>5000}\\]\n因此，2015年全国国有美术馆共举办展览超过5000次。"}]});
  assert.ok(DA.rich(items[1].formula).includes('data-da-tex'));
  assert.ok(DA.rich(items[1].workedExamples[0].formula).includes('data-da-tex'));
