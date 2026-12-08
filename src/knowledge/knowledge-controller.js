@@ -103,9 +103,13 @@ function renderKnowledge(directoryOnly=false){
    navHtml+='</div>';
   }
  }
- const nav=$('knowledgeNav'),scroll=nav.scrollTop;
+ const nav=$('knowledgeNav');
+ // The inline sidebar is the only scroll owner; the phone sheet keeps its list scrollable.
+ const sidebar=$('knowledgeSidebar'),sheetContent=$('knowledgeSheetContent');
+ const scrollContainer=sheetContent.contains(sidebar)?nav:sidebar;
+ const scroll=scrollContainer.scrollTop;
  nav.innerHTML=navHtml||'<div class="kb-nav-empty">没有找到知识点，试试其他关键词。</div>';
- nav.scrollTop=scroll;
+ scrollContainer.scrollTop=scroll;
  nav.querySelectorAll('[data-knowledge-section]').forEach(button=>button.onclick=()=>{
   const id=button.dataset.knowledgeSection;
   const opening=!ctx.knowledgeExpanded.has(id);
@@ -178,9 +182,9 @@ function renderKnowledge(directoryOnly=false){
  if(nextTopic)nextButton.onclick=()=>openKnowledge(nextTopic.id,true);
  const item=Array.from(nav.querySelectorAll('[data-knowledge-topic]')).find(el=>el.dataset.knowledgeTopic===ctx.selectedTopic);
  if(item){
-  const rect=item.getBoundingClientRect(),area=nav.getBoundingClientRect();
-  if(rect.top<area.top)nav.scrollTop-=area.top-rect.top+4;
-  else if(rect.bottom>area.bottom)nav.scrollTop+=rect.bottom-area.bottom+4;
+  const rect=item.getBoundingClientRect(),area=scrollContainer.getBoundingClientRect();
+  if(rect.top<area.top)scrollContainer.scrollTop-=area.top-rect.top+4;
+  else if(rect.bottom>area.bottom)scrollContainer.scrollTop+=rect.bottom-area.bottom+4;
  }
  renderAcademicReadingRail(topic,topicIndex);
  ctx.lastRenderedKnowledgeId=topic.id;
