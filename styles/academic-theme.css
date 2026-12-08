@@ -78,7 +78,7 @@ header.academic-topbar{height:calc(74px + env(safe-area-inset-top,0px));min-heig
 .kb-search{border:1px solid #dfe4dc;background:#fffefa;border-radius:8px;min-height:41px;padding:10px 12px;color:var(--ink);font-size:12px;outline-offset:2px;box-shadow:none}
 .kb-search::placeholder{color:#9ba79d}
 .kb-search:focus{outline:2px solid #afccbb;border-color:var(--academic-green)}
-.kb-nav{max-height:400px;overflow-y:auto;overflow-x:hidden;margin:20px 0 0;padding-right:4px;scrollbar-width:thin;scrollbar-color:#c8d6c9 transparent}
+.kb-nav{margin:20px 0 0;padding-right:4px}
 .kb-chapter{font-size:10px;letter-spacing:1.4px;color:#9aa69a;margin:25px 0 12px}
 .kb-chapter:first-child{margin-top:4px}
 .kb-group{border:0;background:transparent!important;color:#41584a!important;font-size:12px;padding:11px 7px;margin:5px 0 4px;gap:9px;position:relative}
@@ -301,7 +301,6 @@ html.note-replacement-dialog-open,body.note-replacement-dialog-open{overflow:hid
  .shell,.knowledge-shell{padding:3px 11px 32px;gap:15px;margin:0 auto 45px}
  .shell>aside:not(.academic-reading-rail){position:static;max-height:none;overflow:visible;border-right:0;padding:11px 0 9px;border-bottom:1px solid var(--line)}
  .knowledge-shell>aside:not(.academic-reading-rail){max-height:245px;overflow:auto;overscroll-behavior:contain}
- .kb-nav{max-height:210px;overflow-y:auto}
  .kb-nav-item{padding:8px 9px}
  #practiceView>aside{max-height:none}
  #practiceView .question-list{max-height:155px}

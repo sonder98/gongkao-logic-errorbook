@@ -24,6 +24,26 @@ const {chromium}=require('playwright');
   const rect=await sheet.boundingBox();
   assert.ok(rect.width>=389&&rect.height>=500&&rect.height<=600);
   assert.equal(await page.locator('#knowledgeSidebar').evaluate(e=>e.parentElement.id),'knowledgeSheetContent');
+  // The phone sheet deliberately keeps the chapter list as its own scroll container.
+  await page.locator('#knowledgeNav [data-knowledge-section="data-speed"]').click();
+  await page.locator('#knowledgeNav [data-knowledge-section="data-annual-contribution"]').click();
+  const sheetScrollContract=await page.locator('#knowledgeNav').evaluate(nav=>{
+   const sidebar=nav.closest('#knowledgeSidebar');
+   return {navOverflow:getComputedStyle(nav).overflowY,navMaxHeight:getComputedStyle(nav).maxHeight,
+    navScrollHeight:nav.scrollHeight,navClientHeight:nav.clientHeight,
+    sidebarOverflow:getComputedStyle(sidebar).overflowY};
+  });
+  assert.equal(sheetScrollContract.navOverflow,'auto','Phone sheet chapter list remains independently scrollable');
+  assert.equal(sheetScrollContract.navMaxHeight,'none');
+  assert.equal(sheetScrollContract.sidebarOverflow,'hidden','Phone sheet sidebar itself must not become a second scroller');
+  assert.ok(sheetScrollContract.navScrollHeight>sheetScrollContract.navClientHeight,'Expanded phone directory should overflow its list viewport');
+  const sheetNav=page.locator('#knowledgeNav');
+  await sheetNav.evaluate(el=>{el.scrollTop=0});
+  const sheetNavBox=await sheetNav.boundingBox();
+  await page.mouse.move(sheetNavBox.x+Math.min(sheetNavBox.width/2,24),sheetNavBox.y+sheetNavBox.height/2);
+  await page.mouse.wheel(0,320);
+  await page.waitForTimeout(60);
+  assert.ok(await sheetNav.evaluate(el=>el.scrollTop>0),'Mouse wheel inside the phone sheet list must scroll the list');
   assert.equal(await page.evaluate(()=>document.getElementById('knowledgeView').inert),true);
   await page.locator('#knowledgeSearch').fill('增速的累积');
   console.log('[knowledge-sheet-test] after search fill',await page.evaluate(()=>scrollY));

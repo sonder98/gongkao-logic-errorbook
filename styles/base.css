@@ -48,7 +48,7 @@
 .kb-count{font-size:11px;color:var(--sub)}
 .kb-search{display:block;width:100%;border:1px solid var(--line);border-radius:10px;font-size:13px;padding:10px 12px;background:#fafcfc;color:var(--ink);outline-offset:2px}
 .kb-search:focus{outline:2px solid #79c7bb;border-color:var(--accent)}
-.kb-nav{margin:14px 0 0;max-height:400px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;overscroll-behavior-y:contain;padding-right:3px}
+.kb-nav{margin:14px 0 0;padding-right:3px}
 .kb-chapter{margin:17px 0 5px;color:#82919d;font-size:10px;font-weight:850;letter-spacing:.08em}
 .kb-chapter:first-child{margin-top:1px}
 .kb-group{display:flex;align-items:center;gap:9px;width:100%;min-width:0;border:1px solid transparent;background:transparent;border-radius:9px;padding:10px 9px;margin:5px 0 2px;text-align:left;color:#223e4b;font-size:12px;font-weight:800;line-height:1.4}
@@ -102,7 +102,6 @@
  .site-tab{padding:10px 15px;flex:1;font-size:13px}
  
  .knowledge-shell .maincard{padding:21px 18px}
- .kb-nav{max-height:210px}
  .kb-heading{font-size:23px}
  .kb-summary{font-size:14px;padding:13px 15px}
  .kb-two-cols{grid-template-columns:minmax(0,1fr)}

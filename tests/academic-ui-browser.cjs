@@ -211,6 +211,50 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.equal(await page.locator('#knowledgeNav .kb-data-chapter').count(),5,
     'Data analysis should show one collapsible heading per major category');
   assert.equal(await page.locator('#knowledgeNav .kb-data-chapter').filter({hasText:'三、分式与比重'}).count(),1);
+  // The inline knowledge directory has one vertical scroll owner: the full sidebar.
+  await page.setViewportSize({width:800,height:900});
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  const knowledgeSidebar=page.locator('#knowledgeSidebar');
+  const knowledgeScrollContract=await knowledgeSidebar.evaluate(side=>{
+   const nav=side.querySelector('.kb-nav'),sideStyle=getComputedStyle(side),navStyle=getComputedStyle(nav);
+   return {sideOverflow:sideStyle.overflowY,sideHeight:side.clientHeight,sideScrollHeight:side.scrollHeight,
+    navOverflow:navStyle.overflowY,navMaxHeight:navStyle.maxHeight};
+  });
+  assert.equal(knowledgeScrollContract.sideOverflow,'auto','The inline sidebar owns vertical scrolling');
+  assert.ok(knowledgeScrollContract.sideScrollHeight>knowledgeScrollContract.sideHeight,
+    'The narrow inline sidebar must have content beyond its visible height');
+  assert.equal(knowledgeScrollContract.navOverflow,'visible','The inline chapter list must not create a nested scroller');
+  assert.equal(knowledgeScrollContract.navMaxHeight,'none','The inline chapter list must grow with its contents');
+  for(const selector of ['.kb-aside-top','.kb-search','#knowledgeNav .kb-data-chapter']){
+   await knowledgeSidebar.evaluate(side=>{side.scrollTop=0});
+   const target=page.locator(selector).first();
+   await target.scrollIntoViewIfNeeded();
+   const box=await target.boundingBox();
+   assert.ok(box&&box.width>0&&box.height>0,'Wheel target should be visible: '+selector);
+   const before=await knowledgeSidebar.evaluate(side=>side.scrollTop);
+   await page.mouse.move(box.x+Math.min(box.width/2,24),box.y+box.height/2);
+   await page.mouse.wheel(0,240);
+   await page.waitForTimeout(50);
+   const after=await knowledgeSidebar.evaluate(side=>side.scrollTop);
+   assert.ok(after>before,'Mouse wheel over '+selector+' must scroll the same sidebar');
+  }
+  await knowledgeSidebar.evaluate(side=>{side.scrollTop=0});
+  const firstDataChapter=page.locator('#knowledgeNav .kb-data-chapter').first();
+  await firstDataChapter.scrollIntoViewIfNeeded();
+  const firstDataBox=await firstDataChapter.boundingBox();
+  await page.mouse.move(firstDataBox.x+Math.min(firstDataBox.width/2,24),firstDataBox.y+firstDataBox.height/2);
+  await page.mouse.wheel(0,1800);
+  await page.waitForTimeout(80);
+  const finalChaptersVisible=await knowledgeSidebar.evaluate(side=>{
+   const viewport=side.getBoundingClientRect();
+   return [...side.querySelectorAll('.kb-data-chapter')].slice(-2).map(el=>{
+    const rect=el.getBoundingClientRect();
+    return rect.bottom>viewport.top&&rect.top<viewport.bottom;
+   });
+  });
+  assert.deepEqual(finalChaptersVisible,[true,true],'The fourth and fifth chapters must be reachable by scrolling over the list');
+  await page.setViewportSize({width:1280,height:900});
+  await knowledgeSidebar.evaluate(side=>{side.scrollTop=0});
   await page.locator('[data-knowledge-section="data-fraction-share"]').click();
   assert.equal(await page.locator('[data-knowledge-section="data-fraction-share"]').getAttribute('aria-expanded'),'true');
   assert.equal(await page.locator('#knowledgeNav .kb-nav-item').count(),3,
