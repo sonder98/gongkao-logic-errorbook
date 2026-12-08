@@ -375,7 +375,7 @@
    const id=button.dataset.layoutId,isCurrent=id===currentId,isSelected=edit.selected.has(id);
    button.classList.toggle('is-current',isCurrent);
    button.setAttribute('aria-current',String(isCurrent));
-   button.setAttribute('aria-label','第'+button.textContent.trim()+'题'+(isCurrent?'，当前预览':'')+(isSelected?'，已选择':'，未选择'));
+   button.setAttribute('aria-label','第'+(button.dataset.layoutNumber||'')+'题'+(isCurrent?'，当前预览':'')+(isSelected?'，已选择':'，未选择'));
    button.title=isCurrent?'当前正在预览的题目':'点击预览题目，并选择或取消题组成员';
   }
  }
@@ -418,7 +418,7 @@
     }
   };
   for(const id of e.value.order){
-   const b=node('button','personal-layout-cell',String(original.get(id)||0).padStart(2,'0'));b.type='button';b.dataset.layoutId=id;
+   const number=String(original.get(id)||0).padStart(2,'0');const b=node('button','personal-layout-cell',number);b.type='button';b.dataset.layoutId=id;b.dataset.layoutNumber=number;
    const source=$('questionList')?.querySelector('[data-id="'+CSS.escape(id)+'"]');
    if(source){const meta=source.querySelector('.nav-meta-row');if(meta)b.append(meta.cloneNode(true));const fold=source.querySelector('.nav-review-fold');if(fold)b.append(fold.cloneNode(true));}
    b.setAttribute('aria-pressed',String(e.mode==='group'?e.selected.has(id):e.picked===id));
