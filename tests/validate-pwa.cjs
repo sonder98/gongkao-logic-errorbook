@@ -46,7 +46,9 @@ assert.ok(academic.includes('.kb-structured-jump'));
 
 // Pinch-lock viewport string is asserted above. Safari may override the lock.
 assert.match(html, /name="apple-mobile-web-app-capable" content="yes"/);
-assert.match(html, /name="apple-mobile-web-app-title" content="Exam"/);
+assert.match(html, /name="apple-mobile-web-app-title" content="Workspace"/);
+assert.match(html, /name="application-name" content="Workspace"/);
+assert.match(html, /<title>Workspace<\/title>/);
 assert.match(html, /name="apple-mobile-web-app-status-bar-style" content="black-translucent"/);
 assert.match(html, /rel="apple-touch-icon" sizes="192x192" href="\.\/icons\/apple-touch-icon-v3\.png"/);
 assert.match(html, /rel="manifest" href="\.\/manifest\.webmanifest"/);
@@ -75,6 +77,9 @@ assert.equal(manifest.start_url, './');
 assert.equal(manifest.scope, './');
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.lang, 'zh-CN');
+assert.equal(manifest.name, 'Workspace');
+assert.equal(manifest.short_name, 'Workspace');
+assert.equal(manifest.description, '个人知识与资料管理工作台');
 assert.ok(manifest.icons.some(icon => icon.sizes === '192x192'));
 assert.ok(manifest.icons.some(icon => icon.sizes === '512x512' && icon.type === 'image/svg+xml' && icon.purpose.includes('maskable')));
 assert.ok(read('icons/icon-512.svg').includes('width="512" height="512"'));

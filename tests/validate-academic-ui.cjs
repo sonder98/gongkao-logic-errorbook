@@ -31,6 +31,10 @@ assert.ok(html.includes('ExamLayout.onRender(q,f,QUESTIONS,currentModule,KNOWLED
 assert.ok(html.includes('DataAnalysis.setTableView'),'Grouped data table selection must work');
 
 assert.match(html,/academic-brand-name/);
+assert.ok(html.includes('aria-label="Workspace 个人工作台"'));
+assert.ok(html.includes('academic-brand-mark" aria-hidden="true">W</div>'));
+assert.ok(html.includes('academic-brand-name">WORKSPACE'));
+
 assert.match(html,/renderAcademicReadingRail\(topic,topicIndex\)/);
 assert.match(html,/academicKnowledgeMode.*onclick/);
 assert.match(html,/academicPracticeMode.*onclick/);
