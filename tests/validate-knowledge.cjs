@@ -84,13 +84,14 @@ const groupingTopic=comprehensiveSection.topics.find(t=>t.id==='formal-comprehen
 const matchingTopic=comprehensiveSection.topics.find(t=>t.id==='formal-comprehensive-matching');
 const nonBijectiveTopic=comprehensiveSection.topics.find(t=>t.id==='formal-comprehensive-non-bijective');
 const rankingTopic=comprehensiveSection.topics.find(t=>t.id==='formal-comprehensive-order');
-assert.ok(groupingTopic.patterns.some(s=>s.includes('恰好覆盖'))&&groupingTopic.patterns.some(s=>s.includes('跨时段重复')));
+assert.ok(groupingTopic.patterns.some(s=>s.includes('刚好占满'))&&groupingTopic.patterns.some(s=>s.includes('跨时段重复')));
 assert.ok(!groupingTopic.patterns.some(s=>s.includes('候选集合')),'candidate-set method belongs to non-bijective matching');
 assert.ok(matchingTopic.patterns.some(s=>s.includes('两张'))&&matchingTopic.patterns.some(s=>s.includes('点线图')));
 assert.ok(nonBijectiveTopic.patterns.some(s=>s.includes('候选集合'))&&nonBijectiveTopic.patterns.some(s=>s.includes('公共成员')));
 assert.ok(rankingTopic.patterns.some(s=>s.includes('不等式链'))&&rankingTopic.patterns.some(s=>s.includes('槽位')));
-assert.ok(comprehensiveOverview.summary.includes('七类题型')||comprehensiveOverview.title.includes('七类题型'));
-assert.ok(comprehensiveOverview.summary.includes('宫格推理'));
+assert.equal(comprehensiveOverview.title,'综合推理：五大核心模型与选工具流程');
+assert.ok(comprehensiveOverview.recognize.some(s=>s.includes('宫格推理')));
+assert.deepEqual(comprehensiveSection.topics.map(t=>(t.examples||[]).length),[4,2,3,2,2,3],'preserve the complete user-provided comprehensive examples');
 const contradiction=formalBook.sections.find(s=>s.id==='formal-contradiction')?.topics.find(t=>t.id==='formal-contradiction-two-patterns');
 assert.ok(contradiction,'missing contradiction inference rules');
 const expectedContradictions=[
@@ -160,7 +161,8 @@ assert.equal(formalTopics.length,13,'formal knowledge count includes the new non
 for(const topic of [...argumentTopics,...formalTopics]){
  assert.ok(Array.isArray(topic.patterns)&&topic.patterns.length>=2,'missing usable rules: '+topic.id);
  assert.ok(Array.isArray(topic.pitfalls)&&topic.pitfalls.length>=1,'missing usage boundary: '+topic.id);
- assert.ok((topic.examples||[]).length<=2,'avoid example logs in knowledge: '+topic.id);
+ const maxExamples=topic.id.startsWith('formal-comprehensive-')?4:2;
+ assert.ok((topic.examples||[]).length<=maxExamples,'avoid example logs outside the user-authored comprehensive lesson: '+topic.id);
  const prose=[topic.title,topic.summary,...(topic.recognize||[]),...topic.patterns,...(topic.strengthen||[]),...(topic.weaken||[]),...topic.pitfalls,...(topic.examples||[]).flatMap(e=>[e.title,e.body])].join(' ');
  for(const internal of ['后续学习再补充','后续见到新结构','只先固定','目前没有单独总结','用户明确要求','讨论中的推理倾向','截图标','保留争议']){
   assert.ok(!prose.includes(internal),'agent-facing note leaked into '+topic.id+': '+internal);
