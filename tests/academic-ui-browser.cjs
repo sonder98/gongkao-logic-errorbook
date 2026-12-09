@@ -609,8 +609,9 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     assert.ok(original.groups.length>1,'Each study module should expose multiple categories for boundary testing');
     if(moduleTab==='#tabFormalPractice'){
      const formalLeaves=directory.locator('.exam-taxonomy-course .exam-category-toggle');
-     assert.deepEqual(await formalLeaves.locator('.exam-category-name').allTextContents(),['入选名额','一一对应','排队方式','分组方式','宫格推理','其他']);
-     assert.deepEqual(await formalLeaves.locator('.exam-category-count').allTextContents(),await page.evaluate(names=>names.map(name=>String(QUESTIONS.filter(q=>q.category==='综合推理-'+name).length)),['入选名额','一一对应','排队方式','分组方式','宫格推理','其他']));
+     const formalNames=['入选名额','分组与排期','一一对应与关系网络','非一一对应匹配','排序推理','宫格推理','其他'];
+     assert.deepEqual(await formalLeaves.locator('.exam-category-name').allTextContents(),formalNames);
+     assert.deepEqual(await formalLeaves.locator('.exam-category-count').allTextContents(),await page.evaluate(names=>names.map(name=>String(QUESTIONS.filter(q=>q.category==='综合推理-'+name).length)),formalNames));
      assert.equal(await directory.locator('.exam-taxonomy-course-title').innerText(),'综合推理');
      assert.equal(await directory.locator('.exam-directory-empty').innerText(),'暂无题目');
     }
