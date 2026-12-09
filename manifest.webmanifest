@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Exam",
-  "short_name": "Exam",
-  "description": "公考知识体系与交互练习",
+  "name": "Workspace",
+  "short_name": "Workspace",
+  "description": "个人知识与资料管理工作台",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
