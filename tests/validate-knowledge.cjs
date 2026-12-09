@@ -156,7 +156,7 @@ for(const [topicId,questionIds] of [["correlation-vs-cause",["unknown-night-owl-
 const argumentTopics=book.sections.flatMap(section=>section.topics);
 const formalTopics=formalBook.sections.flatMap(section=>section.topics);
 assert.equal(argumentTopics.length,31,'argument knowledge count must remain stable');
-assert.equal(formalTopics.length,12,'formal knowledge count must remain stable');
+assert.equal(formalTopics.length,13,'formal knowledge count includes the new non-bijective matching topic');
 for(const topic of [...argumentTopics,...formalTopics]){
  assert.ok(Array.isArray(topic.patterns)&&topic.patterns.length>=2,'missing usable rules: '+topic.id);
  assert.ok(Array.isArray(topic.pitfalls)&&topic.pitfalls.length>=1,'missing usage boundary: '+topic.id);
