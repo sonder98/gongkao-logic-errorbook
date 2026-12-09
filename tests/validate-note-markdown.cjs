@@ -39,7 +39,7 @@ const source=[
 const html=renderer.renderMarkdown(source,true);
 const nested=renderer.renderMarkdown('**'+tick+'⑥ → ③ → ②'+tick+'**',true);
 assert.ok(nested.includes('<strong><code>⑥ → ③ → ②</code></strong>'),'Bold text must restore nested inline-code HTML completely');
-assert.ok(!nested.includes('\\u0000'),'Nested inline markup must not leak renderer placeholders');
+assert.ok(!nested.includes('\u0000'),'Nested inline markup must not leak renderer placeholders');
 const nestedVariants=renderer.renderMarkdown('*斜体 '+tick+'代码'+tick+'* 和 ['+tick+'链接代码'+tick+'](https://example.com)',true);
 assert.ok(nestedVariants.includes('<em>斜体 <code>代码</code></em>'),'Italic text must restore nested inline code');
 assert.ok(nestedVariants.includes('<a href="https://example.com" target="_blank" rel="noopener noreferrer"><code>链接代码</code></a>'),'Links must restore nested inline-code HTML');
