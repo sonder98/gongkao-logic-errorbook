@@ -166,8 +166,8 @@
   return all.filter(item=>categoryKey(item)===key).findIndex(item=>item.id===q.id)+1;
  }
  function categoryTotal(all,q){if(!q)return 0;const key=categoryKey(q);return all.filter(item=>categoryKey(item)===key).length}
- // The six comprehensive types follow the user's existing overview.
- const comprehensiveCategories=Object.freeze(['入选名额','一一对应','排队方式','分组方式','宫格推理','其他'].map(label=>'综合推理-'+label));
+ // Comprehensive categories follow the confirmed draft-tool routing order.
+ const comprehensiveCategories=Object.freeze(['入选名额','分组与排期','一一对应与关系网络','非一一对应匹配','排序推理','宫格推理','其他'].map(label=>'综合推理-'+label));
  function formalCategoryOrder(all){
   const keys=[...new Set(all.map(categoryKey))];
   if(!keys.some(key=>comprehensiveCategories.includes(key)))return keys;
