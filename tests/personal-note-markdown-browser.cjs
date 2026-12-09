@@ -31,6 +31,7 @@ const base=process.env.TEST_URL||'http://127.0.0.1:8000/';
    '> 这是引用内容',
    '',
    '行内代码：'+tick+'const answer = "B"'+tick,
+   '粗体序号：**'+tick+'⑥ → ③ → ②'+tick+'**',
    '',
    fence+'js',
    'const safe = "<script>not executed</script>";',
@@ -66,6 +67,9 @@ const base=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.equal(await preview.locator('h1').innerText(),'正式解析标题');
   assert.ok(!/Gemini response|Powered by/.test(await preview.innerText()),'Export markers are hidden');
   assert.equal(await preview.locator('h3').innerText(),'1. 题干论证拆解');
+  const nestedSequence=preview.locator('strong code').filter({hasText:'⑥ → ③ → ②'});
+  assert.equal(await nestedSequence.count(),1,'Bold inline code must render as a nested code element');
+  assert.equal(await nestedSequence.innerText(),'⑥ → ③ → ②','The complete sequence and arrows remain visible');
   assert.equal(await preview.locator('table tbody tr').count(),2);
   assert.equal(await preview.locator('ul ul').count(),1);
   assert.equal(await preview.locator('blockquote').count(),1);

@@ -63,7 +63,7 @@ function renderVerbalAnalysisBlock(block){
   function inline(value){
    const held=[];
    const hold=html=>'\u0000'+(held.push(html)-1)+'\u0000';
-   let text=String(value??'');
+   let text=String(value??'').replace(/\u0000/g,'\uFFFD');
    const codePattern=new RegExp(tick+'+([^\\n]+?)'+tick+'+','g');
    text=text.replace(codePattern,(_m,code)=>hold('<code>'+safe(code)+'</code>'));
    text=text.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+["'][^"']*["'])?\)/gi,(_m,alt,url)=>
@@ -76,7 +76,13 @@ function renderVerbalAnalysisBlock(block){
    text=text.replace(/~~([^~\n]+)~~/g,(_m,body)=>hold('<del>'+richInline(body)+'</del>'));
    text=text.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,(_m,prefix,body)=>prefix+hold('<em>'+richInline(body)+'</em>'));
    text=text.replace(/(^|[^\w_])_([^_\n]+)_(?![\w_])/g,(_m,prefix,body)=>prefix+hold('<em>'+richInline(body)+'</em>'));
-   return richInline(text).replace(/\u0000(\d+)\u0000/g,(_m,index)=>held[Number(index)]||'');
+   function restore(value){
+    return String(value).replace(/\u0000(\d+)\u0000/g,(_m,index)=>{
+     const fragment=held[Number(index)];
+     return fragment===undefined?'':restore(fragment);
+    });
+   }
+   return restore(richInline(text));
   }
   const item=line=>line.match(/^(\s*)([-+*]|\d+[.)])\s+(.+)$/);
   const ordered=marker=>/^\d/.test(marker);

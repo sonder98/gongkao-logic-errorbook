@@ -37,6 +37,12 @@ const source=[
  '<script>window.__markdownXss = true</script>'
 ].join('\n');
 const html=renderer.renderMarkdown(source,true);
+const nested=renderer.renderMarkdown('**'+tick+'⑥ → ③ → ②'+tick+'**',true);
+assert.ok(nested.includes('<strong><code>⑥ → ③ → ②</code></strong>'),'Bold text must restore nested inline-code HTML completely');
+assert.ok(!nested.includes('\u0000'),'Nested inline markup must not leak renderer placeholders');
+const nestedVariants=renderer.renderMarkdown('*斜体 '+tick+'代码'+tick+'* 和 ['+tick+'链接代码'+tick+'](https://example.com)',true);
+assert.ok(nestedVariants.includes('<em>斜体 <code>代码</code></em>'),'Italic text must restore nested inline code');
+assert.ok(nestedVariants.includes('<a href="https://example.com" target="_blank" rel="noopener noreferrer"><code>链接代码</code></a>'),'Links must restore nested inline-code HTML');
 assert.ok(renderer.renderMarkdown('# 兼容旧解析标题').includes('<h4>兼容旧解析标题</h4>'),'Existing Markdown explanations keep their original heading level');
 for(const fragment of ['<h1>一级标题</h1>','<h2>二级标题</h2>','<strong>粗体</strong>','<em>斜体</em>','<del>删除线</del>','<code>行内代码</code>','<ul>','<ol>','markdown-task','<blockquote>','<table>','text-align:right','<pre><code class="language-js">','<a href="https://example.com"','<img src="https://example.com/image.png"','<hr>'])assert.ok(html.includes(fragment),'Missing Markdown rendering: '+fragment);
 assert.ok(html.includes('&lt;script&gt;window.__markdownXss = true&lt;/script&gt;'),'Raw HTML must be escaped');
