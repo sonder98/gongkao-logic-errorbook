@@ -158,6 +158,9 @@ html.scratch-session-active :is(.scratch-toolbar button,.scratch-fab,.scratch-co
 #scratchOverlay.desktop-annotation-mode>.scratch-canvas{pointer-events:none}
 #scratchOverlay.desktop-annotation-mode>.scratch-toolbar:not(.annotation-toolbar){display:none!important}
 #scratchOverlay.desktop-annotation-mode>.annotation-layer{position:absolute;left:0;top:0;z-index:2;pointer-events:none;transform-origin:top left}
+#scratchOverlay.desktop-annotation-mode>.annotation-arrow-layer{position:absolute;inset:0;z-index:3;width:100%;height:100%;overflow:visible;pointer-events:none;transform:none}
+.annotation-arrow-layer .annotation-arrow-path{fill:none;stroke:#cf483b;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.annotation-arrow-layer .annotation-preview{opacity:.76}
 #scratchOverlay.desktop-annotation-mode>.annotation-toolbar{position:fixed;top:calc(84px + env(safe-area-inset-top,0px));right:16px;z-index:125;display:flex;align-items:center;gap:5px;padding:6px;border:1px solid #d9e2dc;border-radius:13px;background:rgba(255,254,250,.97);box-shadow:0 5px 22px rgba(24,39,31,.16);pointer-events:auto}
 .annotation-toolbar-tools{display:flex;align-items:center;gap:3px}
 .annotation-toolbar button{display:inline-flex;align-items:center;justify-content:center;min-width:37px;height:37px;padding:0 8px;border:1px solid transparent;border-radius:9px;background:transparent;color:#52645a;font:650 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
