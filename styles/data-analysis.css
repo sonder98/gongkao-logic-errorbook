@@ -125,6 +125,41 @@
 .kb-flow-task{box-sizing:border-box;width:100%;border:1px solid #e4eeea;background:#fff;border-radius:9px;padding:10px 7px;text-align:center;color:#3f625a;font-size:13px;line-height:1.55}
 @media(max-width:640px){.kb-flow-branches{grid-template-columns:minmax(0,1fr);gap:12px}.kb-flow-branch{padding:11px 13px 14px}.kb-flow-node{padding:12px 10px}.kb-flowchart{margin:10px auto 18px}}
 
+/* Hierarchical decision tree for the comprehensive-reasoning tool router. */
+.kb-decision-flow{width:100%;max-width:920px;margin:14px auto 22px;display:grid;justify-items:stretch;gap:0;color:#354d43}
+.kb-decision-flow-start{justify-self:center;width:min(100%,460px);box-sizing:border-box;display:grid;gap:5px;padding:14px 18px;border:1px solid #b9d8cb;border-radius:11px;background:#edf6f0;text-align:center}
+.kb-decision-flow-start>span{font-size:11px;font-weight:800;letter-spacing:.08em;color:#648777}
+.kb-decision-flow-start>strong{font-size:16px;line-height:1.5;color:#2e5642}
+.kb-decision-flow-start>small{font-size:12px;line-height:1.6;color:#62766a}
+.kb-decision-flow-connector{display:grid;justify-items:center;gap:2px;padding:7px 0;color:#6b9984;font-weight:750;line-height:1.2}
+.kb-decision-flow-connector>span{font-size:11px;color:#72877a}
+.kb-decision-flow-connector>strong{font-size:19px}
+.kb-decision-flow-step{box-sizing:border-box;min-width:0;border:1px solid #dce6dc;border-radius:11px;background:#fffefa;padding:16px 18px}
+.kb-decision-flow-step-head{display:flex;align-items:flex-start;gap:11px;margin:0 0 13px}
+.kb-decision-flow-step-number{width:29px;height:29px;flex:none;border-radius:50%;display:grid;place-items:center;background:#e9f1e9;color:#41634f;font-size:12px;font-weight:800}
+.kb-decision-flow-step-head>strong{display:block;padding-top:3px;font-size:15px;line-height:1.6;color:#2c4939}
+.kb-decision-flow-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.kb-decision-flow-branch{box-sizing:border-box;min-width:0;border:1px solid #e0e8df;border-radius:9px;background:#f8faf6;padding:12px;display:grid;align-content:start;justify-items:start;gap:9px}
+.kb-decision-flow-condition{display:inline-flex;align-items:center;min-height:23px;box-sizing:border-box;padding:3px 10px;border-radius:99px;background:#e8f1e9;color:#3b6950;font-size:12px;font-weight:800;line-height:1.4}
+.kb-decision-flow-branch-detail{margin:-3px 0 0;color:#738176;font-size:12px;line-height:1.6}
+.kb-decision-flow-subdecision{box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid #cfded1;border-radius:8px;background:#fff;color:#385847;font-size:13px;line-height:1.65;font-weight:750}
+.kb-decision-flow-outcomes{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kb-decision-flow-outcomes.is-single{grid-template-columns:minmax(0,1fr)}
+.kb-decision-flow-result{box-sizing:border-box;min-width:0;border-left:3px solid #80a58b;border-radius:5px;background:#fff;padding:10px 11px;display:grid;align-content:start;gap:4px}
+.kb-decision-flow-result>span{font-size:11px;color:#829087;font-weight:750}
+.kb-decision-flow-result>strong{font-size:13px;line-height:1.5;color:#2d5841}
+.kb-decision-flow-result>small{font-size:12px;line-height:1.55;color:#65756a}
+.kb-decision-flow-continue{box-sizing:border-box;width:100%;padding:11px 12px;border:1px dashed #c5d4c7;border-radius:8px;background:#fff;color:#5b7061;display:grid;gap:4px}
+.kb-decision-flow-continue>strong{font-size:13px;line-height:1.5;color:#42644e}
+.kb-decision-flow-continue>small{font-size:12px;line-height:1.6;color:#718075}
+@media(max-width:640px){
+ .kb-decision-flow{margin:10px auto 18px}
+ .kb-decision-flow-step{padding:13px 11px}
+ .kb-decision-flow-branches,.kb-decision-flow-outcomes{grid-template-columns:minmax(0,1fr)}
+ .kb-decision-flow-step-head{gap:9px}
+ .kb-decision-flow-step-head>strong{font-size:14px}
+ .kb-decision-flow-result>strong{font-size:13px}
+}
 /* Lesson 6 calculation-order TIP, placed immediately below the decision flow. */
 .kb-structured-tip{border:1px solid #d8e9e3;border-radius:11px;background:#f8fbfa;padding:14px 17px;margin:0 0 17px}
 .kb-structured-tip-title{font-size:13px;font-weight:850;line-height:1.5;color:#266e63;margin-bottom:8px}

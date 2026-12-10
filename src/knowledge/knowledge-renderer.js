@@ -102,7 +102,39 @@
     node(flow.decision.title,flow.decision.detail,'kb-flow-decision')+arrow+
     '<div class="kb-flow-branches">'+branches+'</div></div>';
   }
-  function structuredKnowledgeSubitemHtml(sub, titleTag){
+    function decisionFlowchartHtml(flow){
+   if(!flow?.start?.title||!Array.isArray(flow.steps)||!flow.steps.length)return '';
+   const outcomeHtml=outcome=>
+    '<div class="kb-decision-flow-result">'+
+    (outcome.condition?'<span>'+safe(outcome.condition)+'</span>':'')+
+    '<strong>'+safe(outcome.title)+'</strong>'+
+    (outcome.detail?'<small>'+safe(outcome.detail)+'</small>':'')+
+    '</div>';
+   const branchHtml=branch=>
+    '<section class="kb-decision-flow-branch">'+
+    '<span class="kb-decision-flow-condition">'+safe(branch.condition)+'</span>'+
+    (branch.detail?'<p class="kb-decision-flow-branch-detail">'+safe(branch.detail)+'</p>':'')+
+    (branch.decision?'<div class="kb-decision-flow-subdecision">'+safe(branch.decision)+'</div>':'')+
+    (branch.continue?'<div class="kb-decision-flow-continue"><strong>'+safe(branch.continue.title)+'</strong>'+
+     (branch.continue.detail?'<small>'+safe(branch.continue.detail)+'</small>':'')+'</div>':'')+
+    (branch.outcomes?.length?'<div class="kb-decision-flow-outcomes'+(branch.outcomes.length===1?' is-single':'')+'">'+
+     branch.outcomes.map(outcomeHtml).join('')+'</div>':'')+
+    '</section>';
+   return '<div class="kb-decision-flow" role="group" aria-label="综合推理选工具流程图">'+
+    '<div class="kb-decision-flow-start"><span>起点</span><strong>'+safe(flow.start.title)+'</strong>'+
+     (flow.start.detail?'<small>'+safe(flow.start.detail)+'</small>':'')+'</div>'+
+    '<div class="kb-decision-flow-connector" aria-hidden="true">↓</div>'+
+    flow.steps.map((step,index)=>
+     '<section class="kb-decision-flow-step" data-flow-step="'+(index+1)+'">'+
+      '<div class="kb-decision-flow-step-head"><span class="kb-decision-flow-step-number">'+String(index+1).padStart(2,'0')+
+      '</span><strong>'+safe(step.question)+'</strong></div>'+
+      '<div class="kb-decision-flow-branches">'+(step.branches||[]).map(branchHtml).join('')+'</div>'+
+     '</section>'+
+     (step.next?'<div class="kb-decision-flow-connector"><span>'+safe(step.next)+'</span><strong aria-hidden="true">↓</strong></div>':'')
+    ).join('')+
+    '</div>';
+  }
+function structuredKnowledgeSubitemHtml(sub, titleTag){
    return '<section class="kb-structured-subitem"><'+titleTag+'>'+safe(sub.title)+'</'+titleTag+'>'+
     structuredKnowledgeDetailsHtml(sub)+
     (sub.subitems?.length?'<div class="kb-structured-subitems kb-structured-substeps">'+
@@ -146,7 +178,7 @@
     (section.subtopics||[]).map(structuredKnowledgeSubtopicHtml).join('')+
     '</section>').join('')+'</div>';
   }
-  return {listHtml,sectionHtml,knowledgeTablesHtml,structuredKnowledgeHtml};
+  return {listHtml,sectionHtml,knowledgeTablesHtml,structuredKnowledgeHtml,decisionFlowchartHtml};
  }
  const api={create};
  root.ExamKnowledgeRenderer=api;

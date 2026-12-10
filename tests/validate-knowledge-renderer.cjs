@@ -151,3 +151,27 @@ assert.ok(contributionHtml.includes('例题二：江苏省规模以上服务业�
   for(const token of ['2010年全国增值税增长量','（2012山东）','21091.95亿元','11.4个百分点','21092-2602=18490','2607.09','2602','2606','2604','选择C'])assert.ok(html.includes(token),token);
  assert.ok(html.indexOf('13.2 代入选项精算')>html.indexOf('13.1 判断范围'));
 }
+
+
+const formalKnowledge=require('../data/formal/formal-knowledge.json');
+const comprehensiveOverview=formalKnowledge.sections.flatMap(section=>section.topics)
+ .find(topic=>topic.id==='formal-comprehensive-overview');
+const toolFlowchart=comprehensiveOverview.examples.find(example=>example.title==='选工具流程图').flowchart;
+const flowHtml=renderer.decisionFlowchartHtml(toolFlowchart);
+assert.ok(flowHtml.includes('aria-label="综合推理选工具流程图"'));
+assert.equal((flowHtml.match(/class="kb-decision-flow-step"/g)||[]).length,3);
+assert.equal((flowHtml.match(/class="kb-decision-flow-branch"/g)||[]).length,6);
+assert.equal((flowHtml.match(/class="kb-decision-flow-subdecision"/g)||[]).length,3);
+assert.equal((flowHtml.match(/class="kb-decision-flow-result"/g)||[]).length,7);
+assert.equal((flowHtml.match(/class="kb-decision-flow-continue"/g)||[]).length,2);
+for(const token of ['① 入选名额（M选N）','② 分组与排期','⑤A 相对大小排序','⑤B 固定位置排序',
+ '④ 非一一对应匹配','③A 纯一一对应','③B 关系网络','进入第 2 步','进入第 3 步']) {
+ assert.ok(flowHtml.includes(token),'Missing decision-flow branch: '+token);
+}
+assert.ok(!flowHtml.includes('│'),'The flowchart must not fall back to ASCII branch drawing');
+const escapedFlow=renderer.decisionFlowchartHtml({
+ start:{title:'<script>alert(1)</script>'},
+ steps:[{question:'<img src=x>',branches:[{condition:'<b>有</b>',outcomes:[{title:'<svg>'}]}]}]
+});
+assert.ok(!escapedFlow.includes('<script>')&&!escapedFlow.includes('<img')&&!escapedFlow.includes('<svg>'),
+ 'Decision-flow labels must be escaped');

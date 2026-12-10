@@ -92,6 +92,15 @@ assert.ok(rankingTopic.patterns.some(s=>s.includes('不等式链'))&&rankingTopi
 assert.equal(comprehensiveOverview.title,'综合推理：五大核心模型与选工具流程');
 assert.ok(comprehensiveOverview.recognize.some(s=>s.includes('宫格推理')));
 assert.deepEqual(comprehensiveSection.topics.map(t=>(t.examples||[]).length),[4,2,3,2,2,3],'preserve the complete user-provided comprehensive examples');
+const toolFlowExample=comprehensiveOverview.examples.find(example=>example.title==='选工具流程图');
+assert.ok(toolFlowExample?.flowchart,'Comprehensive tool routing must use structured flowchart data');
+assert.equal(toolFlowExample.body,undefined,'Do not store the decision tree as paragraph/ASCII text');
+assert.equal(toolFlowExample.flowchart.steps.length,3);
+assert.deepEqual(toolFlowExample.flowchart.steps.map(step=>step.branches.length),[2,2,2]);
+assert.ok(toolFlowExample.flowchart.steps[0].branches[1].continue.title.includes('第 2 步'));
+assert.ok(toolFlowExample.flowchart.steps[1].branches[1].continue.title.includes('第 3 步'));
+assert.ok(toolFlowExample.flowchart.steps[2].branches[1].outcomes.some(outcome=>outcome.title.includes('关系网络')));
+
 const contradiction=formalBook.sections.find(s=>s.id==='formal-contradiction')?.topics.find(t=>t.id==='formal-contradiction-two-patterns');
 assert.ok(contradiction,'missing contradiction inference rules');
 const expectedContradictions=[

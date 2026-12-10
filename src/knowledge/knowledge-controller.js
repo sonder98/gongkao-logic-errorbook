@@ -7,7 +7,7 @@ const knowledgeMarkup=ExamKnowledgeRenderer.create({
  rich:value=>ctx.currentModule==='data'?DataAnalysis.rich(value):safe(value),
  isData:()=>ctx.currentModule==='data'
 });
-const {listHtml,sectionHtml,knowledgeTablesHtml,structuredKnowledgeHtml}=knowledgeMarkup;
+const {listHtml,sectionHtml,knowledgeTablesHtml,structuredKnowledgeHtml,decisionFlowchartHtml}=knowledgeMarkup;
 // Right-hand academic reading guide is derived from the current real lesson, never hard-coded.
 function renderAcademicReadingRail(topic,position){
  const rail=$('academicReadingRail');
@@ -150,7 +150,11 @@ function renderKnowledge(directoryOnly=false){
   (topic.weaken?.length?'<section class="kb-method weak"><h3>－ 削弱方向</h3>'+listHtml(topic.weaken)+'</section>':'')+
   '</div>':'';
  const examples=topic.examples?.length?'<section class="kb-article-section"><h3>典型例子</h3>'+
-  topic.examples.map(ex=>'<div class="kb-example"><strong>'+safe(ex.title)+'</strong><p>'+(ctx.currentModule==='data'?DataAnalysis.rich(ex.body):safe(ex.body))+'</p></div>').join('')+'</section>':'';
+  topic.examples.map(ex=>{
+   const content=ex.flowchart?decisionFlowchartHtml(ex.flowchart):
+    (ex.body?'<p>'+(ctx.currentModule==='data'?DataAnalysis.rich(ex.body):safe(ex.body))+'</p>':'');
+   return '<div class="kb-example"><strong>'+safe(ex.title)+'</strong>'+content+'</div>';
+  }).join('')+'</section>':'';
  const topicIndex=ctx.knowledgeTopics.findIndex(item=>item.id===topic.id);
  const previousTopic=ctx.knowledgeTopics[topicIndex-1]||null;
  const nextTopic=ctx.knowledgeTopics[topicIndex+1]||null;
