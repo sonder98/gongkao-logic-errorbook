@@ -162,6 +162,9 @@ assert.ok(flowHtml.includes('aria-label="综合推理选工具流程图"'));
 assert.equal((flowHtml.match(/class="kb-decision-flow-step"/g)||[]).length,3);
 assert.equal((flowHtml.match(/class="kb-decision-flow-branch"/g)||[]).length,6);
 assert.equal((flowHtml.match(/class="kb-decision-flow-subdecision"/g)||[]).length,3);
+assert.equal((flowHtml.match(/class="kb-decision-flow-nested"/g)||[]).length,2);
+assert.ok(flowHtml.includes('沿“没有”分支继续，进入第 2 步'));
+assert.ok(flowHtml.includes('沿“没有”分支继续，进入第 3 步'));
 assert.equal((flowHtml.match(/class="kb-decision-flow-result"/g)||[]).length,7);
 assert.equal((flowHtml.match(/class="kb-decision-flow-continue"/g)||[]).length,2);
 for(const token of ['① 入选名额（M选N）','② 分组与排期','⑤A 相对大小排序','⑤B 固定位置排序',
