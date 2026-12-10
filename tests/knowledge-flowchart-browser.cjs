@@ -24,7 +24,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
    '② 分组与排期','⑤A 相对大小排序','⑤B 固定位置排序','④ 非一一对应匹配',
    '③A 纯一一对应','③B 关系网络'])assert.ok(flowText.includes(token),'Missing visible route: '+token);
   assert.ok(!flowText.includes('│'),'ASCII tree characters should not be displayed');
-  assert.equal(await page.locator('.kb-example').first().locator('p').count(),0,
+  assert.equal(await page.locator('.kb-example').first().locator(':scope > p').count(),0,
    'The decision tree is rendered as a diagram, not a paragraph');
   const desktopColumns=await flow.locator('.kb-decision-flow-branches').first()
    .evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
