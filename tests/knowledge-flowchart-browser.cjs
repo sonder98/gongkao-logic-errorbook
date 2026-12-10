@@ -57,14 +57,9 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   const stopText=await stopGrid.innerText();
   for(const token of ['可以推出 / 必然为真','不可能为真 / 不可能发生','可能为真','再得知哪项可以唯一确定','停步标准'])
    assert.ok(stopText.includes(token),'Missing stopping-standard content: '+token);
-  const desktopVisualDiagnostics=await Promise.all([modelGrid,conditionGrid,stopGrid].map(el=>
-   el.evaluate(node=>({display:getComputedStyle(node).display,columns:getComputedStyle(node).gridTemplateColumns,
-    width:node.getBoundingClientRect().width,childRects:[...node.children].slice(0,3).map(child=>({
-     x:Math.round(child.getBoundingClientRect().x),y:Math.round(child.getBoundingClientRect().y),
-     width:Math.round(child.getBoundingClientRect().width)
-    }))}))));
-  console.log('Desktop visual grid diagnostics',JSON.stringify(desktopVisualDiagnostics));
-  const desktopVisualColumns=desktopVisualDiagnostics.map(item=>item.columns.split(' ').length);
+  await page.setViewportSize({width:1280,height:900});
+  const desktopVisualColumns=await Promise.all([modelGrid,conditionGrid,stopGrid].map(el=>
+   el.evaluate(node=>getComputedStyle(node).gridTemplateColumns.split(' ').length)));
   assert.ok(desktopVisualColumns.every(count=>count>=2),'Desktop visual references should use multiple columns');
   for(const visual of [modelGrid,conditionGrid,stopGrid]){
    const overflow=await visual.evaluate(el=>el.scrollWidth-el.clientWidth);
