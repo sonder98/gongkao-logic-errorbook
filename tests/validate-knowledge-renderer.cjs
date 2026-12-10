@@ -178,3 +178,43 @@ const escapedFlow=renderer.decisionFlowchartHtml({
 });
 assert.ok(!escapedFlow.includes('<script>')&&!escapedFlow.includes('<img')&&!escapedFlow.includes('<svg>'),
  'Decision-flow labels must be escaped');
+
+
+// Formal comprehensive quick-reference blocks are structured visual components, not long text paragraphs.
+{
+ const overview=formalKnowledge.sections.flatMap(section=>section.topics)
+  .find(topic=>topic.id==='formal-comprehensive-overview');
+ const examples=new Map(overview.examples.map(example=>[example.title,example]));
+ const models=examples.get('五大题型识别与草稿画法对照');
+ const conditions=examples.get('常见表述转条件速查');
+ const stops=examples.get('不同问法的停步标准');
+ assert.equal(models.body,undefined);
+ assert.equal(conditions.body,undefined);
+ assert.equal(stops.body,undefined);
+ const modelHtml=renderer.knowledgeExampleVisualHtml(models.visual);
+ assert.equal((modelHtml.match(/class="kb-model-card"/g)||[]).length,5);
+ for(const token of ['入选名额','分组与排期','一一对应与网络','非一一对应匹配','排序推理',
+  'M个里选N个，带条件句或二选一','N进 / (M-N)出','刚好占满','不等式链 / 1—N槽位格']) {
+  assert.ok(modelHtml.includes(token),'Missing model comparison content: '+token);
+ }
+ assert.ok(!modelHtml.includes('──▶'),'Model comparison must not remain an ASCII flow paragraph');
+ const conditionHtml=renderer.knowledgeExampleVisualHtml(conditions.visual);
+ assert.equal((conditionHtml.match(/class="kb-condition-card"/g)||[]).length,7);
+ for(const token of ['除非A，否则B','¬A → B','甲≠A、甲≠B、A≠B','乙替甲、丙作翻译',
+  '位置号之差 = k + 1','实上科目数 = 总节数 - 1','X = 1 或 X = 4','最容易漏掉 A≠B']) {
+  assert.ok(conditionHtml.includes(token),'Missing condition conversion: '+token);
+ }
+ assert.ok(!conditionHtml.includes('──▶'),'Condition references must not remain an ASCII flow paragraph');
+ const stopHtml=renderer.knowledgeExampleVisualHtml(stops.visual);
+ assert.equal((stopHtml.match(/class="kb-stop-card"/g)||[]).length,4);
+ for(const token of ['可以推出 / 必然为真','不可能为真 / 不可能发生','可能为真',
+  '再得知哪项可以唯一确定','所有分支指向同一结果','不用验证其余三项','选能区分它们的差异项']) {
+  assert.ok(stopHtml.includes(token),'Missing stop criterion: '+token);
+ }
+ assert.ok(!renderer.knowledgeExampleVisualHtml({type:'unknown',items:[]}));
+ const escaped=renderer.knowledgeExampleVisualHtml({type:'model-comparison',items:[{
+  number:'①',title:'<script>',recognize:'<img src=x>',method:'<svg>',thinking:'&'
+ }]});
+ assert.ok(!escaped.includes('<script>')&&!escaped.includes('<img')&&!escaped.includes('<svg>'));
+ assert.ok(escaped.includes('&lt;script&gt;')&&escaped.includes('&amp;'));
+}

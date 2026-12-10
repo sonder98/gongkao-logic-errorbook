@@ -135,6 +135,43 @@
      ).join('')+
      '</div>';
    }
+  function knowledgeExampleVisualHtml(visual){
+   if(!visual||!Array.isArray(visual.items)||!visual.items.length)return '';
+   if(visual.type==='model-comparison'){
+    return '<div class="kb-example-visual kb-model-grid" role="list" aria-label="五大题型识别与草稿画法对照">'+
+     visual.items.map((item,index)=>
+      '<article class="kb-model-card" role="listitem">'+
+       '<div class="kb-model-card-head"><span class="kb-model-number">'+safe(item.number||String(index+1).padStart(2,'0'))+'</span><strong>'+safe(item.title)+'</strong></div>'+
+       '<dl class="kb-model-fields">'+
+        '<div><dt>识别</dt><dd>'+safe(item.recognize)+'</dd></div>'+
+        '<div><dt>画法</dt><dd>'+safe(item.method)+'</dd></div>'+
+        '<div><dt>思路</dt><dd>'+safe(item.thinking)+'</dd></div>'+
+       '</dl>'+
+      '</article>'
+     ).join('')+'</div>';
+   }
+   if(visual.type==='condition-reference'){
+    return '<div class="kb-example-visual kb-condition-grid" role="list" aria-label="常见表述转条件速查">'+
+     visual.items.map(item=>
+      '<article class="kb-condition-card" role="listitem">'+
+       '<div class="kb-condition-side"><span>原表述</span><strong>'+safe(item.source)+'</strong></div>'+
+       '<span class="kb-condition-arrow" aria-hidden="true">→</span>'+
+       '<div class="kb-condition-side"><span>条件转换</span><strong>'+safe(item.result)+'</strong></div>'+
+       (item.note?'<p class="kb-condition-note">'+safe(item.note)+'</p>':'')+
+      '</article>'
+     ).join('')+'</div>';
+   }
+   if(visual.type==='question-stop-rules'){
+    return '<div class="kb-example-visual kb-stop-grid" role="list" aria-label="不同问法的停步标准">'+
+     visual.items.map((item,index)=>
+      '<article class="kb-stop-card" role="listitem">'+
+       '<div class="kb-stop-card-head"><span class="kb-stop-index">'+String(index+1).padStart(2,'0')+'</span><strong>'+safe(item.question)+'</strong></div>'+
+       '<div class="kb-stop-criterion"><span>停步标准</span><p>'+safe(item.criterion)+'</p></div>'+
+      '</article>'
+     ).join('')+'</div>';
+   }
+   return '';
+  }
   function structuredKnowledgeSubitemHtml(sub, titleTag){
    return '<section class="kb-structured-subitem"><'+titleTag+'>'+safe(sub.title)+'</'+titleTag+'>'+
     structuredKnowledgeDetailsHtml(sub)+
@@ -179,7 +216,7 @@
     (section.subtopics||[]).map(structuredKnowledgeSubtopicHtml).join('')+
     '</section>').join('')+'</div>';
   }
-  return {listHtml,sectionHtml,knowledgeTablesHtml,structuredKnowledgeHtml,decisionFlowchartHtml};
+  return {listHtml,sectionHtml,knowledgeTablesHtml,structuredKnowledgeHtml,decisionFlowchartHtml,knowledgeExampleVisualHtml};
  }
  const api={create};
  root.ExamKnowledgeRenderer=api;

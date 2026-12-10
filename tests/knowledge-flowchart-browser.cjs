@@ -40,7 +40,41 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.equal(mobileOutcomeColumns,1,'Nested result branches also stack on mobile');
   const mobileOverflow=await flow.evaluate(el=>el.scrollWidth-el.clientWidth);
   assert.ok(mobileOverflow<=1,'Mobile flowchart must not create horizontal scrolling');
+
+  const modelGrid=page.locator('#knowledgeCard .kb-model-grid');
+  const conditionGrid=page.locator('#knowledgeCard .kb-condition-grid');
+  const stopGrid=page.locator('#knowledgeCard .kb-stop-grid');
+  await modelGrid.waitFor({state:'visible'});
+  assert.equal(await modelGrid.locator('.kb-model-card').count(),5,'All five model comparisons render as separate cards');
+  assert.equal(await conditionGrid.locator('.kb-condition-card').count(),7,'All seven condition translations render as source/result pairs');
+  assert.equal(await stopGrid.locator('.kb-stop-card').count(),4,'All four question stopping standards render as separate cards');
+  const modelText=await modelGrid.innerText();
+  for(const token of ['入选名额','分组与排期','一一对应与网络','非一一对应匹配','排序推理','识别','画法','思路'])
+   assert.ok(modelText.includes(token),'Missing model-card field: '+token);
+  const conditionText=await conditionGrid.innerText();
+  for(const token of ['除非A，否则B','¬A → B','甲≠A、甲≠B、A≠B','位置号之差 = k + 1','X = 1 或 X = 4'])
+   assert.ok(conditionText.includes(token),'Missing condition-reference content: '+token);
+  const stopText=await stopGrid.innerText();
+  for(const token of ['可以推出 / 必然为真','不可能为真 / 不可能发生','可能为真','再得知哪项可以唯一确定','停步标准'])
+   assert.ok(stopText.includes(token),'Missing stopping-standard content: '+token);
+  await page.setViewportSize({width:1280,height:900});
+  const desktopVisualColumns=await Promise.all([modelGrid,conditionGrid,stopGrid].map(el=>
+   el.evaluate(node=>getComputedStyle(node).gridTemplateColumns.split(' ').length)));
+  assert.ok(desktopVisualColumns.every(count=>count>=2),'Desktop visual references should use multiple columns');
+  for(const visual of [modelGrid,conditionGrid,stopGrid]){
+   const overflow=await visual.evaluate(el=>el.scrollWidth-el.clientWidth);
+   assert.ok(overflow<=1,'Desktop visual reference must not overflow');
+  }
+  await page.setViewportSize({width:390,height:844});
+  const mobileVisualColumns=await Promise.all([modelGrid,conditionGrid,stopGrid].map(el=>
+   el.evaluate(node=>getComputedStyle(node).gridTemplateColumns.split(' ').length)));
+  assert.deepEqual(mobileVisualColumns,[1,1,1],'Mobile visual references stack into one readable column');
+  for(const visual of [modelGrid,conditionGrid,stopGrid]){
+   const overflow=await visual.evaluate(el=>el.scrollWidth-el.clientWidth);
+   assert.ok(overflow<=1,'Mobile visual reference must not create horizontal scrolling');
+  }
+  await page.setViewportSize({width:1280,height:900});
   assert.deepEqual(errors,[],'No browser runtime errors');
-  console.log('Comprehensive tool flowchart: hierarchy, branch routing, desktop and mobile layout OK');
+  console.log('Comprehensive tool flowchart and three visual references: hierarchy, content, desktop and mobile layout OK');
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
