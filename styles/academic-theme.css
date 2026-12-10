@@ -120,7 +120,7 @@ header.academic-topbar{height:calc(74px + env(safe-area-inset-top,0px));min-heig
 .kb-example p{font-size:13px;line-height:1.95;color:#667469}
 /* Structured visual references for formal-logic examples. */
 .kb-example-visual{margin-top:14px;min-width:0}
-.kb-model-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kb-model-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}
 .kb-model-card,.kb-condition-card,.kb-stop-card{box-sizing:border-box;min-width:0;border:1px solid #e1e8df;border-radius:8px;background:#fffefa;padding:13px 14px}
 .kb-model-card{display:grid;align-content:start;gap:10px}
 .kb-model-card-head,.kb-stop-card-head{display:flex;align-items:center;gap:9px;min-width:0}
