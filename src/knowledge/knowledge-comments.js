@@ -185,7 +185,7 @@
     form.append(el('blockquote','kc-quote',editor.anchor.exact));
     const mode=button(editor.preview?'编辑':'预览',()=>{editor.preview=!editor.preview;paintPanel()});
     form.append(mode);
-    if(editor.preview){const body=el('div','kc-markdown');body.innerHTML=renderMarkdown(editor.markdown);form.append(body);renderMath(body)}
+    if(editor.preview){const body=el('div','kc-markdown');body.innerHTML=renderMarkdown(editor.markdown);form.append(body)}
     else{const field=el('textarea','kc-field');field.placeholder='记录你的复习感悟…';field.setAttribute('aria-label','评论内容');field.maxLength=100000;field.value=editor.markdown;field.oninput=()=>{editor.markdown=field.value;publish.disabled=!field.value.trim()};form.append(field)}
     const actions=el('div','kc-actions'),publish=button('发布',saveEditor,'kc-button kc-primary');
     publish.disabled=!editor.markdown.trim();actions.append(button('取消',()=>{editor=null;drafts.delete(key);paintPanel()}),publish);form.append(actions);list.append(form);
@@ -203,11 +203,13 @@
     line.append(actions);card.append(line);
     const quote=button(row.anchor.exact,()=>locate(row),'kc-quote kc-locate');quote.disabled=!hit;card.append(quote);
     if(!hit){card.append(el('p','kc-warning','原文已变更'));if(!row.conflict)card.append(button('重新关联',()=>{if(editor){setStatus('请先发布或取消当前评论');return}reanchorId=row.id;toggle(false);add.hidden=true;updateEntry()}))}
-    const body=el('div','kc-markdown');body.innerHTML=renderMarkdown(row.markdown);card.append(body);renderMath(body);
+    const body=el('div','kc-markdown');body.innerHTML=renderMarkdown(row.markdown);card.append(body);
     if(row.conflict){const cloud=el('div','kc-conflict');cloud.append(el('strong','','云端版本冲突'),el('p','',row.conflict.deleted?'云端已删除':row.conflict.markdown),button('保留本机',()=>resolveConflict(row,true)),button('使用云端',()=>resolveConflict(row,false)));card.append(cloud)}
     list.append(card);
    }
    list.scrollTop=scroll;
+   // KaTeX skips detached containers, including when its library is already loaded.
+   renderMath(panel);
   }
   const prefix='exam_knowledge_comments_v1:';
   const samePayload=(a,b)=>a.markdown===b.markdown&&a.deleted===b.deleted&&['exact','prefix','suffix','start','end','blockId'].every(k=>(a.anchor[k]??null)===(b.anchor[k]??null));
