@@ -146,7 +146,8 @@ async function syncRegression(browser){
   }
   await page.locator('#openKnowledgeScratch').click();
   assert.equal(await panel.isVisible(),false,'Comment panel is hidden in scratch mode');
-  await page.locator('#scratchDone').click();
+  // This context is desktop Chrome resized to tablet dimensions: desktop uses the floating launcher to finish.
+  await page.locator('#openKnowledgeScratch').click();
   await panel.waitFor({state:'visible'});
   await page.setViewportSize({width:390,height:844});
   assert.equal(await panel.isVisible(),false);assert.equal(await page.locator('.kc-entry').isVisible(),false);
