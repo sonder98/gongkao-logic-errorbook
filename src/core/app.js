@@ -343,16 +343,14 @@ const knowledgeController=ExamKnowledgeController.create({ctx:{orderedQuestions:
  get knowledgeExpanded(){return knowledgeExpanded},set knowledgeExpanded(value){knowledgeExpanded=value},
  get selectedTopic(){return selectedTopic},set selectedTopic(value){selectedTopic=value},
  get lastRenderedKnowledgeId(){return lastRenderedKnowledgeId},set lastRenderedKnowledgeId(value){lastRenderedKnowledgeId=value},
- get user(){return user}},$,document,safe,ExamPractice,DataAnalysis,ExamScratch,ExamKnowledgeSheet,ExamKnowledgeRenderer,devicePosition,knowledgeTopic,flushDeviceReading,releaseReadingRestore,restoreDeviceReading,updateViewHash,openKnowledge,openPractice,practiceQuestionLabel:q=>practiceQuestionLabel(q)});
+ get user(){return user}},$,document,safe,ExamPractice,DataAnalysis,ExamScratch,ExamKnowledgeSheet,ExamKnowledgeRenderer,devicePosition,knowledgeTopic,flushDeviceReading,releaseReadingRestore,restoreDeviceReading,updateViewHash,openKnowledge,openPractice,practiceQuestionLabel:q=>practiceQuestionLabel(q),onRendered:refreshKnowledgeComments});
 function refreshKnowledgeComments(){
  const card=$('knowledgeCard');
  if(currentView==='knowledge'&&selectedTopic&&card.querySelector('.kb-heading'))knowledgeComments.mount(card,$('academicReadingRail'),currentModule,selectedTopic);
  else knowledgeComments.unmount();
 }
 function renderKnowledge(directoryOnly=false){
- const result=knowledgeController.renderKnowledge(directoryOnly);
- if(!directoryOnly)refreshKnowledgeComments();
- return result;
+ return knowledgeController.renderKnowledge(directoryOnly);
 }
 function activateModule(next){
  if(next===currentModule)return;
