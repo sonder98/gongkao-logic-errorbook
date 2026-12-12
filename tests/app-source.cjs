@@ -4,6 +4,7 @@ const path=require('node:path');
 const root=path.join(__dirname,'..');
 const files=[
  "src/knowledge/knowledge-controller.js",
+ "src/knowledge/knowledge-comments.js",
  "src/practice/practice-view-model.js",
  "src/practice/practice-card.js",
  "src/core/progress-repository.js",

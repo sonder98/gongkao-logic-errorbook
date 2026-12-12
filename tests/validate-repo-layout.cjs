@@ -17,7 +17,7 @@ const scripts=[
  'src/practice/practice-session.js','src/sync/cloud-sync.js',
  'src/interaction/swipe-navigation.js','src/interaction/device-position.js',
  'src/knowledge/knowledge-sheet.js','src/knowledge/knowledge-renderer.js','src/knowledge/knowledge-catalog.js',
- 'src/knowledge/knowledge-controller.js',
+ 'src/knowledge/knowledge-controller.js','src/knowledge/knowledge-comments.js',
  'src/practice/practice-view-model.js',
  'src/practice/practice-card.js',
  'src/core/progress-repository.js',
