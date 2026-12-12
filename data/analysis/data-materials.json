@@ -1412,5 +1412,17 @@
         "caption": "2017年1～2月全国一般公共预算主要支出情况"
       }
     ]
+  },
+  {
+    "id": "data-material-2018-c-city-real-estate-investment-jan-jul",
+    "title": "2018年1—7月C市房地产开发投资",
+    "year": "2018",
+    "exam": "未知",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "text": "2018年1—7月，C市房地产开发投资2272.61亿元，同比增长9.0%。"
+      }
+    ]
   }
 ]
