@@ -50,7 +50,8 @@
  }
  function rangeFor(m,a){
   let pos;
-  const blockParts=a.blockId?m.parts.filter(p=>{const n=p.node.nodeType===3?p.node.parentElement:p.node;return !!n.closest('[id]')&&Array.from(n.ownerDocument.querySelectorAll('.kb-structured-group[id],.kb-structured-subtopic[id]')).some(b=>b.id===a.blockId&&b.contains(n))}):[];
+  const block=a.blockId?m.parts[0]?.node.ownerDocument.getElementById(a.blockId):null;
+  const blockParts=block?m.parts.filter(p=>block.contains(p.node)):[];
   if(blockParts.length){const offset=blockParts[0].start;const hit=resolve(m.text.slice(offset,blockParts[blockParts.length-1].end),a);pos=hit?{start:hit.start+offset,end:hit.end+offset}:null}else pos=resolve(m.text,a);
   if(!pos)return null;
   const first=m.parts.find(p=>p.end>pos.start),last=m.parts.find(p=>p.end>=pos.end);
@@ -126,6 +127,7 @@
    updateEntry();scheduleMarks();
   }
   function toggle(value){
+   if(value&&!allowed())return;
    opened=value; if(!value){activeId=null;add.hidden=true}
    layout();if(value){paintPanel();void sync()}
   }
@@ -280,7 +282,7 @@
   w.addEventListener('online',()=>{if(visible())void sync()});
   w.setInterval(()=>{if(visible()&&!d.hidden)void sync()},30000);
   new MutationObserver(()=>{if(isScratch()){add.hidden=true;layout();clearMarks()}else if(visible())layout()}).observe(d.documentElement,{attributes:true,attributeFilter:['class']});
-  return {mount,unmount,sync,isOpen:()=>opened&&visible(),hasSelection:()=>!!(visible()&&w.getSelection()&&!w.getSelection().isCollapsed)};
+  return {mount,unmount,sync,isOpen:()=>opened&&visible(),hasSelection:()=>{const sel=w.getSelection();return !!(visible()&&sel&&!sel.isCollapsed&&article.contains(sel.anchorNode)&&article.contains(sel.focusNode))}};
  }
  root.ExamKnowledgeComments={create,resolve};
  if(typeof module==='object'&&module.exports)module.exports={resolve};
