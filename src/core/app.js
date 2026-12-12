@@ -332,6 +332,7 @@ function expandKnowledgeSectionForTopic(id){
  const section=knowledgeSectionForTopic(id);
  if(section)knowledgeExpanded=new Set([section.id]);
 }
+const knowledgeComments=ExamKnowledgeComments.create({getUser:()=>user,getClient:()=>db,renderMarkdown:value=>practiceCard.renderMarkdown(value,true),renderMath:node=>DataAnalysis.renderMath(node),isScratch:()=>ExamScratch.isOpen(),releaseReading:releaseReadingRestore});
 const knowledgeController=ExamKnowledgeController.create({ctx:{orderedQuestions:()=>orderedQuestions(),get KNOWLEDGE(){return KNOWLEDGE},
  get QUESTIONS(){return QUESTIONS},
  get knowledgeTopics(){return knowledgeTopics},
@@ -343,7 +344,16 @@ const knowledgeController=ExamKnowledgeController.create({ctx:{orderedQuestions:
  get selectedTopic(){return selectedTopic},set selectedTopic(value){selectedTopic=value},
  get lastRenderedKnowledgeId(){return lastRenderedKnowledgeId},set lastRenderedKnowledgeId(value){lastRenderedKnowledgeId=value},
  get user(){return user}},$,document,safe,ExamPractice,DataAnalysis,ExamScratch,ExamKnowledgeSheet,ExamKnowledgeRenderer,devicePosition,knowledgeTopic,flushDeviceReading,releaseReadingRestore,restoreDeviceReading,updateViewHash,openKnowledge,openPractice,practiceQuestionLabel:q=>practiceQuestionLabel(q)});
-function renderKnowledge(directoryOnly=false){return knowledgeController.renderKnowledge(directoryOnly)}
+function refreshKnowledgeComments(){
+ const card=$('knowledgeCard');
+ if(currentView==='knowledge'&&selectedTopic&&card.querySelector('.kb-heading'))knowledgeComments.mount(card,$('academicReadingRail'),currentModule,selectedTopic);
+ else knowledgeComments.unmount();
+}
+function renderKnowledge(directoryOnly=false){
+ const result=knowledgeController.renderKnowledge(directoryOnly);
+ if(!directoryOnly)refreshKnowledgeComments();
+ return result;
+}
 function activateModule(next){
  if(next===currentModule)return;
  groupPracticeIds=null;ExamLayout.cancelLayoutEdit?.();
@@ -591,7 +601,7 @@ function switchView(view,updateHash=true,restoreReading=true){
  $('practiceView').setAttribute('aria-labelledby','tab'+selected+'Practice');
  $('academicKnowledgeMode').setAttribute('aria-pressed',String(currentView==='knowledge'));
  $('academicPracticeMode').setAttribute('aria-pressed',String(currentView==='practice'));
- if(currentView==='knowledge')renderKnowledge();else render();
+ if(currentView==='knowledge')renderKnowledge();else {knowledgeComments.unmount();render()}
  if(updateHash)updateViewHash();
  if(savedReading?.id===selectedTopic)restoreDeviceReading(savedReading);
 }
@@ -1178,6 +1188,7 @@ function personalCategories(module){
 }
 const personalEditor=ExamPersonalEditor.create({bank:personalBank,getUser:()=>user,getReady:()=>personalReady,categories:personalCategories,allQuestions:module=>moduleResources(module).questions,onLogin:()=>toggleCloudPanel(true),onSaved:row=>{if(!row.deleted){activateModule(row.module);openPractice(row.id)}}});
 function syncPersonalAccount(){
+ if(currentView==='knowledge')refreshKnowledgeComments();
  const changed=personalBank.account();personalEditor.syncDevice();
  if(changed){bindModuleResources(currentModule);if(!QUESTIONS.some(q=>q.id===active))active=QUESTIONS[0]?.id||null;updatePersonalCount()}
  if(personalReady&&user)void personalBank.refresh();
@@ -1195,7 +1206,7 @@ async function boot(){
  });
  ExamSwipe.installKnowledge({
   getState:()=>{
-   if(currentView!=='knowledge'||ExamScratch.isOpen()||ExamLayout.isDrawerOpen()||ExamKnowledgeSheet.isOpen()||cloudPanelOpen()||personalEditor.isOpen()||!KNOWLEDGE||
+   if(currentView!=='knowledge'||knowledgeComments.isOpen()||knowledgeComments.hasSelection()||ExamScratch.isOpen()||ExamLayout.isDrawerOpen()||ExamKnowledgeSheet.isOpen()||cloudPanelOpen()||personalEditor.isOpen()||!KNOWLEDGE||
       !$('knowledgeCard').querySelector('.kb-heading'))return {enabled:false};
    // Match the existing ← 上一节 / 下一节 → buttons exactly: course order
    // covers all real topics, including transitions across chapter boundaries.
