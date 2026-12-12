@@ -322,7 +322,12 @@
   w.addEventListener('online',()=>{void sync()});
   w.setInterval(()=>{if(!d.hidden)void sync()},30000);
   w.addEventListener('storage',e=>{if(e.key===key&&key){rows=read();updateEntry();scheduleMarks();if(!editor)paintPanel()}});
-  new MutationObserver(()=>{if(isScratch()){add.hidden=true;layout();clearMarks()}else if(visible())layout()}).observe(d.documentElement,{attributes:true,attributeFilter:['class']});
+  const scratchChanged=()=>{if(isScratch()){add.hidden=true;layout();clearMarks()}else if(visible())layout()};
+  const scratchObserver=new MutationObserver(scratchChanged);
+  scratchObserver.observe(d.documentElement,{attributes:true,attributeFilter:['class']});
+  const scratchOverlay=d.getElementById('scratchOverlay');if(scratchOverlay)scratchObserver.observe(scratchOverlay,{attributes:true,attributeFilter:['hidden']});
+  d.addEventListener('exam:scratch-open',scratchChanged);
+  d.addEventListener('exam:scratch-close',()=>w.queueMicrotask(scratchChanged));
   return {mount,unmount,sync,isOpen:()=>opened&&visible(),hasSelection:()=>{const sel=w.getSelection();return !!(visible()&&sel&&!sel.isCollapsed&&article.contains(sel.anchorNode)&&article.contains(sel.focusNode))}};
  }
  root.ExamKnowledgeComments={create,resolve};
