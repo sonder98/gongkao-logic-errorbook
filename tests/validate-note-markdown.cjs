@@ -51,3 +51,30 @@ assert.ok(!html.includes('href="javascript:'),'Dangerous link schemes must not b
 assert.ok(html.includes('javascript:alert(1)'),'Unsafe links remain visible as text');
 assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'),'Code fences must escape HTML');
 console.log('Personal note Markdown renderer: common blocks, inline syntax, safe links and raw HTML escaping OK');
+
+require('../src/core/data-analysis.js');
+const mathRenderer=create({safe:escape,DataAnalysis:globalThis.DataAnalysis});
+const mathSource=[
+ String.raw'增长率 $r$，用 $\frac{1}{n}$ 求增长量。',
+ String.raw'**真值**：$\Delta_{\text{真}} = \frac{800}{1+15\%}\times 15\%$',
+ String.raw'符号 \(x_1 + x_2\) 与 **$\Delta_{\text{估}}$**',
+ String.raw'',
+ String.raw'$$',
+ String.raw'\frac{a}{b}',
+ String.raw'+ c',
+ String.raw'$$',
+ String.raw'',
+ String.raw'\[\frac{1}{7}\]',
+ String.raw'',
+ tick+'$\frac{1}{n}$'+tick,
+ fence+'tex',
+ String.raw'$\frac{1}{n}$',
+ fence
+].join('\n');
+// String.raw preserves the same backslashes as pasted AI Markdown.
+const mathHtml=mathRenderer.renderMarkdown(mathSource,true);
+assert.equal((mathHtml.match(/data-da-tex=/g)||[]).length,7,'All seven real formulas are tokenized, excluding code');
+assert.ok(mathHtml.includes('data-da-tex="\\Delta_{\\text{真}} = \\frac{800}{1+15\\%}\\times 15\\%"'),'Formula internals preserved');
+assert.ok(mathHtml.includes('<strong><span class="da-inline-math" data-da-tex="\\Delta_{\\text{估}}"'));
+assert.equal((mathHtml.match(/class="da-equation"/g)||[]).length,2,'Display delimiters are parsed as block math');
+assert.ok(mathHtml.includes('<code>$\\frac{1}{n}$</code>'),'Code remains literal');
