@@ -62,17 +62,22 @@ function renderVerbalAnalysisBlock(block){
   const richInline=s=>safe(s);
   const math=(tex,display=false)=>DataAnalysis?.rich?DataAnalysis.rich((display?'\\[':'\\(')+tex+(display?'\\]':'\\)')):safe(tex);
   function inline(value){
-   const held=[];
+   const held=[],literalSources=new Map();
    const hold=html=>'\u0000'+(held.push(html)-1)+'\u0000';
    let text=String(value??'').replace(/\u0000/g,'\uFFFD');
    // Tokenize code and math before emphasis: TeX underscores and asterisks are not Markdown.
-   const literals=/(\x60+)([^\n]*?)\1|(?<!\\)\$(?!\$)((?:\\.|[^\\$\n])+?)\$|\\\((.*?)\\\)/g;
-   text=text.replace(literals,(_m,codeFence,code,dollarTex,parenTex)=>codeFence?
-    hold('<code>'+safe(code)+'</code>'):hold(math(dollarTex??parenTex)));
+   const literals=/(\x60+)([^\n]*?)\1|(?<![\\$])\$(?!\$)((?:\\.|[^\\$\n])+?)\$(?!\$)|\\\((.*?)\\\)|\\\[(.*?)\\\]/g;
+   text=text.replace(literals,(raw,codeFence,code,dollarTex,parenTex,bracketTex)=>{
+    literalSources.set(held.length,raw);
+    return hold(codeFence?'<code>'+safe(code)+'</code>':math(dollarTex??parenTex??bracketTex));
+   });
+   // Never substitute rendered HTML into an attribute (e.g. math inside image alt).
+   const attributeText=value=>String(value).replace(/\u0000(\d+)\u0000/g,(_m,index)=>literalSources.get(Number(index))??'');
    text=text.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+["'][^"']*["'])?\)/gi,(_m,alt,url)=>
-    hold('<img src="'+safe(url)+'" alt="'+safe(alt)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">'));
+    hold('<img src="'+safe(attributeText(url))+'" alt="'+safe(attributeText(alt))+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">'));
    text=text.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g,(_m,label,url)=>{
-    if(!/^(https?:\/\/|mailto:)/i.test(url))return hold(safe('['+label+']('+url+')'));
+    url=attributeText(url);
+    if(!/^(https?:\/\/|mailto:)/i.test(url))return hold(safe('['+attributeText(label)+']('+url+')'));
     return hold('<a href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">'+richInline(label)+'</a>');
    });
    text=text.replace(/\*\*([^*\n]+)\*\*|__([^_\n]+)__/g,(_m,a,b)=>hold('<strong>'+richInline(a||b)+'</strong>'));
