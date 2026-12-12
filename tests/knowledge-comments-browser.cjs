@@ -126,6 +126,29 @@ async function syncRegression(browser){
   assert.equal(await panel.locator('.kc-card strong code').innerText(),'⑥ → ③ → ②');
   assert.equal(await panel.locator('.kc-card table').count(),1);
   assert.equal(await panel.locator('.kc-card [data-da-done="1"] .katex').count(),4,'Published formulas render after attaching to DOM');
+  // Long comments must scroll independently; inline math must not create scrollbars.
+  const inlineStyles=await panel.locator('.kc-card .da-inline-math').evaluateAll(nodes=>nodes.map(n=>({overflowX:getComputedStyle(n).overflowX,overflowY:getComputedStyle(n).overflowY,display:getComputedStyle(n).display})));
+  assert.ok(inlineStyles.length>0&&inlineStyles.every(s=>s.overflowX==='visible'&&s.overflowY==='visible'&&s.display==='inline'),'Inline math has no nested scrollbar');
+  assert.equal(await panel.locator('.kc-card .kc-markdown').evaluate(e=>getComputedStyle(e).fontSize),'13.5px');
+  await panel.getByRole('button',{name:'编辑',exact:true}).click();
+  await panel.locator('textarea').fill(markdown+'\n\n'+Array.from({length:70},(_,i)=>'长评论滚动测试 '+i).join('\n\n'));
+  await panel.getByRole('button',{name:'发布',exact:true}).click();
+  const list=panel.locator('.kc-list');
+  assert.ok(await list.evaluate(e=>e.scrollHeight>e.clientHeight+100&&e.clientHeight>100),'Long comment has a bounded scroll viewport');
+  await list.hover();await page.mouse.wheel(0,650);
+  await page.waitForFunction(()=>document.querySelector('.kc-list').scrollTop>100);
+  const tab=page.locator('.kc-tabs');const openY=(await tab.boundingBox()).y;
+  await page.evaluate(()=>window.scrollTo({top:700,behavior:'instant'}));
+  await page.waitForTimeout(150);
+  assert.ok(Math.abs((await tab.boundingBox()).y-openY)<20,'Comment tabs stay at viewport top during reading');
+  await panel.locator('.kc-close').click();
+  const closedY=(await tab.boundingBox()).y;
+  await page.evaluate(()=>window.scrollTo({top:1200,behavior:'instant'}));await page.waitForTimeout(150);
+  assert.ok(Math.abs((await tab.boundingBox()).y-closedY)<20,'Closed tabs remain sticky');
+  await page.locator('.kc-comment-tab').click();
+  await panel.getByRole('button',{name:'编辑',exact:true}).click();
+  await panel.locator('textarea').fill(markdown);
+  await panel.getByRole('button',{name:'发布',exact:true}).click();
   let lastWidth=0;
   for(const width of [1440,1920,2560]){
    await page.setViewportSize({width,height:900});await page.waitForTimeout(80);
