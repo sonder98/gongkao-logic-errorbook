@@ -1,7 +1,7 @@
 /* Exam · ExamKnowledgeController. Explicit dependencies; no duplicate application state. */
 (function(root){
  'use strict';
- function create({ctx,$,document,safe,ExamPractice,DataAnalysis,ExamScratch,ExamKnowledgeSheet,ExamKnowledgeRenderer,devicePosition,knowledgeTopic,flushDeviceReading,releaseReadingRestore,restoreDeviceReading,updateViewHash,openKnowledge,openPractice,practiceQuestionLabel}){
+ function create({ctx,$,document,safe,ExamPractice,DataAnalysis,ExamScratch,ExamKnowledgeSheet,ExamKnowledgeRenderer,devicePosition,knowledgeTopic,flushDeviceReading,releaseReadingRestore,restoreDeviceReading,updateViewHash,openKnowledge,openPractice,practiceQuestionLabel,onRendered=()=>{}}){
 const knowledgeMarkup=ExamKnowledgeRenderer.create({
  safe,
  rich:value=>ctx.currentModule==='data'?DataAnalysis.rich(value):safe(value),
@@ -67,6 +67,7 @@ function renderKnowledge(directoryOnly=false){
   $('knowledgeCard').innerHTML='<div class="kb-load-state">当前模块的知识体系加载中…</div>';
   ctx.lastRenderedKnowledgeId=null;
   if(ctx.currentView==='knowledge')ExamScratch.unmount();
+  onRendered();
   return;
  }
  const searching=Boolean(ctx.knowledgeQuery.trim());
@@ -143,6 +144,7 @@ function renderKnowledge(directoryOnly=false){
   $('knowledgeCard').innerHTML='<div class="kb-load-state">'+(emptySection?'暂无内容':'没有符合条件的知识点，请调整搜索词。')+'</div>';
   ctx.lastRenderedKnowledgeId=null;
   if(ctx.currentView==='knowledge')ExamScratch.unmount();
+  onRendered();
   return;
  }
  const methods=(topic.strengthen?.length||topic.weaken?.length)?'<div class="kb-two-cols">'+
@@ -194,6 +196,7 @@ function renderKnowledge(directoryOnly=false){
  renderAcademicReadingRail(topic,topicIndex);
  ctx.lastRenderedKnowledgeId=topic.id;
  if(ctx.currentView==='knowledge')ExamScratch.mount(topic.id,ctx.user?.id||'guest',{kind:'knowledge',module:ctx.currentModule});
+ onRendered();
 }
 
  return Object.freeze({renderKnowledge});
