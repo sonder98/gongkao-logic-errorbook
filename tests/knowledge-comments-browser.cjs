@@ -100,6 +100,15 @@ async function syncRegression(browser){
    await page.locator('#knowledgeCard .kb-heading').scrollIntoViewIfNeeded();
    return page.locator('#knowledgeCard .kb-heading').evaluate(e=>{const r=document.createRange();r.selectNodeContents(e);const s=getSelection();s.removeAllRanges();s.addRange(r);return e.textContent});
   };
+  // Reproduce already-loaded KaTeX even if CDN unavailable.
+  await page.evaluate(()=>{
+   const real=window.katex;
+   window.katex={render(tex,node,options){
+    if(!node.isConnected)throw Error('Math render before attachment');
+    if(real?.render)real.render(tex,node,options);
+    else {const span=document.createElement('span');span.className='katex';span.textContent=tex;node.replaceChildren(span)}
+   }};
+  });
   const quote=await selectHeading();
   await page.locator('.kc-add').waitFor({state:'visible'});
   await page.locator('.kc-add').click();
@@ -107,14 +116,25 @@ async function syncRegression(browser){
   await panel.waitFor({state:'visible'});
   assert.equal(await panel.locator('.kc-editor .kc-quote').innerText(),quote);
   const tick=String.fromCharCode(96);
-  const markdown='**'+tick+'⑥ → ③ → ②'+tick+'**\n\n| A | B |\n| --- | --- |\n| 1 | 2 |';
+  const markdown='**'+tick+'⑥ → ③ → ②'+tick+'**\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n'+"增长率 $r$，用 $\\frac{1}{n}$ 求增长量。**真值**：$\\Delta_{\\text{真}} = \\frac{800}{1+15\\%}\\times 15\\%$\n\n$$\n\\frac{1}{7}\n$$";
   await panel.locator('textarea').fill(markdown);
   await panel.getByRole('button',{name:'预览',exact:true}).click();
   assert.equal(await panel.locator('.kc-editor strong code').innerText(),'⑥ → ③ → ②');
+  assert.equal(await panel.locator('.kc-editor [data-da-done="1"] .katex').count(),4,'Preview formulas render after attaching to DOM');
   await panel.getByRole('button',{name:'发布',exact:true}).click();
   await panel.locator('.kc-card').waitFor({state:'visible'});
   assert.equal(await panel.locator('.kc-card strong code').innerText(),'⑥ → ③ → ②');
   assert.equal(await panel.locator('.kc-card table').count(),1);
+  assert.equal(await panel.locator('.kc-card [data-da-done="1"] .katex').count(),4,'Published formulas render after attaching to DOM');
+  let lastWidth=0;
+  for(const width of [1440,1920,2560]){
+   await page.setViewportSize({width,height:900});await page.waitForTimeout(80);
+   const geometry=await page.evaluate(()=>{const view=document.getElementById('knowledgeView'),panel=document.getElementById('knowledgeCommentsPanel');return {width:view.getBoundingClientRect().width,panel:panel.getBoundingClientRect().width,overflow:document.documentElement.scrollWidth-innerWidth,railOverflow:getComputedStyle(panel.parentElement).overflowY}});
+   assert.ok(geometry.width>=width-20,'Wide reading uses the viewport '+JSON.stringify(geometry));
+   assert.ok(geometry.panel>lastWidth&&geometry.panel>=360,'Comment column expands with the viewport '+JSON.stringify(geometry));
+   assert.ok(geometry.overflow<=1,'No page overflow');assert.equal(geometry.railOverflow,'hidden');lastWidth=geometry.panel;
+  }
+  await page.setViewportSize({width:1440,height:900});
   await page.waitForFunction(()=>CSS.highlights.get('knowledge-comments-active')?.size===1);
   await panel.getByRole('button',{name:'编辑',exact:true}).click();
   assert.equal(await panel.locator('textarea').inputValue(),markdown);
@@ -123,6 +143,9 @@ async function syncRegression(browser){
   assert.ok((await panel.locator('.kc-card').innerText()).includes('复习时补充'));
   await panel.locator('.kc-close').click();
   assert.equal(await panel.isVisible(),false);
+  await page.setViewportSize({width:1920,height:900});
+  assert.ok(await page.locator('#knowledgeView').evaluate(e=>e.getBoundingClientRect().width<=1510),'Closed comments restore original max width');
+  await page.setViewportSize({width:1440,height:900});
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>typeof personalReady!=='undefined'&&personalReady);
   await page.evaluate(()=>{activateModule('data');openKnowledge('data-topic-course-07-fraction-mix')});

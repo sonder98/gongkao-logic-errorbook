@@ -59,17 +59,25 @@ function renderVerbalAnalysisBlock(block){
  function renderMarkdown(source,preserveHeadingLevels=false){
   const lines=cleanAnalysis(String(source??'')).replace(/\r\n?/g,'\n').split('\n');
   const tick=String.fromCharCode(96);
-  const richInline=s=>DataAnalysis?.rich?DataAnalysis.rich(String(s).replace(/\$([^$\n]+)\$/g,(_m,tex)=>'\\('+tex+'\\)')):safe(s);
+  const richInline=s=>safe(s);
+  const math=(tex,display=false)=>DataAnalysis?.rich?DataAnalysis.rich((display?'\\[':'\\(')+tex+(display?'\\]':'\\)')):safe(tex);
   function inline(value){
-   const held=[];
+   const held=[],literalSources=new Map();
    const hold=html=>'\u0000'+(held.push(html)-1)+'\u0000';
    let text=String(value??'').replace(/\u0000/g,'\uFFFD');
-   const codePattern=new RegExp(tick+'+([^\\n]+?)'+tick+'+','g');
-   text=text.replace(codePattern,(_m,code)=>hold('<code>'+safe(code)+'</code>'));
+   // Tokenize code and math before emphasis: TeX underscores and asterisks are not Markdown.
+   const literals=/(\x60+)([^\n]*?)\1|(?<![\\$])\$(?!\$)((?:\\.|[^\\$\n])+?)\$(?!\$)|\\\((.*?)\\\)|\\\[(.*?)\\\]/g;
+   text=text.replace(literals,(raw,codeFence,code,dollarTex,parenTex,bracketTex)=>{
+    literalSources.set(held.length,raw);
+    return hold(codeFence?'<code>'+safe(code)+'</code>':math(dollarTex??parenTex??bracketTex));
+   });
+   // Never substitute rendered HTML into an attribute (e.g. math inside image alt).
+   const attributeText=value=>String(value).replace(/\u0000(\d+)\u0000/g,(_m,index)=>literalSources.get(Number(index))??'');
    text=text.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+["'][^"']*["'])?\)/gi,(_m,alt,url)=>
-    hold('<img src="'+safe(url)+'" alt="'+safe(alt)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">'));
+    hold('<img src="'+safe(attributeText(url))+'" alt="'+safe(attributeText(alt))+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">'));
    text=text.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g,(_m,label,url)=>{
-    if(!/^(https?:\/\/|mailto:)/i.test(url))return hold(safe('['+label+']('+url+')'));
+    url=attributeText(url);
+    if(!/^(https?:\/\/|mailto:)/i.test(url))return hold(safe('['+attributeText(label)+']('+url+')'));
     return hold('<a href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">'+richInline(label)+'</a>');
    });
    text=text.replace(/\*\*([^*\n]+)\*\*|__([^_\n]+)__/g,(_m,a,b)=>hold('<strong>'+richInline(a||b)+'</strong>'));
@@ -101,10 +109,28 @@ function renderVerbalAnalysisBlock(block){
    return value.includes('|')&&cells.length>1&&cells.every(cell=>/^:?-{3,}:?$/.test(cell.trim()));
   }
   function tableAt(index){return index+1<lines.length&&tableDelimiter(lines[index+1])&&lines[index].includes('|')}
+  function displayAt(index){
+   const first=lines[index].trim();
+   const open=first.startsWith('$$')?'$$':first.startsWith('\\[')?'\\[':null;
+   if(!open)return null;
+   const close=open==='$$'?'$$':'\\]';
+   const body=[first.slice(open.length)];
+   for(let end=index;end<lines.length;end++){
+    if(end>index)body.push(lines[end]);
+    const last=body[body.length-1].trimEnd();
+    if(last.endsWith(close)){
+     body[body.length-1]=last.slice(0,-close.length);
+     const tex=body.join('\n').trim();
+     return tex?{tex,end}:null;
+    }
+    if(end>index&&lines[end].trim().startsWith(tick.repeat(3)))break;
+   }
+   return null;
+  }
   function isBlockStart(index){
    const value=lines[index];
    return /^\s{0,3}#{1,6}\s+/.test(value)||/^\s{0,3}(?:-{3,}|\*{3,}|_{3,})\s*$/.test(value)||
-    /^\s{0,3}>\s?/.test(value)||value.trim().startsWith(tick.repeat(3))||!!item(value)||tableAt(index);
+    /^\s{0,3}>\s?/.test(value)||value.trim().startsWith(tick.repeat(3))||!!item(value)||tableAt(index)||!!displayAt(index);
   }
   let i=0;
   function parseList(indent,isOrdered){
@@ -146,6 +172,8 @@ function renderVerbalAnalysisBlock(block){
     out+='<pre><code'+(language?' class="language-'+safe(language)+'"':'')+'>'+safe(code.join('\n'))+'</code></pre>';
     continue;
    }
+   const display=displayAt(i);
+   if(display){out+=math(display.tex,true);i=display.end+1;continue}
    const heading=line.match(/^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/);
    if(heading){const level=preserveHeadingLevels?heading[1].length:4;out+='<h'+level+'>'+inline(heading[2])+'</h'+level+'>';i++;continue}
    if(/^\s{0,3}(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)){out+='<hr>';i++;continue}
