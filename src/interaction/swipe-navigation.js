@@ -41,6 +41,7 @@
   function move(event){
    if(event.touches?.length!==1){cancel();return}
    if(!origin||aborted)return;
+   if(!enabled()){cancel();return}
    const finger=Array.from(event.touches).find(t=>t.identifier===origin.id);
    if(!finger)return;
    const dx=finger.clientX-origin.x,dy=finger.clientY-origin.y;
