@@ -21,8 +21,13 @@ assert.ok(app.includes('currentRecord.personalImportant=currentRecord.personalIm
 assert.match(baseCss,/practice-important-toggle/);
 assert.doesNotMatch(html,/questionSearch|question-search/,'Question-bank search markup must be removed');
 assert.doesNotMatch(app,/questionSearch|searchTerm/,'Question-bank search state and filtering must be removed');
-assert.doesNotMatch(directory,/questionSearch|exam-directory-search|exam-library-search/);
-assert.doesNotMatch(baseCss+themeCss+css,/question-search|exam-directory-search|exam-library-search/);
+assert.match(directory,/function toggleQuestionSearch\(/);
+assert.match(directory,/searchPanel.hidden=true/);
+assert.match(directory,/q\.stem/);
+assert.match(directory,/q\.ask/);
+assert.match(directory,/q\.options/);
+assert.match(css,/\.question-search-field input\{appearance:none/);
+assert.match(css,/\.question-search-panel\[hidden\]/);
 assert.match(practice,/function getQuestionStatusMeta\(question,record\)/);
 assert.match(practice,/record\.history=events\.map\(event=>event\.correct\)/);
 assert.match(practice,/record\.historyTimestamps=events\.map/);
