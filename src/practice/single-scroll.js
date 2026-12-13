@@ -6,6 +6,7 @@
  const wideMedia=root.matchMedia('(min-width:768px)');
  const directoryStates=new Map();
  let directoryData=null,wideMode=null,edit=null,editor=null;
+ let searchPanel=null,searchInput=null,searchResults=null,searchCount=null,searchOpen=false;
  const isWide=()=>wideMedia.matches;
  const $=id=>document.getElementById(id);
  function node(tag,className,text){
@@ -82,6 +83,7 @@
   relatedList.setAttribute('aria-label','题库分类');
   moduleAside.append(heading,relatedList,gridLegend());
   aside.append(moduleAside);
+  initQuestionSearch();
   main.prepend(mobileButton,introBox);
   const bar=node('div','exam-practice-bar');
   main.prepend(bar);
@@ -108,7 +110,7 @@
   });
   document.addEventListener('keydown',event=>{
    if(!drawerOpen)return;
-   if(event.key==='Escape'){event.preventDefault();closeLibrary();return}
+   if(event.key==='Escape'){event.preventDefault();if(searchOpen)closeQuestionSearch(true);else closeLibrary();return}
    if(event.key==='Tab'){
     const possible=Array.from(drawer.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]'))
      .filter(el=>el.getClientRects().length);
@@ -128,6 +130,7 @@
  function syncCatalogMode(){
   const wide=isWide();
   if(wideMode===wide)return;
+  closeQuestionSearch();
   cancelLayoutEdit();
   wideMode=wide;
   if(wide)closeLibrary();
@@ -155,6 +158,7 @@
  }
  function closeLibrary(preserveGroupEdit=false){
   if(!drawerOpen)return;
+  closeQuestionSearch();
   if(!preserveGroupEdit||edit?.mode!=='group')cancelLayoutEdit();
   drawerOpen=false;
   $('examLibraryDrawer').hidden=true;
@@ -278,18 +282,63 @@
   $('examPageIntro').dataset.module=module;
   const at=root.ExamPractice.categoryNumber(all,question);
   $('examPageIntro').querySelector('.exam-page-caption').textContent=module==='data'||!question?'':at+' / '+root.ExamPractice.categoryTotal(all,question)+' · 按知识类别连续练习';
+  if(directoryData&&(directoryData.module!==module||directoryData.options?.scope!==options?.scope))closeQuestionSearch();
   directoryData={question,filtered,all,module,knowledge,categories,options};
   renderDirectory();
   paintMobileGroups();
   if(edit&&!edit.options.canEdit())cancelLayoutEdit();
   else paintEditorCurrentQuestion();
+  if(searchOpen)renderQuestionSearch();
+ }
+ function initQuestionSearch(){
+  searchPanel=node('section','question-search-panel');searchPanel.hidden=true;searchPanel.setAttribute('aria-label','搜索题库');
+  const field=node('div','question-search-field');
+  searchInput=node('input');searchInput.type='text';searchInput.placeholder='搜索题干、选项…';searchInput.autocomplete='off';searchInput.setAttribute('aria-label','搜索题干和选项');
+  const clear=node('button','question-search-clear','×');clear.type='button';clear.title='清空搜索';clear.setAttribute('aria-label','清空搜索');clear.onclick=()=>{searchInput.value='';renderQuestionSearch();searchInput.focus()};
+  field.append(searchInput,clear);searchCount=node('div','question-search-count');searchCount.setAttribute('role','status');searchResults=node('div','question-search-results');
+  searchPanel.append(field,searchCount,searchResults);$('examRelatedList').before(searchPanel);
+  searchInput.addEventListener('input',renderQuestionSearch);
+  searchPanel.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeQuestionSearch(true)}});
+ }
+ const normalizeSearch=value=>String(value??'').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g,'');
+ function searchHit(q,query){
+  const fields=[{label:'题干',text:q.stem},{label:'题干',text:q.ask},...(q.options||[]).map((text,i)=>({label:'选项 '+String.fromCharCode(65+i),text}))];
+  return fields.find(f=>normalizeSearch(f.text).includes(query));
+ }
+ function renderQuestionSearch(){
+  if(!searchOpen||!directoryData)return;
+  const query=normalizeSearch(searchInput.value);searchResults.replaceChildren();
+  searchCount.textContent='';
+  if(!query)return;
+  let count=0;
+  for(const q of directoryData.all){
+   const hit=searchHit(q,query);if(!hit)continue;count++;
+   const b=node('button','question-search-result');b.type='button';b.dataset.searchQuestionId=q.id;
+   const number=String(root.ExamPractice.categoryNumber(directoryData.all,q)).padStart(2,'0');
+   b.append(node('span','question-search-meta',q.category+' · 第 '+number+' 题'),node('span','question-search-snippet',hit.label+'：'+String(hit.text).replace(/\s+/g,' ').trim()));
+   b.onclick=()=>{const options=directoryData.options;closeQuestionSearch();options?.searchNavigate(q.id)};searchResults.append(b);
+  }
+  searchCount.textContent=count+' 道题';if(!count)searchResults.append(node('p','exam-directory-empty','未找到匹配的题目'));
+ }
+ function closeQuestionSearch(focus=false){
+  if(!searchOpen)return;searchOpen=false;searchPanel.hidden=true;searchInput.value='';searchResults.replaceChildren();searchCount.textContent='';
+  $('examRelatedList')?.classList.remove('question-search-hidden');$('questionList')?.classList.remove('question-search-hidden');$('filters')?.classList.remove('question-search-hidden');
+  document.querySelectorAll('[data-layout-mode="search"]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  if(focus)(isWide()?$('examPracticeSide'):$('examLibraryDrawer'))?.querySelector('[data-layout-mode="search"]')?.focus({preventScroll:true});
+ }
+ function toggleQuestionSearch(){
+  if(searchOpen){closeQuestionSearch(true);return}
+  if(edit)return;
+  searchOpen=true;const list=isWide()?$('examRelatedList'):$('questionList');list.before(searchPanel);list.classList.add('question-search-hidden');if(!isWide())$('filters').classList.add('question-search-hidden');
+  searchPanel.hidden=false;document.querySelectorAll('[data-layout-mode="search"]').forEach(b=>b.setAttribute('aria-pressed','true'));renderQuestionSearch();searchInput.focus();
  }
  function layoutToolbar(){
   const bar=node('span','personal-layout-toolbar');
-  for(const [mode,label,path] of [['sort','排序','M8 4v16m-4-4 4 4 4-4M16 20V4m-4 4 4-4 4 4'],['group','题组','m3 8 9-5 9 5-9 5-9-5m0 5 9 5 9-5m-18 5 9 5 9-5']]){
+  for(const [mode,label,path] of [['search','搜索','M21 21l-5-5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0'],['sort','排序','M8 4v16m-4-4 4 4 4-4M16 20V4m-4 4 4-4 4 4'],['group','题组','m3 8 9-5 9 5-9 5-9-5m0 5 9 5 9-5m-18 5 9 5 9-5']]){
    const b=node('button','personal-layout-tool');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.dataset.layoutMode=mode;
    b.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
-   b.onclick=()=>{if(edit&&edit.mode===mode)return;if(edit&&!root.confirm('放弃未保存的调整？'))return;beginLayoutEdit(mode)};bar.append(b);
+   if(mode==='search')b.setAttribute('aria-pressed','false');
+   b.onclick=()=>{if(mode==='search'){toggleQuestionSearch();return}if(edit&&edit.mode===mode)return;if(edit&&!root.confirm('放弃未保存的调整？'))return;closeQuestionSearch();beginLayoutEdit(mode)};bar.append(b);
   }
   return bar;
  }

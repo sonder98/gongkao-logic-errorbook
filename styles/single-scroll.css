@@ -1136,7 +1136,21 @@ html:has(#practiceView:not([hidden])){scroll-padding-top:calc(var(--exam-header-
 .exam-side-heading:has(.personal-layout-toolbar){display:flex;align-items:center;justify-content:space-between}
 .personal-layout-toolbar{display:inline-flex;gap:3px;margin-left:auto;align-items:center}
 .personal-layout-tool{display:grid;place-items:center;width:34px;height:34px;border:0;background:transparent;color:#627767;cursor:pointer;border-radius:6px}
-.personal-layout-tool:hover{background:#e7eee6}
+.personal-layout-tool:hover,.personal-layout-tool[aria-pressed=true]{background:#e7eee6;color:#315b48}
+.question-search-hidden,.question-search-panel[hidden]{display:none!important}
+.question-search-panel{display:grid;gap:8px;min-width:0;padding:0 0 12px}
+.question-search-field{display:flex;align-items:center;min-width:0;border:1px solid #d6dfd2;border-radius:7px;background:#fffefa;padding:0 6px 0 10px}
+.question-search-field:focus-within{border-color:#64836c;box-shadow:0 0 0 2px #64836c20}
+.question-search-field input{appearance:none;min-width:0;width:100%;border:0;background:transparent;color:#294334;font:inherit;font-size:13px;outline:none;padding:9px 0}
+.question-search-clear{flex:none;border:0;background:transparent;color:#627767;font-size:19px;line-height:1;width:28px;height:32px;border-radius:5px;cursor:pointer}
+.question-search-clear:hover{background:#e7eee6}
+.question-search-count{font-size:12px;color:#667c6b}.question-search-count:empty{display:none}
+.question-search-results{display:grid;gap:6px;min-width:0}
+.question-search-result{display:grid;gap:4px;text-align:left;min-width:0;width:100%;padding:10px;border:1px solid #dce4d9;background:#fffefa;border-radius:7px;color:#294334;cursor:pointer}
+.question-search-result:hover,.question-search-result:focus-visible{background:#e7eee6;border-color:#a6beae}
+.question-search-meta{font-size:11px;font-weight:700;color:#52765d;overflow-wrap:anywhere}
+.question-search-snippet{font-size:13px;line-height:1.6;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+@media(max-width:767px){.question-search-field input{font-size:16px}.question-search-clear{min-height:44px}}
 .layout-edit-hidden{display:none!important}
 .exam-number-grid,.personal-layout-grid{position:relative;isolation:isolate}
 .personal-group-segment{position:absolute;pointer-events:none;z-index:0;background:#e7eee6;border:1px solid #c4d3c3;border-radius:8px;box-sizing:border-box}

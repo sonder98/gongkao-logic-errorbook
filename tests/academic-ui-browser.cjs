@@ -10,7 +10,16 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
  try{
   await page.goto(target,{waitUntil:'domcontentloaded',timeout:30000});
   await page.locator('#examRelatedList .exam-related-entry').first().waitFor({state:'visible',timeout:20000});
-  assert.equal(await page.locator('#questionSearch').count(),0,'Question-bank search is removed from desktop navigation');
+  const searchButton=page.locator('#examPracticeSide [data-layout-mode="search"]');
+  assert.equal(await page.locator('#examPracticeSide .personal-layout-tool').first().getAttribute('data-layout-mode'),'search');
+  const fixture=await page.evaluate(()=>{const q=QUESTIONS.find(q=>q.stem?.length>10&&q.options?.[0]?.length>2);return {id:q.id,stem:q.stem.slice(0,10),option:q.options[0]}});
+  await searchButton.click();const search=page.getByRole('textbox',{name:'搜索题干和选项'});
+  await search.fill(fixture.stem);await page.locator('[data-search-question-id='+JSON.stringify(fixture.id)+']').waitFor();
+  await search.fill(fixture.option);await page.locator('[data-search-question-id='+JSON.stringify(fixture.id)+']').waitFor();
+  await search.fill('zzzz-no-question-987654321');assert.equal(await page.locator('.question-search-result').count(),0);
+  await search.fill(fixture.option);await page.locator('[data-search-question-id='+JSON.stringify(fixture.id)+']').click();
+  assert.equal(await page.evaluate(()=>active),fixture.id);assert.equal(await search.isVisible(),false);
+  await searchButton.click();await search.press('Escape');assert.equal(await search.isVisible(),false);
   assert.equal(await page.locator('header.academic-topbar').isVisible(),true);
   assert.equal(await page.locator('#academicPracticeMode').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('#practiceView > aside > .site-tabs').count(),1);
@@ -708,7 +717,9 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
 
   assert.equal(await page.locator('#examLibraryDrawer').isVisible(),false,
     'Full bank stays closed in normal mobile reading mode');
-  assert.equal(await page.locator('#examLibraryDrawer #questionSearch').count(),0,'Phone drawer has no question-bank search input');
+  await page.locator('#examLibraryDrawer [data-layout-mode="search"]').click();
+  assert.equal(await page.getByRole('textbox',{name:'搜索题干和选项'}).isVisible(),true);
+  await page.getByRole('textbox',{name:'搜索题干和选项'}).press('Escape');
   assert.equal(await page.locator('#questionList .exam-mobile-category-heading').count(),await page.evaluate(()=>new Set(QUESTIONS.map(q=>q.category)).size));
   assert.equal(await page.locator('#questionList .nav-item.active .nav-title').innerText(),'01');
   const navFont=await page.locator('#questionList .nav-title').first()

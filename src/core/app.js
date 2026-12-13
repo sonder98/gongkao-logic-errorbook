@@ -773,6 +773,13 @@ function layoutOptions(){
  const module=currentModule,scope=user?.id||'guest';
  return {module,scope,ordered:orderedQuestions(),get:layoutFor,original:key=>QUESTIONS.filter(q=>practiceCategoryKey(q)===key).map(q=>q.id),
   canEdit:()=>currentModule===module&&(user?.id||'guest')===scope,
+  searchNavigate(id){
+   if(currentModule!==module||(user?.id||'guest')!==scope||!QUESTIONS.some(q=>q.id===id))return false;
+   if(!filtered().some(q=>q.id===id)){category='全部';wrongOnly=false;reviewOnly=false;importantOnly=false;groupPracticeIds=null}
+   navigatePracticeQuestion(id,'search');
+   if(ExamLayout.isDrawerOpen())ExamLayout.closeLibrary();
+   return true;
+  },
   preview(id){
    if(currentModule!==module||(user?.id||'guest')!==scope||!QUESTIONS.some(q=>q.id===id))return false;
    if(!filtered().some(q=>q.id===id)){category='全部';wrongOnly=false;reviewOnly=false;importantOnly=false;groupPracticeIds=null}
