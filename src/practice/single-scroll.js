@@ -315,7 +315,11 @@
    const hit=searchHit(q,query);if(!hit)continue;count++;
    const b=node('button','question-search-result');b.type='button';b.dataset.searchQuestionId=q.id;
    const number=String(root.ExamPractice.categoryNumber(directoryData.all,q)).padStart(2,'0');
-   b.append(node('span','question-search-meta',q.category+' · 第 '+number+' 题'),node('span','question-search-snippet',hit.label+'：'+String(hit.text).replace(/\s+/g,' ').trim()));
+   const original=String(hit.text).replace(/\s+/g,' ').trim(),plain=original.normalize('NFKC').toLocaleLowerCase();
+   const offsets=[];for(let i=0;i<plain.length;i++)if(!/\s/.test(plain[i]))offsets.push(i);
+   const at=offsets[normalizeSearch(original).indexOf(query)]??0,start=Math.max(0,at-20),end=Math.min(original.length,at+Math.max(query.length,35)+30);
+   const snippet=(start?'…':'')+original.slice(start,end)+(end<original.length?'…':'');
+   b.append(node('span','question-search-meta',q.category+' · 第 '+number+' 题'),node('span','question-search-snippet',hit.label+'：'+snippet));
    b.onclick=()=>{const options=directoryData.options;closeQuestionSearch();options?.searchNavigate(q.id)};searchResults.append(b);
   }
   searchCount.textContent=count+' 道题';if(!count)searchResults.append(node('p','exam-directory-empty','未找到匹配的题目'));
