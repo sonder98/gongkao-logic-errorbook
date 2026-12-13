@@ -717,9 +717,17 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
 
   assert.equal(await page.locator('#examLibraryDrawer').isVisible(),false,
     'Full bank stays closed in normal mobile reading mode');
+  await page.locator('#examMobileLibrary').click();
   await page.locator('#examLibraryDrawer [data-layout-mode="search"]').click();
-  assert.equal(await page.getByRole('textbox',{name:'搜索题干和选项'}).isVisible(),true);
-  await page.getByRole('textbox',{name:'搜索题干和选项'}).press('Escape');
+  const mobileSearch=page.getByRole('textbox',{name:'搜索题干和选项'});
+  assert.equal(await mobileSearch.isVisible(),true);
+  const mobileFixture=await page.evaluate(()=>{const q=QUESTIONS.find(q=>q.options?.some(o=>o.length>2));return {id:q.id,option:q.options.find(o=>o.length>2)}});
+  await mobileSearch.fill(mobileFixture.option);
+  await page.locator('[data-search-question-id='+JSON.stringify(mobileFixture.id)+']').waitFor({state:'visible'});
+  await mobileSearch.press('Escape');
+  assert.equal(await mobileSearch.isVisible(),false);
+  assert.equal(await page.locator('#examLibraryDrawer').isVisible(),true);
+  await page.locator('#examDrawerClose').click();
   assert.equal(await page.locator('#questionList .exam-mobile-category-heading').count(),await page.evaluate(()=>new Set(QUESTIONS.map(q=>q.category)).size));
   assert.equal(await page.locator('#questionList .nav-item.active .nav-title').innerText(),'01');
   const navFont=await page.locator('#questionList .nav-title').first()
