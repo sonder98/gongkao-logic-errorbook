@@ -147,6 +147,10 @@
   $('knowledgeView').inert=true;
   $('examDrawerClose').focus({preventScroll:true});
   paintMobileGroups();
+  if(edit?.mode==='group'){
+   $('examLibraryDrawer').querySelector('.exam-drawer-content').scrollTop=edit.drawerScrollTop||0;
+   return;
+  }
   const current=$('questionList')?.querySelector('.nav-item.active');
   if(current)requestAnimationFrame(()=>{
    if(!drawerOpen||!current.isConnected)return;
@@ -159,7 +163,8 @@
  function closeLibrary(preserveGroupEdit=false){
   if(!drawerOpen)return;
   closeQuestionSearch();
-  if(!preserveGroupEdit||edit?.mode!=='group')cancelLayoutEdit();
+  if(preserveGroupEdit&&edit?.mode==='group')edit.drawerScrollTop=$('examLibraryDrawer').querySelector('.exam-drawer-content').scrollTop;
+  else cancelLayoutEdit();
   drawerOpen=false;
   $('examLibraryDrawer').hidden=true;
   $('examDrawerBackdrop').hidden=true;
@@ -267,7 +272,7 @@
    }
   }else for(const group of groups)list.append(renderLeaf(group.key,group.label,group.questions));
   scrollPane.scrollTop=oldScroll;
-  if(activeChanged&&isWide()&&!$('practiceView').hidden){
+  if(activeChanged&&isWide()&&!edit&&!searchOpen&&!$('practiceView').hidden){
    const selected=list.querySelector('.exam-related-entry.active');
    if(selected){const a=scrollPane.getBoundingClientRect(),b=selected.getBoundingClientRect();if(b.top<a.top)scrollPane.scrollTop+=b.top-a.top-4;else if(b.bottom>a.bottom)scrollPane.scrollTop+=b.bottom-a.bottom+4}
   }
@@ -434,6 +439,8 @@
  }
  function renderEditor(){
   if(!editor||!edit)return;
+  const pane=isWide()?$('examPracticeSide'):$('examLibraryDrawer').querySelector('.exam-drawer-content');
+  const previousScroll=pane.scrollTop;
   editor.replaceChildren();
   const d=directoryData,e=edit,P=root.ExamPractice;
   const heading=node('div','personal-layout-heading');
@@ -479,6 +486,8 @@
     if(e.mode==='group'){
      if(e.selected.has(id))e.selected.delete(id);else e.selected.add(id);
      renderEditor();
+     const current=editor.querySelector('[data-layout-id="'+CSS.escape(id)+'"]');
+     current?.focus({preventScroll:true});
      e.options.preview?.(id);
     }else if(e.picked&&e.picked!==id)move(e.picked,id);else{e.picked=e.picked===id?null:id;renderEditor()}
    };
@@ -530,6 +539,7 @@
   }
   paintEditorCurrentQuestion();
   paintEditorGroups();
+  pane.scrollTop=previousScroll;
  }
  function scrollToPracticeTarget(target,behavior='smooth'){
   if(!target)return;
