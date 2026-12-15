@@ -14,7 +14,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
    module:currentModule,
    chapters:[...document.querySelectorAll('#examRelatedList>.exam-logic-chapter')].map(ch=>({
     title:ch.querySelector('.exam-taxonomy-chapter-title')?.textContent,
-    sections:[...ch.querySelectorAll(':scope > .exam-taxonomy-section')].map(section=>section.querySelector('.exam-taxonomy-section-toggle')?.textContent.trim())
+    sections:[...ch.querySelectorAll(':scope > .exam-taxonomy-section')].map(section=>section.querySelector('.exam-taxonomy-section-toggle .exam-category-name')?.textContent.trim())
    }))
   }));
   assert.equal(argumentHierarchy.module,'argument');
@@ -45,7 +45,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   const formalHierarchy=await page.evaluate(()=>({
    chapters:[...document.querySelectorAll('#examRelatedList>.exam-logic-chapter')].map(ch=>({
     title:ch.querySelector('.exam-taxonomy-chapter-title')?.textContent,
-    sections:[...ch.querySelectorAll(':scope > .exam-taxonomy-section')].map(section=>section.querySelector('.exam-taxonomy-section-toggle')?.textContent.trim())
+    sections:[...ch.querySelectorAll(':scope > .exam-taxonomy-section')].map(section=>section.querySelector('.exam-taxonomy-section-toggle .exam-category-name')?.textContent.trim())
    }))
   }));
   assert.deepEqual(formalHierarchy.chapters.map(ch=>ch.title),['形式逻辑']);
