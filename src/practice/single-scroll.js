@@ -177,7 +177,6 @@
  function buildLogicDirectory(module,knowledge,filtered,all,categories){
   const byCategory=new Map();
   for(const q of filtered){if(!byCategory.has(q.category))byCategory.set(q.category,[]);byCategory.get(q.category).push(q)}
-  const allById=new Map(all.map(q=>[q.id,q]));
   const reserved=new Set(categories||[]);
   const chapters=[];
   const appendSection=(chapter,section)=>{
