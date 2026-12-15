@@ -191,48 +191,43 @@
     for(const topic of section.topics||[]){
      const key=section.title+'-'+topic.title;
      const questions=byCategory.get(key)||[];
-     if(questions.length)leaves.push({key,label:topic.title,questions});
+     if(questions.length)leaves.push({key,label:topic.title,questions,layoutKey:key});
     }
     if(leaves.length)appendSection(section.chapter,{id:section.id,title:section.title,leaves});
    }
   }else if(module==='formal'){
    for(const section of knowledge?.sections||[]){
-    if(section.id==='formal-comprehensive'||section.title.replace(/^[一二三四五六七八九十]+[、.．]\s*/,'')==='综合推理'){
-     const leaves=[],seen=new Set();
-     for(const topic of section.topics||[]){
-      if(topic.id==='formal-comprehensive-overview')continue;
-      const keys=[...new Set((topic.questionIds||[]).map(id=>allById.get(id)?.category)
-       .filter(key=>typeof key==='string'&&key.startsWith('综合推理-')))];
-      for(const key of keys){
-       if(seen.has(key))continue;
-       seen.add(key);
-       const questions=byCategory.get(key)||[];
-       if(questions.length||reserved.has(key))leaves.push({key,label:topic.title,questions});
-      }
-     }
+    const leaves=[],seenReserved=new Set();
+    for(const topic of section.topics||[]){
+     if(section.id==='formal-comprehensive'&&topic.id==='formal-comprehensive-overview')continue;
+     const ids=new Set(topic.questionIds||[]);
+     const questions=filtered.filter(q=>ids.has(q.id));
+     if(questions.length)leaves.push({key:topic.id,label:topic.title,questions,layoutKey:questions[0].category});
+    }
+    if(section.id==='formal-comprehensive'){
      for(const key of categories||[]){
-      if(typeof key!=='string'||!key.startsWith('综合推理-')||seen.has(key))continue;
-      seen.add(key);leaves.push({key,label:key.slice('综合推理-'.length),questions:byCategory.get(key)||[]});
+      if(typeof key!=='string'||!key.startsWith('综合推理-')||seenReserved.has(key))continue;
+      seenReserved.add(key);
+      if(!leaves.some(leaf=>leaf.layoutKey===key))leaves.push({key,label:key.slice('综合推理-'.length),questions:byCategory.get(key)||[],layoutKey:key});
      }
      for(const q of all){
       const key=q.category;
-      if(typeof key!=='string'||!key.startsWith('综合推理-')||seen.has(key))continue;
-      seen.add(key);leaves.push({key,label:key.slice('综合推理-'.length),questions:byCategory.get(key)||[]});
+      if(typeof key!=='string'||!key.startsWith('综合推理-')||seenReserved.has(key))continue;
+      seenReserved.add(key);
+      if(!leaves.some(leaf=>leaf.layoutKey===key))leaves.push({key,label:key.slice('综合推理-'.length),questions:byCategory.get(key)||[],layoutKey:key});
      }
-     if(leaves.length)appendSection(section.chapter,{id:section.id,title:section.title,leaves});
-    }else{
-     const key=section.title.replace(/^[一二三四五六七八九十]+[、.．]\s*/,'');
-     const questions=byCategory.get(key)||[];
-     if(questions.length||reserved.has(key))appendSection(section.chapter,{id:section.id,title:section.title,directKey:key,questions});
     }
+    if(leaves.length)appendSection(section.chapter,{id:section.id,title:section.title,leaves});
    }
   }
-  const locations=new Map();
-  for(const chapter of chapters)for(const section of chapter.sections){
-   if(section.directKey)locations.set(section.directKey,{sectionId:section.id,categoryKey:null});
-   for(const leaf of section.leaves||[])locations.set(leaf.key,{sectionId:section.id,categoryKey:leaf.key});
+  const locations=new Map(),leafKeys=new Set();
+  for(const chapter of chapters)for(const section of chapter.sections)for(const leaf of section.leaves){
+   leafKeys.add(leaf.key);
+   if(module==='formal'){
+    for(const q of leaf.questions)if(!locations.has(q.id))locations.set(q.id,{sectionId:section.id,categoryKey:leaf.key});
+   }else locations.set(leaf.key,{sectionId:section.id,categoryKey:leaf.key});
   }
-  return {chapters,locations};
+  return {chapters,locations,leafKeys};
  }
  function renderDirectory(){
   if(!directoryData)return;
@@ -263,8 +258,8 @@
   }
   const currentCategory=isData?question?.knowledgeNodeId:question?.category;
   const logicSectionIds=new Set(logicTree?.chapters.flatMap(chapter=>chapter.sections.map(section=>section.id))||[]);
-  const logicCategoryKeys=new Set(logicTree?.locations.keys()||[]);
-  const activeLocation=logicTree?.locations.get(currentCategory);
+  const logicCategoryKeys=logicTree?.leafKeys||new Set();
+  const activeLocation=logicTree?.locations.get(module==='formal'?question?.id:currentCategory);
   const allKeys=isData?groups.flatMap(section=>section.courses.flatMap(course=>course.leaves.map(leaf=>leaf.key))):
    isLogic?[...logicCategoryKeys]:groups.map(group=>group.key);
   let state=directoryStates.get(module);
@@ -286,7 +281,7 @@
   }
   const sources=new Map(Array.from($('questionList').querySelectorAll('[data-id]'),el=>[el.dataset.id,el]));
   let groupIndex=0;
-  const renderQuestionGrid=(key,questions,expanded=true)=>{
+  const renderQuestionGrid=(key,questions,expanded=true,layoutKey=key)=>{
    const panel=node('div','exam-category-questions exam-number-grid');panel.id='examCategoryPanel-'+module+'-'+groupIndex++;
    panel.hidden=!expanded;
    if(!expanded)return panel;
@@ -312,12 +307,12 @@
     button.onclick=()=>{if(q.id!==question?.id&&typeof root.navigatePracticeQuestion==='function')root.navigatePracticeQuestion(q.id,'directory')};
     panel.append(button);
    }
-   paintGroups(panel,key,questions.map(q=>q.id));
+   paintGroups(panel,layoutKey,questions.map(q=>q.id));
    return panel;
   };
   const renderLeaf=(key,label,questions,settings={})=>{
    const expanded=settings.expanded??(state.expanded===key);
-   const current=settings.current??(currentCategory===key);
+   const current=settings.current??questions.some(q=>q.id===question?.id);
    const group=node('section','exam-category-group exam-taxonomy-leaf');
    const toggle=node('button','exam-category-toggle'+(current?' current':''));
    toggle.type='button';toggle.dataset.category=key;toggle.setAttribute('aria-expanded',String(expanded));
@@ -331,12 +326,12 @@
     const next=Array.from(list.querySelectorAll('.exam-category-toggle')).find(el=>el.dataset.category===key);
     next?.focus({preventScroll:true});
    };
-   const panel=renderQuestionGrid(key,questions,expanded);panel.id=panelId;
+   const panel=renderQuestionGrid(key,questions,expanded,settings.layoutKey||key);panel.id=panelId;
    group.append(toggle,panel);return group;
   };
   const renderLogicSection=section=>{
-   const total=section.directKey?section.questions.length:section.leaves.reduce((sum,leaf)=>sum+leaf.questions.length,0);
-   const current=section.directKey?currentCategory===section.directKey:section.leaves.some(leaf=>leaf.key===currentCategory);
+   const total=new Set(section.leaves.flatMap(leaf=>leaf.questions.map(q=>q.id))).size;
+   const current=section.leaves.some(leaf=>leaf.questions.some(q=>q.id===question?.id));
    const expanded=state.expandedSection===section.id;
    const wrapper=node('section','exam-taxonomy-section');wrapper.dataset.sectionId=section.id;
    const toggle=node('button','exam-category-toggle exam-taxonomy-section-toggle'+(current?' current':''));
@@ -353,11 +348,11 @@
    wrapper.append(toggle);
    if(expanded){
     const body=node('div','exam-taxonomy-section-body');body.id=panelId;
-    if(section.directKey)body.append(renderQuestionGrid(section.directKey,section.questions,true));
-    else for(const leaf of section.leaves){
+    for(const leaf of section.leaves){
      body.append(renderLeaf(leaf.key,leaf.label,leaf.questions,{
       expanded:state.expandedCategory===leaf.key,
-      current:currentCategory===leaf.key,
+      current:leaf.questions.some(q=>q.id===question?.id),
+      layoutKey:leaf.layoutKey,
       onToggle:()=>{state.expandedCategory=state.expandedCategory===leaf.key?null:leaf.key}
      }));
     }
