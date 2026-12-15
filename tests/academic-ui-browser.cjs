@@ -58,6 +58,11 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
    '必然与可能：四命题关系',
    '嵌套命题：先外后内'
   ]);
+  const quantifiers=translation.locator('[data-category="formal-translation-quantifiers"]');
+  await quantifiers.click();
+  await quantifiers.locator('..').locator('[data-question-id="formal-2013-jilin-not-all-people-like-you"]').click();
+  assert.equal(await quantifiers.getAttribute('aria-expanded'),'true',
+    'Opening a question linked to multiple topics keeps the clicked topic expanded');
   const contradiction=page.locator('[data-section-id="formal-contradiction"]');
   await contradiction.locator('[data-taxonomy-section]').click();
   assert.deepEqual(await contradiction.locator('.exam-taxonomy-leaf .exam-category-name').allTextContents(),[
