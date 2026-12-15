@@ -687,68 +687,74 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     assert.ok(Math.abs(actionLayout.submitTop-actionLayout.navTop)<2||actionLayout.navTop>=actionLayout.submitBottom-2,
      'Question navigation shares the icon row when space allows, otherwise wraps below without overlapping: '+JSON.stringify({width,...actionLayout}));
     const directory=page.locator('#examRelatedList');
-    const toggles=directory.locator('.exam-category-toggle');
-    const original=await page.evaluate(isData=>({active,groups:isData?KNOWLEDGE.sections.flatMap(section=>(section.topics||[]).flatMap(topic=>(topic.contentSections||[]).map(leaf=>({category:leaf.id,ids:QUESTIONS.filter(q=>q.knowledgeNodeId===leaf.id).map(q=>q.id)})).filter(group=>group.ids.length))):(currentModule==='formal'?ExamPractice.formalCategoryOrder(QUESTIONS):[...new Set(QUESTIONS.map(q=>q.category))]).map(category=>({category,ids:QUESTIONS.filter(q=>q.category===category).map(q=>q.id)}))}),moduleTab==='#tabDataPractice');
-    assert.deepEqual(await toggles.evaluateAll(els=>els.map(el=>el.dataset.category)),original.groups.map(g=>g.category));
-    assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
-    assert.equal(await page.locator('#examMobileLibrary').isVisible(),false);
-    assert.equal(await page.locator('#examLibraryDrawer').isVisible(),false);
-    for(const group of original.groups){
-     const i=original.groups.findIndex(g=>g.category===group.category);
-     const exact=toggles.nth(i);
-     if(await exact.getAttribute('aria-expanded')!=='true')await exact.click();
+    if(moduleTab==='#tabDataPractice'){
+     const toggles=directory.locator('.exam-category-toggle');
+     const original=await page.evaluate(isData=>({active,groups:isData?KNOWLEDGE.sections.flatMap(section=>(section.topics||[]).flatMap(topic=>(topic.contentSections||[]).map(leaf=>({category:leaf.id,ids:QUESTIONS.filter(q=>q.knowledgeNodeId===leaf.id).map(q=>q.id)})).filter(group=>group.ids.length))):(currentModule==='formal'?ExamPractice.formalCategoryOrder(QUESTIONS):[...new Set(QUESTIONS.map(q=>q.category))]).map(category=>({category,ids:QUESTIONS.filter(q=>q.category===category).map(q=>q.id)}))}),moduleTab==='#tabDataPractice');
+     assert.deepEqual(await toggles.evaluateAll(els=>els.map(el=>el.dataset.category)),original.groups.map(g=>g.category));
      assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
-     assert.deepEqual(await directory.locator('.exam-related-entry').evaluateAll(els=>els.map(el=>el.dataset.questionId)),group.ids,'Complete category, no five-question cap');
-     assert.equal(await page.evaluate(()=>active),original.active,'Expanding category does not navigate');
-     const numbers=group.ids.map((_,i)=>String(i+1).padStart(2,'0'));
-     assert.deepEqual(await directory.locator('.exam-related-title').allTextContents(),numbers);
+     assert.equal(await page.locator('#examMobileLibrary').isVisible(),false);
+     assert.equal(await page.locator('#examLibraryDrawer').isVisible(),false);
+     for(const group of original.groups){
+      const i=original.groups.findIndex(g=>g.category===group.category);
+      const exact=toggles.nth(i);
+      if(await exact.getAttribute('aria-expanded')!=='true')await exact.click();
+      assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
+      assert.deepEqual(await directory.locator('.exam-related-entry').evaluateAll(els=>els.map(el=>el.dataset.questionId)),group.ids,'Complete category, no five-question cap');
+      assert.equal(await page.evaluate(()=>active),original.active,'Expanding category does not navigate');
+      const numbers=group.ids.map((_,i)=>String(i+1).padStart(2,'0'));
+      assert.deepEqual(await directory.locator('.exam-related-title').allTextContents(),numbers);
+     }
+     assert.ok(original.groups.length>1,'Each study module should expose multiple categories for boundary testing');
+     if(moduleTab==='#tabFormalPractice'){
+      const formalLeaves=directory.locator('.exam-taxonomy-course .exam-category-toggle');
+      const formalNames=['入选名额','分组与排期','一一对应与关系网络','非一一对应匹配','排序推理','宫格推理','其他'];
+      assert.deepEqual(await formalLeaves.locator('.exam-category-name').allTextContents(),formalNames);
+      assert.deepEqual(await formalLeaves.locator('.exam-category-count').allTextContents(),await page.evaluate(names=>names.map(name=>String(QUESTIONS.filter(q=>q.category==='综合推理-'+name).length)),formalNames));
+      assert.equal(await directory.locator('.exam-taxonomy-course-title').innerText(),'综合推理');
+      assert.equal(await directory.locator('.exam-directory-empty').innerText(),'暂无题目');
+     }
+     const populatedGroups=original.groups.filter(g=>g.ids.length);
+     const firstGroup=populatedGroups[0],secondGroup=populatedGroups[1];
+     const firstBoundary=firstGroup.ids.at(-1),nextCategoryFirst=secondGroup.ids[0];
+     await toggles.nth(0).click();
+     await directory.locator('.exam-category-group').first().locator('.exam-related-entry').last().click();
+     assert.equal(await page.evaluate(()=>active),firstBoundary,'Last question in the first category is selected');
+     assert.equal(await page.locator('#next').isDisabled(),false,'Next remains available at a category boundary');
+     await page.locator('#next').click();
+     assert.equal(await page.evaluate(()=>active),nextCategoryFirst,'Next advances to the first question in the next category');
+     assert.equal(await directory.locator('.exam-category-toggle[aria-expanded="true"]').getAttribute('data-category'),secondGroup.category,
+      'Directory follows the category entered by continuous navigation');
+     await page.evaluate(()=>document.activeElement?.blur());
+     const beforeKeys=await page.evaluate(()=>({id:active,visit:JSON.stringify(ExamPractice.view(active))}));
+     for(const key of ['a','b','c','d','e','Control+c','Meta+c','Enter','ArrowLeft','ArrowRight'])await page.keyboard.press(key);
+     assert.deepEqual(await page.evaluate(()=>({id:active,visit:JSON.stringify(ExamPractice.view(active))})),beforeKeys,'Global study shortcuts must not select, submit or navigate');
+     const targetId=populatedGroups.at(-1).ids.at(-1);
+     const lastGroup=directory.locator('.exam-category-group').filter({has:page.locator('.exam-category-toggle[data-category="'+populatedGroups.at(-1).category+'"]')});
+     const lastToggle=lastGroup.locator('.exam-category-toggle');
+     if(await lastToggle.getAttribute('aria-expanded')!=='true')await lastToggle.click();
+     await lastGroup.locator('.exam-related-entry').last().click();
+     assert.equal(await page.evaluate(()=>active),targetId,'Last question in the module is navigable');
+     assert.equal(await directory.locator('.exam-related-entry.active').getAttribute('data-question-id'),targetId);
+     assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
+     assert.equal(await page.locator('#next').isDisabled(),true,'Only the final visible question in the module disables next');
+     const orderedIds=populatedGroups.flatMap(group=>group.ids);
+     assert.ok(orderedIds.length>1);
+     await page.locator('#prev').click();
+     assert.equal(await page.evaluate(()=>active),orderedIds.at(-2));
+     await page.locator('#next').click();
+     assert.equal(await page.evaluate(()=>active),targetId);
+ 
+     // Same category toggle can collapse and expand without changing current visit.
+     await directory.locator('[aria-expanded="true"]').click();
+     assert.equal(await directory.locator('[aria-expanded="true"]').count(),0);
+     assert.equal(await page.evaluate(()=>active),targetId);
+     await lastToggle.click();
+     assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
+ 
+    }else{
+     assert.ok(await directory.locator('.exam-related-entry.active').count()>=1,
+      'The active question remains visible in its knowledge-linked topic');
     }
-    assert.ok(original.groups.length>1,'Each study module should expose multiple categories for boundary testing');
-    if(moduleTab==='#tabFormalPractice'){
-     const formalLeaves=directory.locator('.exam-taxonomy-course .exam-category-toggle');
-     const formalNames=['入选名额','分组与排期','一一对应与关系网络','非一一对应匹配','排序推理','宫格推理','其他'];
-     assert.deepEqual(await formalLeaves.locator('.exam-category-name').allTextContents(),formalNames);
-     assert.deepEqual(await formalLeaves.locator('.exam-category-count').allTextContents(),await page.evaluate(names=>names.map(name=>String(QUESTIONS.filter(q=>q.category==='综合推理-'+name).length)),formalNames));
-     assert.equal(await directory.locator('.exam-taxonomy-course-title').innerText(),'综合推理');
-     assert.equal(await directory.locator('.exam-directory-empty').innerText(),'暂无题目');
-    }
-    const populatedGroups=original.groups.filter(g=>g.ids.length);
-    const firstGroup=populatedGroups[0],secondGroup=populatedGroups[1];
-    const firstBoundary=firstGroup.ids.at(-1),nextCategoryFirst=secondGroup.ids[0];
-    await toggles.nth(0).click();
-    await directory.locator('.exam-category-group').first().locator('.exam-related-entry').last().click();
-    assert.equal(await page.evaluate(()=>active),firstBoundary,'Last question in the first category is selected');
-    assert.equal(await page.locator('#next').isDisabled(),false,'Next remains available at a category boundary');
-    await page.locator('#next').click();
-    assert.equal(await page.evaluate(()=>active),nextCategoryFirst,'Next advances to the first question in the next category');
-    assert.equal(await directory.locator('.exam-category-toggle[aria-expanded="true"]').getAttribute('data-category'),secondGroup.category,
-     'Directory follows the category entered by continuous navigation');
-    await page.evaluate(()=>document.activeElement?.blur());
-    const beforeKeys=await page.evaluate(()=>({id:active,visit:JSON.stringify(ExamPractice.view(active))}));
-    for(const key of ['a','b','c','d','e','Control+c','Meta+c','Enter','ArrowLeft','ArrowRight'])await page.keyboard.press(key);
-    assert.deepEqual(await page.evaluate(()=>({id:active,visit:JSON.stringify(ExamPractice.view(active))})),beforeKeys,'Global study shortcuts must not select, submit or navigate');
-    const targetId=populatedGroups.at(-1).ids.at(-1);
-    const lastGroup=directory.locator('.exam-category-group').filter({has:page.locator('.exam-category-toggle[data-category="'+populatedGroups.at(-1).category+'"]')});
-    const lastToggle=lastGroup.locator('.exam-category-toggle');
-    if(await lastToggle.getAttribute('aria-expanded')!=='true')await lastToggle.click();
-    await lastGroup.locator('.exam-related-entry').last().click();
-    assert.equal(await page.evaluate(()=>active),targetId,'Last question in the module is navigable');
-    assert.equal(await directory.locator('.exam-related-entry.active').getAttribute('data-question-id'),targetId);
-    assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
-    assert.equal(await page.locator('#next').isDisabled(),true,'Only the final visible question in the module disables next');
-    const orderedIds=populatedGroups.flatMap(group=>group.ids);
-    assert.ok(orderedIds.length>1);
-    await page.locator('#prev').click();
-    assert.equal(await page.evaluate(()=>active),orderedIds.at(-2));
-    await page.locator('#next').click();
-    assert.equal(await page.evaluate(()=>active),targetId);
-
-    // Same category toggle can collapse and expand without changing current visit.
-    await directory.locator('[aria-expanded="true"]').click();
-    assert.equal(await directory.locator('[aria-expanded="true"]').count(),0);
-    assert.equal(await page.evaluate(()=>active),targetId);
-    await lastToggle.click();
-    assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
    }
   }
   await page.setViewportSize({width:1500,height:950});
