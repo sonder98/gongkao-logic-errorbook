@@ -276,10 +276,16 @@
   const activeChanged=!state||state.active!==question?.id;
   if(!state||activeChanged){
    state={active:question?.id,expanded:currentCategory??null};
-   if(isLogic){state.expandedSection=activeLocation?.sectionId??null;state.expandedCategory=activeLocation?.categoryKey??null}
+   if(isLogic){
+    state.expandedSection=activeLocation?.sectionId??null;state.expandedCategory=activeLocation?.categoryKey??null;
+    state.taxonomyReady=logicTree.chapters.length>0;
+   }
    directoryStates.set(module,state);
   }else if(isLogic){
-   if(state.expandedSection&&!logicSectionIds.has(state.expandedSection)){
+   if(!state.taxonomyReady&&logicTree.chapters.length){
+    state.expandedSection=activeLocation?.sectionId??null;state.expandedCategory=activeLocation?.categoryKey??null;
+    state.taxonomyReady=true;
+   }else if(state.expandedSection&&!logicSectionIds.has(state.expandedSection)){
     state.expandedSection=activeLocation?.sectionId??null;state.expandedCategory=activeLocation?.categoryKey??null;
    }else if(state.expandedCategory&&!logicCategoryKeys.has(state.expandedCategory)){
     state.expandedCategory=activeLocation?.categoryKey??null;
