@@ -1069,5 +1069,29 @@
       "quick": "63.8%估为66.7%，增长率估大，因此将现期量37.72适当估小至35，既抵消部分高估误差，又方便计算。\n\\[\\Delta\\approx\\frac{35}{5}\\times2=14\\text{万亿元}\\]\n最接近C项（15万亿元），选C。",
       "trap": "百化分后，增长率为2/3，现期对应5份，增长量对应2份。增长率估大时，可将现期量估小进行事前修正。"
     }
+  },
+  {
+    "id": "data-2011-urban-rural-income-increment-difference",
+    "materialId": "data-material-2011-urban-rural-income-growth",
+    "type": "增长量差",
+    "difficulty": "未知",
+    "ask": "从2002年到2011年，城镇居民人均可支配收入增长量比农村居民人均纯收入增长量多多少元：",
+    "options": [
+      "9535.5",
+      "5297.5",
+      "8240.6",
+      "11528.9"
+    ],
+    "answer": "A",
+    "knowledgeNodeId": "division",
+    "analysis": {
+      "identify": "求两个指标的增长量差，两者增长率相同，采用百化分，先计算现期差。",
+      "locate": "城镇居民人均可支配收入21810元，农村居民人均纯收入6977元，均比2002年增长1.8倍。",
+      "formulaTitle": "步骤一 · 百化分，提取相同增长率",
+      "formula": "原式：\n\\[\\begin{aligned}\n\\Delta_{\\text{差}}&=\\frac{21810\\times180\\%}{1+180\\%}-\\frac{6977\\times180\\%}{1+180\\%}\\\\\n&=(21810-6977)\\times\\frac{180\\%}{1+180\\%}\n\\end{aligned}\\]\n将增速百化分：\n\\[180\\%=9\\times20\\%=\\frac95\\]\n基期为5份，增量为9份，现期为14份。因此：\n\\[\\boxed{\\text{增量差}=\\frac{\\text{现期差}}{14}\\times9}\\]",
+      "quickTitle": "步骤二 · 先减后除，再乘9",
+      "quick": "\\[\\begin{aligned}\n\\Delta_{\\text{差}}&=\\frac{21810-6977}{14}\\times9\\\\\n&=\\frac{14833}{14}\\times9\\\\\n&=1059.5\\times9\\\\\n&=9535.5\\text{元}\n\\end{aligned}\\]\n选A。",
+      "trap": "两项增速均为180%，百化分为9/5，现期对应14份、增量对应9份，可先求现期差，再除以14乘9。"
+    }
   }
 ]
