@@ -177,6 +177,7 @@
  function buildLogicDirectory(module,knowledge,filtered,all,categories){
   const byCategory=new Map();
   for(const q of filtered){if(!byCategory.has(q.category))byCategory.set(q.category,[]);byCategory.get(q.category).push(q)}
+  const allById=new Map(all.map(q=>[q.id,q]));
   const reserved=new Set(categories||[]);
   const chapters=[];
   const appendSection=(chapter,section)=>{
@@ -200,8 +201,9 @@
     for(const topic of section.topics||[]){
      if(section.id==='formal-comprehensive'&&topic.id==='formal-comprehensive-overview')continue;
      const ids=new Set(topic.questionIds||[]);
-     const questions=filtered.filter(q=>ids.has(q.id));
-     if(questions.length)leaves.push({key:topic.id,label:topic.title,questions,layoutKey:questions[0].category});
+     const topicCategories=new Set([...ids].map(id=>allById.get(id)?.category).filter(Boolean));
+     const questions=filtered.filter(q=>ids.has(q.id)||(section.id==='formal-comprehensive'&&q.personalQuestion&&topicCategories.has(q.category)));
+     if(questions.length)leaves.push({key:topic.id,label:topic.title,questions,layoutKey:topicCategories.values().next().value||questions[0].category});
     }
     if(section.id==='formal-comprehensive'){
      for(const key of categories||[]){
@@ -215,6 +217,11 @@
       seenReserved.add(key);
       if(!leaves.some(leaf=>leaf.layoutKey===key))leaves.push({key,label:key.slice('综合推理-'.length),questions:byCategory.get(key)||[],layoutKey:key});
      }
+    }else{
+     const linkedIds=new Set((section.topics||[]).flatMap(topic=>topic.questionIds||[]));
+     const categoryKey=section.title.replace(/^[一二三四五六七八九十]+[、.．]\\s*/,'');
+     const personalQuestions=filtered.filter(q=>q.personalQuestion&&q.category===categoryKey&&!linkedIds.has(q.id));
+     if(personalQuestions.length)leaves.push({key:'personal-'+section.id,label:'个人题目',questions:personalQuestions,layoutKey:categoryKey});
     }
     if(leaves.length)appendSection(section.chapter,{id:section.id,title:section.title,leaves});
    }
