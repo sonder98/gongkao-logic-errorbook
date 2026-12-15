@@ -146,6 +146,10 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
    return [...counts].find(([,count])=>count>=5)?.[0];
   });
   assert.ok(eligibleCategory,'Fixture has a category large enough for a cross-row group');
+  const eligibleSection=await page.evaluate(key=>
+   KNOWLEDGE.sections.find(section=>section.topics.some(topic=>section.title+'-'+topic.title===key))?.id,eligibleCategory);
+  const eligibleSectionToggle=page.locator('[data-taxonomy-section='+JSON.stringify(eligibleSection)+']');
+  if(await eligibleSectionToggle.getAttribute('aria-expanded')!=='true')await eligibleSectionToggle.click();
   const categoryToggle=page.locator('#examRelatedList .exam-category-toggle[data-category='+JSON.stringify(eligibleCategory)+']');
   if(await categoryToggle.getAttribute('aria-expanded')!=='true')await categoryToggle.click();
   await categoryToggle.locator('..').locator('.exam-related-entry').first().click();
