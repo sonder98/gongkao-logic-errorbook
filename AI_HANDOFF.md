@@ -1,3 +1,5 @@
+> **2026-12-15 速算百化分新增正式习题：** 2014年上海市股票成交金额37.72万亿元、增长63.8%，求同比增加量，选项10/12/15/18，答案C。按用户指定路线：63.8%估为66.7%（2/3），增长量为现期÷5×2；增速高估，现期37.72估小至35，方便计算并抵消部分误差，得14，选最接近的15。用户指定速算-百化分，关联现有第3课「除法放缩」的三级节点 `division`（百化分是其正文条目），不新增分类。题目 `data-2014-shanghai-stock-turnover-growth-amount`、材料 `data-material-2014-shanghai-stock-turnover`；正式题42道、材料41份。其他题目、正文、进度及运行代码保持不变。
+
 > **2026-12-15 论证逻辑新增手机续航削弱题：** 新增 `unknown-phone-battery-life-primary-consideration` 至 `data/argument/questions.json`，答案 A，归入「由因推果-引入他因：两者相比」（`introduce-other-factors-compare`）。完整录入题干、选项与结构化解析，保留旧款续航已足够这一对比前提、结论中的“首要”优先级判断、B/C/D选项辨析及考场可复用动作。论证逻辑题库由80道增至81道；仅新增题目、知识点反向关联及校验，不修改其他题目、既有知识正文或个人学习记录。
 
 > **2026-12-15 言语理解逻辑填空新增题与六题组：** 新增 `verbal-hidden-work-visible-achievements`（“潜／显”与基础工作政绩，答案 C）至 `data/verbal/verbal-questions.json`；逻辑填空增至76题，言语理解总题数增至151题。个人逻辑填空题组将本题与 `verbal-postman-amusing-ourselves-to-death`（《娱乐至死》）、`verbal-landscape-unity-diversity`（山环水绕造景岩石）、`verbal-tidal-flat-discovery-fertile-life`（山东蓬莱滩涂）、`verbal-public-service-advertising-hearts`（作品与力量：深入／撼动）、`verbal-ai-human-environment-role-creativity`（人工智能：主体性／能动性）合并为一组。按现有题组互斥规则，公益广告题从原双题组移出；其余题目内容、稳定 ID、答题记录及既有其他题组保留。
