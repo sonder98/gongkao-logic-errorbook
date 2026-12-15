@@ -41,7 +41,15 @@ const modules=[
      }
      state[q.id]=row;
      q.important=spec.star;
-     return {id:q.id,index,key:currentModule==='data'?q.knowledgeNodeId:q.category};
+     let key=currentModule==='data'?q.knowledgeNodeId:q.category,sectionId=null;
+     if(currentModule==='argument'){
+      sectionId=KNOWLEDGE.sections.find(section=>section.topics.some(topic=>section.title+'-'+topic.title===q.category))?.id||null;
+     }else if(currentModule==='formal'){
+      const section=KNOWLEDGE.sections.find(section=>section.topics.some(topic=>topic.questionIds?.includes(q.id)));
+      sectionId=section?.id||null;
+      key=section?.topics.find(topic=>topic.questionIds?.includes(q.id))?.id||q.category;
+     }
+     return {id:q.id,index,key,sectionId};
     });
     active=questions[4].id;
     ExamPractice.leave();persistUserState();render();
@@ -95,10 +103,12 @@ const modules=[
    assert.ok(['答对','答错','待复习','重点题'].every(label=>legendText.includes(label)),'Legend includes both answer outcomes and manual markers');
    assert.ok(legendText.includes('1–5次：逐次显示对错轨迹')&&legendText.includes('6次及以上：显示正确率比例条'),'Legend explains both history display thresholds');
    for(const item of seeded){
-    await page.evaluate(key=>{
-     const toggle=[...document.querySelectorAll('#examRelatedList .exam-category-toggle')].find(el=>el.dataset.category===key);
-     if(toggle&&toggle.getAttribute('aria-expanded')!=='true')toggle.click();
-    },item.key);
+    if(item.sectionId){
+     const sectionToggle=page.locator('[data-taxonomy-section="'+item.sectionId+'"]');
+     if(await sectionToggle.getAttribute('aria-expanded')!=='true')await sectionToggle.click();
+    }
+    const categoryToggle=page.locator('#examRelatedList .exam-category-toggle[data-category='+JSON.stringify(item.key)+']');
+    if(await categoryToggle.count()&&await categoryToggle.getAttribute('aria-expanded')!=='true')await categoryToggle.click();
     const entry=page.locator('#examRelatedList .exam-related-entry[data-question-id="'+item.id+'"]');
     await entry.waitFor({state:'visible'});
     assert.equal(await entry.evaluate(el=>el.parentElement.classList.contains('exam-number-grid')),true,
