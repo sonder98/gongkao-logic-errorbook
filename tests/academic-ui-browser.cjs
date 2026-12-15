@@ -9,16 +9,6 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
  page.on('pageerror',error=>errors.push(error.message));
  try{
   await page.goto(target,{waitUntil:'domcontentloaded',timeout:30000});
-  await page.waitForTimeout(1200);
-  console.log('Practice directory startup:',JSON.stringify(await page.evaluate(()=>({
-   module:currentModule,active,
-   question:QUESTIONS.find(q=>q.id===active)?.category,
-   knowledgeSections:KNOWLEDGE?.sections?.length,
-   knowledgeTitles:KNOWLEDGE?.sections?.map(s=>s.title),
-   directory:document.querySelector('#examRelatedList')?.innerHTML?.slice(0,1200),
-   practiceVisible:!document.querySelector('#practiceView')?.hidden
-  }))));
-  if(errors.length)console.log('Practice startup page errors:',errors);
   await page.locator('#examRelatedList .exam-related-entry').first().waitFor({state:'visible',timeout:20000});
   const argumentHierarchy=await page.evaluate(()=>({
    module:currentModule,
