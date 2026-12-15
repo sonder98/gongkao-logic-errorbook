@@ -118,11 +118,12 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
    await page.setViewportSize({width,height:900});
    await assertStableGutter('#examPracticeSide');
    const expected=await sidebarWidths();
-   const open=page.locator('#examRelatedList .exam-category-toggle[data-category][aria-expanded="true"]');
+   const open=page.locator('#examRelatedList .exam-category-toggle[data-category][aria-expanded="true"]').first();
    if(await open.count()){
+    const key=await open.getAttribute('data-category');
     await open.click();assert.deepEqual(await sidebarWidths(),expected,'Collapsing a category must not resize navigation');
-    const first=page.locator('#examRelatedList .exam-category-toggle').first();
-    await first.click();assert.deepEqual(await sidebarWidths(),expected,'Expanding a category must not resize navigation');
+    await page.locator('#examRelatedList .exam-category-toggle[data-category='+JSON.stringify(key)+']').click();
+    assert.deepEqual(await sidebarWidths(),expected,'Expanding a category must not resize navigation');
    }
    const entries=page.locator('#examRelatedList .exam-related-entry');
    if(await entries.count()>1){await entries.nth(1).click();assert.deepEqual(await sidebarWidths(),expected,'Selecting another question must not resize navigation');await entries.first().click();}
