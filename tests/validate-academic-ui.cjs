@@ -24,6 +24,10 @@ assert.ok(html.includes('href="styles/single-scroll.css"'),'Single-scroll styles
 assert.ok(sw.includes("'./src/practice/single-scroll.js'")&&sw.includes("'./styles/single-scroll.css'"),
   'Offline app shell must include the practice reading layout');
 assert.ok(layout.includes('knowledge.sections')&&layout.includes('topic.contentSections')&&layout.includes('exam-taxonomy-course-title'),'Data-analysis directory must render chapter/course/topic hierarchy from the knowledge source');
+assert.ok(layout.includes('function buildLogicDirectory(')&&layout.includes("section.title+'-'+topic.title"),'Argument practice directory must derive topic groups from the knowledge tree');
+assert.ok(layout.includes('topic.questionIds')&&layout.includes('exam-taxonomy-section-toggle'),'Formal practice directory must follow the knowledge section and comprehensive-topic hierarchy');
+assert.ok(layout.includes('formal-comprehensive-overview'),'Formal comprehensive overview is not duplicated as a question category');
+assert.ok(practiceCss.includes('.exam-taxonomy-section-body')&&practiceCss.includes('.exam-taxonomy-section-toggle'),'Logic directory hierarchy must have dedicated visual levels');
 assert.ok(layout.includes("label:leaf.title.replace(/^\\d+(?:\\.\\d+)+\\s*/"),'Navigation labels must avoid repeating course numbering at the topic level');
 assert.ok(html.includes('ExamLayout.onRender(q,f,QUESTIONS,currentModule,KNOWLEDGE,'),'The single-scroll directory must receive the active knowledge tree');
 assert.ok(html.includes('ExamLayout.onRender(q,f,QUESTIONS,currentModule,KNOWLEDGE,'),

@@ -174,6 +174,66 @@
   if(preserveGroupEdit&&edit?.mode==='group'){$('examMobileLibrary')?.focus({preventScroll:true});updateMobileLibraryLabel()}
   else if(lastFocused?.isConnected)lastFocused.focus({preventScroll:true});
  }
+ function buildLogicDirectory(module,knowledge,filtered,all,categories){
+  const byCategory=new Map();
+  for(const q of filtered){if(!byCategory.has(q.category))byCategory.set(q.category,[]);byCategory.get(q.category).push(q)}
+  const allById=new Map(all.map(q=>[q.id,q]));
+  const reserved=new Set(categories||[]);
+  const chapters=[];
+  const appendSection=(chapter,section)=>{
+   let current=chapters.at(-1);
+   if(!current||current.title!==chapter){current={title:chapter,sections:[]};chapters.push(current)}
+   current.sections.push(section);
+  };
+  if(module==='argument'){
+   for(const section of knowledge?.sections||[]){
+    const leaves=[];
+    for(const topic of section.topics||[]){
+     const key=section.title+'-'+topic.title;
+     const questions=byCategory.get(key)||[];
+     if(questions.length)leaves.push({key,label:topic.title,questions});
+    }
+    if(leaves.length)appendSection(section.chapter,{id:section.id,title:section.title,leaves});
+   }
+  }else if(module==='formal'){
+   for(const section of knowledge?.sections||[]){
+    if(section.id==='formal-comprehensive'||section.title.replace(/^[一二三四五六七八九十]+[、.．]\s*/,'')==='综合推理'){
+     const leaves=[],seen=new Set();
+     for(const topic of section.topics||[]){
+      if(topic.id==='formal-comprehensive-overview')continue;
+      const keys=[...new Set((topic.questionIds||[]).map(id=>allById.get(id)?.category)
+       .filter(key=>typeof key==='string'&&key.startsWith('综合推理-')))];
+      for(const key of keys){
+       if(seen.has(key))continue;
+       seen.add(key);
+       const questions=byCategory.get(key)||[];
+       if(questions.length||reserved.has(key))leaves.push({key,label:topic.title,questions});
+      }
+     }
+     for(const key of categories||[]){
+      if(typeof key!=='string'||!key.startsWith('综合推理-')||seen.has(key))continue;
+      seen.add(key);leaves.push({key,label:key.slice('综合推理-'.length),questions:byCategory.get(key)||[]});
+     }
+     for(const q of all){
+      const key=q.category;
+      if(typeof key!=='string'||!key.startsWith('综合推理-')||seen.has(key))continue;
+      seen.add(key);leaves.push({key,label:key.slice('综合推理-'.length),questions:byCategory.get(key)||[]});
+     }
+     if(leaves.length)appendSection(section.chapter,{id:section.id,title:section.title,leaves});
+    }else{
+     const key=section.title.replace(/^[一二三四五六七八九十]+[、.．]\s*/,'');
+     const questions=byCategory.get(key)||[];
+     if(questions.length||reserved.has(key))appendSection(section.chapter,{id:section.id,title:section.title,directKey:key,questions});
+    }
+   }
+  }
+  const locations=new Map();
+  for(const chapter of chapters)for(const section of chapter.sections){
+   if(section.directKey)locations.set(section.directKey,{sectionId:section.id,categoryKey:null});
+   for(const leaf of section.leaves||[])locations.set(leaf.key,{sectionId:section.id,categoryKey:leaf.key});
+  }
+  return {chapters,locations};
+ }
  function renderDirectory(){
   if(!directoryData)return;
   const {question,filtered,all,module,knowledge,categories}=directoryData;
@@ -181,6 +241,8 @@
   const scrollPane=$('examPracticeSide');
   const oldScroll=scrollPane.scrollTop;
   const isData=module==='data'&&Array.isArray(knowledge?.sections);
+  const isLogic=module==='argument'||module==='formal';
+  const logicTree=isLogic?buildLogicDirectory(module,knowledge,filtered,all,categories):null;
   const groups=[];
   if(isData){
    const byNode=new Map(categories.map(label=>[label,[]]));
@@ -194,34 +256,42 @@
     }
     if(courses.length)groups.push({chapter:section.chapter,courses});
    }
-  }else{
+  }else if(!isLogic){
    const byCategory=new Map(categories.map(label=>[label,[]]));
    for(const q of filtered){if(!byCategory.has(q.category))byCategory.set(q.category,[]);byCategory.get(q.category).push(q)}
    for(const [label,questions] of byCategory)groups.push({key:label,label,questions});
   }
-  const isFormal=module==='formal';
   const currentCategory=isData?question?.knowledgeNodeId:question?.category;
-  const allKeys=isData?groups.flatMap(section=>section.courses.flatMap(course=>course.leaves.map(leaf=>leaf.key))):groups.map(group=>group.key);
+  const logicSectionIds=new Set(logicTree?.chapters.flatMap(chapter=>chapter.sections.map(section=>section.id))||[]);
+  const logicCategoryKeys=new Set(logicTree?.locations.keys()||[]);
+  const activeLocation=logicTree?.locations.get(currentCategory);
+  const allKeys=isData?groups.flatMap(section=>section.courses.flatMap(course=>course.leaves.map(leaf=>leaf.key))):
+   isLogic?[...logicCategoryKeys]:groups.map(group=>group.key);
   let state=directoryStates.get(module);
   const activeChanged=!state||state.active!==question?.id;
-  if(!state||activeChanged){state={active:question?.id,expanded:currentCategory??null};directoryStates.set(module,state)}
-  else if(state.expanded!==null&&!allKeys.includes(state.expanded))state.expanded=currentCategory??null;
+  if(!state||activeChanged){
+   state={active:question?.id,expanded:currentCategory??null};
+   if(isLogic){state.expandedSection=activeLocation?.sectionId??null;state.expandedCategory=activeLocation?.categoryKey??null}
+   directoryStates.set(module,state);
+  }else if(isLogic){
+   if(state.expandedSection&&!logicSectionIds.has(state.expandedSection)){
+    state.expandedSection=activeLocation?.sectionId??null;state.expandedCategory=activeLocation?.categoryKey??null;
+   }else if(state.expandedCategory&&!logicCategoryKeys.has(state.expandedCategory)){
+    state.expandedCategory=activeLocation?.categoryKey??null;
+   }
+  }else if(state.expanded!==null&&!allKeys.includes(state.expanded))state.expanded=currentCategory??null;
   list.replaceChildren();
-  if(!groups.length){list.append(node('div','exam-directory-empty',all.length?'未找到匹配的题目':'暂无题目'));return}
+  if((isLogic&&!logicTree.chapters.length)||(!isLogic&&!groups.length)){
+   list.append(node('div','exam-directory-empty',all.length?'未找到匹配的题目':'暂无题目'));return;
+  }
   const sources=new Map(Array.from($('questionList').querySelectorAll('[data-id]'),el=>[el.dataset.id,el]));
   let groupIndex=0;
-  const renderLeaf=(key,label,questions)=>{
-   const expanded=state.expanded===key;
-   const group=node('section','exam-category-group'+(isData||isFormal&&root.ExamPractice.comprehensiveCategories.includes(key)?' exam-taxonomy-leaf':''));
-   const toggle=node('button','exam-category-toggle'+(currentCategory===key?' current':''));
-   toggle.type='button';toggle.dataset.category=key;toggle.setAttribute('aria-expanded',String(expanded));
-   const panelId='examCategoryPanel-'+module+'-'+groupIndex++;
-   toggle.setAttribute('aria-controls',panelId);
-   toggle.append(node('span','exam-category-chevron','›'),node('span','exam-category-name',label),node('span','exam-category-count',String(questions.length)));
-   toggle.onclick=()=>{state.expanded=state.expanded===key?null:key;renderDirectory();const next=Array.from(list.querySelectorAll('.exam-category-toggle')).find(el=>el.dataset.category===key);next?.focus({preventScroll:true})};
-   const panel=node('div','exam-category-questions exam-number-grid');panel.id=panelId;panel.hidden=!expanded;
-   if(expanded&&!questions.length)panel.append(node('p','exam-directory-empty','暂无题目'));
-   if(expanded)for(const q of questions){
+  const renderQuestionGrid=(key,questions,expanded=true)=>{
+   const panel=node('div','exam-category-questions exam-number-grid');panel.id='examCategoryPanel-'+module+'-'+groupIndex++;
+   panel.hidden=!expanded;
+   if(!expanded)return panel;
+   if(!questions.length)panel.append(node('p','exam-directory-empty','暂无题目'));
+   for(const q of questions){
     const source=sources.get(q.id);
     const button=node('button','exam-related-entry'+(q.id===question?.id?' active':''));
     button.type='button';button.dataset.questionId=q.id;
@@ -242,35 +312,91 @@
     button.onclick=()=>{if(q.id!==question?.id&&typeof root.navigatePracticeQuestion==='function')root.navigatePracticeQuestion(q.id,'directory')};
     panel.append(button);
    }
-   if(expanded)paintGroups(panel,key,questions.map(q=>q.id));
+   paintGroups(panel,key,questions.map(q=>q.id));
+   return panel;
+  };
+  const renderLeaf=(key,label,questions,settings={})=>{
+   const expanded=settings.expanded??(state.expanded===key);
+   const current=settings.current??(currentCategory===key);
+   const group=node('section','exam-category-group exam-taxonomy-leaf');
+   const toggle=node('button','exam-category-toggle'+(current?' current':''));
+   toggle.type='button';toggle.dataset.category=key;toggle.setAttribute('aria-expanded',String(expanded));
+   const panelId='examCategoryPanel-'+module+'-'+groupIndex++;
+   toggle.setAttribute('aria-controls',panelId);
+   toggle.append(node('span','exam-category-chevron','›'),node('span','exam-category-name',label),node('span','exam-category-count',String(questions.length)));
+   toggle.onclick=()=>{
+    if(settings.onToggle)settings.onToggle();
+    else state.expanded=state.expanded===key?null:key;
+    renderDirectory();
+    const next=Array.from(list.querySelectorAll('.exam-category-toggle')).find(el=>el.dataset.category===key);
+    next?.focus({preventScroll:true});
+   };
+   const panel=renderQuestionGrid(key,questions,expanded);panel.id=panelId;
    group.append(toggle,panel);return group;
   };
-  if(isData){
+  const renderLogicSection=section=>{
+   const total=section.directKey?section.questions.length:section.leaves.reduce((sum,leaf)=>sum+leaf.questions.length,0);
+   const current=section.directKey?currentCategory===section.directKey:section.leaves.some(leaf=>leaf.key===currentCategory);
+   const expanded=state.expandedSection===section.id;
+   const wrapper=node('section','exam-taxonomy-section');wrapper.dataset.sectionId=section.id;
+   const toggle=node('button','exam-category-toggle exam-taxonomy-section-toggle'+(current?' current':''));
+   toggle.type='button';toggle.dataset.taxonomySection=section.id;toggle.setAttribute('aria-expanded',String(expanded));
+   const panelId='examTaxonomySection-'+module+'-'+section.id;
+   toggle.setAttribute('aria-controls',panelId);
+   toggle.append(node('span','exam-category-chevron','›'),node('span','exam-category-name',section.title),node('span','exam-category-count',String(total)));
+   toggle.onclick=()=>{
+    const opening=state.expandedSection!==section.id;
+    state.expandedSection=opening?section.id:null;state.expandedCategory=null;
+    renderDirectory();
+    list.querySelector('[data-taxonomy-section="'+CSS.escape(section.id)+'"]')?.focus({preventScroll:true});
+   };
+   wrapper.append(toggle);
+   if(expanded){
+    const body=node('div','exam-taxonomy-section-body');body.id=panelId;
+    if(section.directKey)body.append(renderQuestionGrid(section.directKey,section.questions,true));
+    else for(const leaf of section.leaves){
+     body.append(renderLeaf(leaf.key,leaf.label,leaf.questions,{
+      expanded:state.expandedCategory===leaf.key,
+      current:currentCategory===leaf.key,
+      onToggle:()=>{state.expandedCategory=state.expandedCategory===leaf.key?null:leaf.key}
+     }));
+    }
+    wrapper.append(body);
+   }
+   return wrapper;
+  };
+  const renderLegacyLeaf=(key,label,questions)=>{
+   const expanded=state.expanded===key;
+   const group=node('section','exam-category-group'+(isData?' exam-taxonomy-leaf':''));
+   const toggle=node('button','exam-category-toggle'+(currentCategory===key?' current':''));
+   toggle.type='button';toggle.dataset.category=key;toggle.setAttribute('aria-expanded',String(expanded));
+   const panelId='examCategoryPanel-'+module+'-'+groupIndex++;
+   toggle.setAttribute('aria-controls',panelId);
+   toggle.append(node('span','exam-category-chevron','›'),node('span','exam-category-name',label),node('span','exam-category-count',String(questions.length)));
+   toggle.onclick=()=>{state.expanded=state.expanded===key?null:key;renderDirectory();const next=Array.from(list.querySelectorAll('.exam-category-toggle')).find(el=>el.dataset.category===key);next?.focus({preventScroll:true})};
+   const panel=renderQuestionGrid(key,questions,expanded);panel.id=panelId;
+   group.append(toggle,panel);return group;
+  };
+  if(isLogic){
+   for(const chapter of logicTree.chapters){
+    const chapterNode=node('section','exam-taxonomy-chapter exam-logic-chapter');
+    chapterNode.append(node('div','exam-taxonomy-chapter-title',chapter.title));
+    for(const section of chapter.sections)chapterNode.append(renderLogicSection(section));
+    list.append(chapterNode);
+   }
+  }else if(isData){
    for(const section of groups){
     const chapter=node('section','exam-taxonomy-chapter');
     chapter.append(node('div','exam-taxonomy-chapter-title',section.chapter));
     for(const course of section.courses){
      const courseGroup=node('div','exam-taxonomy-course');
      courseGroup.append(node('div','exam-taxonomy-course-title',course.title));
-     for(const leaf of course.leaves)courseGroup.append(renderLeaf(leaf.key,leaf.label,leaf.questions));
+     for(const leaf of course.leaves)courseGroup.append(renderLegacyLeaf(leaf.key,leaf.label,leaf.questions));
      chapter.append(courseGroup);
     }
     list.append(chapter);
    }
-  }else if(isFormal){
-   const comprehensiveKeys=root.ExamPractice.comprehensiveCategories;
-   let parent=null;
-   for(const group of groups){
-    if(comprehensiveKeys.includes(group.key)){
-     if(!parent){
-      parent=node('section','exam-taxonomy-course');
-      parent.append(node('div','exam-taxonomy-course-title','综合推理'));
-      list.append(parent);
-     }
-     parent.append(renderLeaf(group.key,group.label.slice('综合推理-'.length),group.questions));
-    }else list.append(renderLeaf(group.key,group.label,group.questions));
-   }
-  }else for(const group of groups)list.append(renderLeaf(group.key,group.label,group.questions));
+  }else for(const group of groups)list.append(renderLegacyLeaf(group.key,group.label,group.questions));
   scrollPane.scrollTop=oldScroll;
   if(activeChanged&&isWide()&&!edit&&!searchOpen&&!$('practiceView').hidden){
    const selected=list.querySelector('.exam-related-entry.active');

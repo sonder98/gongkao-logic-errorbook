@@ -10,6 +10,25 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
  try{
   await page.goto(target,{waitUntil:'domcontentloaded',timeout:30000});
   await page.locator('#examRelatedList .exam-related-entry').first().waitFor({state:'visible',timeout:20000});
+  const argumentHierarchy=await page.evaluate(()=>({
+   module:currentModule,
+   chapters:[...document.querySelectorAll('#examRelatedList>.exam-logic-chapter')].map(ch=>({
+    title:ch.querySelector('.exam-taxonomy-chapter-title')?.textContent,
+    sections:[...ch.querySelectorAll(':scope > .exam-taxonomy-section')].map(section=>section.querySelector('.exam-taxonomy-section-toggle')?.textContent.trim())
+   }))
+  }));
+  assert.equal(argumentHierarchy.module,'argument');
+  assert.deepEqual(argumentHierarchy.chapters.map(ch=>ch.title),['01 · 论证基础','02 · 题型与方法','03 · 选项陷阱']);
+  assert.deepEqual(argumentHierarchy.chapters.flatMap(ch=>ch.sections),['论证基础','由因推果','由果推因','相关性推因果','两句式推理','常见陷阱与力度']);
+  assert.ok(await page.locator('#examRelatedList .exam-taxonomy-section-body .exam-taxonomy-leaf').count()>0,
+    'Argument practice directory nests question topics under their knowledge section');
+  const argumentActive=await page.evaluate(()=>{
+   const q=QUESTIONS.find(item=>item.id===active);
+   const section=KNOWLEDGE.sections.find(s=>s.topics.some(t=>s.title+'-'+t.title===q?.category));
+   return {id:section?.id,category:q?.category};
+  });
+  assert.equal(await page.locator('[data-taxonomy-section='+JSON.stringify(argumentActive.id)+']').getAttribute('aria-expanded'),'true');
+  assert.equal(await page.locator('[data-category='+JSON.stringify(argumentActive.category)+']').getAttribute('aria-expanded'),'true');
   const searchButton=page.locator('#examPracticeSide [data-layout-mode="search"]');
   assert.equal(await page.locator('#examPracticeSide .personal-layout-tool').first().getAttribute('data-layout-mode'),'search');
   const fixture=await page.evaluate(()=>{const q=QUESTIONS.find(q=>q.stem?.length>10&&q.options?.[0]?.length>2);return {id:q.id,stem:q.stem.slice(0,10),option:q.options[0]}});
@@ -20,6 +39,32 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   await search.fill(fixture.option);await page.locator('[data-search-question-id='+JSON.stringify(fixture.id)+']').click();
   assert.equal(await page.evaluate(()=>active),fixture.id);assert.equal(await search.isVisible(),false);
   await searchButton.click();await search.press('Escape');assert.equal(await search.isVisible(),false);
+  await page.locator('#tabFormalPractice').click();
+  await page.waitForFunction(()=>currentModule==='formal');
+  await page.locator('#examRelatedList .exam-taxonomy-section').first().waitFor();
+  const formalHierarchy=await page.evaluate(()=>({
+   chapters:[...document.querySelectorAll('#examRelatedList>.exam-logic-chapter')].map(ch=>({
+    title:ch.querySelector('.exam-taxonomy-chapter-title')?.textContent,
+    sections:[...ch.querySelectorAll(':scope > .exam-taxonomy-section')].map(section=>section.querySelector('.exam-taxonomy-section-toggle')?.textContent.trim())
+   }))
+  }));
+  assert.deepEqual(formalHierarchy.chapters.map(ch=>ch.title),['形式逻辑']);
+  assert.deepEqual(formalHierarchy.chapters.flatMap(ch=>ch.sections),['一、翻译推理','二、矛盾推理','三、真假推理','四、综合推理']);
+  const comprehensive=page.locator('[data-section-id="formal-comprehensive"]');
+  await comprehensive.locator('[data-taxonomy-section]').click();
+  const comprehensiveLabels=await comprehensive.locator('.exam-taxonomy-leaf .exam-category-name').allTextContents();
+  assert.deepEqual(comprehensiveLabels,[
+   '入选名额（M选N）：进出名额与超员排除',
+   '分组与排期：容量核算、超员排除与刚好占满',
+   '一一对应与关系网络：排除矩阵与点线图',
+   '非一一对应匹配：候选集合与公共属性排查',
+   '排序推理：相对大小链与固定位置格',
+   '宫格推理','其他'
+  ]);
+  await comprehensive.locator('[data-category="综合推理-入选名额"]').click();
+  assert.equal(await comprehensive.locator('[data-question-id]').count(),1);
+  await page.locator('#tabPractice').click();
+  await page.waitForFunction(()=>currentModule==='argument');
   assert.equal(await page.locator('header.academic-topbar').isVisible(),true);
   assert.equal(await page.locator('#academicPracticeMode').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('#practiceView > aside > .site-tabs').count(),1);
