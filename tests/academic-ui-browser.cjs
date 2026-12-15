@@ -58,6 +58,16 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
    '必然与可能：四命题关系',
    '嵌套命题：先外后内'
   ]);
+  const contradiction=page.locator('[data-section-id="formal-contradiction"]');
+  await contradiction.locator('[data-taxonomy-section]').click();
+  assert.deepEqual(await contradiction.locator('.exam-taxonomy-leaf .exam-category-name').allTextContents(),[
+   '矛盾推理：两种结构与考场速解'
+  ]);
+  const truth=page.locator('[data-section-id="formal-truth"]');
+  await truth.locator('[data-taxonomy-section]').click();
+  assert.deepEqual(await truth.locator('.exam-taxonomy-leaf .exam-category-name').allTextContents(),[
+   '真假推理：找矛盾','真假推理：同真同假与真假联动'
+  ]);
   const comprehensive=page.locator('[data-section-id="formal-comprehensive"]');
   await comprehensive.locator('[data-taxonomy-section]').click();
   const comprehensiveLabels=await comprehensive.locator('.exam-taxonomy-leaf .exam-category-name').allTextContents();
