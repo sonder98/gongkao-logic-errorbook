@@ -6,7 +6,7 @@
  const wideMedia=root.matchMedia('(min-width:768px)');
  const directoryStates=new Map();
  let directoryData=null,wideMode=null,edit=null,editor=null;
- let searchPanel=null,searchInput=null,searchResults=null,searchCount=null,searchOpen=false;
+ let searchPanel=null,searchInput=null,searchResults=null,searchCount=null,searchOpen=false,pendingDirectoryLocation=null;
  const isWide=()=>wideMedia.matches;
  const $=id=>document.getElementById(id);
  function node(tag,className,text){
@@ -265,7 +265,11 @@
   const currentCategory=isData?question?.knowledgeNodeId:question?.category;
   const logicSectionIds=new Set(logicTree?.chapters.flatMap(chapter=>chapter.sections.map(section=>section.id))||[]);
   const logicCategoryKeys=logicTree?.leafKeys||new Set();
-  const activeLocation=logicTree?.locations.get(module==='formal'?question?.id:currentCategory);
+  let activeLocation=logicTree?.locations.get(module==='formal'?question?.id:currentCategory);
+  if(module==='formal'&&pendingDirectoryLocation?.module===module&&pendingDirectoryLocation.id===question?.id){
+   activeLocation={sectionId:pendingDirectoryLocation.sectionId,categoryKey:pendingDirectoryLocation.key};
+   pendingDirectoryLocation=null;
+  }
   const allKeys=isData?groups.flatMap(section=>section.courses.flatMap(course=>course.leaves.map(leaf=>leaf.key))):
    isLogic?[...logicCategoryKeys]:groups.map(group=>group.key);
   let state=directoryStates.get(module);
@@ -310,7 +314,7 @@
     }
     button.append(copy);
     button.setAttribute('aria-current',q.id===question?.id?'true':'false');
-    button.onclick=()=>{if(q.id!==question?.id&&typeof root.navigatePracticeQuestion==='function')root.navigatePracticeQuestion(q.id,'directory')};
+    button.onclick=()=>navigateDirectoryQuestion(q.id,key);
     panel.append(button);
    }
    paintGroups(panel,layoutKey,questions.map(q=>q.id));
@@ -668,6 +672,20 @@
   paintEditorGroups();
   pane.scrollTop=previousScroll;
  }
+ function navigateDirectoryQuestion(id,key){
+  if(directoryData?.module==='formal'){
+   const section=directoryData.knowledge?.sections?.find(s=>
+    s.topics?.some(topic=>topic.id===key)||key==='personal-'+s.id||
+    (s.id==='formal-comprehensive'&&String(key).startsWith('综合推理-')));
+   if(id===directoryData.question?.id){
+    const state=directoryStates.get('formal');
+    if(state&&section){state.expandedSection=section.id;state.expandedCategory=key;renderDirectory()}
+    return;
+   }
+   if(section)pendingDirectoryLocation={module:'formal',id,key,sectionId:section.id};
+  }
+  if(typeof root.navigatePracticeQuestion==='function')root.navigatePracticeQuestion(id,'directory');
+ }
  function scrollToPracticeTarget(target,behavior='smooth'){
   if(!target)return;
   const header=document.querySelector('header.academic-topbar');
@@ -678,5 +696,5 @@
   root.scrollTo({top:Math.max(0,root.scrollY+target.getBoundingClientRect().top-stickyHeight-12),behavior});
  }
  function jumpToMaterial(){scrollToPracticeTarget($('card')?.querySelector('.da-material'))}
- root.ExamLayout={init,onRender,openLibrary,closeLibrary,cancelLayoutEdit,isDrawerOpen:()=>drawerOpen,jumpToMaterial,scrollToPracticeTarget,isInitialized:()=>ready,isWide};
+ root.ExamLayout={init,onRender,openLibrary,closeLibrary,cancelLayoutEdit,isDrawerOpen:()=>drawerOpen,jumpToMaterial,scrollToPracticeTarget,navigateDirectoryQuestion,isInitialized:()=>ready,isWide};
 })(window);
