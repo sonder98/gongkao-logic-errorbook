@@ -679,6 +679,7 @@
   pane.scrollTop=previousScroll;
  }
  function navigateDirectoryQuestion(id,key){
+  if(id===directoryData?.question?.id&&directoryData?.module!=='formal')return;
   if(directoryData?.module==='formal'){
    const section=directoryData.knowledge?.sections?.find(s=>
     s.topics?.some(topic=>topic.id===key)||key==='personal-'+s.id||
