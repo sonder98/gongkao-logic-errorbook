@@ -50,6 +50,14 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   }));
   assert.deepEqual(formalHierarchy.chapters.map(ch=>ch.title),['形式逻辑']);
   assert.deepEqual(formalHierarchy.chapters.flatMap(ch=>ch.sections),['一、翻译推理','二、矛盾推理','三、真假推理','四、综合推理']);
+  const translation=page.locator('[data-section-id="formal-translation"]');
+  const translationLabels=await translation.locator('.exam-taxonomy-leaf .exam-category-name').allTextContents();
+  assert.deepEqual(translationLabels,[
+   '翻译推理：条件翻译与必然推出',
+   '所有与有些：五类集合推理模型',
+   '必然与可能：四命题关系',
+   '嵌套命题：先外后内'
+  ]);
   const comprehensive=page.locator('[data-section-id="formal-comprehensive"]');
   await comprehensive.locator('[data-taxonomy-section]').click();
   const comprehensiveLabels=await comprehensive.locator('.exam-taxonomy-leaf .exam-category-name').allTextContents();
@@ -61,7 +69,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
    '排序推理：相对大小链与固定位置格',
    '宫格推理','其他'
   ]);
-  await comprehensive.locator('[data-category="综合推理-入选名额"]').click();
+  await comprehensive.locator('[data-category="formal-comprehensive-selection"]').click();
   assert.equal(await comprehensive.locator('[data-question-id]').count(),1);
   await page.locator('#tabPractice').click();
   await page.waitForFunction(()=>currentModule==='argument');
