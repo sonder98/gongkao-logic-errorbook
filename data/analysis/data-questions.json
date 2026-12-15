@@ -1093,5 +1093,29 @@
       "quick": "\\[\\begin{aligned}\n\\Delta_{\\text{差}}&=\\frac{21810-6977}{14}\\times9\\\\\n&=\\frac{14833}{14}\\times9\\\\\n&=1059.5\\times9\\\\\n&=9535.5\\text{元}\n\\end{aligned}\\]\n选A。",
       "trap": "两项增速均为180%，百化分为9/5，现期对应14份、增量对应9份，可先求现期差，再除以14乘9。"
     }
+  },
+  {
+    "id": "data-2014-e-province-gdp-increase-first-half",
+    "materialId": "data-material-2014-e-province-gdp-first-half",
+    "type": "增长量",
+    "difficulty": "未知",
+    "ask": "2014年上半年与上年同期相比，E省地区生产总值增加了（ ）亿元？",
+    "options": [
+      "4814.3",
+      "349.6",
+      "5491.3",
+      "327.4"
+    ],
+    "answer": "D",
+    "knowledgeNodeId": "division-to-multiplication",
+    "analysis": {
+      "identify": "求增长量，增长率6.8%在10%以内，使用化除为乘。结合乘法放缩与误差方向判断选项。",
+      "locate": "现期量5141.7亿元，增长率6.8%。",
+      "formulaTitle": "步骤一 · 化除为乘，乘数凑整",
+      "formula": "原式：\n\\[\\Delta=\\frac{5141.7\\times6.8\\%}{1+6.8\\%}\\]\n化除为乘后，直接计算5141.7×6.8%不方便，先对两个乘数作反向放缩：\n\\[\\begin{aligned}\n6.8\\%&\\longrightarrow7\\%\\quad(\\text{估大约3\\%})\\\\\n5141.7&\\longrightarrow5000\\quad(\\text{估小约3\\%})\n\\end{aligned}\\]\n两项放缩误差大致抵消。\n\\[5141.7\\times6.8\\%\\approx5000\\times7\\%=350\\]",
+      "quickTitle": "步骤二 · 判断误差方向，直接选项",
+      "quick": "乘法放缩的误差很小；化除为乘本身在正增长时会使结果偏大约7%。\n因此，350仍明显偏大，实际增长量应比350低约7%。\nB项349.6与350非常接近，未体现化除为乘的误差修正；D项327.4符合向下修正的量级，选D。",
+      "trap": "先判断乘法放缩产生的误差，再判断化除为乘本身的误差。两项乘数反向放缩大致抵消，350仍需考虑正增长的向下修正。"
+    }
   }
 ]
