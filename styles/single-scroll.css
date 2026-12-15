@@ -961,7 +961,8 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
 .exam-taxonomy-chapter{display:grid;gap:8px;margin:0 0 15px;min-width:0}
 .exam-taxonomy-chapter-title{padding:5px 7px;color:#89958a;font-size:11px;font-weight:850;letter-spacing:.04em}
 .exam-taxonomy-course{display:grid;gap:3px;min-width:0}
-.exam-logic-chapter .exam-taxonomy-chapter-title{padding:5px 7px;color:#3e5847;font-size:12px;font-weight:850;letter-spacing:.7px}
+.exam-logic-chapter{gap:3px;margin:0 0 10px}
+.exam-logic-chapter .exam-taxonomy-chapter-title{padding:0 7px;color:#3e5847;font-size:11px;font-weight:850;line-height:1.25;letter-spacing:.7px}
 .exam-taxonomy-section{display:grid;gap:2px;min-width:0}
 .exam-taxonomy-section-toggle{min-height:43px;padding:8px 7px;font-size:14px;font-weight:800}
 .exam-taxonomy-section-toggle[aria-expanded=true]{background:#e8efe9;border-color:#cfddd0}

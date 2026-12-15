@@ -118,7 +118,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
    await page.setViewportSize({width,height:900});
    await assertStableGutter('#examPracticeSide');
    const expected=await sidebarWidths();
-   const open=page.locator('#examRelatedList .exam-category-toggle[aria-expanded="true"]');
+   const open=page.locator('#examRelatedList .exam-category-toggle[data-category][aria-expanded="true"]');
    if(await open.count()){
     await open.click();assert.deepEqual(await sidebarWidths(),expected,'Collapsing a category must not resize navigation');
     const first=page.locator('#examRelatedList .exam-category-toggle').first();
