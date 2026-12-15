@@ -185,7 +185,7 @@ assert.ok(vegetarian.trap.includes('相关性直接推出因果关系'),'共同�
 const commonCauseTopic=topicById.get('direction-confounding');
 assert.ok(commonCauseTopic.questionIds.includes(vegetarian.id),'共同原因知识点须反向关联素食与智商题');
 assert.ok(commonCauseTopic.patterns.some(pattern=>pattern.includes('C→A')&&pattern.includes('C→B'))&&commonCauseTopic.patterns.some(pattern=>pattern.includes('共现或相关不够格')),'共同原因知识点须明确因果证据要求');
-assert.equal(q.length,80,'argument catalog count');
+assert.equal(q.length,81,'argument catalog count');
 const formal=JSON.parse(fs.readFileSync(path.join(root,'data/formal/formal-questions.json'),'utf8'));
 assert.ok(Array.isArray(formal),'形式逻辑题库应是数组');
 const allIds=new Set(q.map(item=>item.id));
@@ -289,6 +289,24 @@ assert.ok(!Object.hasOwn(villageAward,'rule')&&!Object.hasOwn(trainingCourses,'r
 assert.equal(formal.length,37,'formal catalog count');
 const fujian=formal.find(q=>q.id==='formal-2015-fujian-disaster-unless-disagreement');
 assert.match(fujian.trap,/D.*可.*推出/);
+
+{
+ const item=q.find(entry=>entry.id==='unknown-phone-battery-life-primary-consideration');
+ assert.ok(item,'phone battery priority weakening question missing');
+ assert.equal(item.answer,'A');
+ assert.equal(item.category,'由因推果-引入他因：两者相比');
+ assert.equal(item.type,'削弱');
+ assert.equal(item.primaryTopicId,'introduce-other-factors-compare');
+ assert.equal(item.options.length,4);
+ assert.equal(item.image,'');
+ assert.equal(item.analysisFormat,'markdown');
+ assert.ok(item.structure.includes('隐含前提')&&item.structure.includes('旧款手机的续航存在短板'));
+ assert.ok(item.reason.includes('续航达到8小时')&&item.reason.includes('使用10小时')&&item.reason.includes('使用20小时'));
+ assert.ok(item.trap.includes('B项：反向加强')&&item.trap.includes('C项：解释力度较弱')&&item.trap.includes('D项：反向加强'));
+ assert.ok(item.rule.includes('首要考虑因素')&&item.rule.includes('足以满足消费者需求'));
+ assert.ok(topicById.get('introduce-other-factors-compare').questionIds.includes(item.id),'comparison-priority topic must reference the phone battery question');
+}
+
 require('./validate-explanation-style.cjs');
 console.log('题库校验通过：论证'+q.length+'道、形式'+formal.length+'道，历史ID保留，历史原图可用');
 
