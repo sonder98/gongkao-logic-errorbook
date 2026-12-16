@@ -29,7 +29,7 @@ const formalBook=JSON.parse(fs.readFileSync(path.join(root,'data/formal/formal-k
 assert.ok(DA.validate(materials,questions,book,
   [...argument,...formal].map(q=>q.id),
   [...argumentBook.sections,...formalBook.sections].flatMap(s=>s.topics.map(t=>t.id))));
-const expectedKnowledgeMap={"data-2017-cultural-industry-revenue-growth-amount":"division-to-multiplication","data-2014-e-province-gdp-increase-first-half":"division-to-multiplication","data-2011-urban-rural-income-increment-difference":"division","data-2014-shanghai-stock-turnover-growth-amount":"division","data-2018-c-city-real-estate-investment-growth-amount":"division-to-multiplication","data-2017-public-budget-expenditure-increase-over-100":"parts-method","data-2022-g-legal-aid-average-q1":"division","data-2018-q-passenger-average-distance":"division","data-2017-jiangsu-neighbors-unaware-count":"multiplication","data-2015-hebei-2013-highway-passengers":"division-to-multiplication","data-2020-fujian-2018-industrial-profits":"division-to-multiplication","data-2015-2016-micro-service-quarterly-average":"add-sub","data-2018-export-cross-border-b2c-growth-rate":"multiplication","data-2020-national-disposable-income-2019-base":"division-to-multiplication","data-manufacturing-profit-2010-from-high-tech-share":"scaling-fallback","data-2014-civil-aviation-turnover-growth-jan-nov":"division-to-multiplication","data-2020-poverty-alleviated-counties-rural-income-base":"division","data-2022-chemical-api-monthly-growth-over-three":"parts-method","data-2020-rural-income-growth-amount-6p9":"division-to-multiplication","data-2018-tea-export-value-growth-rate":"compound-interval-growth","data-2012-surveying-services-2006-multiple":"compound-interval-growth","data-2018-social-retail-sales-2015-multiple":"compound-interval-growth","data-2016-national-cotton-yield-per-area-growth":"growth-rate-decomposition","data-2020-real-estate-development-funding-2019-increase":"growth-rate-decomposition","data-2008-autumn-grain-share-of-total":"flatten-growth-basics","data-2016-may-imported-drug-mom-growth":"growth-quick-calculation","data-2022-q4-iron-ore-monthly-mom-trend":"growth-quick-calculation","data-2012-jiangsu-export-regions-base-comparison":"flatten-growth-base-comparison","data-2020-industrial-enterprise-profit-smallest-by-type":"flatten-growth-base-comparison","data-2019-city-congestion-highest-from-2020":"flatten-growth-base-comparison","data-2019-tier-one-city-congestion-ranking-from-2020":"flatten-growth-base-comparison","data-2016-s-city-processing-vs-special-customs-mobile-export-multiple":"flatten-growth-basics","data-2021-s-city-wholesale-retail-vs-accommodation-increase-multiple":"flatten-growth-increment-comparison","data-2020-g-province-import-commodity-unit-price-decline":"flatten-growth-increment-comparison","data-2019-express-nonlocal-vs-intracity-base-ratio":"flatten-growth-basics","data-2019-telecom-revenue-increase-under-1000":"fraction-mix-flexible-recognition","data-2017-a-province-telecom-postal-total-growth-range":"fraction-mix-quantitative","data-2022-s-city-primary-secondary-fdi-growth-range":"fraction-mix-quantitative","data-2008-industrial-new-product-sales-share":"flatten-growth-basics","data-2023-q1-eastern-trade-share-change":"share-special-two-period-difference","data-2021-china-digital-economy-global-share":"division","data-2020-s-province-primary-industry-employment-change":"share-special-two-period-partial-difference","data-forest-inventory-first-ninth-coverage-change":"share-special-ratio-conversion","data-2010-2019-graduate-applicant-annual-growth-comparison":"annual-change-average-growth-rate","data-2017-2022-migrant-workers-average-increment":"annual-change-average-increment"};
+const expectedKnowledgeMap={"data-2021-feb-utility-model-patent-grant-growth":"fraction-mix-quantitative","data-2017-cultural-industry-revenue-growth-amount":"division-to-multiplication","data-2014-e-province-gdp-increase-first-half":"division-to-multiplication","data-2011-urban-rural-income-increment-difference":"division","data-2014-shanghai-stock-turnover-growth-amount":"division","data-2018-c-city-real-estate-investment-growth-amount":"division-to-multiplication","data-2017-public-budget-expenditure-increase-over-100":"parts-method","data-2022-g-legal-aid-average-q1":"division","data-2018-q-passenger-average-distance":"division","data-2017-jiangsu-neighbors-unaware-count":"multiplication","data-2015-hebei-2013-highway-passengers":"division-to-multiplication","data-2020-fujian-2018-industrial-profits":"division-to-multiplication","data-2015-2016-micro-service-quarterly-average":"add-sub","data-2018-export-cross-border-b2c-growth-rate":"multiplication","data-2020-national-disposable-income-2019-base":"division-to-multiplication","data-manufacturing-profit-2010-from-high-tech-share":"scaling-fallback","data-2014-civil-aviation-turnover-growth-jan-nov":"division-to-multiplication","data-2020-poverty-alleviated-counties-rural-income-base":"division","data-2022-chemical-api-monthly-growth-over-three":"parts-method","data-2020-rural-income-growth-amount-6p9":"division-to-multiplication","data-2018-tea-export-value-growth-rate":"compound-interval-growth","data-2012-surveying-services-2006-multiple":"compound-interval-growth","data-2018-social-retail-sales-2015-multiple":"compound-interval-growth","data-2016-national-cotton-yield-per-area-growth":"growth-rate-decomposition","data-2020-real-estate-development-funding-2019-increase":"growth-rate-decomposition","data-2008-autumn-grain-share-of-total":"flatten-growth-basics","data-2016-may-imported-drug-mom-growth":"growth-quick-calculation","data-2022-q4-iron-ore-monthly-mom-trend":"growth-quick-calculation","data-2012-jiangsu-export-regions-base-comparison":"flatten-growth-base-comparison","data-2020-industrial-enterprise-profit-smallest-by-type":"flatten-growth-base-comparison","data-2019-city-congestion-highest-from-2020":"flatten-growth-base-comparison","data-2019-tier-one-city-congestion-ranking-from-2020":"flatten-growth-base-comparison","data-2016-s-city-processing-vs-special-customs-mobile-export-multiple":"flatten-growth-basics","data-2021-s-city-wholesale-retail-vs-accommodation-increase-multiple":"flatten-growth-increment-comparison","data-2020-g-province-import-commodity-unit-price-decline":"flatten-growth-increment-comparison","data-2019-express-nonlocal-vs-intracity-base-ratio":"flatten-growth-basics","data-2019-telecom-revenue-increase-under-1000":"fraction-mix-flexible-recognition","data-2017-a-province-telecom-postal-total-growth-range":"fraction-mix-quantitative","data-2022-s-city-primary-secondary-fdi-growth-range":"fraction-mix-quantitative","data-2008-industrial-new-product-sales-share":"flatten-growth-basics","data-2023-q1-eastern-trade-share-change":"share-special-two-period-difference","data-2021-china-digital-economy-global-share":"division","data-2020-s-province-primary-industry-employment-change":"share-special-two-period-partial-difference","data-forest-inventory-first-ninth-coverage-change":"share-special-ratio-conversion","data-2010-2019-graduate-applicant-annual-growth-comparison":"annual-change-average-growth-rate","data-2017-2022-migrant-workers-average-increment":"annual-change-average-increment"};
 assert.equal(Object.keys(expectedKnowledgeMap).length,questions.length,'全部正式题目均须映射到三级知识点');
 for(const q of questions){assert.equal(q.knowledgeNodeId,expectedKnowledgeMap[q.id],'题目映射到既有知识节点：'+q.id);assert.equal(Object.hasOwn(q,'category'),false,'题库不再独立维护 category：'+q.id)}
 const runtimeQuestions=DA.applyKnowledgeCategories(questions.map(q=>({...q})),book);
@@ -341,7 +341,7 @@ for(const token of [String.raw`\frac{6409}{2601}`,String.raw`\frac{64}{26}`,Stri
 assert.ok(example73.formula.includes('先定性判断，排除D')&&example73.formula.includes('不必精算基期比'),
  '例题展示先定性、后现期比估算及误差对线段距离的影响');
 assert.equal(example73.materialImage,undefined,'文字教材例题不擅自新增截图文件');
-assert.deepEqual(lesson07.questionIds,["data-2019-telecom-revenue-increase-under-1000","data-2017-a-province-telecom-postal-total-growth-range","data-2022-s-city-primary-secondary-fdi-growth-range"],'第7课关联三道正式课后习题，原教材例题不入习题库');
+assert.deepEqual(lesson07.questionIds,["data-2019-telecom-revenue-increase-under-1000","data-2017-a-province-telecom-postal-total-growth-range","data-2022-s-city-primary-secondary-fdi-growth-range","data-2021-feb-utility-model-patent-grant-growth"],'第7课关联四道正式课后习题，原教材例题不入习题库');
 const exactExample73=(2601+6409)/(2601/1.098+6409/1.033)-1;
 assert.ok(Math.abs(exactExample73-.051)<0.001,'题目增长率计算独立校验约5.1%，答案B');
 
@@ -359,7 +359,7 @@ for(const token of [
  '基期比不可能达到约25倍','结论：选B（0%）'
 ]) assert.ok(example73Water.formula.includes(token),'水产品例题应忠实保留用户解题链：'+token);
 assert.equal(example73Water.materialImage,undefined,'本题作为教材文字例题，不新建独立图像资源');
-assert.deepEqual(lesson07.questionIds,["data-2019-telecom-revenue-increase-under-1000","data-2017-a-province-telecom-postal-total-growth-range","data-2022-s-city-primary-secondary-fdi-growth-range"],'第7课关联三道正式课后习题，原教材例题不入习题库');
+assert.deepEqual(lesson07.questionIds,["data-2019-telecom-revenue-increase-under-1000","data-2017-a-province-telecom-postal-total-growth-range","data-2022-s-city-primary-secondary-fdi-growth-range","data-2021-feb-utility-model-patent-grant-growth"],'第7课关联四道正式课后习题，原教材例题不入习题库');
 const waterActualRate=((2700.09-2114.38)/
  ((2700.09/1.032)-(2114.38/1.0413))-1);
 assert.ok(Math.abs(waterActualRate)<0.003,'非养殖水产品实际增长率接近0%，B符合计算');
@@ -394,7 +394,7 @@ for(const token of [
 }
 assert.ok(!flexibleMix.items[0].caution&&!phoneMixExample.note,'不得额外增加数学限制与警告');
 assert.equal(phoneMixExample.materialImage,undefined,'本题直接使用文字教材材料，不创建正式习题图片');
-assert.deepEqual(lesson07.questionIds,["data-2019-telecom-revenue-increase-under-1000","data-2017-a-province-telecom-postal-total-growth-range","data-2022-s-city-primary-secondary-fdi-growth-range"],'第7课关联三道正式课后习题，原教材例题不入习题库');
+assert.deepEqual(lesson07.questionIds,["data-2019-telecom-revenue-increase-under-1000","data-2017-a-province-telecom-postal-total-growth-range","data-2022-s-city-primary-secondary-fdi-growth-range","data-2021-feb-utility-model-patent-grant-growth"],'第7课关联四道正式课后习题，原教材例题不入习题库');
 assert.ok(Math.abs((8.2-7.4)/(7.4-6.7)-8/7)<1e-12,'增长率距离之比为8/7，最接近C');
 
 const flattenedMix=lesson07.contentSections[4];
@@ -432,7 +432,7 @@ assert.deepEqual(steps75.map(x=>x.title),['第一步：拉平增长率','第二�
 assert.deepEqual(flattenedMix.items[3].table.rows,[['第5课：乘积增长率','推导修正增长率公式'],['第6课：拉平增长率','统一增长倍数，获得基期比'],['第7课：分式混合','根据基期比确定距离比，求未知增长率']]);
 assert.ok(flattenedMix.items.every(x=>x.workedExamples===undefined&&x.caution===undefined),'7.5不建立例题卡或新数学边界');
 assert.ok(!JSON.stringify(flattenedMix).includes('不是')&&!JSON.stringify(flattenedMix).includes('而是'),'7.5使用简洁教材语言');
-assert.deepEqual(lesson07.questionIds,["data-2019-telecom-revenue-increase-under-1000","data-2017-a-province-telecom-postal-total-growth-range","data-2022-s-city-primary-secondary-fdi-growth-range"],'第7课关联三道正式课后习题，原教材例题不入习题库');
+assert.deepEqual(lesson07.questionIds,["data-2019-telecom-revenue-increase-under-1000","data-2017-a-province-telecom-postal-total-growth-range","data-2022-s-city-primary-secondary-fdi-growth-range","data-2021-feb-utility-model-patent-grant-growth"],'第7课关联四道正式课后习题，原教材例题不入习题库');
 const trueImportRate=(680.7-584.7)/(680.7/1.803-584.7/1.869)-1;
 assert.ok(Math.abs(trueImportRate-.4839)<.002,'准确核对示例答案C');
 assert.ok(flattenedMix.items[0].list.items[1].includes("现期比估算基期比可能产生较大误差"),"推导及速算路径需保留：现期比估算基期比可能产生较大误差");
@@ -492,7 +492,7 @@ assert.ok(quarterMix.subitems[2].formula.includes(String.raw`532/530-1`)&&quarte
 assert.ok(quarterMix.subitems[2].keyPoint.includes('选择A（0.4%）'),'最终答案A');
 assert.ok(quarterMix.subitems[3].formula.includes(String.raw`1.036(C-B)`)&&quarterMix.subitems[3].formula.includes(String.raw`1.036(B-A)`)&&quarterMix.subitems[3].formula.includes(String.raw`\frac{C-B}{B-A}`),'同一增长倍数可还原2022年季度比');
 assert.ok(!quarterMix.workedExamples&&!quarterMix.caution,'新内容为独立知识正文，不新增例题卡和条件');
-assert.deepEqual(lesson07.questionIds,["data-2019-telecom-revenue-increase-under-1000","data-2017-a-province-telecom-postal-total-growth-range","data-2022-s-city-primary-secondary-fdi-growth-range"],'第7课关联三道正式课后习题，原教材例题不入习题库');
+assert.deepEqual(lesson07.questionIds,["data-2019-telecom-revenue-increase-under-1000","data-2017-a-province-telecom-postal-total-growth-range","data-2022-s-city-primary-secondary-fdi-growth-range","data-2021-feb-utility-model-patent-grant-growth"],'第7课关联四道正式课后习题，原教材例题不入习题库');
 const q4Leveled=2122.4*1.036/1.048-1566.2;
 const q3Leveled=1566.2-1036.2;
 assert.ok(Math.abs((q4Leveled/q3Leveled-1)-.0036)<.0004,'按真实累计同比独立核算约0.36%选A');
@@ -896,8 +896,8 @@ assert.ok(!newExample.formula.includes('2534')&&!newExample.formula.includes('25
 assert.ok(!newExample.note,'删除学生正文中的旧笔误与额外精度辩护');
 assert.deepEqual(scaling.questionIds,['data-2022-g-legal-aid-average-q1','data-2018-q-passenger-average-distance','data-2017-jiangsu-neighbors-unaware-count','data-2015-2016-micro-service-quarterly-average','data-2018-export-cross-border-b2c-growth-rate','data-2020-poverty-alleviated-counties-rural-income-base','data-2021-china-digital-economy-global-share','data-2014-shanghai-stock-turnover-growth-amount','data-2011-urban-rural-income-increment-difference'],'第3课应关联九道正式题');
 assert.ok(division.items.some(item=>item.title==='精度与量级判断'&&item.example.includes('连续两个步骤')),'应保留有效数字、量级判断连续两步');
-assert.equal(materials.length,44,'材料共44份');
-assert.equal(questions.length,45,'正式习题共45道');
+assert.equal(materials.length,45,'材料共45份');
+assert.equal(questions.length,46,'正式习题共46道');
 const povertyMaterial=materials.find(m=>m.id==='data-material-2021-poverty-alleviated-counties-rural-income');
 const povertyQuestion=questions.find(q=>q.id==='data-2020-poverty-alleviated-counties-rural-income-base');
 assert.ok(povertyMaterial&&povertyQuestion,'脱贫县人均收入基期量习题与材料必须存在');
@@ -1510,7 +1510,7 @@ assert.ok(DA.explanationHtml(expressBaseQuestion).includes('data-da-tex'),'快�
 const exactExpressBaseRatio=(693.6/(1+.359))/(121.7/(1+.102));
 assert.ok(exactExpressBaseRatio>4.6&&exactExpressBaseRatio<4.65,'快递基期比约4.62，对应C选项4.6');
 assert.equal(lesson06.questionIds.filter(x=>x==='data-2020-g-province-import-commodity-unit-price-decline'||x==='data-2019-express-nonlocal-vs-intracity-base-ratio').length,2,'两道题各关联第6课一次');
-assert.equal(materials.length,44,'材料共44份');
+assert.equal(materials.length,45,'材料共45份');
 // Lesson 7 after-class exercise: telecom revenue change, direct component-increment strategy.
 const telecomQid='data-2019-telecom-revenue-increase-under-1000';
 const telecomMid='data-material-2019-telecom-fixed-mobile-revenue';
@@ -1532,7 +1532,7 @@ assert.ok(telecomQuestion.analysis.quick.includes(String.raw`380-270`)&&telecomQ
 assert.ok(telecomQuestion.analysis.trap.includes('基期比')&&telecomQuestion.analysis.trap.includes('混合增长率'),'保留先算混合增速增加计算量的陷阱');
 assert.ok(DA.explanationHtml(telecomQuestion).includes('data-da-tex'),'新增题目数学公式应渲染');
 assert.ok(DA.materialHtml(telecomMaterial).includes('2.6个百分点'),'材料的比重变化需呈现');
-assert.deepEqual(lesson07.questionIds,["data-2019-telecom-revenue-increase-under-1000","data-2017-a-province-telecom-postal-total-growth-range","data-2022-s-city-primary-secondary-fdi-growth-range"],'第7课三道课后习题按入库顺序关联且没有重复');
+assert.deepEqual(lesson07.questionIds,["data-2019-telecom-revenue-increase-under-1000","data-2017-a-province-telecom-postal-total-growth-range","data-2022-s-city-primary-secondary-fdi-growth-range","data-2021-feb-utility-model-patent-grant-growth"],'第7课四道课后习题按入库顺序关联且没有重复');
 const fixedActualIncrease=4161*(.095/1.095);
 const mobileActualIncrease=8942*(-.029/(1-.029));
 assert.ok(fixedActualIncrease+mobileActualIncrease>90&&fixedActualIncrease+mobileActualIncrease<100,'独立精算总增量约94亿元，答案A');
@@ -1582,7 +1582,7 @@ const exactPostalGrowth=6065.71/(3575.86/1.758+2489.85/1.32)-1;
 const exactForeignGrowth=8.9/(239.6/1.004-230.7/1.01)-1;
 assert.ok(exactPostalGrowth>.5&&exactPostalGrowth<.75,'邮电整体增速约54.7%，选C');
 assert.ok(exactForeignGrowth<-.02,'第一二产业实际外资增速约-13%，选D');
-assert.deepEqual(lesson07.questionIds,["data-2019-telecom-revenue-increase-under-1000","data-2017-a-province-telecom-postal-total-growth-range","data-2022-s-city-primary-secondary-fdi-growth-range"],'三道正式课后习题均关联到第7课');
+assert.deepEqual(lesson07.questionIds,["data-2019-telecom-revenue-increase-under-1000","data-2017-a-province-telecom-postal-total-growth-range","data-2022-s-city-primary-secondary-fdi-growth-range","data-2021-feb-utility-model-patent-grant-growth"],'四道正式课后习题均关联到第7课');
 
 console.log('Data analysis OK:',materials.length,'materials,',questions.length,'questions,',
   book.sections.reduce((sum,s)=>sum+s.topics.length,0),'knowledge topics; rendering fixture validated');
@@ -2034,4 +2034,19 @@ assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTrade
  assert.equal(q.options.map(Number).reduce((a,b)=>Math.abs(a-corrected)<Math.abs(b-corrected)?a:b),8963);
  assert.ok(DA.rich(q.analysis.formula).includes('data-da-tex')&&DA.rich(q.analysis.quick).includes('data-da-tex'));
  assert.equal(estimation.questionIds.filter(x=>x===q.id).length,1);
+}
+
+// 全国实用新型专利授权：完整13个月图表与线段法。
+{
+ const q=questions.find(q=>q.id==="data-2021-feb-utility-model-patent-grant-growth");
+ const m=materials.find(m=>m.id===q.materialId);
+ assert.equal(q.knowledgeNodeId,'fraction-mix-quantitative');
+ assert.equal(q.answer,'D');
+ assert.deepEqual(q.options,['低于50%','在50%～100%之间','在100%～150%之间','高于150%']);
+ assert.deepEqual(m.blocks,[{"type":"image","src":"assets/data-analysis/utility-model-patent-grants-2020-2021.svg","alt":"2020年1月-2021年1月全国实用新型专利申请授权情况。职务专利申请授权数、非职务专利申请授权数（万件）、总授权数同比增速（%）：2020年1月：11.1、1.5、-13.1%；2020年2月：10.0、1.3、9.7%；2020年3月：9.2、1.4、-16.5%；2020年4月：18.4、2.2、57.3%；2020年5月：18.7、2.2、78.6%；2020年6月：23.0、2.9、110.6%；2020年7月：22.0、3.3、83.3%；2020年8月：19.4、3.2、54.8%；2020年9月：19.6、3.3、92.4%；2020年10月：19.1、3.4、97.4%；2020年11月：17.3、3.0、37.2%；2020年12月：19.3、3.2、30.8%；2021年1月：15.2、2.4、39.7%。"}]);
+ assert.ok(q.analysis.locate.includes('12.6')&&q.analysis.locate.includes('11.3'));
+ assert.ok(q.analysis.quick.includes('160')&&q.analysis.quick.includes('选D'));
+ assert.ok(DA.explanationHtml(q).includes("assets/data-analysis/utility-model-patent-growth-mix-line.svg"));
+ assert.ok(DA.materialHtml(m).includes("assets/data-analysis/utility-model-patent-grants-2020-2021.svg"));
+ assert.ok(100+(100-39.7)*12.6/11.3>160);
 }
