@@ -1460,7 +1460,7 @@ html.scratch-session-active :is(.kc-entry,.kc-add,.kc-panel,.kc-mark-layer),body
  #practiceView.practice-comments-open>aside.practice-comments-rail{position:fixed;z-index:85;right:12px;top:calc(var(--exam-header-height,80px) + 12px);bottom:12px;width:min(380px,calc(100vw - 24px));height:auto;max-height:none;min-height:0}
 }
 @media(max-width:767px){
- #practiceView.practice-comments-open>aside.practice-comments-rail{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:min(76dvh,680px);max-height:calc(100dvh - 88px);border-radius:13px;z-index:85}
+ #practiceView.practice-comments-open>aside.practice-comments-rail{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:min(60dvh,560px);max-height:calc(100dvh - 220px);border-radius:13px;z-index:85}
  .pc-head{padding:12px 13px 9px}
  .pc-head-title strong{font-size:16px}
  .pc-body{padding:8px 9px 10px;gap:8px}
