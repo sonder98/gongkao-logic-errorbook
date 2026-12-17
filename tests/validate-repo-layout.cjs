@@ -20,6 +20,7 @@ const scripts=[
  'src/knowledge/knowledge-controller.js','src/knowledge/knowledge-comments.js',
  'src/practice/practice-view-model.js',
  'src/practice/practice-card.js',
+ 'src/practice/practice-comments.js',
  'src/core/progress-repository.js',
  'src/sync/cloud-gateway.js',
  'src/sync/cloud-service.js',
