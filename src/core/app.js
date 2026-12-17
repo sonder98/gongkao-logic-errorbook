@@ -894,9 +894,27 @@ function initQuestionListWheel(){
 }
 initQuestionListWheel();
 const practiceCard=ExamPracticeCard.create({safe,DataAnalysis});
+function practiceCommentCategory(question,module){
+ if(module==='argument'){
+  const section=ARGUMENT_KNOWLEDGE?.sections?.find(item=>item.topics?.some(topic=>item.title+'-'+topic.title===question.category));
+  return section?.chapter?.replace(/^\d+\s*[·.、]\s*/,'')||question.category;
+ }
+ if(module==='formal'){
+  const section=FORMAL_KNOWLEDGE?.sections?.find(item=>item.topics?.some(topic=>topic.questionIds?.includes(question.id))||
+   (item.id==='formal-comprehensive'&&String(question.category||'').startsWith('综合推理-'))||
+   item.title.replace(/^[一二三四五六七八九十]+、\s*/,'')===question.category);
+  return section?.title?.replace(/^[一二三四五六七八九十]+、\s*/,'')||question.category;
+ }
+ if(module==='data'){
+  const section=DATA_KNOWLEDGE?.sections?.find(item=>item.topics?.some(topic=>topic.questionIds?.includes(question.id)));
+  return section?.title||question.category||'其他题型';
+ }
+ return question.category||'其他';
+}
 const practiceComments=ExamPracticeComments.create({
  getUser:()=>user,getClient:()=>db,
  getQuestions:module=>moduleResources(module).questions,
+ getCommentCategory:practiceCommentCategory,
  getQuestionLabel:(q,questions)=>q.category+' · 第'+String(ExamPractice.categoryNumber(questions,q)).padStart(2,'0')+'题',
  renderMarkdown:value=>practiceCard.renderMarkdown(value,true),
  renderMath:node=>DataAnalysis.renderMath(node),

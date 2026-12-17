@@ -129,6 +129,19 @@ async function signedPage(browser,account){
   await other.page.evaluate(()=>ExamPracticeCommentsController.sync());
   assert.equal(await other.page.locator('#practiceCommentsRail .pc-card').count(),0,'Another account cannot read these comments');
 
+  const categoryChecks=await a.page.evaluate(()=>[
+   {module:'argument',id:ARGUMENT_QUESTIONS.find(q=>q.category.startsWith('由因推果-')).id,label:'题型与方法'},
+   {module:'formal',id:FORMAL_QUESTIONS.find(q=>q.category.startsWith('综合推理-')).id,label:'综合推理'},
+   {module:'data',id:DATA_QUESTIONS.find(q=>q.knowledgeNodeId==='division').id,label:'速算'}
+  ]);
+  for(const item of categoryChecks){
+   await a.page.evaluate(value=>{activateModule(value.module);openPractice(value.id)},item);
+   await a.page.locator('#practiceCommentsToggle').click();
+   await a.page.locator('#practiceCommentsToggle').click();
+   await panel.locator('.pc-head-title strong').getByText(item.label,{exact:true}).waitFor();
+   assert.equal(await panel.locator('.pc-head-title strong').textContent(),item.label,'Comments group under the module primary directory: '+item.module);
+  }
+
   for(const viewport of [{width:1024,height:768},{width:390,height:844}]){
    await a.page.setViewportSize(viewport);await a.page.waitForTimeout(100);
    const bounds=await panel.boundingBox();

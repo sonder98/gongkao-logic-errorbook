@@ -5,13 +5,13 @@
  const DRAFT_PREFIX='exam_practice_comment_draft_v1:';
  const MODULE_NAMES={argument:'论证逻辑',formal:'形式逻辑',data:'资料分析',verbal:'言语理解'};
  const REF_TOKEN=/\[\[question:([A-Za-z0-9_-]+)\]\]/g;
- function create({getUser,getClient,getQuestions,getQuestionLabel,renderMarkdown,renderMath,onNavigate,storage=localStorage}){
+ function create({getUser,getClient,getQuestions,getQuestionLabel,getCommentCategory,renderMarkdown,renderMath,onNavigate,storage=localStorage}){
   const d=document,w=window,host=d.getElementById('practiceCommentsRail');
   const view=d.getElementById('practiceView');
   const panel=el('section','pc-panel');
   panel.setAttribute('aria-label','题目评论工作区');
   host?.append(panel);
-  let owner=getUser()?.id||'guest',browseQuestion=null,browseModule='',browseQuestions=[];
+  let owner=getUser()?.id||'guest',browseQuestion=null,browseModule='',browseCategory='',browseQuestions=[];
   let scopeModule='',scopeCategory='',scopeQuestions=[],key='',rows=[],editor=null,opened=false;
   let status='',busy=false,again=false,editorField=null,savedRange=null,picker=null;
   function el(tag,cls,value){
@@ -42,6 +42,7 @@
   function labelForQuestion(q,questions){
    return q?getQuestionLabel(q,questions||scopeQuestions):'题目已不存在';
   }
+  function categoryForQuestion(q,module){return q?String(getCommentCategory(q,module)||q.category||'其他'):''}
   function questionById(id){return scopeQuestions.find(q=>q.id===id)||null}
   function referenceMeta(id,refs){
    const saved=(refs||[]).find(item=>item.question_id===id);
@@ -100,12 +101,12 @@
   function updateToggle(){
    const toggle=d.getElementById('practiceCommentsToggle');
    if(!toggle)return;
-   const count=scopeModule===browseModule&&scopeCategory===browseQuestion?.category
-    ?currentRows().length:readScope(scopeKey(owner,browseModule,browseQuestion?.category||'')).filter(row=>!row.deleted).length;
+   const count=scopeModule===browseModule&&scopeCategory===browseCategory
+    ?currentRows().length:readScope(scopeKey(owner,browseModule,browseCategory||'')).filter(row=>!row.deleted).length;
    toggle.textContent='评论'+(count?' · '+count:'');
    toggle.setAttribute('aria-expanded',String(opened));
    toggle.hidden=!browseQuestion;
-   toggle.title=browseQuestion?'查看「'+browseQuestion.category+'」下的题目评论':'当前没有可评论的题目';
+   toggle.title=browseQuestion?'查看「'+browseCategory+'」下的题目评论':'当前没有可评论的题目';
   }
   function setOpen(value){
    opened=Boolean(value);
@@ -118,18 +119,18 @@
    if(label)label.textContent=browseQuestion?'当前浏览：'+labelForQuestion(browseQuestion,browseQuestions):'当前没有打开的题目';
    const add=panel.querySelector('.pc-add-current');
    if(add){
-    const same=browseQuestion&&browseModule===scopeModule&&browseQuestion.category===scopeCategory;
+    const same=browseQuestion&&browseModule===scopeModule&&browseCategory===scopeCategory;
     const existing=same?rows.find(row=>row.question_id===browseQuestion.id&&!row.deleted):null;
     add.hidden=!same||Boolean(editor);
     add.textContent=existing?'编辑当前题目评论':'为当前题目添加评论';
     add.disabled=!same||Boolean(editor);
    }
    const switcher=panel.querySelector('.pc-switch-scope');
-   if(switcher)switcher.hidden=Boolean(editor)||!browseQuestion||browseModule===scopeModule&&browseQuestion.category===scopeCategory;
+   if(switcher)switcher.hidden=Boolean(editor)||!browseQuestion||browseModule===scopeModule&&browseCategory===scopeCategory;
   }
   function openScopeForBrowse(){
    if(!browseQuestion)return;
-   loadScope(browseModule,browseQuestion.category,browseQuestions);
+   loadScope(browseModule,browseCategory,browseQuestions);
   }
   function togglePanel(){
    if(opened){setOpen(false);return}
@@ -151,7 +152,7 @@
     if(editor.question_id===question.id){editorField?.focus();return}
     setStatus('请先保存或取消当前评论，再编辑另一道题');return;
    }
-   if(question.category!==scopeCategory){
+   if(categoryForQuestion(question,scopeModule)!==scopeCategory){
     setStatus('当前题目不属于这个评论目录');return;
    }
    const old=rows.find(row=>row.question_id===question.id&&!row.deleted);
@@ -314,7 +315,7 @@
     results.replaceChildren();
     const term=search.value.trim().toLocaleLowerCase();
     const matched=scopeQuestions.filter(q=>{
-     if(!term)return q.id===editor.question_id||q.category===scopeCategory;
+     if(!term)return q.id===editor.question_id||categoryForQuestion(q,scopeModule)===scopeCategory;
      const content=[q.id,labelForQuestion(q,scopeQuestions),q.title,q.stem,q.ask,...(q.options||[])].join(' ').toLocaleLowerCase();
      return content.includes(term);
     }).slice(0,12);
@@ -443,7 +444,7 @@
    add.hidden=true;body.append(add);
    const switcher=button('切换到当前题目目录',()=>{
     if(editor||!browseQuestion)return;
-    loadScope(browseModule,browseQuestion.category,browseQuestions);paintPanel();void sync();
+    loadScope(browseModule,browseCategory,browseQuestions);paintPanel();void sync();
    },'pc-switch-scope');switcher.hidden=true;body.append(switcher);
    if(editor)body.append(renderEditor());
    const list=el('div','pc-list');
@@ -556,7 +557,7 @@
    if(nextOwner!==owner){
     setOpen(false);editor=null;editorField=null;scopeModule='';scopeCategory='';scopeQuestions=[];rows=[];key='';owner=nextOwner;
    }
-   browseQuestion=question||null;browseQuestions=questions||[];browseModule=module||'';
+   browseQuestion=question||null;browseQuestions=questions||[];browseModule=module||'';browseCategory=categoryForQuestion(browseQuestion,browseModule);
    if(opened)updateBrowse();
    updateToggle();
   }

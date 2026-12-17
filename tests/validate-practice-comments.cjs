@@ -14,6 +14,7 @@ assert.ok(html.includes('id="practiceCommentsRail"'));
 assert.ok(sw.includes("'./src/practice/practice-comments.js'"));
 assert.match(sw,/const CACHE_VERSION = 'v98'/);
 assert.ok(app.includes('ExamPracticeComments.create')&&app.includes('practiceComments.onRender'));
+assert.ok(app.includes('function practiceCommentCategory')&&app.includes('getCommentCategory:practiceCommentCategory'),'Comments must group by each module primary directory');
 assert.ok(layout.includes('practiceCommentsToggle')&&layout.includes('ExamPracticeCommentsController?.toggle()'));
 assert.ok(css.includes('#practiceView.practice-comments-open.shell')&&css.includes('.pc-editor-reference')&&css.includes('.pc-picker-host'));
 assert.ok(source.includes('[[question:')&&source.includes("search.type='search'")&&source.includes("practice_comments"));
