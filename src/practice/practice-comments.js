@@ -101,12 +101,11 @@
   function updateToggle(){
    const toggle=d.getElementById('practiceCommentsToggle');
    if(!toggle)return;
-   const count=scopeModule===browseModule&&scopeCategory===browseCategory
-    ?currentRows().length:readScope(scopeKey(owner,browseModule,browseCategory||'')).filter(row=>!row.deleted).length;
+   const count=opened?currentRows().length:readScope(scopeKey(owner,browseModule,browseCategory||'')).filter(row=>!row.deleted).length;
    toggle.textContent='评论'+(count?' · '+count:'');
    toggle.setAttribute('aria-expanded',String(opened));
    toggle.hidden=!browseQuestion;
-   toggle.title=browseQuestion?'查看「'+browseCategory+'」下的题目评论':'当前没有可评论的题目';
+   toggle.title=opened?'评论工作区：'+scopeCategory:(browseQuestion?'查看「'+browseCategory+'」下的题目评论':'当前没有可评论的题目');
   }
   function setOpen(value){
    opened=Boolean(value);

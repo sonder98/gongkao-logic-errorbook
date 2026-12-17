@@ -133,6 +133,29 @@ async function signedPage(browser,account){
   await b.page.locator('#practiceCommentsToggle').click();
   await b.page.evaluate(()=>ExamPracticeCommentsController.sync());
   await b.page.locator('#practiceCommentsRail .pc-card').waitFor({state:'visible'});
+  await b.context.setOffline(true);
+  await b.page.locator('#practiceCommentsRail .pc-card .pc-card-action').filter({hasText:'编辑'}).click();
+  await b.page.locator('#practiceCommentsRail .pc-field').fill('离线暂存版本');
+  await b.page.getByRole('button',{name:'保存评论'}).click();
+  assert.equal(await b.page.locator('#practiceCommentsRail .pc-status').textContent(),'待同步','Offline edits remain queued locally');
+  assert.equal(cloudRows.get(accounts.a.id+':verbal:'+seed.first).version,1,'Offline edit does not overwrite cloud data');
+
+  await a.page.evaluate(id=>{activateModule('verbal');openPractice(id)},seed.first);
+  await a.page.locator('#practiceCommentsToggle').click();
+  await a.page.locator('#practiceCommentsToggle').click();
+  await a.page.locator('#practiceCommentsRail .pc-card').waitFor({state:'visible'});
+  await a.page.locator('#practiceCommentsRail .pc-card .pc-card-action').filter({hasText:'编辑'}).click();
+  await a.page.locator('#practiceCommentsRail .pc-field').fill('云端更新版本');
+  await a.page.getByRole('button',{name:'保存评论'}).click();
+  await a.page.waitForFunction(()=>document.querySelector('#practiceCommentsRail .pc-status')?.textContent==='已同步');
+  assert.equal(cloudRows.get(accounts.a.id+':verbal:'+seed.first).version,2,'A second device advances the cloud version');
+
+  await b.context.setOffline(false);
+  await b.page.evaluate(()=>ExamPracticeCommentsController.sync());
+  await b.page.locator('#practiceCommentsRail .pc-conflict').waitFor({state:'visible'});
+  assert.ok((await b.page.locator('#practiceCommentsRail .pc-conflict').innerText()).includes('云端更新版本'),'Conflicting cloud content is surfaced without silent overwrite');
+  await b.page.getByRole('button',{name:'使用云端'}).click();
+  await b.page.locator('#practiceCommentsRail .pc-card .pc-markdown').getByText('云端更新版本',{exact:true}).waitFor();
   await other.page.locator('#tabVerbalPractice').click();
   await other.page.waitForFunction(()=>currentModule==='verbal'&&QUESTIONS.length>0);
   await other.page.evaluate(id=>openPractice(id),seed.first);
