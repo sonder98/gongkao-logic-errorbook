@@ -1,0 +1,197 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
+const accounts={
+ a:{id:'00000000-0000-4000-8000-000000000061',email:'practice-a@example.test'},
+ b:{id:'00000000-0000-4000-8000-000000000062',email:'practice-b@example.test'}
+};
+const cloudRows=new Map();
+async function signedPage(browser,account){
+ const context=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
+ await context.exposeFunction('__practiceCommentRequest',cmd=>{
+  if(cmd.table!=='practice_comments')return {data:[],error:null};
+  if(cmd.mode==='list'){
+   const rows=[...cloudRows.values()].filter(row=>Object.entries(cmd.filters).every(([key,value])=>row[key]===value)).sort((a,b)=>a.question_id.localeCompare(b.question_id));
+   return {data:rows.slice(cmd.start,cmd.end+1),error:null};
+  }
+  const id=cmd.payload.question_id||cmd.filters.question_id;
+  const module=cmd.payload.module||cmd.filters.module;
+  const key=account.id+':'+module+':'+id;
+  const old=cloudRows.get(key),now=new Date().toISOString();
+  if(cmd.mode==='insert'){
+   if(cmd.payload.user_id!==account.id)return {data:null,error:{code:'42501'}};
+   if(old)return {data:null,error:{code:'23505'}};
+   const row={...cmd.payload,version:1,created_at:now,updated_at:now};cloudRows.set(key,row);return {data:[row],error:null};
+  }
+  if(!old||old.version!==cmd.filters.version||cmd.filters.user_id!==account.id)return {data:[],error:null};
+  const row={...old,...cmd.payload,version:old.version+1,updated_at:now};cloudRows.set(key,row);return {data:[row],error:null};
+ });
+ await context.addInitScript(account=>{
+  window.__fakeSupabase={createClient:()=>({
+   auth:{
+    getSession:async()=>({data:{session:{user:account}},error:null}),
+    onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})
+   },
+   from:table=>{
+    let mode='list',payload=null,filters={},start=0,end=499;
+    const request=()=>window.__practiceCommentRequest({table,mode,payload,filters,start,end});
+    const q={
+     select(){return q},eq(key,value){filters[key]=value;return q},order(){return q},range(a,b){start=a;end=b;return q},
+     insert(value){mode='insert';payload=value;return q},update(value){mode='update';payload=value;return q},
+     maybeSingle(){return Promise.resolve({data:null,error:null})},
+     then(resolve,reject){return request().then(resolve,reject)}
+    };
+    return q;
+   },
+   rpc:()=>Promise.resolve({data:[],error:null})
+  })};
+ },account);
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ await page.route('https://cdn.jsdelivr.net/npm/@supabase/**',route=>route.fulfill({contentType:'application/javascript',body:'window.supabase=window.__fakeSupabase;'}));
+ await page.goto(target,{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>typeof personalReady!=='undefined'&&personalReady);
+ return {context,page,errors};
+}
+(async()=>{
+ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true});
+ const a=await signedPage(browser,accounts.a),b=await signedPage(browser,accounts.a),other=await signedPage(browser,accounts.b);
+ try{
+  await a.page.locator('#tabVerbalPractice').click();
+  await a.page.waitForFunction(()=>currentModule==='verbal'&&QUESTIONS.length>0);
+  const seed=await a.page.evaluate(()=>{
+   const category=VERBAL_CATEGORIES.find(name=>QUESTIONS.filter(q=>q.category===name).length>=2);
+   const questions=QUESTIONS.filter(q=>q.category===category);
+   const third=QUESTIONS.find(q=>q.category!==category);
+   return {category,first:questions[0].id,second:questions[1].id,third:third.id,thirdCategory:third.category};
+  });
+  assert.ok(seed.category&&seed.first&&seed.second&&seed.third,'A verbal category with at least three questions is available');
+  await a.page.evaluate(id=>openPractice(id),seed.first);
+  const closedCard=await a.page.locator('#card').boundingBox();
+  await a.page.locator('#practiceCommentsToggle').click();
+  const panel=a.page.locator('#practiceCommentsRail');
+  await panel.waitFor({state:'visible'});
+  await panel.locator('.pc-head-title strong').getByText(seed.category,{exact:true}).waitFor();
+  const openCard=await a.page.locator('#card').boundingBox(),panelBox=await panel.boundingBox();
+  assert.ok(panelBox.width>=340&&panelBox.x+panelBox.width<=1441,'Desktop comment rail fits beside the question');
+  assert.ok(openCard.width<closedCard.width,'Opening comments narrows the question column');
+  assert.ok(openCard.x<=closedCard.x+8,'Question card does not drift right when comments open');
+  await panel.locator('.pc-add-current').click();
+  const field=panel.locator('.pc-field');
+  await field.fill('以下两题有共性：');
+  await panel.getByRole('button',{name:'＋ 引用题目'}).click();
+  const search=panel.getByRole('searchbox',{name:'搜索要引用的题目'});
+  await search.fill(seed.third);
+  await panel.locator('.pc-picker-result').first().click();
+  await field.pressSequentially('，它们分别表达了相似的结构。 /');
+  await panel.getByRole('searchbox',{name:'搜索要引用的题目'}).fill(seed.second);
+  await panel.locator('.pc-picker-result').first().click();
+  assert.equal(await panel.locator('.pc-editor-reference').count(),2,'Slash and toolbar both insert inline references');
+  const editorText=await field.innerText();
+  assert.ok(editorText.includes('以下两题有共性')&&editorText.includes('第'),'Inline references remain part of the comment text');
+  await field.evaluate(el=>window.__practiceCommentField=el);
+  const selectionBefore=await a.page.evaluate(()=>{
+   const selection=getSelection(),field=document.querySelector('.pc-field');
+   return {inside:field.contains(selection.focusNode),offset:selection.focusOffset};
+  });
+  assert.equal(selectionBefore.inside,true,'The editor caret is active before navigation');
+  const categoryToggle=a.page.locator('#examRelatedList .exam-category-toggle[data-category='+JSON.stringify(seed.category)+']');
+  if(await categoryToggle.getAttribute('aria-expanded')!=='true')await categoryToggle.click();
+  await a.page.locator('#examRelatedList .exam-related-entry[data-question-id='+JSON.stringify(seed.second)+']').click();
+  assert.equal(await a.page.evaluate(()=>active),seed.second,'The left directory still navigates while editing');
+  assert.equal(await a.page.evaluate(()=>document.querySelector('.pc-field')===window.__practiceCommentField),true,'Navigation does not replace the editor DOM');
+  const selectionAfter=await a.page.evaluate(()=>{
+   const selection=getSelection(),field=document.querySelector('.pc-field');
+   return {inside:field.contains(selection.focusNode),offset:selection.focusOffset};
+  });
+  assert.equal(selectionAfter.inside,true,'Navigation preserves the editor caret');
+  assert.equal(selectionAfter.offset,selectionBefore.offset,'Navigation preserves the caret position');
+  assert.equal(await panel.locator('.pc-editor-reference').count(),2,'Both references survive question navigation');
+  await panel.locator('.pc-editor-reference[data-question-id='+JSON.stringify(seed.third)+']').click();
+  assert.equal(await a.page.evaluate(()=>active),seed.third,'Clicking an editor reference jumps to its original question');
+  assert.equal(await panel.locator('.pc-head-title strong').textContent(),seed.category,'Reference navigation keeps the original comment category pinned');
+  assert.equal(await a.page.evaluate(()=>document.querySelector('.pc-field')===window.__practiceCommentField),true,'Reference navigation preserves the active editor');
+  await panel.getByRole('button',{name:'保存评论'}).click();
+  await a.page.waitForFunction(()=>document.querySelector('#practiceCommentsRail .pc-status')?.textContent==='已同步');
+  assert.equal(cloudRows.size,1,'One comment is synced for the source question');
+  assert.equal([...cloudRows.values()][0].question_id,seed.first,'Comment ownership remains attached to the original question');
+  assert.equal([...cloudRows.values()][0].question_refs.length,2,'Question references are stored separately from the Markdown text');
+  await panel.locator('.pc-reference-link').first().click();
+  assert.equal(await a.page.evaluate(()=>active),seed.third,'Published inline reference remains clickable');
+  assert.equal(await panel.locator('.pc-card').count(),1,'Reference navigation leaves the category comment visible');
+  assert.equal(await panel.locator('.pc-head-title strong').textContent(),seed.category,'Published reference does not replace the comment workspace');
+  assert.equal(await panel.locator('.pc-switch-scope').isVisible(),true,'A different browsed category can be switched to explicitly');
+  await a.page.evaluate(id=>openPractice(id),seed.first);
+  assert.equal(await panel.locator('.pc-add-current').textContent(),'编辑当前题目评论','The source question has at most one comment');
+  await panel.locator('.pc-add-current').click();
+  assert.ok((await panel.locator('.pc-field').innerText()).includes('以下两题有共性'),'Editing restores the existing comment');
+  await panel.getByRole('button',{name:'取消',exact:true}).click();
+
+  await b.page.locator('#tabVerbalPractice').click();
+  await b.page.waitForFunction(()=>currentModule==='verbal'&&QUESTIONS.length>0);
+  await b.page.evaluate(id=>openPractice(id),seed.first);
+  await b.page.locator('#practiceCommentsToggle').click();
+  await b.page.evaluate(()=>ExamPracticeCommentsController.sync());
+  await b.page.locator('#practiceCommentsRail .pc-card').waitFor({state:'visible'});
+  await b.context.setOffline(true);
+  await b.page.locator('#practiceCommentsRail .pc-card .pc-card-action').filter({hasText:'编辑'}).click();
+  await b.page.locator('#practiceCommentsRail .pc-field').fill('离线暂存版本');
+  await b.page.getByRole('button',{name:'保存评论'}).click();
+  assert.equal(await b.page.locator('#practiceCommentsRail .pc-status').textContent(),'待同步','Offline edits remain queued locally');
+  assert.equal(cloudRows.get(accounts.a.id+':verbal:'+seed.first).version,1,'Offline edit does not overwrite cloud data');
+
+  await a.page.evaluate(id=>{activateModule('verbal');openPractice(id)},seed.first);
+  await a.page.locator('#practiceCommentsToggle').click();
+  await a.page.locator('#practiceCommentsToggle').click();
+  await a.page.locator('#practiceCommentsRail .pc-card').waitFor({state:'visible'});
+  await a.page.locator('#practiceCommentsRail .pc-card .pc-card-action').filter({hasText:'编辑'}).click();
+  await a.page.locator('#practiceCommentsRail .pc-field').fill('云端更新版本');
+  await a.page.getByRole('button',{name:'保存评论'}).click();
+  await a.page.waitForFunction(()=>document.querySelector('#practiceCommentsRail .pc-status')?.textContent==='已同步');
+  assert.equal(cloudRows.get(accounts.a.id+':verbal:'+seed.first).version,2,'A second device advances the cloud version');
+
+  await b.context.setOffline(false);
+  await b.page.evaluate(()=>ExamPracticeCommentsController.sync());
+  await b.page.locator('#practiceCommentsRail .pc-conflict').waitFor({state:'visible'});
+  assert.ok((await b.page.locator('#practiceCommentsRail .pc-conflict').innerText()).includes('云端更新版本'),'Conflicting cloud content is surfaced without silent overwrite');
+  await b.page.getByRole('button',{name:'使用云端'}).click();
+  await b.page.locator('#practiceCommentsRail .pc-card .pc-markdown').getByText('云端更新版本',{exact:true}).waitFor();
+  await other.page.locator('#tabVerbalPractice').click();
+  await other.page.waitForFunction(()=>currentModule==='verbal'&&QUESTIONS.length>0);
+  await other.page.evaluate(id=>openPractice(id),seed.first);
+  await other.page.locator('#practiceCommentsToggle').click();
+  await other.page.evaluate(()=>ExamPracticeCommentsController.sync());
+  assert.equal(await other.page.locator('#practiceCommentsRail .pc-card').count(),0,'Another account cannot read these comments');
+
+  const categoryChecks=await a.page.evaluate(()=>[
+   {module:'argument',id:ARGUMENT_QUESTIONS.find(q=>q.category.startsWith('由因推果-')).id,label:'题型与方法'},
+   {module:'formal',id:FORMAL_QUESTIONS.find(q=>q.category.startsWith('综合推理-')).id,label:'综合推理'},
+   {module:'data',id:DATA_QUESTIONS.find(q=>q.knowledgeNodeId==='division').id,label:'速算'}
+  ]);
+  for(const item of categoryChecks){
+   await a.page.evaluate(value=>{activateModule(value.module);openPractice(value.id)},item);
+   await a.page.locator('#practiceCommentsToggle').click();
+   await a.page.locator('#practiceCommentsToggle').click();
+   await panel.locator('.pc-head-title strong').getByText(item.label,{exact:true}).waitFor();
+   assert.equal(await panel.locator('.pc-head-title strong').textContent(),item.label,'Comments group under the module primary directory: '+item.module);
+  }
+
+  for(const viewport of [{width:1024,height:768},{width:390,height:844}]){
+   await a.page.setViewportSize(viewport);await a.page.waitForTimeout(100);
+   const bounds=await panel.boundingBox();
+   assert.ok(bounds&&bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=viewport.width+1&&bounds.y+bounds.height<=viewport.height+1,'Comment panel fits '+JSON.stringify(viewport)+' '+JSON.stringify(bounds));
+   const overflow=await a.page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1);
+   assert.equal(overflow,false,'Comment layout must not create horizontal page overflow');
+  }
+  await a.page.locator('#examMobileLibrary').click();
+  assert.equal(await a.page.locator('#examLibraryDrawer').isVisible(),true,'Question directory drawer remains available above the comment panel');
+  assert.ok(Number(await a.page.locator('#examLibraryDrawer').evaluate(el=>getComputedStyle(el).zIndex))>
+   Number(await panel.evaluate(el=>getComputedStyle(el).zIndex)),'Question directory drawer layers above comments');
+  await a.page.locator('#examDrawerClose').click();
+  assert.deepEqual([...a.errors,...b.errors,...other.errors],[]);
+  console.log('Practice comments: category scope, one-per-question, inline slash/toolbar references, pinned editing, jump navigation, account isolation and responsive layout OK');
+ }finally{
+  await Promise.all([a.context.close(),b.context.close(),other.context.close()]);
+  await browser.close();
+ }
+})();

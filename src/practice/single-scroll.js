@@ -87,7 +87,12 @@
   main.prepend(mobileButton,introBox);
   const bar=node('div','exam-practice-bar');
   main.prepend(bar);
-  bar.append(introBox,$('stats'));
+  const commentToggle=node('button','practice-comments-toggle');
+  commentToggle.id='practiceCommentsToggle';commentToggle.type='button';
+  commentToggle.setAttribute('aria-expanded','false');commentToggle.hidden=true;
+  commentToggle.append(node('span','practice-comments-toggle-icon','✎'),node('span','practice-comments-toggle-label','评论'));
+  commentToggle.onclick=()=>root.ExamPracticeCommentsController?.toggle();
+  bar.append(introBox,$('stats'),commentToggle);
   // Measure wrapped controls instead of assuming a fixed mobile row height.
   const tabs=document.querySelector('.site-tabs');
   const measureChrome=()=>{

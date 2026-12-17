@@ -132,3 +132,6 @@ for(const material of materials){
  assert.doesNotMatch(html,/data-da-toggle|da-material-header|收起材料|展开材料/);
 }
 assert.ok(!index.includes('DataAnalysis.toggleMaterial'));
+
+assert.ok(css.includes('#practiceView.practice-comments-open.shell'),'Practice comments open a dedicated adaptive column');
+assert.ok(css.includes('.pc-list{display:flex;flex:1'),'Practice comment list scrolls independently');

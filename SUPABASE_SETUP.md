@@ -55,3 +55,7 @@ Supabase 项目：`vqynadkbwudbsnrixojb`
 与另一设备存在同题改动时，客户端只在持有上一次确认的云端快照且能够安全三方合并时自动合并：统计计数采用两端增量，普通字段按独立改动合并；无法确定安全性的冲突仍留给用户逐题选择，绝不静默覆盖。历史客户端尚无共同快照时也会保留冲突，而非猜测。
 
 故障排查：看页面左侧的云端同步状态；如始终要求登录，检查 Safari 站点数据/无痕模式和 Supabase 会话设置，避免手动退出；**不要**在公开仓库存放个人账号密码或 token。
+
+## 练习评论（2026-12-17）
+
+练习评论使用独立的 `public.practice_comments` 表，由仓库迁移 `supabase/migrations/20261217072938_practice_comments.sql` 管理。正式项目已应用该迁移；表启用 RLS，仅 authenticated 用户可访问自己的记录，并显式授予 Data API 的 select/insert/update 权限。评论以 user_id + module + question_id 唯一，使用版本号与软删除；访客评论只保存在本机。

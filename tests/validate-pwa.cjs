@@ -30,6 +30,8 @@ assert.ok(swipe.includes('gesturestart')&&swipe.includes('touchstart'));
 assert.match(html,/name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/);
 assert.ok(html.includes('src="src/practice/practice-session.js"'));
 assert.ok(sw.includes("'./src/practice/practice-session.js'"));
+assert.ok(html.includes('src="src/practice/practice-comments.js"'));
+assert.ok(sw.includes("'./src/practice/practice-comments.js'"));
 assert.ok(practice.includes('practiceAttempts')&&practice.includes('practiceCorrect'));
 assert.ok(practice.includes('lastSubmittedAt'),'Practice records retain the cross-device resume timestamp');
 assert.ok(practice.includes('practiceSubmissions'),'Practice records retain cumulative accepted submissions');
