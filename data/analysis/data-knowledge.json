@@ -1,6 +1,6 @@
 {
   "title": "资料分析 · 课程知识体系",
-  "version": "1.7.22",
+  "version": "1.7.23",
   "description": "按课程目录组织：第3课放缩运算；第4课快速估算包含化除为乘、份数思想及对应速查表。",
   "sections": [
     {
@@ -580,7 +580,8 @@
             "data-2021-s-city-wholesale-retail-vs-accommodation-increase-multiple",
             "data-2020-g-province-import-commodity-unit-price-decline",
             "data-2019-express-nonlocal-vs-intracity-base-ratio",
-            "data-2008-industrial-new-product-sales-share"
+            "data-2008-industrial-new-product-sales-share",
+            "data-2016-migrant-worker-industry-income-increment-max"
           ],
           "contentSections": [
             {
