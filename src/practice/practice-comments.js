@@ -151,7 +151,7 @@
     if(editor.question_id===question.id){editorField?.focus();return}
     setStatus('请先保存或取消当前评论，再编辑另一道题');return;
    }
-   if(question.category!==scopeCategory||browseModule!==scopeModule){
+   if(question.category!==scopeCategory){
     setStatus('当前题目不属于这个评论目录');return;
    }
    const old=rows.find(row=>row.question_id===question.id&&!row.deleted);
@@ -455,7 +455,7 @@
    for(const row of visible)list.append(renderCard(row));
    body.append(list);
    updateBrowse();
-   renderMath(panel);
+   renderMath(panel);updateToggle();
   }
   function samePayload(a,b){
    return a.markdown===b.markdown&&Boolean(a.deleted)===Boolean(b.deleted)&&JSON.stringify(a.question_refs||[])===JSON.stringify(b.question_refs||[]);
