@@ -243,7 +243,7 @@
    const preview=button(editor.preview?'继续编辑':'预览',()=>{
     if(editorField?.isConnected)editor.markdown=serializeEditor(editorField);
     editor.references=referencesInMarkdown(editor.markdown,editor.references);
-    editor.preview=!editor.preview;persistDraft();paintPanel();
+    editor.preview=!editor.preview;savedRange=null;persistDraft();paintPanel();
    },'pc-tool');
    quote.disabled=editor.preview;
    toolbar.append(quote,preview);form.append(toolbar);
@@ -540,6 +540,9 @@
    if(editor&&editorField?.contains(element))saveEditorSelection();
    onNavigate(id,module);
   }
+  d.addEventListener('pointerdown',event=>{
+   if(editorField?.isConnected&&!panel.contains(event.target))saveEditorSelection();
+  },true);
   panel.addEventListener('pointerdown',event=>{
    if(event.target.closest('.pc-editor-reference'))saveEditorSelection();
    if(event.target.closest('.pc-picker-result'))event.preventDefault();
@@ -559,6 +562,10 @@
    }
    browseQuestion=question||null;browseQuestions=questions||[];browseModule=module||'';browseCategory=categoryForQuestion(browseQuestion,browseModule);
    if(opened)updateBrowse();
+   if(opened&&editor&&savedRange&&editorField?.isConnected){
+    const selection=w.getSelection();
+    if(!editorField.contains(selection?.anchorNode)){selection.removeAllRanges();selection.addRange(savedRange)}
+   }
    updateToggle();
   }
   function toggle(){

@@ -90,11 +90,22 @@ async function signedPage(browser,account){
   const editorText=await field.innerText();
   assert.ok(editorText.includes('以下两题有共性')&&editorText.includes('第'),'Inline references remain part of the comment text');
   await field.evaluate(el=>window.__practiceCommentField=el);
+  const selectionBefore=await a.page.evaluate(()=>{
+   const selection=getSelection(),field=document.querySelector('.pc-field');
+   return {inside:field.contains(selection.focusNode),offset:selection.focusOffset};
+  });
+  assert.equal(selectionBefore.inside,true,'The editor caret is active before navigation');
   const categoryToggle=a.page.locator('#examRelatedList .exam-category-toggle[data-category='+JSON.stringify(seed.category)+']');
   if(await categoryToggle.getAttribute('aria-expanded')!=='true')await categoryToggle.click();
   await a.page.locator('#examRelatedList .exam-related-entry[data-question-id='+JSON.stringify(seed.second)+']').click();
   assert.equal(await a.page.evaluate(()=>active),seed.second,'The left directory still navigates while editing');
   assert.equal(await a.page.evaluate(()=>document.querySelector('.pc-field')===window.__practiceCommentField),true,'Navigation does not replace the editor DOM');
+  const selectionAfter=await a.page.evaluate(()=>{
+   const selection=getSelection(),field=document.querySelector('.pc-field');
+   return {inside:field.contains(selection.focusNode),offset:selection.focusOffset};
+  });
+  assert.equal(selectionAfter.inside,true,'Navigation preserves the editor caret');
+  assert.equal(selectionAfter.offset,selectionBefore.offset,'Navigation preserves the caret position');
   assert.equal(await panel.locator('.pc-editor-reference').count(),2,'Both references survive question navigation');
   await panel.locator('.pc-editor-reference[data-question-id='+JSON.stringify(seed.third)+']').click();
   assert.equal(await a.page.evaluate(()=>active),seed.third,'Clicking an editor reference jumps to its original question');
