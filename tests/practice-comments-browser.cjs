@@ -163,7 +163,7 @@ async function signedPage(browser,account){
   await a.page.locator('#examMobileLibrary').click();
   assert.equal(await a.page.locator('#examLibraryDrawer').isVisible(),true,'Question directory drawer remains available above the comment panel');
   assert.ok(Number(await a.page.locator('#examLibraryDrawer').evaluate(el=>getComputedStyle(el).zIndex))>
-   Number(await panel.evaluate(el=>getComputedStyle(el.parentElement).zIndex)),'Question directory drawer layers above comments');
+   Number(await panel.evaluate(el=>getComputedStyle(el).zIndex)),'Question directory drawer layers above comments');
   await a.page.locator('#examDrawerClose').click();
   assert.deepEqual([...a.errors,...b.errors,...other.errors],[]);
   console.log('Practice comments: category scope, one-per-question, inline slash/toolbar references, pinned editing, jump navigation, account isolation and responsive layout OK');
