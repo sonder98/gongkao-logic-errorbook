@@ -44,6 +44,22 @@
   }
   function categoryForQuestion(q,module){return q?String(getCommentCategory(q,module)||q.category||'其他'):''}
   function questionById(id){return scopeQuestions.find(q=>q.id===id)||null}
+  function refreshScopeQuestions(){
+   if(!scopeModule)return;
+   const next=getQuestions(scopeModule)||[];
+   const changed=next.length!==scopeQuestions.length||next.some((q,i)=>q!==scopeQuestions[i]);
+   scopeQuestions=next;
+   for(const ref of panel.querySelectorAll('[data-practice-question-ref]')){
+    const q=questionById(ref.dataset.practiceQuestionRef);
+    if(q){
+     const label=labelForQuestion(q,scopeQuestions);
+     if(ref.textContent!==label)ref.textContent=label;
+    }
+   }
+   if(changed&&picker?.isConnected&&!picker.hidden){
+    picker.querySelector('.pc-picker-search')?.dispatchEvent(new w.Event('input'));
+   }
+  }
   function referenceMeta(id,refs){
    const saved=(refs||[]).find(item=>item.question_id===id);
    const question=questionById(id);
@@ -133,7 +149,7 @@
    }
    if(!scopeModule&&browseQuestion)openScopeForBrowse();
    setOpen(true);
-   if(hadEditor&&panel.childElementCount)updateBrowse();else paintPanel();
+   if(hadEditor&&panel.childElementCount){refreshScopeQuestions();updateBrowse()}else paintPanel();
    void sync();
   }
   function closePanel(){if(opened)setOpen(false)}
@@ -296,12 +312,15 @@
    picker.append(search,results);
    const paint=()=>{
     results.replaceChildren();
-    const term=search.value.trim().toLocaleLowerCase();
+    const normalize=value=>String(value??'').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g,'');
+    const term=normalize(search.value);
+    const number=term.match(/^(?:第)?(\d+)(?:题)?$/u);
     const matched=scopeQuestions.filter(q=>{
      if(categoryForQuestion(q,scopeModule)!==scopeCategory)return false;
      if(!term)return true;
-     const content=[q.id,labelForQuestion(q,scopeQuestions),q.title,q.stem,q.ask,...(q.options||[])].join(' ').toLocaleLowerCase();
-     return content.includes(term);
+     const label=labelForQuestion(q,scopeQuestions);
+     if(number)return Number(label.match(/第(\d+)题$/u)?.[1])===Number(number[1]);
+     return [q.id,label,q.title,q.stem,q.ask,...(q.options||[])].some(value=>normalize(value).includes(term));
     }).slice(0,12);
     if(!matched.length){results.append(el('p','pc-picker-empty','没有找到匹配题目'));return}
     for(const q of matched){
@@ -391,7 +410,9 @@
    const date=new Date(row.created_at);
    const label=Number.isFinite(date.getTime())?date.toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'评论';
    if(legacyQuestion){
-    head.append(button(labelForQuestion(legacyQuestion,scopeQuestions),()=>onNavigate(legacyQuestion.id,scopeModule),'pc-reference pc-reference-link'));
+    const link=button(labelForQuestion(legacyQuestion,scopeQuestions),()=>{},'pc-reference pc-reference-link');
+    link.dataset.practiceQuestionRef=legacyQuestion.id;link.dataset.practiceModule=scopeModule;
+    head.append(link);
    }else head.append(el('strong','',label));
    const actions=el('div','pc-card-actions');
    if(!row.conflict){
@@ -542,7 +563,7 @@
     setOpen(false);editor=null;editorField=null;scopeModule='';scopeCategory='';scopeQuestions=[];rows=[];key='';owner=nextOwner;
    }
    browseQuestion=question||null;browseQuestions=questions||[];browseModule=module||'';browseCategory=categoryForQuestion(browseQuestion,browseModule);
-   if(opened)updateBrowse();
+   if(opened){refreshScopeQuestions();updateBrowse()}
    if(opened&&editor&&savedRange&&editorField?.isConnected){
     const selection=w.getSelection();
     if(!editorField.contains(selection?.anchorNode)){selection.removeAllRanges();selection.addRange(savedRange)}

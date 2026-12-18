@@ -66,7 +66,12 @@ async function signedPage(browser,account){
    return {category,first:questions[0].id,second:questions[1].id,third:questions[2].id,outside:outside.id,outsideCategory:outside.category};
   });
   assert.ok(seed.category&&seed.first&&seed.second&&seed.third&&seed.outside,'A verbal category with at least three questions is available');
-  await a.page.evaluate(id=>openPractice(id),seed.first);
+  await a.page.evaluate(seed=>{
+   const ids=QUESTIONS.filter(q=>q.category===seed.category).map(q=>q.id);
+   state[ExamPractice.layoutKey('verbal',seed.category)]={personalLayout:{order:[seed.third,...ids.filter(id=>id!==seed.third)],groups:[]}};
+   openPractice(seed.first);
+  },seed);
+  const visibleLabel=async id=>seed.category+' · 第'+await a.page.locator('#questionList .nav-item[data-id='+JSON.stringify(id)+'] .nav-title').textContent()+'题';
   const closedCard=await a.page.locator('#card').boundingBox();
   await a.page.locator('#practiceCommentsToggle').click();
   const panel=a.page.locator('#practiceCommentsRail');
@@ -87,8 +92,11 @@ async function signedPage(browser,account){
   assert.ok((await panel.locator('.pc-picker-result strong').allTextContents()).every(label=>label.startsWith(seed.category+' · ')),'A shared search term cannot match another directory');
   await search.fill(seed.outside);
   assert.equal(await panel.locator('.pc-picker-result').count(),0,'Toolbar search excludes an exact question ID from another directory');
-  await search.fill(seed.third);
+  await search.fill('第1题');
+  assert.equal(await panel.locator('.pc-picker-result').count(),1,'Number search resolves the visible number');
+  assert.equal(await panel.locator('.pc-picker-result strong').textContent(),await visibleLabel(seed.third));
   await panel.locator('.pc-picker-result').first().click();
+  assert.equal(await panel.locator('.pc-editor-reference[data-question-id='+JSON.stringify(seed.third)+']').textContent(),await visibleLabel(seed.third),'Inserted reference uses the personal catalog number');
   await field.pressSequentially('，它们分别表达了相似的结构。 /');
   await panel.getByRole('searchbox',{name:'搜索要引用的题目'}).fill(seed.outside);
   assert.equal(await panel.locator('.pc-picker-result').count(),0,'Slash search uses the same directory restriction');
@@ -137,6 +145,32 @@ async function signedPage(browser,account){
   await panel.locator('.pc-reference-link').first().click();
   assert.equal(await a.page.evaluate(()=>active),seed.third,'Published inline reference remains clickable');
   assert.equal(await panel.locator('.pc-card').count(),1,'Reference navigation leaves the category comment visible');
+  const published=panel.locator('.pc-reference-link[data-practice-question-ref='+JSON.stringify(seed.third)+']');
+  assert.equal(await published.textContent(),await visibleLabel(seed.third));
+  const originalMarkdown=[...cloudRows.values()][0].markdown;
+  await a.page.evaluate(seed=>{
+   const key=ExamPractice.layoutKey('verbal',seed.category);
+   delete state[key];
+   const i=QUESTIONS.findIndex(q=>q.id===seed.third);
+   QUESTIONS.splice(i,0,{...QUESTIONS[i],id:'verbal-test-inserted-before-reference'});
+   render();
+  },seed);
+  assert.equal(await published.textContent(),await visibleLabel(seed.third),'Published reference renumbers immediately after an insertion');
+  assert.equal(await published.textContent(),seed.category+' · 第04题');
+  assert.equal([...cloudRows.values()][0].markdown,originalMarkdown,'Renumbering never rewrites stored comment Markdown');
+  await a.page.locator('[data-comment-id='+JSON.stringify(commentId)+'] .pc-card-action').filter({hasText:'编辑'}).click();
+  const editingRef=panel.locator('.pc-editor-reference[data-question-id='+JSON.stringify(seed.third)+']');
+  assert.equal(await editingRef.textContent(),await visibleLabel(seed.third),'Editing resolves the new number instead of the saved label');
+  await a.page.evaluate(()=>{
+   QUESTIONS=QUESTIONS.filter(q=>q.id!=='verbal-test-inserted-before-reference');
+   render();
+  });
+  assert.equal(await editingRef.textContent(),await visibleLabel(seed.third),'Open editor refreshes reference labels without replacing the editor');
+  await panel.getByRole('button',{name:'预览',exact:true}).click();
+  assert.equal(await panel.locator('.pc-editor-preview .pc-reference-link[data-practice-question-ref='+JSON.stringify(seed.third)+']').textContent(),await visibleLabel(seed.third));
+  await panel.getByRole('button',{name:'取消',exact:true}).click();
+  await published.click();
+  assert.equal(await a.page.evaluate(()=>active),seed.third,'Renumbered reference still navigates by its stable ID');
   assert.equal(await panel.locator('.pc-head-title strong').textContent(),seed.category,'Published reference does not replace the comment workspace');
   assert.equal(await panel.locator('.pc-switch-scope').isVisible(),false,'Same-directory reference does not require changing the scope');
   await a.page.evaluate(id=>openPractice(id),seed.outside);
