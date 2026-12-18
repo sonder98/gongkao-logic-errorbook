@@ -1217,5 +1217,29 @@
       "quick": "山区增速较低，给现期比的分母补正：\n\\[r_{\\text{补}}=\\frac{32.1\\%-12.3\\%}{1+12.3\\%}\\approx\\frac{20\\%}{1.12}<20\\%\\]\n分母乘以补正倍数，增量比进一步减小：\n\\[\\frac{\\Delta_{\\text{西翼}}}{\\Delta_{\\text{山区}}}\\approx\\frac{\\text{略小于1}}{1+r_{\\text{补}}}\\]\n结果仍接近1的下方，不会小到0.37，排除C，选择A（0.82）。",
       "trap": ""
     }
+  },
+  {
+    "id": "data-2020-dec-urban-rural-retail-increment-ratio",
+    "materialId": "data-material-2020-dec-urban-rural-retail",
+    "type": "增长量比较",
+    "difficulty": "未知",
+    "ask": "2020年12月，城镇消费品零售额同比增量约是乡村的多少倍？（ ）",
+    "options": [
+      "3.4",
+      "4.2",
+      "4.5",
+      "4.9"
+    ],
+    "answer": "C",
+    "knowledgeNodeId": "flatten-growth-increment-comparison",
+    "analysis": {
+      "identify": "增量倍数比较。选项较接近，注意现期比放缩的精度及拉平增长率的修正。",
+      "locate": "城镇：34706亿元，增长4.4%；乡村：5860亿元，增长5.9%。",
+      "formulaTitle": "步骤一 · 列式，确定增速比与补正方向",
+      "formula": "\\[\\frac{\\Delta_{\\text{城镇}}}{\\Delta_{\\text{乡村}}}=\\frac{\\text{城镇基期}}{\\text{乡村基期}}\\times\\frac{4.4\\%}{5.9\\%}\\]\n现期比为 \\(\\frac{34706}{5860}\\)。先观察反向增速比：\n\\[\\frac{5.9}{4.4}=\\frac{4.4+1.5}{4.4}\\approx\\frac43\\]\n因此所需增速比约为 \\(\\frac34\\)。\n城镇增速较低，给分子补正：\n\\[r_{\\text{补}}=\\frac{5.9\\%-4.4\\%}{1+4.4\\%}=\\frac{1.5\\%}{1.044}\\approx1.4\\%\\]",
+      "quickTitle": "步骤二 · 分子分母同步凑整，再补正分子",
+      "quick": "将分母5860凑到6000，增加140。分子约为分母的6倍，因此分子同步增加约 \\(6\\times140=840\\)：\n\\[34706+840=35546\\]\n再考虑分子需补正约1.4%，将35546补至约36000：\n\\[35546\\times(1+1.4\\%)\\approx36000\\]\n故基期比约为：\n\\[\\frac{36000}{6000}=6\\]\n最后乘以增速比：\n\\[\\frac{\\Delta_{\\text{城镇}}}{\\Delta_{\\text{乡村}}}\\approx6\\times\\frac34=4.5\\]\n选C。",
+      "trap": ""
+    }
   }
 ]
