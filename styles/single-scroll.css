@@ -1389,10 +1389,10 @@ html.scratch-session-active :is(.kc-entry,.kc-add,.kc-panel,.kc-mark-layer),body
 .pc-status{flex:none;min-height:20px;padding:6px 15px 0;color:#7b8c7d;font-size:11px}
 .pc-body{display:flex;flex:1;flex-direction:column;gap:10px;min-width:0;min-height:0;padding:10px 12px 12px;overflow:hidden}
 .pc-browse-question{flex:none;color:#728276;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
-.pc-add-current,.pc-switch-scope{flex:none;min-height:36px;padding:7px 10px;border:1px solid #d3e0d3;border-radius:7px;background:#edf3ec;color:#31583e;font-size:12px;font-weight:750;text-align:center}
-.pc-add-current:hover,.pc-switch-scope:hover{border-color:#9fbaa3;background:#e5efe4}
-.pc-add-current[hidden],.pc-switch-scope[hidden]{display:none!important}
-.pc-add-current:disabled{opacity:.55;cursor:default}
+.pc-add-comment,.pc-switch-scope{flex:none;min-height:36px;padding:7px 10px;border:1px solid #d3e0d3;border-radius:7px;background:#edf3ec;color:#31583e;font-size:12px;font-weight:750;text-align:center}
+.pc-add-comment:hover,.pc-switch-scope:hover{border-color:#9fbaa3;background:#e5efe4}
+.pc-add-comment[hidden],.pc-switch-scope[hidden]{display:none!important}
+.pc-add-comment:disabled{opacity:.55;cursor:default}
 .pc-editor{display:flex;flex:none;flex-direction:column;gap:8px;min-width:0;max-height:58%;padding:10px;border:1px solid #dce5da;border-radius:9px;background:#fffefa}
 .pc-editor-heading{font-size:12px;font-weight:800;color:#345440;overflow-wrap:anywhere}
 .pc-editor-toolbar,.pc-editor-actions{display:flex;align-items:center;gap:7px}
@@ -1437,7 +1437,7 @@ html.scratch-session-active :is(.kc-entry,.kc-add,.kc-panel,.kc-mark-layer),body
 .pc-card-actions{display:flex;flex:none;gap:2px}
 .pc-card-action{min-height:26px;padding:3px 6px;border:0;background:transparent;font-size:10px}
 .pc-danger{color:#a24f4a}
-.pc-markdown{min-width:0;color:#435448;font-size:12.5px;line-height:1.75;overflow-wrap:anywhere}
+.pc-markdown{min-width:0;color:#435448;font-size:13.5px;line-height:1.75;overflow-wrap:anywhere}
 .pc-markdown p{margin:4px 0 8px}
 .pc-markdown p:last-child{margin-bottom:0}
 .pc-markdown :is(table,pre,.verbal-analysis-table){max-width:100%;overflow:auto}

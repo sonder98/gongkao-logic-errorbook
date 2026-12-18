@@ -76,7 +76,7 @@ async function signedPage(browser,account){
   assert.ok(panelBox.width>=340&&panelBox.x+panelBox.width<=1441,'Desktop comment rail fits beside the question');
   assert.ok(openCard.width<closedCard.width,'Opening comments narrows the question column');
   assert.ok(openCard.x<=closedCard.x+8,'Question card does not drift right when comments open');
-  await panel.locator('.pc-add-current').click();
+  await panel.locator('.pc-add-comment').click();
   const field=panel.locator('.pc-field');
   await field.fill('以下两题有共性：');
   await panel.getByRole('button',{name:'＋ 引用题目'}).click();
@@ -113,8 +113,10 @@ async function signedPage(browser,account){
   assert.equal(await a.page.evaluate(()=>document.querySelector('.pc-field')===window.__practiceCommentField),true,'Reference navigation preserves the active editor');
   await panel.getByRole('button',{name:'保存评论'}).click();
   await a.page.waitForFunction(()=>document.querySelector('#practiceCommentsRail .pc-status')?.textContent==='已同步');
-  assert.equal(cloudRows.size,1,'One comment is synced for the source question');
-  assert.equal([...cloudRows.values()][0].question_id,seed.first,'Comment ownership remains attached to the original question');
+  assert.equal(cloudRows.size,1,'One independent comment is synced');
+  const commentId=[...cloudRows.values()][0].question_id;
+  assert.match(commentId,/^comment-[0-9a-f-]{36}$/);
+  assert.equal([...cloudRows.values()][0].category,seed.category,'Comment ownership remains attached to the directory');
   assert.equal([...cloudRows.values()][0].question_refs.length,2,'Question references are stored separately from the Markdown text');
   await panel.locator('.pc-reference-link').first().click();
   assert.equal(await a.page.evaluate(()=>active),seed.third,'Published inline reference remains clickable');
@@ -122,8 +124,8 @@ async function signedPage(browser,account){
   assert.equal(await panel.locator('.pc-head-title strong').textContent(),seed.category,'Published reference does not replace the comment workspace');
   assert.equal(await panel.locator('.pc-switch-scope').isVisible(),true,'A different browsed category can be switched to explicitly');
   await a.page.evaluate(id=>openPractice(id),seed.first);
-  assert.equal(await panel.locator('.pc-add-current').textContent(),'编辑当前题目评论','The source question has at most one comment');
-  await panel.locator('.pc-add-current').click();
+  assert.equal(await panel.locator('.pc-add-comment').textContent(),'＋ 新建评论');
+  await panel.locator('[data-comment-id='+JSON.stringify(commentId)+'] .pc-card-action').filter({hasText:'编辑'}).click();
   assert.ok((await panel.locator('.pc-field').innerText()).includes('以下两题有共性'),'Editing restores the existing comment');
   await panel.getByRole('button',{name:'取消',exact:true}).click();
 
@@ -138,7 +140,7 @@ async function signedPage(browser,account){
   await b.page.locator('#practiceCommentsRail .pc-field').fill('离线暂存版本');
   await b.page.getByRole('button',{name:'保存评论'}).click();
   assert.equal(await b.page.locator('#practiceCommentsRail .pc-status').textContent(),'待同步','Offline edits remain queued locally');
-  assert.equal(cloudRows.get(accounts.a.id+':verbal:'+seed.first).version,1,'Offline edit does not overwrite cloud data');
+  assert.equal(cloudRows.get(accounts.a.id+':verbal:'+commentId).version,1,'Offline edit does not overwrite cloud data');
 
   await a.page.evaluate(id=>{activateModule('verbal');openPractice(id)},seed.first);
   await a.page.locator('#practiceCommentsToggle').click();
@@ -148,7 +150,7 @@ async function signedPage(browser,account){
   await a.page.locator('#practiceCommentsRail .pc-field').fill('云端更新版本');
   await a.page.getByRole('button',{name:'保存评论'}).click();
   await a.page.waitForFunction(()=>document.querySelector('#practiceCommentsRail .pc-status')?.textContent==='已同步');
-  assert.equal(cloudRows.get(accounts.a.id+':verbal:'+seed.first).version,2,'A second device advances the cloud version');
+  assert.equal(cloudRows.get(accounts.a.id+':verbal:'+commentId).version,2,'A second device advances the cloud version');
 
   await b.context.setOffline(false);
   await b.page.evaluate(()=>ExamPracticeCommentsController.sync());
@@ -162,6 +164,48 @@ async function signedPage(browser,account){
   await other.page.locator('#practiceCommentsToggle').click();
   await other.page.evaluate(()=>ExamPracticeCommentsController.sync());
   assert.equal(await other.page.locator('#practiceCommentsRail .pc-card').count(),0,'Another account cannot read these comments');
+
+  await a.page.locator('.pc-add-comment').click();
+  await a.page.locator('.pc-field').fill('## 方法总结');
+  await a.page.locator('.pc-field').press('End');
+  await a.page.locator('.pc-field').press('Enter');
+  await a.page.locator('.pc-field').press('Enter');
+  await a.page.locator('.pc-field').pressSequentially('**重点**');
+  await a.page.locator('.pc-field').press('Enter');
+  await a.page.locator('.pc-field').press('Enter');
+  await a.page.locator('.pc-field').pressSequentially('- 方法一');
+  await a.page.locator('.pc-field').press('Enter');
+  await a.page.locator('.pc-field').pressSequentially('- 方法二');
+  await panel.getByRole('button',{name:'预览',exact:true}).click();
+  assert.equal(await panel.locator('.pc-editor-preview h2').textContent(),'方法总结');
+  assert.equal(await panel.locator('.pc-editor-preview strong').textContent(),'重点');
+  assert.equal(await panel.locator('.pc-editor-preview li').count(),2,'Typed Markdown line breaks survive preview');
+  await panel.getByRole('button',{name:'继续编辑',exact:true}).click();
+  const markdown='## 方法总结\n\n**重点** 与 *斜体*、~~删除线~~\n\n- 方法一\n- 方法二\n\n> 引用\n\n---\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n公式 $r$ 与 $\\frac{1}{n}$';
+  await a.page.evaluate(()=>{
+   window.katex={render(tex,node){const span=document.createElement('span');span.className='katex';span.textContent=tex;node.replaceChildren(span)}};
+  });
+  await panel.locator('.pc-field').fill(markdown);
+  await panel.getByRole('button',{name:'预览',exact:true}).click();
+  for(const selector of ['h2','strong','em','del','ul','blockquote','hr','table','.katex']){
+   assert.ok(await panel.locator('.pc-editor-preview '+selector).count()>0,'Markdown preview supports '+selector);
+  }
+  await panel.getByRole('button',{name:'保存评论'}).click();
+  await a.page.waitForFunction(()=>document.querySelector('#practiceCommentsRail .pc-status')?.textContent==='已同步');
+  const independent=[...cloudRows.values()].find(row=>row.question_id!==commentId);
+  assert.equal(cloudRows.size,2,'Multiple comments can coexist in one directory');
+  assert.equal(independent.category,seed.category);
+  assert.deepEqual(independent.question_refs,[],'References are optional');
+  assert.equal(independent.markdown,markdown,'Markdown source survives editing and saving');
+  assert.ok(await panel.locator('[data-comment-id='+JSON.stringify(independent.question_id)+'] .pc-markdown table').count());
+  const now=new Date().toISOString();
+  cloudRows.set(accounts.a.id+':verbal:'+seed.first,{user_id:accounts.a.id,module:'verbal',category:seed.category,question_id:seed.first,markdown:'旧评论',question_refs:[],deleted:false,version:1,created_at:now,updated_at:now});
+  await a.page.evaluate(()=>ExamPracticeCommentsController.sync());
+  const legacy=panel.locator('[data-comment-id='+JSON.stringify(seed.first)+']');
+  await legacy.waitFor({state:'visible'});
+  await legacy.locator('.pc-card-action').filter({hasText:'编辑'}).click();
+  assert.equal(await panel.locator('.pc-field').innerText(),'旧评论');
+  await panel.getByRole('button',{name:'取消',exact:true}).click();
 
   const categoryChecks=await a.page.evaluate(()=>[
    {module:'argument',id:ARGUMENT_QUESTIONS.find(q=>q.category.startsWith('由因推果-')).id,label:'题型与方法'},
@@ -189,7 +233,7 @@ async function signedPage(browser,account){
    Number(await panel.evaluate(el=>getComputedStyle(el).zIndex)),'Question directory drawer layers above comments');
   await a.page.locator('#examDrawerClose').click();
   assert.deepEqual([...a.errors,...b.errors,...other.errors],[]);
-  console.log('Practice comments: category scope, one-per-question, inline slash/toolbar references, pinned editing, jump navigation, account isolation and responsive layout OK');
+  console.log('Practice comments: category scope, independent comments, Markdown, legacy rows, inline slash/toolbar references, pinned editing, jump navigation, account isolation and responsive layout OK');
  }finally{
   await Promise.all([a.context.close(),b.context.close(),other.context.close()]);
   await browser.close();

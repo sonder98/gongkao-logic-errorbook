@@ -58,4 +58,4 @@ Supabase 项目：`vqynadkbwudbsnrixojb`
 
 ## 练习评论（2026-12-17）
 
-练习评论使用独立的 `public.practice_comments` 表，由仓库迁移 `supabase/migrations/20261217072938_practice_comments.sql` 管理。正式项目已应用该迁移；表启用 RLS，仅 authenticated 用户可访问自己的记录，并显式授予 Data API 的 select/insert/update 权限。评论以 user_id + module + question_id 唯一，使用版本号与软删除；访客评论只保存在本机。
+练习评论使用独立的 `public.practice_comments` 表，由仓库迁移 `supabase/migrations/20261217072938_practice_comments.sql` 管理。正式项目已应用该迁移；表启用 RLS，仅 authenticated 用户可访问自己的记录，并显式授予 Data API 的 select/insert/update 权限。评论以 user_id + module + question_id 唯一；自 2026-12-18 起 question_id 是兼容历史数据的独立评论记录键，新记录使用 comment-UUID，不再绑定题目。旧记录 ID、正文、引用、版本不改写，不需数据库迁移。使用版本号与软删除；访客评论只保存在本机。
