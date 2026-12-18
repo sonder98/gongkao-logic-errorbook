@@ -101,7 +101,7 @@ const modules=[
    assert.equal(await legend.isVisible(),true,module.name+' status legend is visible');
    const legendText=await legend.innerText();
    assert.ok(['答对','答错','待复习','重点题'].every(label=>legendText.includes(label)),'Legend includes both answer outcomes and manual markers');
-   assert.ok(legendText.includes('1–5次：逐次显示对错轨迹')&&legendText.includes('6次及以上：显示正确率比例条'),'Legend explains both history display thresholds');
+   assert.ok(legendText.includes('1–5次：逐次圆点')&&legendText.includes('6次及以上：对错轨迹条（左早右近）'),'Legend explains both history display thresholds');
    for(const item of seeded){
     if(item.sectionId){
      const sectionToggle=page.locator('[data-taxonomy-section="'+item.sectionId+'"]');
@@ -118,6 +118,7 @@ const modules=[
     if(item.index===3)assert.equal(await entry.locator('.nav-star').count(),1,module.name+' directory clone preserves a personal important mark');
     if(item.index===4){
      assert.equal(await entry.locator('.nav-trail-bar').count(),1,module.name+' directory clone preserves the accuracy bar');
+     assert.deepEqual(await entry.locator('.nav-trail-bar i').evaluateAll(items=>items.map(el=>[el.classList.contains('nav-bar-correct'),Number(el.style.flexGrow)])),[[true,1],[false,1],[true,2],[false,1],[true,1]],module.name+' desktop trajectory preserves chronological runs');
      assert.equal(await entry.locator('.nav-summary').textContent(),'4/6 · 67%');
      assert.equal(await entry.locator('.nav-star').count(),1);
     }
@@ -143,6 +144,8 @@ const modules=[
     assert.ok(tile&&tile.width>=56&&Math.abs(tile.width-tile.height)<1,module.name+' mobile grid tile stays square and at least 56px');
    assert.ok((await page.locator('#questionList .nav-title').allTextContents()).every(label=>/^\d{2,}$/.test(label)));
    assert.equal(await page.locator('#questionList .nav-index').count(),0);
+   const bar=page.locator('#questionList .nav-item[data-id="'+seededByModule[module.name][4].id+'"] .nav-trail-bar');
+   assert.deepEqual(await bar.locator('i').evaluateAll(items=>items.map(el=>[el.classList.contains('nav-bar-correct'),Number(el.style.flexGrow)])),[[true,1],[false,1],[true,2],[false,1],[true,1]],module.name+' mobile trajectory preserves chronological runs');
    const one=page.locator('#questionList .nav-item[data-id="'+seededByModule[module.name][1].id+'"]');
    assert.equal(await one.locator('.nav-trail-dots .nav-dot').count(),1,module.name+' mobile drawer renders single-attempt dot');
    const personalStar=page.locator('#questionList .nav-item[data-id="'+seededByModule[module.name][3].id+'"]');
