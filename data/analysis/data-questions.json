@@ -1193,5 +1193,29 @@
       "quick": "重点比较A、B。先用现期比粗估基期比：\n\\[\\frac{3775}{3233}<1.2\\]\n再看反向增速比：\n\\[\\frac{8.9\\%}{6.2\\%}>1.4\\]\n交通运输、仓储和邮政业增速较低，拉平增长率时需给现期比的分子补正。增速差为2.7个百分点，补正幅度约为：\n\\[\\frac{8.9\\%-6.2\\%}{1+6.2\\%}\\approx2.5\\%\\]\n即使补正，基期比仍明显小于反向增速比。因此制造业增长量更大，选A。",
       "trap": ""
     }
+  },
+  {
+    "id": "data-2019-guangdong-west-mountain-science-funding-increment-ratio",
+    "materialId": "data-material-2019-guangdong-regional-science-funding",
+    "type": "增长量比较",
+    "difficulty": "未知",
+    "ask": "2019年，广东省西翼地方财政科技拨款额的同比增量约是山区的多少倍？",
+    "options": [
+      "0.82",
+      "2.70",
+      "0.37",
+      "1.22"
+    ],
+    "answer": "A",
+    "knowledgeNodeId": "flatten-growth-increment-comparison",
+    "analysis": {
+      "identify": "增量倍数比较。先用现期比代替基期比，与增速比相乘粗估，再拉平增长率补正分母。",
+      "locate": "西翼：现期12.05亿元，增速32.1%；山区：现期32.59亿元，增速12.3%。",
+      "formulaTitle": "步骤一 · 列式，观察交叉数值",
+      "formula": "\\[\\frac{\\Delta_{\\text{西翼}}}{\\Delta_{\\text{山区}}}=\\frac{12.05}{32.59}\\times\\frac{32.1\\%}{12.3\\%}\\times\\frac{1+12.3\\%}{1+32.1\\%}\\]\n先用现期比代替基期比，观察到12.05与12.3接近，32.1与32.59接近：\n\\[\\frac{12.05}{32.59}\\times\\frac{32.1}{12.3}=\\frac{12.05}{12.3}\\times\\frac{32.1}{32.59}\\approx1\\]\n两个比值均略小于1，乘积也略小于1。",
+      "quickTitle": "步骤二 · 补正分母，判断选项",
+      "quick": "山区增速较低，给现期比的分母补正：\n\\[r_{\\text{补}}=\\frac{32.1\\%-12.3\\%}{1+12.3\\%}\\approx\\frac{20\\%}{1.12}<20\\%\\]\n分母乘以补正倍数，增量比进一步减小：\n\\[\\frac{\\Delta_{\\text{西翼}}}{\\Delta_{\\text{山区}}}\\approx\\frac{\\text{略小于1}}{1+r_{\\text{补}}}\\]\n结果仍接近1的下方，不会小到0.37，排除C，选择A（0.82）。",
+      "trap": ""
+    }
   }
 ]
