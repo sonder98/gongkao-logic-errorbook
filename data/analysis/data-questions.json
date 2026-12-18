@@ -1241,5 +1241,29 @@
       "quick": "将分母5860凑到6000，增加140。分子约为分母的6倍，因此分子同步增加约 \\(6\\times140=840\\)：\n\\[34706+840=35546\\]\n再考虑分子需补正约1.4%，将35546补至约36000：\n\\[35546\\times(1+1.4\\%)\\approx36000\\]\n故基期比约为：\n\\[\\frac{36000}{6000}=6\\]\n最后乘以增速比：\n\\[\\frac{\\Delta_{\\text{城镇}}}{\\Delta_{\\text{乡村}}}\\approx6\\times\\frac34=4.5\\]\n选C。",
       "trap": ""
     }
+  },
+  {
+    "id": "data-2022-local-outgoing-migrant-worker-increment-multiple",
+    "materialId": "data-material-2022-local-outgoing-migrant-workers",
+    "type": "增长量比较",
+    "difficulty": "未知",
+    "ask": "2022年，本地农民工人数的同比增量约比外出农民工人数的同比增量多多少倍？",
+    "options": [
+      "16",
+      "19",
+      "24",
+      "27"
+    ],
+    "answer": "A",
+    "knowledgeNodeId": "flatten-growth-increment-comparison",
+    "analysis": {
+      "identify": "增量倍数比较。选项并不十分接近，但仍有约10%的差距，适当估算，倍数保留到小数点后一位即可。",
+      "locate": "本地农民工：12372万人，增长2.43%；外出农民工：17190万人，增长0.10%。",
+      "formulaTitle": "步骤一 · 粗估增速比与现期比",
+      "formula": "\\[\\frac{\\Delta_{\\text{本地}}}{\\Delta_{\\text{外出}}}=\\frac{\\text{本地基期}}{\\text{外出基期}}\\times\\frac{2.43\\%}{0.10\\%}\\]\n增速比：\n\\[\\frac{2.43}{0.1}=24.3\\approx24\\]\n反向计算现期比更方便：\n\\[\\frac{17190}{12372}\\approx\\frac{172}{124}\\approx1.4\\]",
+      "quickTitle": "步骤二 · 估算增量比，注意多多少倍",
+      "quick": "两者增速差较小，直接用现期比粗估基期比，不再精算补正：\n\\[\\frac{\\Delta_{\\text{本地}}}{\\Delta_{\\text{外出}}}\\approx\\frac{24}{1.4}=\\frac{12}{0.7}\\approx17\\]\n题目问的是本地农民工同比增量比外出农民工同比增量多多少倍，因此还需减1：\n\\[17-1=16\\]\n选A。",
+      "trap": ""
+    }
   }
 ]
