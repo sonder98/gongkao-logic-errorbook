@@ -29,7 +29,7 @@
    if(kind==='important')icon.classList.add('nav-star');
    item.append(icon,document.createTextNode(label));statuses.append(item);
   }
-  el.append(statuses,node('div','exam-status-guide','1–5次：逐次显示对错轨迹 · 6次及以上：显示正确率比例条'));
+  el.append(statuses,node('div','exam-status-guide','1–5次：逐次圆点 · 6次及以上：对错轨迹条（左早右近）'));
   return el;
  }
  function init(){

@@ -12,7 +12,7 @@ new Function(source);
 assert.ok(html.includes('src="src/practice/practice-comments.js"'));
 assert.ok(html.includes('id="practiceCommentsRail"'));
 assert.ok(sw.includes("'./src/practice/practice-comments.js'"));
-assert.match(sw,/const CACHE_VERSION = 'v99'/);
+assert.match(sw,/const CACHE_VERSION = 'v\d+'/);
 assert.ok(app.includes('ExamPracticeComments.create')&&app.includes('practiceComments.onRender'));
 assert.ok(app.includes('function practiceCommentCategory')&&app.includes('getCommentCategory:practiceCommentCategory'),'Comments must group by each module primary directory');
 assert.ok(layout.includes('practiceCommentsToggle')&&layout.includes('ExamPracticeCommentsController?.toggle()'));

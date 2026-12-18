@@ -1052,8 +1052,7 @@ html:has(#practiceView:not([hidden])){scroll-padding-top:calc(var(--exam-header-
 .nav-dot.correct{color:var(--question-nav-correct);background:var(--question-nav-correct)}
 .nav-dot.incorrect{color:var(--question-nav-wrong);background:var(--question-nav-wrong)}
 .nav-trail-bar{width:36px;height:3.5px;gap:0;overflow:hidden;border-radius:2px;background:transparent}
-.nav-trail-bar.mixed{gap:1px}
-.nav-bar-correct,.nav-bar-wrong{display:block;flex:0 0 auto;height:100%;border-radius:0}
+.nav-bar-correct,.nav-bar-wrong{display:block;flex:1 1 0;min-width:0;height:100%;border-radius:0}
 .nav-bar-correct{background:var(--question-nav-correct)}
 .nav-bar-wrong{background:var(--question-nav-wrong)}
 .nav-review-fold{display:none}

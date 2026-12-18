@@ -945,7 +945,7 @@ list.innerHTML=f.length?f.map((q,i)=>{
   const trail=status.displayMode==='dots'
    ?'<span class="nav-trail nav-trail-dots" aria-hidden="true">'+status.history.map(correct=>'<i class="nav-dot '+(correct?'correct':'incorrect')+'"></i>').join('')+'</span>'
    :status.displayMode==='bar'
-    ?'<span class="nav-trail nav-trail-bar'+(status.mixed?' mixed':'')+'" aria-hidden="true"><i class="nav-bar-correct" style="width:'+status.barCorrectWidth+'px"></i><i class="nav-bar-wrong" style="width:'+status.barWrongWidth+'px"></i></span>'
+    ?'<span class="nav-trail nav-trail-bar" aria-hidden="true">'+status.barSegments.map(segment=>'<i class="nav-bar-'+(segment.correct?'correct':'wrong')+'" style="flex-grow:'+segment.count+'"></i>').join('')+'</span>'
     :'';
   const metaRow=status.hasMetaRow?'<span class="nav-meta-row"><span class="nav-flags">'+pin+reviewMark+'</span>'+trail+'<span class="nav-summary">'+safe(status.summaryText)+'</span></span>':'';
   const reviewFold=status.isReview?'<span class="nav-review-fold" aria-hidden="true"></span>':'';

@@ -171,6 +171,23 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
   assert.ok(mobileResume.scrollWidth<=mobileResume.clientWidth+1,'Resume action causes no mobile horizontal overflow');
   await page.locator('#resumeLastPractice').click();
   await page.waitForFunction(id=>active===id,resume.id);
+  await page.setViewportSize({width:1280,height:900});
+  await page.evaluate(()=>{
+   openPractice(QUESTIONS.find(q=>q.id===active).id);
+   const history=[true,false,true,true,true,false];
+   state[active]={...state[active],history,historyIds:history.map((_,i)=>'test-'+i),historyTimestamps:history.map((_,i)=>new Date(Date.UTC(2026,11,1,0,0,i)).toISOString()),practiceAttempts:6,practiceCorrect:4,practiceSubmissions:6};
+   ExamPractice.restart(active);render();
+  });
+  const trail=page.locator('#examRelatedList .exam-related-entry.active .nav-trail-bar').first();
+  const segments=()=>trail.locator('i').evaluateAll(items=>items.map(el=>({correct:el.classList.contains('nav-bar-correct'),count:Number(el.style.flexGrow),width:el.getBoundingClientRect().width})));
+  const firstBar=await segments();
+  assert.deepEqual(firstBar.map(({correct,count})=>({correct,count})),[{correct:true,count:1},{correct:false,count:1},{correct:true,count:3},{correct:false,count:1}]);
+  assert.ok(Math.abs(firstBar[2].width-3*firstBar[0].width)<.1,'Run width reflects number of attempts');
+  assert.ok(Math.abs(firstBar.reduce((sum,x)=>sum+x.width,0)-36)<.1,'Chronological bar retains the original width');
+  const latestAnswer=await correctLetter(page);
+  await page.locator('[data-answer="'+latestAnswer+'"]').click();
+  await page.locator('#submit').click();
+  assert.deepEqual((await segments()).map(({correct,count})=>({correct,count})),[{correct:true,count:1},{correct:false,count:1},{correct:true,count:3},{correct:false,count:1},{correct:true,count:1}],'New correct answer appears on the right, not in the earlier green segment');
   assert.deepEqual(errors,[],'JavaScript errors while switching and submitting');
   console.log('Repeated practice Chrome regression passed: separate total submissions and accuracy counts across modules');
  }finally{await context.close();await browser.close();}

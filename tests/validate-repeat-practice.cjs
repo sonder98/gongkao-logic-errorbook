@@ -93,6 +93,15 @@ const barMeta=study.getQuestionStatusMeta({important:false},{practiceAttempts:6,
 assert.equal(barMeta.displayMode,'bar','Six tracked attempts switch to the accuracy bar');
 assert.equal(barMeta.mixed,true);
 assert.equal(barMeta.summaryText,'4/6 · 67%');
+assert.deepEqual(barMeta.barSegments,[{correct:true,count:1},{correct:false,count:1},{correct:true,count:2},{correct:false,count:1},{correct:true,count:1}], 'Adjacent equal outcomes merge without reordering attempts');
+const chronological={practiceAttempts:10,practiceCorrect:7,history:[true,false,true,true,true,false]};
+const recorded=study.getQuestionStatusMeta({},chronological);
+assert.deepEqual(recorded.barSegments,[{correct:true,count:1},{correct:false,count:1},{correct:true,count:3},{correct:false,count:1}], 'Unknown historical aggregates must not be used to invent chronology');
+assert.equal(recorded.summaryText,'7/10 · 70%');
+study.restart('chronological');study.select('chronological','A');study.submit('chronological','A',chronological);
+assert.deepEqual(study.getQuestionStatusMeta({},chronological).barSegments,[...recorded.barSegments,{correct:true,count:1}], 'Latest correct answer appends on the right after a wrong answer');
+assert.deepEqual(study.getQuestionStatusMeta({},{history:Array(8).fill(false)}).barSegments,[{correct:false,count:8}]);
+assert.equal(study.getQuestionStatusMeta({},{history:[true,false,true,false,true]}).displayMode,'dots');
 const weird=study.totals({practiceAttempts:5,practiceCorrect:99});
 assert.deepEqual(weird,{attempts:5,correct:5,rate:100},'Corrupt totals cannot exceed attempts');
 const html=require('./app-source.cjs').readAppSource();

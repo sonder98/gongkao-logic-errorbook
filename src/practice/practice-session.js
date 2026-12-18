@@ -65,10 +65,13 @@
   const displayMode=total===0?'none':total<=5?'dots':'bar';
   const hasMetaRow=total>0||attempts>0||submissionCount>0||isStarred||isReview;
   const summaryText=attempts?allTimeCorrect+'/'+attempts+' · '+overallAccuracy+'%':'';
-  const mixed=allTimeCorrect>0&&allTimeWrong>0;
-  const usableWidth=mixed?35:36;
-  const barCorrectWidth=attempts&&allTimeCorrect?Math.round(usableWidth*allTimeCorrect/attempts*100)/100:0;
-  const barWrongWidth=attempts&&allTimeWrong?Math.round((usableWidth-barCorrectWidth)*100)/100:0;
+  const mixed=correct>0&&wrong>0;
+  const barSegments=[];
+  for(const outcome of history){
+   const last=barSegments[barSegments.length-1];
+   if(last&&last.correct===outcome)last.count++;
+   else barSegments.push({correct:outcome,count:1});
+  }
   const countText=attempts
    ?submissionCount!==attempts?'已提交'+submissionCount+'次 · 计入正确率'+attempts+'次':'练习'+attempts+'次'
    :submissionCount?'已提交'+submissionCount+'次 · 尚无计入正确率的记录':'未练习';
@@ -83,7 +86,7 @@
   return {
    history,total,correct,wrong,accuracy,attempts,allTimeCorrect,allTimeWrong,overallAccuracy,
    submissionCount,displayMode,hasMetaRow,summaryText,isStarred,isReview,mixed,
-   barCorrectWidth,barWrongWidth,tooltipText,hasLegacyHistory:total<attempts
+   barSegments,tooltipText,hasLegacyHistory:total<attempts
   };
  }
  const newVisit=id=>({id,selected:'',submitted:false,revealed:false,expanded:false,correct:false});
