@@ -72,7 +72,7 @@
   function persistDraft(){
    if(!editor)return;
    const draft={
-    question_id:editor.question_id,module:editor.module,category:editor.category,
+    question_id:editor.id,module:editor.module,category:editor.category,
     version:editor.version,created_at:editor.created_at||null,
     markdown:editor.markdown,references:normalizeRefs(editor.references)
    };
@@ -91,7 +91,7 @@
    scopeQuestions=getQuestions(draft.module)||[];
    key=scopeKey(owner,scopeModule,scopeCategory);rows=readScope(key);
    editor={
-    question_id:draft.question_id,module:draft.module,category:draft.category,
+    id:draft.question_id,module:draft.module,category:draft.category,
     version:Number(draft.version)||0,created_at:draft.created_at||null,
     markdown:draft.markdown,references:normalizeRefs(draft.references),preview:false
    };
@@ -114,16 +114,8 @@
    updateToggle();
   }
   function updateBrowse(){
-   const label=panel.querySelector('.pc-browse-question');
-   if(label)label.textContent=browseQuestion?'当前浏览：'+labelForQuestion(browseQuestion,browseQuestions):'当前没有打开的题目';
-   const add=panel.querySelector('.pc-add-current');
-   if(add){
-    const same=browseQuestion&&browseModule===scopeModule&&browseCategory===scopeCategory;
-    const existing=same?rows.find(row=>row.question_id===browseQuestion.id&&!row.deleted):null;
-    add.hidden=!same||Boolean(editor);
-    add.textContent=existing?'编辑当前题目评论':'为当前题目添加评论';
-    add.disabled=!same||Boolean(editor);
-   }
+   const add=panel.querySelector('.pc-add-comment');
+   if(add)add.hidden=Boolean(editor);
    const switcher=panel.querySelector('.pc-switch-scope');
    if(switcher)switcher.hidden=Boolean(editor)||!browseQuestion||browseModule===scopeModule&&browseCategory===scopeCategory;
   }
@@ -145,37 +137,39 @@
    void sync();
   }
   function closePanel(){if(opened)setOpen(false)}
-  function startEditor(question){
-   if(!question||!opened)return;
+  function startEditor(old=null){
+   if(!opened||!scopeModule||!scopeCategory)return;
    if(editor){
-    if(editor.question_id===question.id){editorField?.focus();return}
-    setStatus('请先保存或取消当前评论，再编辑另一道题');return;
+    if(old&&editor.id===old.question_id){editorField?.focus();return}
+    setStatus('请先保存或取消当前评论');return;
    }
-   if(categoryForQuestion(question,scopeModule)!==scopeCategory){
-    setStatus('当前题目不属于这个评论目录');return;
-   }
-   const old=rows.find(row=>row.question_id===question.id&&!row.deleted);
    if(old?.conflict){setStatus('请先处理这条评论的云端冲突');return}
    editor={
-    question_id:question.id,module:scopeModule,category:scopeCategory,
+    id:old?.question_id||'comment-'+crypto.randomUUID(),module:scopeModule,category:scopeCategory,
     version:Number(old?.version)||0,created_at:old?.created_at||null,
     markdown:old?.markdown||'',references:normalizeRefs(old?.question_refs),preview:false
    };
    persistDraft();paintPanel();
    editorField?.focus({preventScroll:true});
   }
-  function serializeNode(node,rootNode){
+  function serializeNode(node){
    if(node.nodeType===3)return node.nodeValue||'';
    if(node.nodeType!==1)return '';
    if(node.classList.contains('pc-editor-reference'))return '[[question:'+node.dataset.questionId+']]';
    if(node.tagName==='BR')return '\n';
-   let result='';
-   for(const child of node.childNodes)result+=serializeNode(child,rootNode);
-   if(node!==rootNode&&/^(DIV|P|LI)$/.test(node.tagName))result+='\n';
+   const children=Array.from(node.childNodes);
+   const block=child=>child?.nodeType===1&&/^(DIV|P|LI)$/.test(child.tagName);
+   if(children.length===1&&children[0].nodeName==='BR')return '';
+   let result='',previous=null;
+   for(const child of children){
+    if(previous&&(block(child)||block(previous))&&previous.nodeName!=='BR')result+='\n';
+    result+=serializeNode(child);
+    previous=child;
+   }
    return result;
   }
   function serializeEditor(field){
-   return Array.from(field.childNodes).map(node=>serializeNode(node,field)).join('').replace(/\u00a0/g,' ').replace(/\n+$/,'');
+   return serializeNode(field).replace(/\u00a0/g,' ').replace(/\n+$/,'');
   }
   function appendEditorText(field,text){
    if(text)field.append(d.createTextNode(text));
@@ -214,25 +208,15 @@
    }else if(!savedRange)savedRange=endRange(editorField);
   }
   function renderMarkdownWithRefs(markdown,refs){
-   let source=String(markdown||''),index=0;const replacements=[];
-   source=source.replace(REF_TOKEN,(token,id)=>{
-    const meta=referenceMeta(id,refs),marker='ZZPRACTICEREF'+index+'ZZ';
-    replacements.push({marker,meta});index++;return marker;
+   return renderMarkdown(markdown,id=>{
+    const ref=referenceMeta(id,refs);
+    return '<button type="button" class="pc-reference pc-reference-link" data-practice-question-ref="'+escapeHtml(ref.question_id)+'" data-practice-module="'+escapeHtml(ref.module)+'" title="跳转到原题">'+escapeHtml(ref.label)+'</button>';
    });
-   REF_TOKEN.lastIndex=0;
-   let html=renderMarkdown(source,true);
-   for(const item of replacements){
-    const ref=item.meta;
-    const buttonHtml='<button type="button" class="pc-reference pc-reference-link" data-practice-question-ref="'+escapeHtml(ref.question_id)+'" data-practice-module="'+escapeHtml(ref.module)+'" title="跳转到原题">'+escapeHtml(ref.label)+'</button>';
-    html=html.split(item.marker).join(buttonHtml);
-   }
-   return html;
   }
   function renderEditor(){
    const form=el('section','pc-editor');
-   const question=questionById(editor.question_id);
    const heading=el('div','pc-editor-heading');
-   heading.append(el('strong','', '正在编辑 · '+(question?labelForQuestion(question,scopeQuestions):editor.category+' · 原题')));
+   heading.append(el('strong','',editor.created_at?'编辑评论':'新建评论'));
    form.append(heading);
    const toolbar=el('div','pc-editor-toolbar');
    const quote=button('＋ 引用题目',()=>{
@@ -254,7 +238,7 @@
    }else{
     const field=el('div','pc-field');
     field.contentEditable='true';field.setAttribute('role','textbox');field.setAttribute('aria-multiline','true');
-    field.setAttribute('aria-label','题目评论内容');field.dataset.placeholder='记录这道题值得沉淀的方法、规律或与其他题目的共性…';
+    field.setAttribute('aria-label','题目评论内容');field.dataset.placeholder='记录解题方法、规律或心得…';
     hydrateEditor(field,editor.markdown,editor.references);
     editorField=field;savedRange=null;
     field.addEventListener('input',()=>{
@@ -314,7 +298,7 @@
     results.replaceChildren();
     const term=search.value.trim().toLocaleLowerCase();
     const matched=scopeQuestions.filter(q=>{
-     if(!term)return q.id===editor.question_id||categoryForQuestion(q,scopeModule)===scopeCategory;
+     if(!term)return categoryForQuestion(q,scopeModule)===scopeCategory;
      const content=[q.id,labelForQuestion(q,scopeQuestions),q.title,q.stem,q.ask,...(q.options||[])].join(' ').toLocaleLowerCase();
      return content.includes(term);
     }).slice(0,12);
@@ -361,10 +345,6 @@
    const save=panel.querySelector('[data-save-button]');
    if(save)save.disabled=!editor?.markdown.trim();
   }
-  function startEditorForBrowse(){
-   if(!browseQuestion)return;
-   startEditor(browseQuestion);
-  }
   function cancelEditor(){
    editor=null;editorField=null;savedRange=null;clearDraft();picker=null;
    paintPanel();
@@ -372,16 +352,16 @@
   function saveEditor(){
    if(!editor)return;
    if(editorField?.isConnected)editor.markdown=serializeEditor(editorField);
-   editor.markdown=String(editor.markdown||'').trim();
+   editor.markdown=String(editor.markdown||'').trimEnd();
    editor.references=referencesInMarkdown(editor.markdown,editor.references);
-   if(!editor.markdown){setStatus('评论内容不能为空');return}
+   if(!editor.markdown.trim()){setStatus('评论内容不能为空');return}
    if(editor.markdown.length>100000){setStatus('评论内容超过长度限制');return}
-   const old=rows.find(row=>row.question_id===editor.question_id);
+   const old=rows.find(row=>row.question_id===editor.id);
    if(editor.version&&(!old||Number(old.version)!==Number(editor.version))){setStatus('评论已有新版本，请重新加载后再编辑');return}
    if(old?.conflict){setStatus('请先处理云端版本冲突');return}
    const now=new Date().toISOString();
    const row={
-    question_id:editor.question_id,module:editor.module,category:editor.category,
+    question_id:editor.id,module:editor.module,category:editor.category,
     markdown:editor.markdown,question_refs:editor.references,deleted:false,
     version:Number(old?.version)||0,created_at:old?.created_at||editor.created_at||now,
     updated_at:now,dirty:owner!=='guest'
@@ -392,7 +372,7 @@
    paintPanel();void sync();
   }
   function deleteRow(row){
-   if(editor?.question_id===row.question_id){setStatus('请先保存或取消当前编辑');return}
+   if(editor?.id===row.question_id){setStatus('请先保存或取消当前编辑');return}
    const next=rows.map(item=>item.question_id===row.question_id?{...item,deleted:true,dirty:owner!=='guest',updated_at:new Date().toISOString()}:item);
    if(!writeScope(key,next))return;
    setStatus(owner==='guest'?'已删除':'删除已暂存，等待同步');paintPanel();void sync();
@@ -404,13 +384,17 @@
    paintPanel();void sync();
   }
   function renderCard(row){
-   const card=el('article','pc-card');card.dataset.questionId=row.question_id;
+   const card=el('article','pc-card');card.dataset.commentId=row.question_id;
    const head=el('div','pc-card-head');
-   const q=questionById(row.question_id);
-   head.append(el('strong','',q?labelForQuestion(q,scopeQuestions):row.category+' · 原题'));
+   const legacyQuestion=questionById(row.question_id);
+   const date=new Date(row.created_at);
+   const label=Number.isFinite(date.getTime())?date.toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'评论';
+   if(legacyQuestion){
+    head.append(button(labelForQuestion(legacyQuestion,scopeQuestions),()=>onNavigate(legacyQuestion.id,scopeModule),'pc-reference pc-reference-link'));
+   }else head.append(el('strong','',label));
    const actions=el('div','pc-card-actions');
    if(!row.conflict){
-    actions.append(button('编辑',()=>startEditor(q||{id:row.question_id,category:row.category}), 'pc-card-action'));
+    actions.append(button('编辑',()=>startEditor(row), 'pc-card-action'));
     actions.append(button('删除',()=>{
      actions.replaceChildren(button('取消',paintPanel,'pc-card-action'),button('确认删除',()=>deleteRow(row),'pc-card-action pc-danger'));
     },'pc-card-action'));
@@ -436,10 +420,7 @@
    const state=el('div','pc-status',status||(owner==='guest'?'仅保存在本机':''));
    state.setAttribute('role','status');panel.append(state);
    const body=el('div','pc-body');panel.append(body);
-   const browse=el('div','pc-browse-question');
-   browse.textContent=browseQuestion?'当前浏览：'+labelForQuestion(browseQuestion,browseQuestions):'当前没有打开的题目';
-   body.append(browse);
-   const add=button('为当前题目添加评论',startEditorForBrowse,'pc-add-current');
+   const add=button('＋ 新建评论',()=>startEditor(),'pc-add-comment');
    add.hidden=true;body.append(add);
    const switcher=button('切换到当前题目目录',()=>{
     if(editor||!browseQuestion)return;
@@ -447,11 +428,8 @@
    },'pc-switch-scope');switcher.hidden=true;body.append(switcher);
    if(editor)body.append(renderEditor());
    const list=el('div','pc-list');
-   const visible=currentRows().sort((a,b)=>{
-    const qa=questionById(a.question_id),qb=questionById(b.question_id);
-    return qa&&qb?labelForQuestion(qa,scopeQuestions).localeCompare(labelForQuestion(qb,scopeQuestions),'zh-CN'):a.question_id.localeCompare(b.question_id);
-   });
-   if(!visible.length&&!editor)list.append(el('p','pc-empty','这个目录还没有评论。你可以从当前题目开始记录。'));
+   const visible=currentRows().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))||a.question_id.localeCompare(b.question_id));
+   if(!visible.length&&!editor)list.append(el('p','pc-empty','暂无评论'));
    for(const row of visible)list.append(renderCard(row));
    body.append(list);
    updateBrowse();

@@ -916,7 +916,7 @@ const practiceComments=ExamPracticeComments.create({
  getQuestions:module=>moduleResources(module).questions,
  getCommentCategory:practiceCommentCategory,
  getQuestionLabel:(q,questions)=>q.category+' · 第'+String(ExamPractice.categoryNumber(questions,q)).padStart(2,'0')+'题',
- renderMarkdown:value=>practiceCard.renderMarkdown(value,true),
+ renderMarkdown:(value,referenceRenderer)=>practiceCard.renderMarkdown(value,true,referenceRenderer),
  renderMath:node=>DataAnalysis.renderMath(node),
  onNavigate:(id,module)=>{if(module!==currentModule)activateModule(module);openPractice(id)}
 });

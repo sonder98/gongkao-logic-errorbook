@@ -56,7 +56,7 @@ function renderVerbalAnalysisBlock(block){
 
 
  // Render common Markdown safely. Raw HTML is always escaped.
- function renderMarkdown(source,preserveHeadingLevels=false){
+ function renderMarkdown(source,preserveHeadingLevels=false,renderQuestionReference=null){
   const lines=cleanAnalysis(String(source??'')).replace(/\r\n?/g,'\n').split('\n');
   const tick=String.fromCharCode(96);
   const richInline=s=>safe(s);
@@ -80,6 +80,7 @@ function renderVerbalAnalysisBlock(block){
     if(!/^(https?:\/\/|mailto:)/i.test(url))return hold(safe('['+attributeText(label)+']('+url+')'));
     return hold('<a href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">'+richInline(label)+'</a>');
    });
+   if(renderQuestionReference)text=text.replace(/\[\[question:([A-Za-z0-9_-]+)\]\]/g,(_raw,id)=>hold(renderQuestionReference(id)));
    text=text.replace(/\*\*([^*\n]+)\*\*|__([^_\n]+)__/g,(_m,a,b)=>hold('<strong>'+richInline(a||b)+'</strong>'));
    text=text.replace(/~~([^~\n]+)~~/g,(_m,body)=>hold('<del>'+richInline(body)+'</del>'));
    text=text.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,(_m,prefix,body)=>prefix+hold('<em>'+richInline(body)+'</em>'));
@@ -180,7 +181,7 @@ function renderVerbalAnalysisBlock(block){
    if(/^\s{0,3}>\s?/.test(line)){
     const quote=[];
     while(i<lines.length&&/^\s{0,3}>\s?/.test(lines[i]))quote.push(lines[i++].replace(/^\s{0,3}>\s?/,''));
-    out+='<blockquote>'+renderMarkdown(quote.join('\n'),preserveHeadingLevels)+'</blockquote>';continue;
+    out+='<blockquote>'+renderMarkdown(quote.join('\n'),preserveHeadingLevels,renderQuestionReference)+'</blockquote>';continue;
    }
    if(tableAt(i)){
     const headers=splitCells(line);
