@@ -60,12 +60,12 @@ async function signedPage(browser,account){
   await a.page.locator('#tabVerbalPractice').click();
   await a.page.waitForFunction(()=>currentModule==='verbal'&&QUESTIONS.length>0);
   const seed=await a.page.evaluate(()=>{
-   const category=VERBAL_CATEGORIES.find(name=>QUESTIONS.filter(q=>q.category===name).length>=2);
+   const category='逻辑填空';
    const questions=QUESTIONS.filter(q=>q.category===category);
-   const third=QUESTIONS.find(q=>q.category!==category);
-   return {category,first:questions[0].id,second:questions[1].id,third:third.id,thirdCategory:third.category};
+   const outside=QUESTIONS.find(q=>q.category==='中心理解');
+   return {category,first:questions[0].id,second:questions[1].id,third:questions[2].id,outside:outside.id,outsideCategory:outside.category};
   });
-  assert.ok(seed.category&&seed.first&&seed.second&&seed.third,'A verbal category with at least three questions is available');
+  assert.ok(seed.category&&seed.first&&seed.second&&seed.third&&seed.outside,'A verbal category with at least three questions is available');
   await a.page.evaluate(id=>openPractice(id),seed.first);
   const closedCard=await a.page.locator('#card').boundingBox();
   await a.page.locator('#practiceCommentsToggle').click();
@@ -81,9 +81,17 @@ async function signedPage(browser,account){
   await field.fill('以下两题有共性：');
   await panel.getByRole('button',{name:'＋ 引用题目'}).click();
   const search=panel.getByRole('searchbox',{name:'搜索要引用的题目'});
+  assert.ok((await panel.locator('.pc-picker-result strong').allTextContents()).every(label=>label.startsWith(seed.category+' · ')),'Default reference candidates stay inside the comment directory');
+  await search.fill('第');
+  assert.ok(await panel.locator('.pc-picker-result').count()>0);
+  assert.ok((await panel.locator('.pc-picker-result strong').allTextContents()).every(label=>label.startsWith(seed.category+' · ')),'A shared search term cannot match another directory');
+  await search.fill(seed.outside);
+  assert.equal(await panel.locator('.pc-picker-result').count(),0,'Toolbar search excludes an exact question ID from another directory');
   await search.fill(seed.third);
   await panel.locator('.pc-picker-result').first().click();
   await field.pressSequentially('，它们分别表达了相似的结构。 /');
+  await panel.getByRole('searchbox',{name:'搜索要引用的题目'}).fill(seed.outside);
+  assert.equal(await panel.locator('.pc-picker-result').count(),0,'Slash search uses the same directory restriction');
   await panel.getByRole('searchbox',{name:'搜索要引用的题目'}).fill(seed.second);
   await panel.locator('.pc-picker-result').first().click();
   assert.equal(await panel.locator('.pc-editor-reference').count(),2,'Slash and toolbar both insert inline references');
@@ -107,6 +115,14 @@ async function signedPage(browser,account){
   assert.equal(selectionAfter.inside,true,'Navigation preserves the editor caret');
   assert.equal(selectionAfter.offset,selectionBefore.offset,'Navigation preserves the caret position');
   assert.equal(await panel.locator('.pc-editor-reference').count(),2,'Both references survive question navigation');
+  await a.page.evaluate(id=>openPractice(id),seed.outside);
+  assert.equal(await a.page.evaluate(()=>active),seed.outside);
+  await panel.getByRole('button',{name:'＋ 引用题目'}).click();
+  await search.fill(seed.outside);
+  assert.equal(await panel.locator('.pc-picker-result').count(),0,'Browsing another directory does not change the pinned editor search scope');
+  await search.fill(seed.third);
+  assert.equal(await panel.locator('.pc-picker-result').count(),1,'The original directory remains searchable');
+  await search.press('Escape');
   await panel.locator('.pc-editor-reference[data-question-id='+JSON.stringify(seed.third)+']').click();
   assert.equal(await a.page.evaluate(()=>active),seed.third,'Clicking an editor reference jumps to its original question');
   assert.equal(await panel.locator('.pc-head-title strong').textContent(),seed.category,'Reference navigation keeps the original comment category pinned');
@@ -122,6 +138,8 @@ async function signedPage(browser,account){
   assert.equal(await a.page.evaluate(()=>active),seed.third,'Published inline reference remains clickable');
   assert.equal(await panel.locator('.pc-card').count(),1,'Reference navigation leaves the category comment visible');
   assert.equal(await panel.locator('.pc-head-title strong').textContent(),seed.category,'Published reference does not replace the comment workspace');
+  assert.equal(await panel.locator('.pc-switch-scope').isVisible(),false,'Same-directory reference does not require changing the scope');
+  await a.page.evaluate(id=>openPractice(id),seed.outside);
   assert.equal(await panel.locator('.pc-switch-scope').isVisible(),true,'A different browsed category can be switched to explicitly');
   await a.page.evaluate(id=>openPractice(id),seed.first);
   assert.equal(await panel.locator('.pc-add-comment').textContent(),'＋ 新建评论');

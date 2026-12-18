@@ -298,7 +298,8 @@
     results.replaceChildren();
     const term=search.value.trim().toLocaleLowerCase();
     const matched=scopeQuestions.filter(q=>{
-     if(!term)return categoryForQuestion(q,scopeModule)===scopeCategory;
+     if(categoryForQuestion(q,scopeModule)!==scopeCategory)return false;
+     if(!term)return true;
      const content=[q.id,labelForQuestion(q,scopeQuestions),q.title,q.stem,q.ask,...(q.options||[])].join(' ').toLocaleLowerCase();
      return content.includes(term);
     }).slice(0,12);
