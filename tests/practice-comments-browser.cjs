@@ -127,7 +127,9 @@ async function signedPage(browser,account){
   assert.equal(await panel.locator('.pc-add-comment').textContent(),'＋ 新建评论');
   await panel.locator('[data-comment-id='+JSON.stringify(commentId)+'] .pc-card-action').filter({hasText:'编辑'}).click();
   assert.ok((await panel.locator('.pc-field').innerText()).includes('以下两题有共性'),'Editing restores the existing comment');
+  assert.equal(await panel.locator('.pc-card').count(),0,'The existing published comment is not duplicated below the editor');
   await panel.getByRole('button',{name:'取消',exact:true}).click();
+  assert.equal(await panel.locator('.pc-card').count(),1,'Cancel restores the original comment list');
 
   await b.page.locator('#tabVerbalPractice').click();
   await b.page.waitForFunction(()=>currentModule==='verbal'&&QUESTIONS.length>0);
@@ -206,6 +208,35 @@ async function signedPage(browser,account){
   await legacy.locator('.pc-card-action').filter({hasText:'编辑'}).click();
   assert.equal(await panel.locator('.pc-field').innerText(),'旧评论');
   await panel.getByRole('button',{name:'取消',exact:true}).click();
+
+  // A long existing comment and an open picker must fit without any published card underneath.
+  const editTarget=panel.locator('[data-comment-id='+JSON.stringify(independent.question_id)+']');
+  for(const viewport of [{width:1440,height:900},{width:1024,height:768},{width:390,height:844}]){
+   await a.page.setViewportSize(viewport);
+   await editTarget.locator('.pc-card-action').filter({hasText:'编辑'}).click();
+   assert.equal(await panel.locator('.pc-list').count(),0,'Editing mode removes the reading list at '+JSON.stringify(viewport));
+   assert.ok((await panel.locator('.pc-field').innerText()).includes('方法总结'));
+   await panel.getByRole('button',{name:'＋ 引用题目'}).click();
+   const bounds=await panel.locator('.pc-editor').evaluate(form=>{
+    const rect=selector=>form.querySelector(selector).getBoundingClientRect();
+    const box=form.getBoundingClientRect(),field=rect('.pc-field'),picker=rect('.pc-picker-host'),results=form.querySelector('.pc-picker-results'),actions=rect('.pc-editor-actions');
+    return {fieldBottom:field.bottom,pickerTop:picker.top,pickerBottom:picker.bottom,actionsTop:actions.top,actionsBottom:actions.bottom,editorBottom:box.bottom,resultsHeight:results.clientHeight,resultsScroll:results.scrollHeight};
+   });
+   assert.ok(bounds.fieldBottom<=bounds.pickerTop+1&&bounds.pickerBottom<=bounds.actionsTop+1&&bounds.actionsBottom<=bounds.editorBottom+1,'Editor, picker and actions do not overlap: '+JSON.stringify({viewport,bounds}));
+   assert.ok(bounds.resultsHeight>0&&bounds.resultsScroll>bounds.resultsHeight,'Long reference list has its own scroll area');
+   await panel.locator('.pc-picker-results').evaluate(el=>el.scrollTop=el.scrollHeight);
+   assert.ok(await panel.locator('.pc-picker-results').evaluate(el=>el.scrollTop>0),'Reference results scroll independently');
+   await panel.getByRole('searchbox',{name:'搜索要引用的题目'}).fill(seed.second);
+   await panel.locator('.pc-picker-result').first().click();
+   assert.equal(await panel.locator('.pc-editor-reference').count(),1,'Reference can still be inserted');
+   assert.equal(await panel.locator('.pc-picker-host').isVisible(),false,'Picker closes after insertion');
+   await panel.getByRole('button',{name:'预览',exact:true}).click();
+   assert.equal(await panel.locator('.pc-list').count(),0,'Preview stays in the exclusive editor');
+   await panel.getByRole('button',{name:'取消',exact:true}).click();
+   assert.equal(await panel.locator('.pc-card').count(),3,'Cancel restores all published comments');
+   assert.equal(await editTarget.locator('.pc-reference-link').count(),0,'Cancelling does not modify the stored note');
+  }
+  await a.page.setViewportSize({width:1440,height:900});
 
   const categoryChecks=await a.page.evaluate(()=>[
    {module:'argument',id:ARGUMENT_QUESTIONS.find(q=>q.category.startsWith('由因推果-')).id,label:'题型与方法'},

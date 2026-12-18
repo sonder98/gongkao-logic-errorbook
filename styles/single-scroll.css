@@ -1392,9 +1392,10 @@ html.scratch-session-active :is(.kc-entry,.kc-add,.kc-panel,.kc-mark-layer),body
 .pc-add-comment:hover,.pc-switch-scope:hover{border-color:#9fbaa3;background:#e5efe4}
 .pc-add-comment[hidden],.pc-switch-scope[hidden]{display:none!important}
 .pc-add-comment:disabled{opacity:.55;cursor:default}
-.pc-editor{display:flex;flex:none;flex-direction:column;gap:8px;min-width:0;max-height:58%;padding:10px;border:1px solid #dce5da;border-radius:9px;background:#fffefa}
-.pc-editor-heading{font-size:12px;font-weight:800;color:#345440;overflow-wrap:anywhere}
-.pc-editor-toolbar,.pc-editor-actions{display:flex;align-items:center;gap:7px}
+.pc-editor{display:flex;flex:1;flex-direction:column;gap:8px;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px;border:1px solid #dce5da;border-radius:9px;background:#fffefa}
+#practiceView.practice-comments-open:has(.pc-editor)>.scratch-fab{display:none}
+.pc-editor-heading{flex:none;font-size:12px;font-weight:800;color:#345440;overflow-wrap:anywhere}
+.pc-editor-toolbar,.pc-editor-actions{display:flex;flex:none;align-items:center;gap:7px}
 .pc-editor-actions{justify-content:flex-end;padding-top:2px}
 .pc-tool,.pc-cancel,.pc-save,.pc-card-action{
  min-height:31px;padding:5px 10px;border:1px solid #dbe4d9;border-radius:6px;background:#fffefa;color:#47614e;font-size:11px;font-weight:700
@@ -1402,7 +1403,7 @@ html.scratch-session-active :is(.kc-entry,.kc-add,.kc-panel,.kc-mark-layer),body
 .pc-tool:hover,.pc-cancel:hover,.pc-card-action:hover{background:#f1f5ef}
 .pc-tool:disabled{opacity:.45;cursor:not-allowed}
 .pc-field{
- min-height:112px;max-height:235px;overflow:auto;overscroll-behavior:contain;padding:10px 11px;
+ flex:1 1 0;min-height:88px;overflow:auto;overscroll-behavior:contain;padding:10px 11px;
  border:1px solid #dfe6dc;border-radius:7px;background:#fff;color:#33483a;
  font:13px/1.75 var(--academic-sans);white-space:pre-wrap;overflow-wrap:anywhere;outline:none
 }
@@ -1416,16 +1417,16 @@ html.scratch-session-active :is(.kc-entry,.kc-add,.kc-panel,.kc-mark-layer),body
 .pc-reference-link{cursor:pointer;margin:0 1px;vertical-align:baseline;font:inherit;font-size:.92em}
 .pc-reference-link:hover,.pc-editor-reference:hover{border-color:#92b49a;background:#dfece0;color:#214e34}
 .pc-reference-link:focus-visible,.pc-editor-reference:focus-visible{outline:2px solid #739b7c;outline-offset:2px}
-.pc-picker-host{position:relative;flex:none;min-height:0;max-height:210px;overflow:hidden}
+.pc-picker-host{position:relative;display:flex;flex:0 1 45%;flex-direction:column;min-height:78px;max-height:210px;overflow:hidden;padding:2px}
 .pc-picker-host[hidden]{display:none!important}
-.pc-picker-search{width:100%;height:35px;padding:7px 9px;border:1px solid #dce5da;border-radius:6px;background:#fffefa;color:#33483a;font-size:12px;outline-offset:2px}
-.pc-picker-results{display:flex;flex-direction:column;gap:3px;max-height:168px;overflow:auto;padding:5px 1px 2px;overscroll-behavior:contain}
-.pc-picker-result{display:grid;gap:2px;width:100%;padding:7px 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:#3b5744;text-align:left}
+.pc-picker-search{flex:none;width:100%;height:35px;padding:7px 9px;border:1px solid #dce5da;border-radius:6px;background:#fffefa;color:#33483a;font-size:12px;outline-offset:2px}
+.pc-picker-results{display:flex;flex:1;flex-direction:column;gap:3px;min-height:0;overflow:auto;padding:5px 1px 2px;overscroll-behavior:contain}
+.pc-picker-result{display:grid;flex:none;gap:2px;width:100%;padding:7px 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:#3b5744;text-align:left}
 .pc-picker-result:hover{background:#edf3ec;border-color:#d8e4d7}
 .pc-picker-result strong{font-size:11px}
 .pc-picker-result span{font-size:10px;color:#78887b;line-height:1.45}
 .pc-picker-empty,.pc-empty{margin:0;padding:12px 4px;color:#8a998c;font-size:12px;text-align:center}
-.pc-editor-preview{max-height:220px;overflow:auto;padding:8px 2px;overscroll-behavior:contain}
+.pc-editor-preview{flex:1;min-height:0;overflow:auto;padding:8px 2px;overscroll-behavior:contain}
 .pc-save{border-color:#315a42;background:#315a42;color:#fff}
 .pc-save:hover:not(:disabled){background:#274b36}
 .pc-save:disabled{opacity:.45;cursor:not-allowed}
@@ -1463,7 +1464,5 @@ html.scratch-session-active :is(.kc-entry,.kc-add,.kc-panel,.kc-mark-layer),body
  .pc-head{padding:12px 13px 9px}
  .pc-head-title strong{font-size:16px}
  .pc-body{padding:8px 9px 10px;gap:8px}
- .pc-editor{max-height:48%}
- .pc-field{min-height:88px;max-height:160px}
  .pc-list{min-height:48px}
 }
