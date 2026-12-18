@@ -426,12 +426,15 @@
     if(editor||!browseQuestion)return;
     loadScope(browseModule,browseCategory,browseQuestions);paintPanel();void sync();
    },'pc-switch-scope');switcher.hidden=true;body.append(switcher);
-   if(editor)body.append(renderEditor());
-   const list=el('div','pc-list');
-   const visible=currentRows().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))||a.question_id.localeCompare(b.question_id));
-   if(!visible.length&&!editor)list.append(el('p','pc-empty','暂无评论'));
-   for(const row of visible)list.append(renderCard(row));
-   body.append(list);
+   if(editor){
+    body.append(renderEditor());
+   }else{
+    const list=el('div','pc-list');
+    const visible=currentRows().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))||a.question_id.localeCompare(b.question_id));
+    if(!visible.length)list.append(el('p','pc-empty','暂无评论'));
+    for(const row of visible)list.append(renderCard(row));
+    body.append(list);
+   }
    updateBrowse();
    renderMath(panel);updateToggle();
   }
