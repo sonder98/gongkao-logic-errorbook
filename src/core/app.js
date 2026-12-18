@@ -913,7 +913,7 @@ function practiceCommentCategory(question,module){
 }
 const practiceComments=ExamPracticeComments.create({
  getUser:()=>user,getClient:()=>db,
- getQuestions:module=>moduleResources(module).questions,
+ getQuestions:module=>ExamPractice.personalOrder(module===currentModule?QUESTIONS:moduleResources(module).questions,module,state),
  getCommentCategory:practiceCommentCategory,
  getQuestionLabel:(q,questions)=>q.category+' · 第'+String(ExamPractice.categoryNumber(questions,q)).padStart(2,'0')+'题',
  renderMarkdown:(value,referenceRenderer)=>practiceCard.renderMarkdown(value,true,referenceRenderer),
@@ -968,7 +968,7 @@ lastNavActive=active;
 const {practiced,need,accuracy}=practiceModel.statistics();
 $('stats').innerHTML=`<div class="practice-pill-group" role="group" aria-label="练习统计"><span class="practice-pill" title="已练题数" aria-label="已练题数 ${practiced} / ${QUESTIONS.length}">${practiceIcon('progress',QUESTIONS.length?practiced/QUESTIONS.length*100:0)}<span class="num">${practiced}<small> / ${QUESTIONS.length}</small></span></span><span id="practiceResume"></span><span class="practice-pill" title="累计正确率" aria-label="累计正确率 ${accuracy}">${practiceIcon('target')}<span class="num">${accuracy}</span></span></div><div class="practice-pill-group" role="group" aria-label="练习筛选">${practiceFilterButton('review','待复习',reviewOnly,need)}${practiceFilterButton('wrong','错题',wrongOnly)}${practiceFilterButton('important','重点',importantOnly)}</div>`;
 renderPracticeResumeAction();
-if(!f.length){$('card').innerHTML='<div class="empty">'+safe(emptyMessage)+'</div>';if(currentView==='practice')ExamScratch.unmount();ExamLayout.onRender(null,f,QUESTIONS,currentModule,KNOWLEDGE,directoryCategories,layoutOptions());practiceComments.onRender(null,QUESTIONS,currentModule);return}
+if(!f.length){$('card').innerHTML='<div class="empty">'+safe(emptyMessage)+'</div>';if(currentView==='practice')ExamScratch.unmount();ExamLayout.onRender(null,f,QUESTIONS,currentModule,KNOWLEDGE,directoryCategories,layoutOptions());practiceComments.onRender(null,orderedQuestions(),currentModule);return}
 const q=f.find(q=>q.id===active),r=record(q.id),sequence=ExamPractice.sequence(f,active),ix=sequence.findIndex(q=>q.id===active);
  const position=ExamPractice.categoryNumber(orderedQuestions(),q)+' / '+ExamPractice.categoryTotal(QUESTIONS,q);
 const visit=ExamPractice.view(q.id),accuracyHistory=ExamPractice.totals(r);
@@ -1091,7 +1091,7 @@ $('next').onclick=()=>{if(ix<sequence.length-1)navigatePracticeQuestion(sequence
  if($('keepLocal'))$('keepLocal').onclick=()=>useLocalConflict(q.id);
  if($('useCloud'))$('useCloud').onclick=()=>useCloudConflict(q.id);
  ExamLayout.onRender(q,f,QUESTIONS,currentModule,KNOWLEDGE,directoryCategories,layoutOptions());
- practiceComments.onRender(q,QUESTIONS,currentModule);
+ practiceComments.onRender(q,orderedQuestions(),currentModule);
 }
 function submit(q,r){
  if(q.answer===null)return;
