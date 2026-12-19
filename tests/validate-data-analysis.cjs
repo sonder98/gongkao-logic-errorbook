@@ -2122,7 +2122,11 @@ assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTrade
  assert.deepEqual(q.options,["不到1.4万亿元","1.4～1.8万亿元","1.8～2.2万亿元","超过2.2万亿元"]);
  assert.equal(q.answer,'C');
  for(const token of ['19857','1805','18052'])assert.ok(q.analysis.formula.includes(token));
- for(const token of ['11030','11111','144','20001','18000.9','选C'])assert.ok(q.analysis.quick.includes(token));
+ for(const token of ['11030','11111','144','20001','18000.9','选C'])assert.ok(q.analysis.formula.includes(token));
+ assert.equal(q.analysis.quickTitle,'方法二 · 假设代入，判断基期范围');
+ for(const token of ['18000','1854','19854<19857','选C'])assert.ok(q.analysis.quick.includes(token));
+ assert.equal(18000+18000*.103,19854);
+ assert.ok(DA.explanationHtml(q).includes(q.analysis.quickTitle));
  assert.ok(19857/1.103>18000&&19857/1.103<22000);
  assert.equal(20001*9/10,18000.9);
  assert.ok(DA.explanationHtml(q).includes('data-da-tex'));
