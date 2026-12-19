@@ -240,6 +240,15 @@
   }
   return {chapters,locations,leafKeys};
  }
+ // A directory view over the parent category, independent of personal groups and numbering.
+ const toneIds=new Set([
+  "verbal-035e110b8b05df56",
+  "verbal-world-heritage-protection-awareness",
+  "verbal-rural-youth-urban-integration-journalist",
+  "verbal-cuckoo-brood-parasitism-migration",
+  "verbal-voluntarism-ideal-foundation",
+  "verbal-new-media-three-minute-reading"
+]);
  function renderDirectory(){
   if(!directoryData)return;
   const {question,filtered,all,module,knowledge,categories}=directoryData;
@@ -280,7 +289,7 @@
   let state=directoryStates.get(module);
   const activeChanged=!state||state.active!==question?.id;
   if(!state||activeChanged){
-   state={active:question?.id,expanded:currentCategory??null};
+   state={active:question?.id,expanded:currentCategory??null,toneOpen:!!state?.toneOpen&&toneIds.has(question?.id)};
    if(isLogic){
     state.expandedSection=activeLocation?.sectionId??null;state.expandedCategory=activeLocation?.categoryKey??null;
     state.taxonomyReady=logicTree.chapters.length>0;
@@ -390,6 +399,18 @@
    toggle.setAttribute('aria-controls',panelId);
    toggle.append(node('span','exam-category-chevron','›'),node('span','exam-category-name',label),node('span','exam-category-count',String(questions.length)));
    toggle.onclick=()=>{state.expanded=state.expanded===key?null:key;renderDirectory();const next=Array.from(list.querySelectorAll('.exam-category-toggle')).find(el=>el.dataset.category===key);next?.focus({preventScroll:true})};
+   if(expanded&&module==='verbal'&&key==='逻辑填空'){
+    const members=questions.filter(q=>toneIds.has(q.id));
+    if(members.length){
+     const body=node('div','exam-taxonomy-section-body');body.id=panelId;
+     body.append(renderLeaf('verbal-tone','感情色彩',members,{
+      expanded:!!state.toneOpen,layoutKey:key,
+      onToggle:()=>{state.toneOpen=!state.toneOpen}
+     }));
+     if(!state.toneOpen)body.append(renderQuestionGrid(key,questions));
+     group.append(toggle,body);return group;
+    }
+   }
    const panel=renderQuestionGrid(key,questions,expanded);panel.id=panelId;
    group.append(toggle,panel);return group;
   };
@@ -503,7 +524,24 @@
  }
  function paintMobileGroups(){
   const grid=$('questionList');if(!grid||!directoryData?.options)return;
-  const ids=[...grid.querySelectorAll('[data-id]')].map(b=>b.dataset.id);
+  grid.querySelector('[data-tone-toggle]')?.remove();
+  const buttons=[...grid.querySelectorAll('[data-id]')];
+  if(directoryData.module==='verbal'){
+   const state=directoryStates.get('verbal');
+   const parentIds=new Set(directoryData.filtered.filter(q=>q.category==='逻辑填空').map(q=>q.id));
+   const parent=buttons.filter(b=>parentIds.has(b.dataset.id));
+   const count=parent.filter(b=>toneIds.has(b.dataset.id)).length;
+   if(state&&count){
+    const toggle=node('button','exam-category-toggle');
+    toggle.type='button';toggle.dataset.toneToggle='';toggle.style.gridColumn='1 / -1';
+    toggle.setAttribute('aria-expanded',String(!!state.toneOpen));
+    toggle.append(node('span','exam-category-chevron','›'),node('span','exam-category-name','感情色彩'),node('span','exam-category-count',String(count)));
+    toggle.onclick=()=>{state.toneOpen=!state.toneOpen;renderDirectory();paintMobileGroups()};
+    parent[0].before(toggle);
+    for(const b of parent)b.style.display=state.toneOpen&&!toneIds.has(b.dataset.id)?'none':'';
+   }
+  }
+  const ids=buttons.filter(b=>b.style.display!=='none').map(b=>b.dataset.id);
   const groups=[...new Set(directoryData.all.map(keyOf))].flatMap(key=>directoryData.options.get(key).groups);
   decorate(grid,ids,groups);
  }
