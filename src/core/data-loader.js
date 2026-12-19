@@ -109,7 +109,7 @@
   const ids=new Set();
   for(const q of questions){
    if(!q||typeof q.id!=='string'||!q.id.startsWith('verbal-')||ids.has(q.id)||
-     !categories.includes(q.category)||typeof q.stem!=='string'||!q.stem.trim()||
+     !categories.includes(q.category)||(q.subcategory!==undefined&&(typeof q.subcategory!=='string'||!q.subcategory.trim()||q.subcategory==='未分类'))||typeof q.stem!=='string'||!q.stem.trim()||
      typeof q.ask!=='string'||!Array.isArray(q.options)||q.options.length<2||
      q.options.length>5||q.options.some(option=>typeof option!=='string'||!option.trim())||
      (q.answer!==null&&(typeof q.answer!=='string'||q.answer.length!==1||!'ABCDE'.slice(0,q.options.length).includes(q.answer)))||

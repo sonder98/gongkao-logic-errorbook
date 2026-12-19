@@ -938,7 +938,11 @@ $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{groupPracticeI
 $('navCount').textContent=f.length+' / '+QUESTIONS.length+' 题';
 const list=$('questionList'),oldScroll=list.scrollTop,activeChanged=lastNavActive!==active;
 list.classList.add('exam-number-grid');
-list.innerHTML=f.length?f.map((q,i)=>{
+const mobileQuestions=verbalMode?[...new Set(f.map(q=>q.category))].flatMap(key=>{
+ const members=f.filter(q=>q.category===key),labels=ExamLayout.verbalSubcategories(QUESTIONS,key);
+ return labels.length?labels.flatMap(label=>members.filter(q=>(q.subcategory||'未分类')===label)):members;
+}):f;
+list.innerHTML=mobileQuestions.length?mobileQuestions.map((q,i)=>{
  const r=record(q.id),status=ExamPractice.getQuestionStatusMeta(q,r);
   const reviewMark=status.isReview?'<span class="nav-review-mark" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 2h8v12l-4-3-4 3z"/></svg></span>':'';
   const pin=status.isStarred?'<span class="nav-star" aria-hidden="true">★</span>':'';
@@ -949,7 +953,10 @@ list.innerHTML=f.length?f.map((q,i)=>{
     :'';
   const metaRow=status.hasMetaRow?'<span class="nav-meta-row"><span class="nav-flags">'+pin+reviewMark+'</span>'+trail+'<span class="nav-summary">'+safe(status.summaryText)+'</span></span>':'';
   const reviewFold=status.isReview?'<span class="nav-review-fold" aria-hidden="true"></span>':'';
-  const groupHeading=(category==='全部'&&(i===0||practiceCategoryKey(f[i-1])!==practiceCategoryKey(q)))?'<div class="exam-mobile-category-heading">'+safe(q.category)+'</div>':'';
+  const previous=mobileQuestions[i-1],newCategory=!previous||practiceCategoryKey(previous)!==practiceCategoryKey(q);
+  const subcategory=verbalMode&&ExamLayout.verbalSubcategories(QUESTIONS,q.category).length?(q.subcategory||'未分类'):'';
+  const groupHeading=(category==='全部'&&newCategory?'<div class="exam-mobile-category-heading">'+safe(q.category)+'</div>':'')+
+   (subcategory&&(newCategory||(previous.subcategory||'未分类')!==subcategory)?'<div class="exam-mobile-category-heading" data-verbal-subcategory="'+safe(subcategory)+'">'+safe(subcategory)+'</div>':'');
   const questionTitle=practiceQuestionNumber(q);
   return groupHeading+'<button type="button" class="nav-item '+(active===q.id?'active':'')+'" data-id="'+safe(q.id)+'" data-history-count="'+status.total+'" title="'+safe(status.tooltipText)+'" aria-current="'+(active===q.id?'true':'false')+'" aria-label="'+safe(q.category+' · 第'+questionTitle+'题，'+status.tooltipText)+'">'+'<span class="nav-copy"><span class="nav-title">'+safe(questionTitle)+'</span>'+metaRow+'</span>'+reviewFold+'</button>';
 }).join(''):(verbalMode||currentModule==='formal')?'<div class="empty">'+safe(emptyMessage)+'</div>':

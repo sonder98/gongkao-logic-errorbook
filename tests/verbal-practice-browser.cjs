@@ -99,6 +99,34 @@ async function testFullBank(page) {
   }
 }
 
+async function testSubcategories(page, mobile=false) {
+  const members=questions.filter(q=>q.category==='逻辑填空');
+  const tone=members.filter(q=>q.subcategory==='感情色彩');
+  const other=members.filter(q=>!q.subcategory);
+  assert.equal(tone.length,6);
+  await open(page,questionUrl(tone[0]));
+  if(mobile){
+    await page.locator('#examMobileLibrary').click();
+    await page.locator('#filters [data-cat="逻辑填空"]').click();
+    const headings=await page.locator('#questionList [data-verbal-subcategory]').allTextContents();
+    assert.deepEqual(headings,['感情色彩','未分类']);
+    const actual=await page.locator('#questionList [data-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.id));
+    assert.deepEqual(actual,[...tone,...other].map(q=>q.id));
+    assert.equal(new Set(actual).size,members.length);
+  }else{
+    const list=page.locator('#examRelatedList');
+    const toneLeaf=list.locator('[data-category="逻辑填空 / 感情色彩"]');
+    const otherLeaf=list.locator('[data-category="逻辑填空 / 未分类"]');
+    assert.equal(await toneLeaf.getAttribute('aria-expanded'),'true');
+    assert.equal(await otherLeaf.getAttribute('aria-expanded'),'false');
+    assert.deepEqual(await list.locator('[data-question-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.questionId)),tone.map(q=>q.id));
+    await otherLeaf.click();
+    assert.deepEqual(await list.locator('[data-question-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.questionId)),other.map(q=>q.id));
+    await list.locator('[data-question-id="'+other[0].id+'"]').click();
+    assert.equal(await otherLeaf.getAttribute('aria-expanded'),'true');
+    assert.equal(await list.locator('[data-question-id="'+other[0].id+'"] .exam-related-title').textContent(),String(members.indexOf(other[0])+1).padStart(2,'0'));
+  }
+}
 async function testRecoveredQuestions(page) {
   const original = questions.find(question => question.id === 'verbal-b536e9f19d44bd64');
   assert.ok(original, 'The literary-criticism question must remain');
@@ -161,8 +189,8 @@ async function testMobile(page) {
   const errors = [];
   try {
     for (const [options, test] of [
-      [{ viewport: { width: 1440, height: 1060 } }, async page => { await testDesktop(page); await testFullBank(page); await testRecoveredQuestions(page); }],
-      [{ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, testMobile],
+      [{ viewport: { width: 1440, height: 1060 } }, async page => { await testDesktop(page); await testFullBank(page); await testRecoveredQuestions(page); await testSubcategories(page); }],
+      [{ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, async page => { await testMobile(page); await testSubcategories(page,true); }],
     ]) {
       const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
       await context.route('**/*', route => new URL(route.request().url()).origin === new URL(base).origin

@@ -135,3 +135,7 @@ assert.ok(!index.includes('DataAnalysis.toggleMaterial'));
 
 assert.ok(css.includes('#practiceView.practice-comments-open.shell'),'Practice comments open a dedicated adaptive column');
 assert.ok(css.includes('.pc-list{display:flex;flex:1'),'Practice comment list scrolls independently');
+
+const verbalData=JSON.parse(read('data/verbal/verbal-questions.json'));
+assert.equal(verbalData.questions.filter(q=>q.category==='逻辑填空'&&q.subcategory==='感情色彩').length,6);
+assert.ok(!script.includes('toneIds')&&!script.includes('toneOpen'),'Verbal subcategories must be data-driven');
