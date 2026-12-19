@@ -185,7 +185,7 @@ assert.ok(vegetarian.trap.includes('相关性直接推出因果关系'),'共同�
 const commonCauseTopic=topicById.get('direction-confounding');
 assert.ok(commonCauseTopic.questionIds.includes(vegetarian.id),'共同原因知识点须反向关联素食与智商题');
 assert.ok(commonCauseTopic.patterns.some(pattern=>pattern.includes('C→A')&&pattern.includes('C→B'))&&commonCauseTopic.patterns.some(pattern=>pattern.includes('共现或相关不够格')),'共同原因知识点须明确因果证据要求');
-assert.equal(q.length,81,'argument catalog count');
+assert.equal(q.length,82,'argument catalog count');
 const formal=JSON.parse(fs.readFileSync(path.join(root,'data/formal/formal-questions.json'),'utf8'));
 assert.ok(Array.isArray(formal),'形式逻辑题库应是数组');
 const allIds=new Set(q.map(item=>item.id));
@@ -294,9 +294,9 @@ assert.match(fujian.trap,/D.*可.*推出/);
  const item=q.find(entry=>entry.id==='unknown-phone-battery-life-primary-consideration');
  assert.ok(item,'phone battery priority weakening question missing');
  assert.equal(item.answer,'A');
- assert.equal(item.category,'由因推果-引入他因：两者相比');
+ assert.equal(item.category,'由果推因-由果推因：基本识别');
  assert.equal(item.type,'削弱');
- assert.equal(item.primaryTopicId,'introduce-other-factors-compare');
+ assert.equal(item.primaryTopicId,'effect-overview');
  assert.equal(item.options.length,4);
  assert.equal(item.image,'');
  assert.equal(item.analysisFormat,'markdown');
@@ -304,7 +304,7 @@ assert.match(fujian.trap,/D.*可.*推出/);
  assert.ok(item.reason.includes('续航达到8小时')&&item.reason.includes('使用10小时')&&item.reason.includes('使用20小时'));
  assert.ok(item.trap.includes('B项：反向加强')&&item.trap.includes('C项：解释力度较弱')&&item.trap.includes('D项：反向加强'));
  assert.ok(item.rule.includes('首要考虑因素')&&item.rule.includes('足以满足消费者需求'));
- assert.ok(topicById.get('introduce-other-factors-compare').questionIds.includes(item.id),'comparison-priority topic must reference the phone battery question');
+ assert.ok(topicById.get('effect-overview').questionIds.includes(item.id),'effect overview topic must reference the phone battery question');
 }
 
 require('./validate-explanation-style.cjs');
@@ -340,3 +340,5 @@ console.log('题库校验通过：论证'+q.length+'道、形式'+formal.length+
 {const entry=formal.find(item=>item.id==='formal-unknown-seven-poetry-recitation-slot-pairs');assert.equal(entry.answer,'A');assert.equal(entry.primaryTopicId,'formal-comprehensive-order');assert.equal(entry.analysisFormat,'markdown');require('../src/core/data-analysis.js');const renderer=require('../src/practice/practice-card.js').create({safe:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),DataAnalysis:globalThis.DataAnalysis});const html=renderer.renderMarkdown(entry.reason);for(const token of ['<table','<code','<del>','data-da-tex=','槽位配对'])assert.ok(html.includes(token),token);}
 
 {const entry=q.find(item=>item.id==='unknown-new-car-average-price-sales-causal-reversal');assert.equal(entry.answer,'D');assert.equal(entry.primaryTopicId,'causal-reversal');assert.equal(entry.analysisFormat,'markdown');assert.ok(entry.reason.includes('结构性均价变化'));}
+
+{const entry=q.find(item=>item.id==='unknown-yuan-drama-performance-dissemination');assert.equal(entry.answer,'A');assert.equal(entry.category,'由果推因-由果推因：基本识别');assert.equal(entry.primaryTopicId,'effect-overview');assert.equal(entry.analysisFormat,'markdown');assert.ok(entry.rule.includes('否定型对比归因')&&entry.rule.includes('第二顺位'));assert.ok(topicById.get('effect-overview').questionIds.includes(entry.id));assert.ok(!topicById.get('introduce-other-factors-compare').questionIds.includes('unknown-phone-battery-life-primary-consideration'));}
