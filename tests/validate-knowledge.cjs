@@ -67,7 +67,7 @@ assert.deepEqual([...new Set(comprehensiveSection.topics.flatMap(t=>t.questionId
 const comprehensiveOverview=comprehensiveSection.topics.find(t=>t.id==='formal-comprehensive-overview');
 assert.equal(comprehensiveOverview.questionIds.length,13);
 const comprehensiveMapping={'入选名额':'selection','分组与排期':'grouping','一一对应与关系网络':'matching','非一一对应匹配':'non-bijective','排序推理':'order'};
-const comprehensiveCounts={'入选名额':1,'分组与排期':4,'一一对应与关系网络':3,'非一一对应匹配':1,'排序推理':3};
+const comprehensiveCounts={'入选名额':1,'分组与排期':4,'一一对应与关系网络':3,'非一一对应匹配':1,'排序推理':4};
 const comprehensiveQuestions=formalQuestions.filter(q=>q.category.startsWith('综合推理-'));
 for(const [label,suffix] of Object.entries(comprehensiveMapping)){
  const group=comprehensiveQuestions.filter(q=>q.category==='综合推理-'+label);
