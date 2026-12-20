@@ -59,13 +59,13 @@ assert.deepEqual([...new Set(truthSection.topics.flatMap(t=>t.questionIds))].sor
 assert.ok(truthSection.topics[0].patterns.some(s=>s.includes('集合矛盾')&&s.includes('有些A不是B')));
 assert.ok(truthSection.topics[1].patterns.some(s=>s.includes('不能同假')));
 assert.equal(formalQuestions.filter(q=>q.category==='真假推理').length,6);
-assert.equal(formalQuestions.filter(q=>q.category.startsWith('综合推理-')).length,12);
+assert.equal(formalQuestions.filter(q=>q.category.startsWith('综合推理-')).length,13);
 const comprehensiveSection=formalBook.sections.find(s=>s.id==='formal-comprehensive');
 assert.deepEqual(comprehensiveSection.topics.map(t=>t.id),["formal-comprehensive-overview","formal-comprehensive-selection","formal-comprehensive-grouping","formal-comprehensive-matching","formal-comprehensive-non-bijective","formal-comprehensive-order"]);
-const comprehensiveIds=["formal-unknown-seven-villages-choose-four","formal-unknown-five-skiers-four-events","formal-unknown-four-roads-paired-survey","formal-unknown-weekly-movies-cover-days","formal-unknown-professors-provinces-subjects","formal-unknown-roommates-provinces-universities","formal-unknown-four-streets-income-rank","formal-unknown-five-students-age-major-groups","formal-unknown-four-roommates-graduation-choices-disjoint-options","formal-unknown-four-villages-awards-income-tiers-casework","formal-unknown-cultural-centers-acquaintance-graph","formal-unknown-seven-poetry-recitation-slot-pairs"];
+const comprehensiveIds=["formal-unknown-seven-villages-choose-four","formal-unknown-five-skiers-four-events","formal-unknown-four-roads-paired-survey","formal-unknown-weekly-movies-cover-days","formal-unknown-professors-provinces-subjects","formal-unknown-roommates-provinces-universities","formal-unknown-four-streets-income-rank","formal-unknown-five-students-age-major-groups","formal-unknown-four-roommates-graduation-choices-disjoint-options","formal-unknown-four-villages-awards-income-tiers-casework","formal-unknown-cultural-centers-acquaintance-graph","formal-unknown-seven-poetry-recitation-slot-pairs","formal-unknown-six-contestants-rank-gap-three"];
 assert.deepEqual([...new Set(comprehensiveSection.topics.flatMap(t=>t.questionIds))].sort(),comprehensiveIds.slice().sort());
 const comprehensiveOverview=comprehensiveSection.topics.find(t=>t.id==='formal-comprehensive-overview');
-assert.equal(comprehensiveOverview.questionIds.length,12);
+assert.equal(comprehensiveOverview.questionIds.length,13);
 const comprehensiveMapping={'入选名额':'selection','分组与排期':'grouping','一一对应与关系网络':'matching','非一一对应匹配':'non-bijective','排序推理':'order'};
 const comprehensiveCounts={'入选名额':1,'分组与排期':4,'一一对应与关系网络':3,'非一一对应匹配':1,'排序推理':3};
 const comprehensiveQuestions=formalQuestions.filter(q=>q.category.startsWith('综合推理-'));
@@ -79,7 +79,7 @@ for(const [label,suffix] of Object.entries(comprehensiveMapping)){
 const formalPractice=require('../src/practice/practice-session.js');
 assert.deepEqual(formalPractice.comprehensiveCategories,['入选名额','分组与排期','一一对应与关系网络','非一一对应匹配','排序推理','宫格推理','其他'].map(label=>'综合推理-'+label));
 assert.deepEqual([...new Set(formalPractice.catalogOrder(formalQuestions).map(q=>q.category))].filter(key=>key.startsWith('综合推理-')),formalPractice.comprehensiveCategories.slice(0,5));
-assert.deepEqual(formalPractice.catalogOrder(comprehensiveQuestions).map(q=>formalPractice.categoryNumber(formalQuestions,q)),[1,1,2,3,4,1,2,3,1,1,2,3]);
+assert.deepEqual(formalPractice.catalogOrder(comprehensiveQuestions).map(q=>formalPractice.categoryNumber(formalQuestions,q)),[1,1,2,3,4,1,2,3,1,1,2,3,4]);
 const groupingTopic=comprehensiveSection.topics.find(t=>t.id==='formal-comprehensive-grouping');
 const matchingTopic=comprehensiveSection.topics.find(t=>t.id==='formal-comprehensive-matching');
 const nonBijectiveTopic=comprehensiveSection.topics.find(t=>t.id==='formal-comprehensive-non-bijective');

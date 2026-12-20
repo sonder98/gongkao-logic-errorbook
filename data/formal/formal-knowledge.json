@@ -483,7 +483,8 @@
             "formal-unknown-four-roommates-graduation-choices-disjoint-options",
             "formal-unknown-four-villages-awards-income-tiers-casework",
             "formal-unknown-cultural-centers-acquaintance-graph",
-            "formal-unknown-seven-poetry-recitation-slot-pairs"
+            "formal-unknown-seven-poetry-recitation-slot-pairs",
+            "formal-unknown-six-contestants-rank-gap-three"
           ]
         },
         {
@@ -668,7 +669,8 @@
           "questionIds": [
             "formal-unknown-four-streets-income-rank",
             "formal-unknown-four-villages-awards-income-tiers-casework",
-            "formal-unknown-seven-poetry-recitation-slot-pairs"
+            "formal-unknown-seven-poetry-recitation-slot-pairs",
+            "formal-unknown-six-contestants-rank-gap-three"
           ]
         }
       ]

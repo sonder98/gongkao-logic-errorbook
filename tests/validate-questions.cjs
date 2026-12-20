@@ -286,7 +286,7 @@ assert.ok(fixedRanking&&fixedRanking.category==='综合推理-排序推理'&&fix
 assert.ok(villageAward.reason.includes('同处中档')&&villageAward.reason.includes('同处低档'),'retain two cases');
 assert.ok(trainingCourses.reason.includes('①与④')&&trainingCourses.reason.includes('③必然为真'),'retain truth slot shortcut');
 assert.ok(!Object.hasOwn(villageAward,'rule')&&!Object.hasOwn(trainingCourses,'rule'),'reuse existing topic methods');
-assert.equal(formal.length,37,'formal catalog count');
+assert.equal(formal.length,38,'formal catalog count');
 const fujian=formal.find(q=>q.id==='formal-2015-fujian-disaster-unless-disagreement');
 assert.match(fujian.trap,/D.*可.*推出/);
 
@@ -342,3 +342,5 @@ console.log('题库校验通过：论证'+q.length+'道、形式'+formal.length+
 {const entry=q.find(item=>item.id==='unknown-new-car-average-price-sales-causal-reversal');assert.equal(entry.answer,'D');assert.equal(entry.primaryTopicId,'causal-reversal');assert.equal(entry.analysisFormat,'markdown');assert.ok(entry.reason.includes('结构性均价变化'));}
 
 {const entry=q.find(item=>item.id==='unknown-yuan-drama-performance-dissemination');assert.equal(entry.answer,'A');assert.equal(entry.category,'由果推因-由果推因：基本识别');assert.equal(entry.primaryTopicId,'effect-overview');assert.equal(entry.analysisFormat,'markdown');assert.ok(entry.rule.includes('否定型对比归因')&&entry.rule.includes('第二顺位'));assert.ok(topicById.get('effect-overview').questionIds.includes(entry.id));assert.ok(!topicById.get('introduce-other-factors-compare').questionIds.includes('unknown-phone-battery-life-primary-consideration'));}
+
+{const entry=formal.find(item=>item.id==='formal-unknown-six-contestants-rank-gap-three');assert.equal(entry.answer,'B');assert.equal(entry.category,'综合推理-排序推理');assert.equal(entry.primaryTopicId,'formal-comprehensive-order');assert.equal(entry.analysisFormat,'markdown');assert.ok(entry.reason.includes('情况一')&&entry.reason.includes('情况二')&&entry.reason.includes('**己** | **乙**'));}
