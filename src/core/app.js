@@ -2,13 +2,16 @@
 let QUESTIONS=[];
 let ARGUMENT_QUESTIONS=[],FORMAL_QUESTIONS=[],DATA_QUESTIONS=[],DATA_MATERIALS=[],ARGUMENT_KNOWLEDGE=null,FORMAL_KNOWLEDGE=null,DATA_KNOWLEDGE=null,currentModule='argument';
 let VERBAL_QUESTIONS=[],VERBAL_CATEGORIES=[],verbalLoadFailed=false;
+let FIGURE_KNOWLEDGE=null;
 let KNOWLEDGE=null,knowledgeTopics=[],selectedTopic=null,knowledgeQuery='',currentView='practice',knowledgeExpanded=new Set(['foundation']);
-const moduleNames={argument:'论证逻辑',formal:'形式逻辑',data:'资料分析',verbal:'言语理解'};
-const moduleTabs={argument:'',formal:'Formal',data:'Data',verbal:'Verbal'};
+const moduleNames={argument:'论证逻辑',formal:'形式逻辑',figure:'图形推理',data:'资料分析',verbal:'言语理解'};
+const moduleTabs={argument:'',formal:'Formal',figure:'Figure',data:'Data',verbal:'Verbal'};
 let lastKnowledgeModule='argument';
+let lastPracticeModule='argument';
 const moduleStates={
  argument:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(['foundation']),lastNavActive:null},
  formal:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
+ figure:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
  data:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
  verbal:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null}
 };
@@ -346,7 +349,7 @@ const knowledgeController=ExamKnowledgeController.create({ctx:{orderedQuestions:
  get user(){return user}},$,document,safe,ExamPractice,DataAnalysis,ExamScratch,ExamKnowledgeSheet,ExamKnowledgeRenderer,devicePosition,knowledgeTopic,flushDeviceReading,releaseReadingRestore,restoreDeviceReading,updateViewHash,openKnowledge,openPractice,practiceQuestionLabel:q=>practiceQuestionLabel(q),onRendered:refreshKnowledgeComments});
 function refreshKnowledgeComments(){
  const card=$('knowledgeCard');
- if(currentView==='knowledge'&&selectedTopic&&card.querySelector('.kb-heading'))knowledgeComments.mount(card,$('academicReadingRail'),currentModule,selectedTopic);
+ if(currentView==='knowledge'&&currentModule!=='figure'&&selectedTopic&&card.querySelector('.kb-heading'))knowledgeComments.mount(card,$('academicReadingRail'),currentModule,selectedTopic);
  else knowledgeComments.unmount();
 }
 function renderKnowledge(directoryOnly=false){
@@ -390,6 +393,7 @@ function moduleResources(module){
  const [questions,knowledge]={
   argument:[ARGUMENT_QUESTIONS,ARGUMENT_KNOWLEDGE],
   formal:[FORMAL_QUESTIONS,FORMAL_KNOWLEDGE],
+  figure:[[],FIGURE_KNOWLEDGE],
   data:[DATA_QUESTIONS,DATA_KNOWLEDGE],
   verbal:[VERBAL_QUESTIONS,null]
  }[module];
@@ -585,18 +589,20 @@ function switchView(view,updateHash=true,restoreReading=true){
  if(nextView!==currentView)ExamPractice.leave();
  currentView=nextView;
  if(currentView==='knowledge')lastKnowledgeModule=currentModule;
+ else lastPracticeModule=currentModule;
  $('verbalModuleTab').hidden=currentView==='knowledge';
+ $('figureModuleTab').hidden=currentView!=='knowledge'||!FIGURE_KNOWLEDGE;
  $('knowledgeDirectoryFab')?.classList.toggle('is-visible',currentView==='knowledge');
  if(currentView==='knowledge'){groupPracticeIds=null;ExamLayout.cancelLayoutEdit?.();ExamLayout.closeLibrary();ExamScratch.close();}
  $('knowledgeView').hidden=currentView!=='knowledge';
  $('practiceView').hidden=currentView!=='practice';
  academicPlaceTabs();
  const selected=moduleTabs[currentModule];
- for(const key of ['Knowledge','Practice','FormalKnowledge','FormalPractice','DataKnowledge','DataPractice','VerbalPractice']){
+ for(const key of ['Knowledge','Practice','FormalKnowledge','FormalPractice','FigureKnowledge','DataKnowledge','DataPractice','VerbalPractice']){
   $('tab'+key).setAttribute('aria-selected',String(key===selected+(currentView==='knowledge'?'Knowledge':'Practice')));
  }
  $('knowledgeView').setAttribute('aria-labelledby','tab'+moduleTabs[lastKnowledgeModule]+'Knowledge');
- $('practiceView').setAttribute('aria-labelledby','tab'+selected+'Practice');
+ $('practiceView').setAttribute('aria-labelledby','tab'+moduleTabs[lastPracticeModule]+'Practice');
  $('academicKnowledgeMode').setAttribute('aria-pressed',String(currentView==='knowledge'));
  $('academicPracticeMode').setAttribute('aria-pressed',String(currentView==='practice'));
  if(currentView==='knowledge')renderKnowledge();else {knowledgeComments.unmount();render()}
@@ -643,11 +649,12 @@ function openPractice(id){
 }
 function restoreHashView(){
  let route;
- try{route=decodeURIComponent(location.hash.slice(1)).match(/^(?:(formal|data|verbal)\/)?(knowledge|practice)(?:\/(.+))?$/)}
+ try{route=decodeURIComponent(location.hash.slice(1)).match(/^(?:(formal|figure|data|verbal)\/)?(knowledge|practice)(?:\/(.+))?$/)}
  catch(_){return false}
  if(!route)return false;
  const module=route[1]||'argument',id=route[3],view=route[2];
  if(module==='verbal'&&view==='knowledge')return false;
+ if(module==='figure'&&(view!=='knowledge'||!FIGURE_KNOWLEDGE))return false;
  const resources=moduleResources(module);
  // Ignore stale or unknown IDs. A valid shared URL always wins over the
  // device bookmark, but a broken link must not strand the reader.
@@ -733,10 +740,19 @@ async function loadVerbalData(){
  }
  refreshLoadedModule('verbal');
 }
+async function loadFigureKnowledge(){
+ try{
+  FIGURE_KNOWLEDGE=await studyDataLoader.loadFigureKnowledge();
+  $('figureModuleTab').hidden=currentView!=='knowledge';
+ }catch(error){
+  console.warn('图形推理知识体系加载失败',error);
+ }
+}
 $('tabKnowledge').onclick=()=>{activateModule('argument');switchView('knowledge')};
 $('tabPractice').onclick=()=>{activateModule('argument');switchView('practice')};
 $('tabFormalKnowledge').onclick=()=>{activateModule('formal');switchView('knowledge')};
 $('tabFormalPractice').onclick=()=>{activateModule('formal');switchView('practice')};
+$('tabFigureKnowledge').onclick=()=>{activateModule('figure');switchView('knowledge')};
 $('tabDataKnowledge').onclick=()=>{activateModule('data');switchView('knowledge')};
 $('tabDataPractice').onclick=()=>{activateModule('data');switchView('practice')};
 $('tabVerbalPractice').onclick=()=>{activateModule('verbal');switchView('practice')};
@@ -1123,7 +1139,10 @@ $('academicKnowledgeMode').onclick=()=>{
  if(currentModule==='verbal')activateModule(lastKnowledgeModule);
  switchView('knowledge');
 };
-$('academicPracticeMode').onclick=()=>switchView('practice');
+$('academicPracticeMode').onclick=()=>{
+ if(currentModule==='figure')activateModule(lastPracticeModule);
+ switchView('practice');
+};
 $('exportBackup').onclick=()=>downloadBackup();
 $('importBackup').onchange=async e=>{
  const file=e.target.files?.[0];if(!file)return;
@@ -1270,6 +1289,7 @@ async function boot(){
  await loadFormalData();
  await loadDataAnalysis();
  await loadVerbalData();
+ await loadFigureKnowledge();
  restoreDeviceLastPage();
  personalReady=true;syncPersonalAccount();updatePersonalCount();
 }

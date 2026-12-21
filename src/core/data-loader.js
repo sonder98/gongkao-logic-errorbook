@@ -121,7 +121,27 @@
    return {categories,questions};
   }
 
-  return Object.freeze({loadArgumentQuestions,loadArgumentKnowledge,loadFormalData,loadDataAnalysis,loadVerbalData});
+  async function loadFigureKnowledge(){
+   const book=await fetchJson('data/figure/figure-knowledge.json');
+   if(!Array.isArray(book?.sections)||!book.sections.length)throw new Error('图形推理章节格式错误');
+   const ids=new Set();
+   const validNode=node=>{
+    if(typeof node?.id!=='string'||!/^figure-[a-z0-9-]+$/.test(node.id)||ids.has(node.id)||
+       typeof node.title!=='string'||!node.title.trim())return false;
+    ids.add(node.id);
+    return true;
+   };
+   for(const section of book.sections){
+    if(!validNode(section)||!Array.isArray(section.topics)||!section.topics.length)throw new Error('图形推理章节格式错误');
+    for(const topic of section.topics){
+     if(!validNode(topic)||!Array.isArray(topic.contentSections)||!topic.contentSections.length||
+        !topic.contentSections.every(validNode))throw new Error('图形推理知识点格式错误');
+    }
+   }
+   return book;
+  }
+
+  return Object.freeze({loadArgumentQuestions,loadArgumentKnowledge,loadFormalData,loadDataAnalysis,loadVerbalData,loadFigureKnowledge});
  }
 
  return Object.freeze({create});

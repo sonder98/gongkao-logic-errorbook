@@ -160,6 +160,10 @@ header.academic-topbar{height:calc(74px + env(safe-area-inset-top,0px));min-heig
 .kb-structured-head h3{font:650 26px/1.5 var(--academic-serif);color:#273a31;margin:0;letter-spacing:.4px}
 .kb-structured-intro{font-size:14px;line-height:2.05;color:#6a786e;margin:0 0 21px}
 .kb-structured-item{padding:22px 24px;border:1px solid #e8ebe3;border-radius:5px;margin:14px 0}
+.kb-figure-lesson .kb-structured-item{padding:0;margin:22px 0;border:0;background:transparent}
+.kb-figure-example.kb-example-material{max-width:100%;width:fit-content;padding:0;border:0;border-radius:0;background:none}
+.kb-figure-example img{width:auto;max-width:100%;border-radius:0}
+.kb-figure-example figcaption{margin-top:8px;color:var(--ink);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
 .kb-structured-item h4,.kb-structured-item h5{font-family:var(--academic-serif);font-size:19px;color:#2c5442;font-weight:650;line-height:1.5;margin:0 0 10px}
 .kb-structured-desc,.kb-structured-subtopic-intro{color:#53695a;font-size:14px;line-height:2}
 .kb-structured-formula,.kb-structured-worked-example .kb-structured-formula{padding:17px 18px;margin:18px 0;border:1px solid #e9ebe3;border-radius:4px;background:#f8f8f3}

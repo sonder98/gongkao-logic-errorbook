@@ -3,7 +3,7 @@
  * still use cache:'no-cache'; this worker only refreshes the offline fallback.
  */
 const CACHE_PREFIX = 'gongkao-pwa-';
-const CACHE_VERSION = 'v109';
+const CACHE_VERSION = 'v110';
 const SHELL_CACHE = CACHE_PREFIX + CACHE_VERSION + '-shell';
 const DATA_CACHE = CACHE_PREFIX + CACHE_VERSION + '-data';
 const APP_BASE = new URL(self.registration.scope);
@@ -55,7 +55,8 @@ const DATA_FILES = [
   './data/analysis/data-materials.json',
   './data/analysis/data-questions.json',
   './data/analysis/data-knowledge.json',
-  './data/verbal/verbal-questions.json'
+  './data/verbal/verbal-questions.json',
+  './data/figure/figure-knowledge.json'
 ];
 
 function absoluteUrl(path) {

@@ -19,18 +19,19 @@
    return sections.find(section=>section.topics?.some(topic=>topic.id===id));
   }
   function searchParts(group){
-   return [group.title,group.description,group.itemsTitle,group.tip?.title,
+   const captions=node=>(node.exampleImages||[]).map(example=>example.caption);
+   return [group.title,group.description,group.itemsTitle,group.tip?.title,...captions(group),
     ...(group.tip?.points||[]).flatMap(point=>[point.label,point.description]),
     ...(group.items||[]).flatMap(item=>[
-     item.title,item.description,item.formula,item.example,item.caution,item.keyPoint,
+     item.title,item.description,item.formula,item.example,item.caution,item.keyPoint,...captions(item),
      ...(item.table?[item.table.title,item.table.note,...(item.table.headers||[]),...(item.table.rows||[]).flat()]:[]),
      ...(item.list?[item.list.title,...(item.list.items||[]),item.list.footerTitle,item.list.footer]:[]),
      ...(item.subitems||[]).flatMap(sub=>[
-      sub.title,sub.description,sub.formula,sub.example,sub.caution,sub.keyPoint,
+      sub.title,sub.description,sub.formula,sub.example,sub.caution,sub.keyPoint,...captions(sub),
       ...(sub.table?[sub.table.title,sub.table.note,...(sub.table.headers||[]),...(sub.table.rows||[]).flat()]:[]),
       ...(sub.workedExamples||[]).flatMap(example=>[example.title,example.description,example.formula,example.note]),
       ...(sub.subitems||[]).flatMap(step=>[
-       step.title,step.description,step.formula,step.example,step.caution,step.keyPoint,
+       step.title,step.description,step.formula,step.example,step.caution,step.keyPoint,...captions(step),
        ...(step.table?[step.table.title,step.table.note,...(step.table.headers||[]),...(step.table.rows||[]).flat()]:[]),
        ...(step.workedExamples||[]).flatMap(example=>[example.title,example.description,example.formula,example.note])
       ])
@@ -43,7 +44,7 @@
   function matches(topic,section,query){
    const term=String(query||'').trim().toLocaleLowerCase();
    return !term||[
-    topic.title,topic.summary,section.title,section.chapter,
+    topic.title,topic.summary,topic.lead,section.title,section.chapter,
     ...(topic.recognize||[]),...(topic.patterns||[]),...(topic.strengthen||[]),
     ...(topic.weaken||[]),...(topic.pitfalls||[]),
     ...(topic.tables||[]).flatMap(table=>[table.title,table.note,...(table.headers||[]),...(table.rows||[]).flat()]),

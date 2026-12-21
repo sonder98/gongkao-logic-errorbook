@@ -1,0 +1,204 @@
+{
+  "title": "图形推理",
+  "sections": [
+    {
+      "id": "figure-same-pattern",
+      "title": "有一样的图案",
+      "chapter": "有一样的图案",
+      "topics": [
+        {
+          "id": "figure-same-pattern-position",
+          "title": "【1】位置",
+          "lead": "完全一样",
+          "contentSections": [
+            {
+              "id": "figure-same-pattern-translation",
+              "title": "平移",
+              "items": [
+                {
+                  "title": "非宫格类",
+                  "list": {
+                    "items": [
+                      "隐藏线条：内部、外部——高频：三角形、正方形、菱形",
+                      "思维：1. 就近原则；2. 找特殊"
+                    ]
+                  }
+                },
+                {
+                  "title": "宫格类：9/16/25/蜂窝",
+                  "subitems": [
+                    {
+                      "title": "内部有规律",
+                      "subitems": [
+                        {
+                          "title": "内外分开看",
+                          "list": {
+                            "items": [
+                              "相邻比较",
+                              "有黑块不动；2. 平移没规律"
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "title": "内部无规律",
+                      "subitems": [
+                        {
+                          "title": "常规平移",
+                          "list": {
+                            "items": [
+                              "上下左右、斜着运动（方向可变）",
+                              "技巧：1. 特殊图案（大区域）；2. 数个数"
+                            ]
+                          }
+                        },
+                        {
+                          "title": "非常规平移",
+                          "description": "16宫格拆分2部分"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "figure-same-pattern-rotation",
+              "title": "旋转/翻转",
+              "description": "技巧：1. 特殊图案（大区域）；2. 时针法、箭头法",
+              "exampleImages": [
+                {
+                  "src": "assets/figure/rotation-arrow.png",
+                  "width": 1280,
+                  "height": 523,
+                  "caption": "通过箭头法发现位置关系不同，因此需要跳着看"
+                },
+                {
+                  "src": "assets/figure/rotation-comparison.png",
+                  "width": 1149,
+                  "height": 699,
+                  "caption": "3相对于2变化较复杂，因此与1比较确定位置变化关系"
+                },
+                {
+                  "src": "assets/figure/rotation.png",
+                  "width": 1280,
+                  "height": 375,
+                  "caption": "旋转"
+                },
+                {
+                  "src": "assets/figure/rotation-triangle.png",
+                  "width": 834,
+                  "height": 416,
+                  "caption": "都有特殊图案等边三角形"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "figure-same-pattern-operation",
+          "title": "【2】样式（运算）",
+          "lead": "部分一样",
+          "contentSections": [
+            {
+              "id": "figure-same-pattern-black-white",
+              "title": "黑白运算",
+              "description": "技巧：相同区域/对比选项"
+            },
+            {
+              "id": "figure-same-pattern-line-operation",
+              "title": "加减同异",
+              "description": "先看图1图2相同线条",
+              "items": [
+                {
+                  "title": "有相同，先运算",
+                  "description": "可能图3动"
+                },
+                {
+                  "title": "无相同，先旋转",
+                  "list": {
+                    "items": [
+                      "13一样，图2动",
+                      "23一样，图1动"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "figure-same-pattern-marker",
+          "title": "【3】标记",
+          "lead": "部分一样",
+          "contentSections": [
+            {
+              "id": "figure-same-pattern-marker-position",
+              "title": "位置",
+              "description": "上、下、左、右、内、外"
+            },
+            {
+              "id": "figure-same-pattern-marker-shapes",
+              "title": "图形",
+              "items": [
+                {
+                  "title": "点",
+                  "description": "曲直性、引发的线条数量"
+                },
+                {
+                  "title": "线",
+                  "description": "直线/曲线、最长线/最短线、线的位置",
+                  "exampleImages": [
+                    {
+                      "src": "assets/figure/marker-line.png",
+                      "width": 1782,
+                      "height": 455,
+                      "caption": "黑球标记最长边/最短边"
+                    }
+                  ]
+                },
+                {
+                  "title": "角",
+                  "description": "直角/锐角/钝角、最大角/最小角",
+                  "exampleImages": [
+                    {
+                      "src": "assets/figure/marker-angle.png",
+                      "width": 651,
+                      "height": 347,
+                      "caption": "标记对应的角相加为180"
+                    }
+                  ]
+                },
+                {
+                  "title": "面",
+                  "description": "单独面/相交面、相同区域/不同区域、形状、属性、面积",
+                  "exampleImages": [
+                    {
+                      "src": "assets/figure/marker-area.png",
+                      "width": 925,
+                      "height": 431,
+                      "caption": "小圆作为标记，在大圆的内部还是外部"
+                    }
+                  ]
+                },
+                {
+                  "title": "多个标记",
+                  "description": "标记物之间的比较，或者连线后与原图关系",
+                  "exampleImages": [
+                    {
+                      "src": "assets/figure/marker-multiple.png",
+                      "width": 2158,
+                      "height": 594,
+                      "caption": "标记的面之间是否相连"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

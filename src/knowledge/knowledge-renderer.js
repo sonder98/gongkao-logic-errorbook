@@ -4,7 +4,7 @@
  */
 (function(root){
  'use strict';
- function create({safe,rich,isData}={}){
+ function create({safe,rich,isData,isFigure=()=>false}={}){
   if(typeof safe!=='function'||typeof rich!=='function'||typeof isData!=='function'){
    throw new TypeError('ExamKnowledgeRenderer requires safe, rich and isData callbacks');
   }
@@ -58,6 +58,17 @@
    const paragraphs=String(value??'').split(/\r?\n+/).map(part=>part.trim()).filter(Boolean);
    return paragraphs.map(part=>'<p class="kb-structured-desc">'+rich(part)+'</p>').join('');
   }
+  function figureExamplesHtml(images){
+   if(!isFigure()||!Array.isArray(images))return '';
+   return images.map(example=>{
+    if(!/^assets\/figure\/[a-z0-9-]+\.png$/.test(example?.src)||
+      !Number.isInteger(example.width)||example.width<1||!Number.isInteger(example.height)||example.height<1)return '';
+    return '<figure class="kb-example-material kb-figure-example"><a href="'+safe(example.src)+
+     '" target="_blank" rel="noopener noreferrer" aria-label="查看原题大图"><img src="'+safe(example.src)+
+     '" alt="原题图" width="'+example.width+'" height="'+example.height+'" loading="lazy" decoding="async"></a>'+
+     (example.caption?'<figcaption>'+safe(example.caption)+'</figcaption>':'')+'</figure>';
+   }).join('');
+  }
   function structuredKnowledgeDetailsHtml(item){
    return (item.description?structuredKnowledgeDescriptionHtml(item.description):'')+
     (item.list?.items?.length?
@@ -78,7 +89,8 @@
      (ex.formula?'<div class="kb-structured-formula">'+rich(ex.formula)+'</div>':'')+
      (ex.note?'<p class="kb-structured-caution">'+rich(ex.note)+'</p>':'')+
      '</section>').join('')+'</div>':'')+
-    (item.caution?'<p class="kb-structured-caution">'+rich(item.caution)+'</p>':'');
+    (item.caution?'<p class="kb-structured-caution">'+rich(item.caution)+'</p>':'')+
+    figureExamplesHtml(item.exampleImages);
   }
   function structuredKnowledgeTipHtml(tip){
    if(!tip?.points?.length)return '';
@@ -199,12 +211,12 @@
     '</section>';
   }
   function structuredKnowledgeHtml(topic){
-   if(!isData()||!Array.isArray(topic.contentSections)||!topic.contentSections.length)return '';
+   if((!isData()&&!isFigure())||!Array.isArray(topic.contentSections)||!topic.contentSections.length)return '';
    const sections=topic.contentSections;
    const jump='<nav class="kb-structured-jump" aria-label="本课内容">'+sections.map(section=>
     '<button type="button" data-kb-structured-jump="'+safe(section.id)+'">'+safe(section.title)+'</button>').join('')+'</nav>';
    const comparison=topic.methodComparison?'<section class="kb-article-section kb-method-comparison"><h3>'+safe(topic.methodComparison.title||'方法对比')+'</h3>'+knowledgeTableMarkup(topic.methodComparison)+'</section>':'';
-   return comparison+jump+'<div class="kb-structured">'+sections.map((section,i)=>
+   return comparison+jump+'<div class="kb-structured'+(isFigure()?' kb-figure-lesson':'')+'">'+sections.map((section,i)=>
     '<section class="kb-structured-group" id="kb-structured-'+safe(section.id)+'">'+
     '<div class="kb-structured-head"><span class="kb-structured-index">'+String(i+1).padStart(2,'0')+'</span><h3>'+safe(section.title)+'</h3></div>'+
     (section.description?'<p class="kb-structured-intro">'+rich(section.description)+'</p>':'')+
@@ -214,6 +226,7 @@
     (section.items||[]).map(item=>structuredKnowledgeItemHtml(item,Boolean(section.itemsTitle))).join('')+
     (section.itemsTitle?'</section>':'')+
     (section.subtopics||[]).map(structuredKnowledgeSubtopicHtml).join('')+
+    figureExamplesHtml(section.exampleImages)+
     '</section>').join('')+'</div>';
   }
   return {listHtml,sectionHtml,knowledgeTablesHtml,structuredKnowledgeHtml,decisionFlowchartHtml,knowledgeExampleVisualHtml};
