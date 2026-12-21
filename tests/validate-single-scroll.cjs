@@ -137,5 +137,17 @@ assert.ok(css.includes('#practiceView.practice-comments-open.shell'),'Practice c
 assert.ok(css.includes('.pc-list{display:flex;flex:1'),'Practice comment list scrolls independently');
 
 const verbalData=JSON.parse(read('data/verbal/verbal-questions.json'));
-assert.equal(verbalData.questions.filter(q=>q.category==='逻辑填空'&&q.subcategory==='感情色彩').length,6);
+const logicFill=verbalData.questions.filter(q=>q.category==='逻辑填空');
+const expectedSubcategories={
+ '语境照应与避重':22,
+ '搭配对象与语法':27,
+ '感情色彩与程度':19,
+ '近义词与成语辨析':21,
+ '多空实战策略':7
+};
+assert.equal(logicFill.length,96);
+for(const [label,count] of Object.entries(expectedSubcategories))
+ assert.equal(logicFill.filter(q=>q.subcategory===label).length,count,label+' subcategory count');
+assert.ok(logicFill.every(q=>Object.hasOwn(expectedSubcategories,q.subcategory)),'Every logic-fill question must belong to one approved subcategory');
+assert.equal(logicFill.filter(q=>q.subcategory==='感情色彩').length,0,'The legacy subcategory label must be migrated');
 assert.ok(!script.includes('toneIds')&&!script.includes('toneOpen'),'Verbal subcategories must be data-driven');

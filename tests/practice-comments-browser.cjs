@@ -116,6 +116,11 @@ async function signedPage(browser,account){
   assert.equal(selectionBefore.inside,true,'The editor caret is active before navigation');
   const categoryToggle=a.page.locator('#examRelatedList .exam-category-toggle[data-category='+JSON.stringify(seed.category)+']');
   if(await categoryToggle.getAttribute('aria-expanded')!=='true')await categoryToggle.click();
+  const targetSubcategory=await a.page.evaluate(id=>QUESTIONS.find(q=>q.id===id)?.subcategory||'',seed.second);
+  if(targetSubcategory){
+   const subcategoryToggle=a.page.locator('#examRelatedList .exam-category-toggle[data-category='+JSON.stringify(seed.category+' / '+targetSubcategory)+']');
+   if(await subcategoryToggle.getAttribute('aria-expanded')!=='true')await subcategoryToggle.click();
+  }
   await a.page.locator('#examRelatedList .exam-related-entry[data-question-id='+JSON.stringify(seed.second)+']').click();
   assert.equal(await a.page.evaluate(()=>active),seed.second,'The left directory still navigates while editing');
   assert.equal(await a.page.evaluate(()=>document.querySelector('.pc-field')===window.__practiceCommentField),true,'Navigation does not replace the editor DOM');
