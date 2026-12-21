@@ -5871,7 +5871,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "感情色彩与程度"
     },
     {
       "id": "verbal-114db5336b9c76d9",
@@ -5908,12 +5909,13 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-035e110b8b05df56",
       "category": "逻辑填空",
-      "subcategory": "感情色彩",
+      "subcategory": "感情色彩与程度",
       "stem": "在多元共生的文化语境里，影视艺术______。然而，近年来一些有悖于主流价值观和审美观的作品混入其中，甚至大行其道。而一些观众尤其是年轻观众却对这些作品______，并由此产生认同和效仿，让不良思想渐次蔓延。",
       "ask": "依次填入画横线部分最恰当的一项是：",
       "options": [
@@ -5997,7 +5999,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "感情色彩与程度"
     },
     {
       "id": "verbal-b68e23a29c1520e7",
@@ -6013,7 +6016,8 @@
       "answer": "C",
       "analysis": {
         "sections": []
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-393b16861b565f8a",
@@ -6054,7 +6058,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "感情色彩与程度"
     },
     {
       "id": "verbal-2d4e94527ad9401a",
@@ -6112,7 +6117,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "感情色彩与程度"
     },
     {
       "id": "verbal-35c1de8be439493c",
@@ -6164,7 +6170,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "感情色彩与程度"
     },
     {
       "id": "verbal-9abc7e35e923d229",
@@ -6300,7 +6307,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-7678b22b3e521b88",
@@ -6353,7 +6361,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-fc2917b50f658407",
@@ -6437,7 +6446,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-abac26dcc6954bca",
@@ -6487,7 +6497,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-5d1b46a6e6382ee9",
@@ -6692,7 +6703,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-61b24e60bcb976ed",
@@ -6734,7 +6746,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-7cacf7f69126a9a5",
@@ -6989,7 +7002,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-ed58394b3acb6b5f",
@@ -7048,7 +7062,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-12414e9125bc0ae2",
@@ -7103,7 +7118,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-dc43d42aff790efe",
@@ -7163,7 +7179,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-b73ecad3d84b21a0",
@@ -7528,7 +7545,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-dd80572e65a13247",
@@ -7737,7 +7755,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-e07ac80502ea65e9",
@@ -7787,7 +7806,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-11516e65f5ad19d7",
@@ -7832,7 +7852,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-0737cf2ce33412b0",
@@ -8078,7 +8099,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "感情色彩与程度"
     },
     {
       "id": "verbal-9ece32aa9d20867d",
@@ -8164,7 +8186,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-9c5d11e00b4eea48",
@@ -8232,7 +8255,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "感情色彩与程度"
     },
     {
       "id": "verbal-ccde5b3726faed48",
@@ -8317,7 +8341,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-f4f9718c2578f752",
@@ -8347,7 +8372,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-852842174c1032a7",
@@ -8533,7 +8559,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-ccbefffa4462492d",
@@ -8669,7 +8696,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-abfae7dd6f450c60",
@@ -8707,7 +8735,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-5f46b538dc89d713",
@@ -8782,7 +8811,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-db655ca36aa63747",
@@ -8824,7 +8854,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "感情色彩与程度"
     },
     {
       "id": "verbal-e90e0a02516507f7",
@@ -8840,7 +8871,8 @@
       "answer": "A",
       "analysis": {
         "sections": []
-      }
+      },
+      "subcategory": "感情色彩与程度"
     },
     {
       "id": "verbal-43e4c1448f65520a",
@@ -8874,7 +8906,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "感情色彩与程度"
     },
     {
       "id": "verbal-19cc54fdb7dc330a",
@@ -8904,7 +8937,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-53d4b0c8ff45cfc4",
@@ -8998,7 +9032,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-894fc21369419ea9",
@@ -9035,7 +9070,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-126698d34c3273d8",
@@ -9114,7 +9150,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-5e3821851b227928",
@@ -9144,7 +9181,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-0e29969f5d2de5dc",
@@ -9181,7 +9219,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-821cf3882c814df3",
@@ -9268,7 +9307,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-b6254628724ca047",
@@ -9336,7 +9376,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-31ebf1ff4b598895",
@@ -9370,7 +9411,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-6f1fbe8f58e59500",
@@ -9400,7 +9442,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-b543f583422bf9bd",
@@ -9486,7 +9529,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-b536e9f19d44bd64",
@@ -9533,7 +9577,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-palace-museum-cultural-ip-path",
@@ -9571,7 +9616,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-nine-countries-historical-lessons",
@@ -9775,7 +9821,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-0e17726eb7a14eca",
@@ -9791,7 +9838,8 @@
       "answer": "D",
       "analysis": {
         "sections": []
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-3743ad7031ecfcab",
@@ -9845,7 +9893,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "感情色彩与程度"
     },
     {
       "id": "verbal-298eaf1d04cdf455",
@@ -9899,7 +9948,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-public-service-advertising-hearts",
@@ -10215,7 +10265,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-scientific-hypotheses-civilization-remains",
@@ -10562,7 +10613,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-medieval-news-newspaper-development",
@@ -10874,12 +10926,13 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "多空实战策略"
     },
     {
       "id": "verbal-rural-youth-urban-integration-journalist",
       "category": "逻辑填空",
-      "subcategory": "感情色彩",
+      "subcategory": "感情色彩与程度",
       "stem": "多年来，相比于城市的迅猛发展，广大农村地区尤其是中西部农村的发展相对缓慢，以至于很多农村年轻人要进城寻找工作，但融入城市______。这些问题，对于我这样的年轻记者来说，以前只是______地听专家们______，并未有过切身体会和深入思考。而通过新春走基层，记者开始有意识地，带着问题去了解农村、观察社会，一点点寻找问题的答案。",
       "ask": "依次填入画横线部分最恰当的一项是：",
       "options": [
@@ -11305,7 +11358,7 @@
     {
       "id": "verbal-voluntarism-ideal-foundation",
       "category": "逻辑填空",
-      "subcategory": "感情色彩",
+      "subcategory": "感情色彩与程度",
       "stem": "“唯意志论”者固然________，只追求利益的人生同样苍白无力，“喻于利”不是开启幸福的万能之钥，“喻于义”才能推开梦想的必然之门。构筑精神的高地，________理想的底色，才有灵魂的原野郁郁葱葱，文明的河流碧波荡漾。",
       "ask": "填入划横线部分最恰当的一项是：",
       "options": [
@@ -11910,7 +11963,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-age-experience-mobile-internet",
@@ -12345,7 +12399,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-posthuman-real-and-network-worlds",
@@ -12766,7 +12821,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "多空实战策略"
     },
     {
       "id": "verbal-steady-progress-economic-methodology",
@@ -13173,7 +13229,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-scholarly-cultivation-qi",
@@ -13560,7 +13617,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-deep-sea-pressure-cell-membrane",
@@ -14774,7 +14832,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-us-family-welfare-policy-absence",
@@ -15339,7 +15398,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-landscape-painting-travel-naming",
@@ -15529,7 +15589,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-lu-xun-liang-shiqiu-debate",
@@ -15695,7 +15756,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-fan-economy-cultural-industry",
@@ -16322,7 +16384,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-packaging-waste-environmental-burden",
@@ -17111,7 +17174,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "多空实战策略"
     },
     {
       "id": "verbal-painting-brushwork-kuai-lei",
@@ -17369,7 +17433,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "多空实战策略"
     },
     {
       "id": "verbal-traditional-culture-pearls-river",
@@ -17742,7 +17807,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "多空实战策略"
     },
     {
       "id": "verbal-emoji-internet-visual-symbols",
@@ -18147,7 +18213,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "多空实战策略"
     },
     {
       "id": "verbal-yangzhou-prosperity-affection",
@@ -18338,7 +18405,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-confucian-gentleman-extension-intension",
@@ -18683,7 +18751,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-auto-brands-market-polarization",
@@ -18994,7 +19063,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "多空实战策略"
     },
     {
       "id": "verbal-postman-amusing-ourselves-to-death",
@@ -19219,7 +19289,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "感情色彩与程度"
     },
     {
       "id": "verbal-family-tradition-cornerstone-care",
@@ -19657,7 +19728,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-confucian-merchants-style-integration",
@@ -19893,7 +19965,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-tidal-flat-discovery-fertile-life",
@@ -20209,7 +20282,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-landscape-unity-diversity",
@@ -20500,7 +20574,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-hidden-work-visible-achievements",
@@ -20764,7 +20839,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-buzzwords-mirror-era",
@@ -21298,7 +21374,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-jiaolong-typhoon-weather",
@@ -21597,12 +21674,13 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-world-heritage-protection-awareness",
       "category": "逻辑填空",
-      "subcategory": "感情色彩",
+      "subcategory": "感情色彩与程度",
       "stem": "看待好事、喜事，中国文化有一种“一则以喜、一则以惧”的辩证态度。“喜”是欣慰，“惧”是敬畏。面对“世遗后时代”，我们同样要保有一种对遗产的敬畏感和对遗产保护的______感。可以看到，近些年来一些国家和地区出现了过度开发世界遗产项目的现象，有的地方把世界遗产视为摇钱树，进行______式的开发，以致一些项目“申遗”成功之时，就成了遗产遭殃之日。",
       "ask": "依次填入画横线部分最恰当的一项是：",
       "options": [
@@ -22233,7 +22311,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-youth-chinese-dream-duty",
@@ -22895,7 +22974,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-modern-economics-research-methods",
@@ -25166,7 +25246,7 @@
     {
       "id": "verbal-cuckoo-brood-parasitism-migration",
       "category": "逻辑填空",
-      "subcategory": "感情色彩",
+      "subcategory": "感情色彩与程度",
       "stem": "大杜鹃（俗称布谷鸟）不筑巢，而是将卵产在其他鸟类的巢中，幼鸟出生后会将宿主的蛋或幼鸟挤出巢外，________宿主的喂养，其繁殖方式十分独特。2024年，有两只大杜鹃在云南腾冲县金山丫口鸟类监测环志站被标上环志，先是飞往非洲过冬，后又在俄罗斯的堪察加半岛度夏，________展现出跨越洲际的强大迁徙能力。",
       "ask": "依次填入画横线部分最恰当的一项是：",
       "options": [
@@ -25694,7 +25774,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-climate-warming-model-uncertainty",
@@ -25850,7 +25931,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-industrial-heritage-city-development-evolution",
@@ -26164,7 +26246,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-dragon-boat-festival-color-fragrance",
@@ -26461,7 +26544,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "近义词与成语辨析"
     },
     {
       "id": "verbal-classic-drama-revival-artistic-penetration",
@@ -26657,7 +26741,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-summer-night-frog-chorus",
@@ -26854,7 +26939,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-song-dynasty-science-literature",
@@ -27036,12 +27122,13 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "感情色彩与程度"
     },
     {
       "id": "verbal-new-media-three-minute-reading",
       "category": "逻辑填空",
-      "subcategory": "感情色彩",
+      "subcategory": "感情色彩与程度",
       "stem": "新媒介环境下，新兴读者往往对内容存在强烈的________需求，划重点式的三分钟阅读________，人们或是渴望获得瞬间的情感冲击，或是获得速成的生活指南，而传统散文传递的是哲理式的智慧与某种需要意会的美，而非________的方法与技巧。",
       "ask": "依次填入画横线部分最恰当的一项是：",
       "options": [
@@ -27602,7 +27689,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     },
     {
       "id": "verbal-water-conservation-efficient-resource-use",
@@ -27783,7 +27871,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "语境照应与避重"
     },
     {
       "id": "verbal-photography-studios-industry-rise-fall",
@@ -28076,7 +28165,8 @@
             ]
           }
         ]
-      }
+      },
+      "subcategory": "搭配对象与语法"
     }
   ]
 }
