@@ -18,22 +18,28 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
  await assert.rejects(invalid.loadFigureKnowledge(),/图形推理知识点格式错误/);
 
  const catalog=createCatalog(book);
- assert.deepEqual(catalog.topics.map(topic=>topic.title),['【1】位置','【2】样式（运算）','【3】标记']);
+ const firstChapter=book.sections.find(section=>section.id==='figure-same-pattern');
+ assert.deepEqual(firstChapter.topics.map(topic=>topic.title),['【1】位置','【2】样式（运算）','【3】标记']);
+ const different=book.sections.find(section=>section.id==='figure-different-pattern');
+ const properties=catalog.findTopic('figure-different-pattern-properties');
+ assert.equal(catalog.findSectionForTopic(properties.id),different);
+ assert.deepEqual(properties.contentSections.map(section=>section.title),['1/2.2/3曲线','生活化图形','规划、美观']);
  const renderer=createRenderer({safe,rich:safe,isData:()=>false,isFigure:()=>true});
- const images=new Map();
- const visit=node=>{
-  for(const example of node.exampleImages||[])images.set(example.src,example);
-  for(const value of [...(node.contentSections||[]),...(node.items||[]),...(node.subitems||[])])visit(value);
+ const imagesFor=node=>{
+  const children=[...(node.contentSections||[]),...(node.items||[]),...(node.subitems||[])];
+  return [...(node.exampleImages||[]),...children.flatMap(imagesFor)];
  };
- for(const topic of catalog.topics)visit(topic);
- assert.equal(images.size,8);
+ assert.equal(firstChapter.topics.flatMap(imagesFor).length,8);
+ assert.equal(imagesFor(properties).length,6);
+ const images=catalog.topics.flatMap(topic=>imagesFor(topic).map(image=>({image,topic})));
+ assert.equal(new Set(images.map(({image})=>image.src)).size,images.length);
  const html=catalog.topics.map(renderer.structuredKnowledgeHtml).join('');
- assert.equal((html.match(/<figcaption>/g)||[]).length,8);
- for(const [src,{width,height,caption}] of images){
+ assert.equal((html.match(/<figcaption>/g)||[]).length,images.length);
+ for(const {image:{src,width,height,caption},topic} of images){
   const png=fs.readFileSync(path.join(__dirname,'..',src));
   assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[width,height]);
   assert.ok(html.includes('</a><figcaption>'+safe(caption)+'</figcaption>'));
-  assert.ok(catalog.topics.some(topic=>catalog.matches(topic,book.sections[0],caption)),'Captions are searchable');
+  assert.ok(catalog.matches(topic,catalog.findSectionForTopic(topic.id),caption),'Captions are searchable');
  }
  const unsafe={contentSections:[{id:'figure-test',title:'test',exampleImages:[{src:'javascript:alert(1)',caption:'bad',width:1,height:1}]}]};
  assert.doesNotMatch(renderer.structuredKnowledgeHtml(unsafe),/<img|<figcaption/);

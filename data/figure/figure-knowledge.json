@@ -199,6 +199,110 @@
           ]
         }
       ]
+    },
+    {
+      "id": "figure-different-pattern",
+      "title": "没有一样的图案",
+      "chapter": "没有一样的图案",
+      "topics": [
+        {
+          "id": "figure-different-pattern-properties",
+          "title": "【1】属性",
+          "contentSections": [
+            {
+              "id": "figure-different-pattern-curves",
+              "title": "1/2.2/3曲线",
+              "description": "曲直性",
+              "exampleImages": [
+                {
+                  "src": "assets/figure/different-curve-ratio.png",
+                  "width": 960,
+                  "height": 467,
+                  "caption": "曲线占比1/2"
+                }
+              ]
+            },
+            {
+              "id": "figure-different-pattern-lifelike",
+              "title": "生活化图形",
+              "items": [
+                {
+                  "title": "开闭性",
+                  "description": "拓展：【生活化思路】面、部分性、属性、笔画",
+                  "exampleImages": [
+                    {
+                      "src": "assets/figure/different-lifelike-common.png",
+                      "width": 1280,
+                      "height": 329,
+                      "caption": "常见考点：开闭性、部份数、笔画数、面数"
+                    },
+                    {
+                      "src": "assets/figure/different-lifelike-closure.png",
+                      "width": 861,
+                      "height": 390,
+                      "caption": "开闭性，先看是否存在面，然后看是否全封/半封"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "figure-different-pattern-symmetry",
+              "title": "规划、美观",
+              "items": [
+                {
+                  "title": "对称性",
+                  "description": "先识别\n后细化",
+                  "subitems": [
+                    {
+                      "title": "1条对称",
+                      "description": "方向",
+                      "exampleImages": [
+                        {
+                          "src": "assets/figure/different-symmetry-strong.png",
+                          "width": 740,
+                          "height": 479,
+                          "caption": "优先考虑强属性特征"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "多条对称",
+                      "description": "数量",
+                      "exampleImages": [
+                        {
+                          "src": "assets/figure/different-symmetry-count.png",
+                          "width": 824,
+                          "height": 491,
+                          "caption": "先考虑对称性规律，再考虑数量规律"
+                        },
+                        {
+                          "src": "assets/figure/different-symmetry-zero.png",
+                          "width": 890,
+                          "height": 460,
+                          "caption": "注意第一幅或最后一幅图没有对称轴，有可能是从0开始或到0递减"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "多个规则图形",
+                      "subitems": [
+                        {
+                          "title": "挨着",
+                          "description": "平行、垂直、相交"
+                        },
+                        {
+                          "title": "内外"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
