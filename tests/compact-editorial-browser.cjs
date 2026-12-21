@@ -21,7 +21,7 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8000/';
     titleFont:css('#examPageTitle').fontSize,
     theme:css('#openScratch').backgroundColor,
     shadow:css('#openScratch').boxShadow,
-    subjectGroups:document.querySelectorAll('#practiceView>aside .site-tabs .module-group').length,
+    subjectGroups:document.querySelectorAll('#practiceView>aside .site-tabs .module-group:not([hidden])').length,
     knowledgeButtonHidden:css('#tabKnowledge').display,
     practiceButtonVisible:css('#tabPractice').display
    };

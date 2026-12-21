@@ -5,7 +5,8 @@
 const knowledgeMarkup=ExamKnowledgeRenderer.create({
  safe,
  rich:value=>ctx.currentModule==='data'?DataAnalysis.rich(value):safe(value),
- isData:()=>ctx.currentModule==='data'
+ isData:()=>ctx.currentModule==='data',
+ isFigure:()=>ctx.currentModule==='figure'
 });
 const {listHtml,sectionHtml,knowledgeTablesHtml,structuredKnowledgeHtml,decisionFlowchartHtml,knowledgeExampleVisualHtml}=knowledgeMarkup;
 // Right-hand academic reading guide is derived from the current real lesson, never hard-coded.
@@ -82,14 +83,13 @@ function renderKnowledge(directoryOnly=false){
  $('knowledgeCount').textContent=allVisible.length+' / '+ctx.knowledgeTopics.length;
  let lastChapter='',navHtml='';
  for(const {section,topics} of groups){
-  // 资料分析每个大类就是一个章节，直接用章节作为可展开的目录项，避免同名标题重复。
-  const flatDataChapter=ctx.currentModule==='data';
-  if(!flatDataChapter&&lastChapter!==section.chapter){
+  const flatChapter=ctx.currentModule==='data'||ctx.currentModule==='figure';
+  if(!flatChapter&&lastChapter!==section.chapter){
    navHtml+='<div class="kb-chapter">'+safe(section.chapter)+'</div>';
    lastChapter=section.chapter;
   }
-  const sectionLabel=flatDataChapter?section.chapter:section.title;
-  const chapterClass=flatDataChapter?' kb-data-chapter':'';
+  const sectionLabel=flatChapter?section.chapter:section.title;
+  const chapterClass=flatChapter?' kb-data-chapter':'';
   const expanded=searching||ctx.knowledgeExpanded.has(section.id);
   if(searching){
    navHtml+='<div class="kb-group kb-group-search'+chapterClass+'"><span class="kb-group-title">'+safe(sectionLabel)+'</span><span class="kb-group-count">'+topics.length+' 项</span></div>';
@@ -172,7 +172,10 @@ function renderKnowledge(directoryOnly=false){
    related.map(q=>'<button type="button" class="kb-related-link" data-open-question="'+safe(q.id)+'"><span>'+safe(practiceQuestionLabel(q))+'</span><span class="kb-related-sub" aria-hidden="true">→</span></button>').join('')+
    '</div></section>':'';
  const summaryHtml=topic.summary==='暂无内容'?'<div class="kb-load-state">暂无内容</div>':topic.summary?.trim()?'<details class="kb-summary-disclosure"><summary>课程概述</summary><p class="kb-summary">'+(ctx.currentModule==='data'?DataAnalysis.rich(topic.summary):safe(topic.summary))+'</p></details>':'';
- $('knowledgeCard').innerHTML='<h2 class="kb-heading">'+safe(topic.title)+'</h2>'+mindmapHtml+summaryHtml+
+ const figureChapter=ctx.currentModule==='figure'?ctx.knowledgeCatalog.findSectionForTopic(topic.id)?.title:'';
+ const chapterHtml=figureChapter?'<p class="kb-breadcrumb">'+safe(figureChapter)+'</p>':'';
+ const figureLead=ctx.currentModule==='figure'&&topic.lead?'<p class="kb-structured-intro"><strong>'+safe(topic.lead)+'</strong></p>':'';
+ $('knowledgeCard').innerHTML=chapterHtml+'<h2 class="kb-heading">'+safe(topic.title)+'</h2>'+mindmapHtml+summaryHtml+figureLead+
   (topic.contentSections?.length?structuredKnowledgeHtml(topic):
    sectionHtml('快速识别',topic.recognize)+sectionHtml('结构与核心规则',topic.patterns)+
    knowledgeTablesHtml(topic.tables)+methods+sectionHtml('常见陷阱',topic.pitfalls)+examples)+

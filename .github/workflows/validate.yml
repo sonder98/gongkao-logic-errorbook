@@ -30,6 +30,7 @@ jobs:
           run_check node tests/validate-questions.cjs
           run_check node tests/validate-knowledge.cjs
           run_check node tests/validate-knowledge-renderer.cjs
+          run_check node tests/figure-knowledge.test.cjs
           run_check node tests/validate-knowledge-catalog.cjs
           run_check node tests/knowledge-catalog.test.cjs
           run_check node tests/validate-data-loader.cjs
