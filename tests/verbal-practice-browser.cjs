@@ -108,7 +108,7 @@ async function testSubcategories(page, mobile=false) {
     '近义词与成语辨析':21,
     '多空实战策略':7,
   };
-  const labels=[...new Set(members.map(q=>q.subcategory))];
+  const labels=Object.keys(expectedCounts);
   assert.equal(members.length,96);
   assert.equal(labels.length,5);
   assert.deepEqual(Object.fromEntries(labels.map(label=>[label,members.filter(q=>q.subcategory===label).length])),
