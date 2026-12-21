@@ -70,6 +70,19 @@ const topics=book.sections[0].topics;
    await page.locator('#academicKnowledgeMode').click();
    await page.locator('#tabFigureKnowledge').click();
    assert.equal(await page.locator('#knowledgeCard .kb-heading').innerText(),topics[2].title);
+   await page.locator('#knowledgeCard [data-kb-next]').click();
+   assert.equal(await page.locator('#knowledgeCard .kb-breadcrumb').innerText(),'没有一样的图案');
+   assert.equal(await page.locator('#knowledgeCard .kb-heading').innerText(),'【1】属性');
+   const properties=page.locator('#knowledgeCard .kb-figure-example');
+   assert.equal(await properties.count(),6);
+   for(const figure of await properties.all()){
+    const img=figure.locator('img');
+    await img.scrollIntoViewIfNeeded();
+    await img.evaluate(el=>el.decode());
+    const box=await img.boundingBox();
+    assert.ok(box.x>=0&&box.x+box.width<=width+1,'Properties image fits inside the viewport');
+   }
+   assert.equal(await properties.last().locator('figcaption').innerText(),'注意第一幅或最后一幅图没有对称轴，有可能是从0开始或到0递减');
    assert.deepEqual(errors,[]);
    await context.close();
   }
