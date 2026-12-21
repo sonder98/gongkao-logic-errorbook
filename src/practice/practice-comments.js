@@ -438,6 +438,17 @@
   }
   function paintPanel(){
    if(!opened||!panel)return;
+   const previousList=panel.querySelector('.pc-list');
+   let listPosition=null;
+   if(previousList){
+    const listRect=previousList.getBoundingClientRect();
+    const anchor=[...previousList.querySelectorAll('.pc-card[data-comment-id]')].find(card=>card.getBoundingClientRect().bottom>listRect.top+1);
+    listPosition={
+     scrollTop:previousList.scrollTop,
+     anchorId:anchor?.dataset.commentId||'',
+     anchorOffset:anchor?anchor.getBoundingClientRect().top-listRect.top:0
+    };
+   }
    panel.replaceChildren();
    const head=el('header','pc-head');
    const top=el('div','pc-head-top');
@@ -467,6 +478,13 @@
     if(!visible.length)list.append(el('p','pc-empty','暂无评论'));
     for(const row of visible)list.append(renderCard(row));
     body.append(list);
+    if(listPosition){
+     const nextAnchor=[...list.querySelectorAll('.pc-card[data-comment-id]')].find(card=>card.dataset.commentId===listPosition.anchorId);
+     if(nextAnchor){
+      const nextOffset=nextAnchor.getBoundingClientRect().top-list.getBoundingClientRect().top;
+      list.scrollTop=Math.max(0,nextOffset-listPosition.anchorOffset);
+     }else list.scrollTop=listPosition.scrollTop;
+    }
    }
    updateBrowse();
    renderMath(panel);updateToggle();
