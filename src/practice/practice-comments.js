@@ -413,7 +413,7 @@
    const legacyQuestion=questionById(row.question_id);
    const date=new Date(row.created_at);
    const label=Number.isFinite(date.getTime())?date.toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'评论';
-   const methodTitle=String(row.markdown||'').match(/^\\s{0,3}#{1,2}\\s+(.+?)\\s*#*\\s*$/m)?.[1]?.trim();
+   const methodTitle=String(row.markdown||'').match(/^\s{0,3}#{1,2}\s+(.+?)\s*#*\s*$/m)?.[1]?.trim();
    if(legacyQuestion){
     const link=button(labelForQuestion(legacyQuestion,scopeQuestions),()=>{},'pc-reference pc-reference-link');
     link.dataset.practiceQuestionRef=legacyQuestion.id;link.dataset.practiceModule=scopeModule;
@@ -580,7 +580,7 @@
     if(!editorField.contains(selection?.anchorNode)){selection.removeAllRanges();selection.addRange(savedRange)}
    }
    updateToggle();
-   if(!opened&&browseQuestion&&owner!=='guest'&&browseModule==='verbal'&&browseCategory==='逻辑填空'){
+   if(!opened&&!editor&&browseQuestion&&owner!=='guest'&&getClient()&&browseModule==='verbal'&&browseCategory==='逻辑填空'){
     const prefetchKey=scopeKey(owner,browseModule,browseCategory);
     if(!prefetchedScopes.has(prefetchKey)){
      prefetchedScopes.add(prefetchKey);
