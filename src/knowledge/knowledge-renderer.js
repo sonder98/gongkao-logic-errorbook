@@ -63,7 +63,7 @@
    return images.map(example=>{
     if(!/^assets\/figure\/[a-z0-9-]+\.png$/.test(example?.src)||
       !Number.isInteger(example.width)||example.width<1||!Number.isInteger(example.height)||example.height<1)return '';
-    return '<figure class="kb-example-material kb-figure-example"><a href="'+safe(example.src)+
+    return '<figure class="kb-example-material kb-figure-example" style="--figure-image-width:'+example.width+'px"><a href="'+safe(example.src)+
      '" target="_blank" rel="noopener noreferrer" aria-label="查看原题大图"><img src="'+safe(example.src)+
      '" alt="原题图" width="'+example.width+'" height="'+example.height+'" loading="lazy" decoding="async"></a>'+
      (example.caption?'<figcaption>'+safe(example.caption)+'</figcaption>':'')+'</figure>';

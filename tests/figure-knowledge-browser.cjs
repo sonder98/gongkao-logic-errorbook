@@ -27,10 +27,36 @@ const topics=book.sections[0].topics;
      const box=await img.boundingBox();
      assert.ok(box.x>=0&&box.x+box.width<=width+1,'Original diagram fits inside the viewport');
      assert.equal(await figure.locator('a').getAttribute('href'),await img.getAttribute('src'));
-     assert.equal(await figure.locator('figcaption').count(),1);
+     const caption=figure.locator('figcaption');
+     const captionStyle=await caption.evaluate(el=>{
+      const style=getComputedStyle(el),box=el.getBoundingClientRect();
+      return {color:style.color,size:parseFloat(style.fontSize),weight:style.fontWeight,center:box.x+box.width/2,top:box.top};
+     });
+     assert.equal(captionStyle.color,'rgb(98, 107, 118)');
+     assert.equal(captionStyle.size,13);
+     assert.equal(captionStyle.weight,'400');
+     assert.ok(Math.abs(captionStyle.center-(box.x+box.width/2))<1,'Caption is centered under its own image');
+     assert.ok(captionStyle.top>box.y+box.height,'Caption sits immediately after the image');
     }
     if(index<topics.length-1)await card.locator('[data-kb-next]').click();
    }
+   const wrapped=await page.locator('.kb-figure-example figcaption').nth(1).evaluate(el=>{
+    const original=el.textContent;
+    const image=el.parentElement.querySelector('img');
+    const originalWidth=image.getBoundingClientRect().width;
+    el.textContent=original.repeat(10);
+    const style=getComputedStyle(el),box=el.getBoundingClientRect();
+    const imageBox=image.getBoundingClientRect();
+    const range=document.createRange();
+    range.selectNodeContents(el);
+    const lines=[...range.getClientRects()];
+    const result={lines:lines.length,withinImage:box.left>=imageBox.left-1&&box.right<=imageBox.right+1&&imageBox.width===originalWidth,
+     leftAligned:lines.every(line=>Math.abs(line.left-box.left)<1),alignment:style.textAlign};
+    el.textContent=original;
+    return result;
+   });
+   assert.ok(wrapped.lines>1&&wrapped.withinImage&&wrapped.leftAligned&&wrapped.alignment==='start',
+    'A long caption wraps at the image width and aligns to the left');
    if(process.env.FIGURE_SCREENSHOT){
     await page.locator('.kb-figure-example').nth(2).scrollIntoViewIfNeeded();
     await page.screenshot({path:process.env.FIGURE_SCREENSHOT+'-'+width+'.png'});
