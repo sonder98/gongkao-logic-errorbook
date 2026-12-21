@@ -14,6 +14,7 @@
   let owner=getUser()?.id||'guest',browseQuestion=null,browseModule='',browseCategory='',browseQuestions=[];
   let scopeModule='',scopeCategory='',scopeQuestions=[],key='',rows=[],editor=null,opened=false;
   let status='',busy=false,again=false,editorField=null,savedRange=null,picker=null;
+  const prefetchedScopes=new Set();
   function el(tag,cls,value){
    const item=d.createElement(tag);
    if(cls)item.className=cls;
@@ -118,8 +119,11 @@
    const toggle=d.getElementById('practiceCommentsToggle');
    if(!toggle)return;
    const count=opened?currentRows().length:readScope(scopeKey(owner,browseModule,browseCategory||'')).filter(row=>!row.deleted).length;
-   toggle.textContent='评论'+(count?' · '+count:'');
+   const label=toggle.querySelector('.practice-comments-toggle-label');
+   if(label)label.textContent='评论'+(count?' · '+count:'');
+   else toggle.textContent='评论'+(count?' · '+count:'');
    toggle.setAttribute('aria-expanded',String(opened));
+   toggle.setAttribute('aria-label',count?'题目评论，共 '+count+' 条':'查看当前目录评论');
    toggle.hidden=!browseQuestion;
    toggle.title=opened?'评论工作区：'+scopeCategory:(browseQuestion?'查看「'+browseCategory+'」下的题目评论':'当前没有可评论的题目');
   }
@@ -409,11 +413,12 @@
    const legacyQuestion=questionById(row.question_id);
    const date=new Date(row.created_at);
    const label=Number.isFinite(date.getTime())?date.toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'评论';
+   const methodTitle=String(row.markdown||'').match(/^\s{0,3}#{1,2}\s+(.+?)\s*#*\s*$/m)?.[1]?.trim();
    if(legacyQuestion){
     const link=button(labelForQuestion(legacyQuestion,scopeQuestions),()=>{},'pc-reference pc-reference-link');
     link.dataset.practiceQuestionRef=legacyQuestion.id;link.dataset.practiceModule=scopeModule;
     head.append(link);
-   }else head.append(el('strong','',label));
+   }else head.append(el('strong','',methodTitle||label));
    const actions=el('div','pc-card-actions');
    if(!row.conflict){
     actions.append(button('编辑',()=>startEditor(row), 'pc-card-action'));
@@ -575,6 +580,14 @@
     if(!editorField.contains(selection?.anchorNode)){selection.removeAllRanges();selection.addRange(savedRange)}
    }
    updateToggle();
+   if(!opened&&!editor&&browseQuestion&&owner!=='guest'&&getClient()&&browseModule==='verbal'&&browseCategory==='逻辑填空'){
+    const prefetchKey=scopeKey(owner,browseModule,browseCategory);
+    if(!prefetchedScopes.has(prefetchKey)){
+     prefetchedScopes.add(prefetchKey);
+     loadScope(browseModule,browseCategory,browseQuestions);
+     void sync().then(updateToggle);
+    }
+   }
   }
   function toggle(){
    if(!browseQuestion){setStatus('当前没有打开的题目');return}
