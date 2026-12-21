@@ -18,6 +18,7 @@ assert.ok(app.includes('function practiceCommentCategory')&&app.includes('getCom
 assert.ok(layout.includes('practiceCommentsToggle')&&layout.includes('ExamPracticeCommentsController?.toggle()'));
 assert.ok(source.includes('const prefetchedScopes=new Set()'),'Prefetch the current verbal category so existing method cards and their count are visible immediately');
 assert.ok(source.includes('methodTitle||label'),'Independent method comments display their Markdown heading as the card title');
+assert.ok(css.includes('height:calc(100dvh - var(--exam-header-height,80px) - 24px)'),'Long method cards stay inside tablet comment-panel height');
 assert.ok(css.includes('#practiceView.practice-comments-open.shell')&&css.includes('.pc-editor-reference')&&css.includes('.pc-picker-host'));
 assert.ok(source.includes('[[question:')&&source.includes("search.type='search'")&&source.includes("practice_comments"));
 assert.ok(source.includes('question_refs')&&source.includes('version')&&source.includes('dirty'));
