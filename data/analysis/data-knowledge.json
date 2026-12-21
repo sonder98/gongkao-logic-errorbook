@@ -1,6 +1,6 @@
 {
   "title": "资料分析 · 课程知识体系",
-  "version": "1.7.27",
+  "version": "1.7.28",
   "description": "按课程目录组织：第3课放缩运算；第4课快速估算包含化除为乘、份数思想及对应速查表。",
   "sections": [
     {
@@ -395,21 +395,65 @@
                 },
                 {
                   "title": "份数法修正",
-                  "description": "当真实增长率与份数法采用的近似增长率不完全一致时，份数法算出的增长量需要按差距修正。例：15%近似为14.3%（约1/7），增长率少算0.7个百分点。",
+                  "description": "当真实增长率与份数法采用的近似增长率不完全一致时，先估算增长量，再根据增速差修正。求基期时，先用现期减去估算增长量，再对基期作反方向修正。例：15%近似为14.3%（约1/7），增长率少算0.7个百分点。",
                   "subitems": [
                     {
                       "title": "方法一｜增量与增长率近似同比",
-                      "description": "对同一个现期量，用两个接近的增长率计算增长量。由于两个“1＋增长率”很接近，增长量之比可近似看作增长率之比，再按估算增长率与真实增长率之间的比例差修正估算增长量。",
-                      "formula": "\\[\\begin{aligned}\n\\Delta_1&=\\frac{\\text{现期}}{1+r_1}\\times r_1\\\\\n\\Delta_2&=\\frac{\\text{现期}}{1+r_2}\\times r_2\\\\\n\\frac{\\Delta_1}{\\Delta_2}&=\\frac{1+r_2}{1+r_1}\\times\\frac{r_1}{r_2}\n\\approx\\frac{r_1}{r_2}\n\\end{aligned}\\]",
-                      "example": "15%先用14.3%估算，增长率少算了0.7个百分点。估算增长量\\(\\Delta_{\\text{估}}\\approx\\frac{\\text{现期}}8\\)，按近似同比修正：\\(\\Delta_{\\text{修正}}\\approx\\Delta_{\\text{估}}\\times\\frac{15\\%}{14.3\\%}\\)。按该方法，增长量约需增加\\(\\frac{0.7}{14.3}\\approx4.9\\%\\)。",
+                      "description": "对同一个现期量，用两个接近的增长率计算增长量。由于两个“1＋增长率”很接近，增长量之比可近似看作增长率之比，再按估算增长率与真实增长率之间的比例差修正估算增长量。 这是第一种事后修正方式：以估算增量为基数，乘增长率的相对差值，得到带正负号的增量补偿量。",
+                      "formula": "\\[\\begin{aligned}\n\\Delta_1&=\\frac{\\text{现期}}{1+r_1}\\times r_1\\\\\n\\Delta_2&=\\frac{\\text{现期}}{1+r_2}\\times r_2\\\\\n\\frac{\\Delta_1}{\\Delta_2}&=\\frac{1+r_2}{1+r_1}\\times\\frac{r_1}{r_2}\n\\approx\\frac{r_1}{r_2}\n\\end{aligned}\\]\n\\[\\begin{aligned}\n\\Delta_{\\text{补}}&\\approx\\Delta_{\\text{估}}\\times\\frac{r-t}{t}\\\\\n\\Delta_{\\text{修正}}&\\approx\\Delta_{\\text{估}}+\\Delta_{\\text{补}}\\\\\n\\text{基期}_{\\text{修正}}&\\approx\\text{基期}_{\\text{估}}-\\Delta_{\\text{补}}\n\\end{aligned}\\]",
+                      "example": "15%先用14.3%估算，增长率少算0.7个百分点。估算增量为 \\(\\frac{\\text{现期}}8\\)，估算基期为 \\(\\frac{7\\text{现期}}8\\)。补偿量约为 \\(\\frac{\\text{现期}}8\\times\\frac{0.7}{14.3}\\approx\\frac{\\text{现期}}8\\times4.9\\%\\)。求增量：在估算增量上加该补偿量；求基期：在估算基期上减该补偿量。",
                       "caution": "0.7个百分点是两个增长率的绝对差，不是对估算增长量直接加0.7%；按此近似同比方法，估算增长量的相对补偿约为4.9%。"
                     },
                     {
                       "title": "方法二｜事后修正",
-                      "description": "先按份数法计算增长量，再用现期减去这个增长量，得到近似基期；将近似基期乘以真实增长率与估算增长率的差额，补上少算的增长量。",
-                      "formula": "\\[\\begin{aligned}\n\\Delta_{\\text{估}}&\\approx\\frac{\\text{现期}}8\\\\\n\\text{基期}_{\\text{估}}&\\approx\\text{现期}-\\Delta_{\\text{估}}\\\\\n\\Delta_{\\text{补}}&\\approx\\text{基期}_{\\text{估}}\\times(15\\%-14.3\\%)\\\\\n\\Delta_{\\text{修正}}&\\approx\\Delta_{\\text{估}}+\\Delta_{\\text{补}}\n\\end{aligned}\\]",
-                      "example": "15%估成14.3%，先算\\(\\Delta_{\\text{估}}=\\frac{\\text{现期}}8\\)；再得\\(\\text{基期}_{\\text{估}}=\\frac{7\\text{现期}}8\\)，最后补上\\(\\frac{7\\text{现期}}8\\times0.7\\%\\)。",
-                      "caution": "这里的基期是份数法估算出的近似基期，补算结果同样是近似值。"
+                      "description": "第二种事后修正方式：先按份数法计算增长量，再用现期减去估算增长量，得到估算基期；将估算基期乘以真实增长率与估算增长率的差值，得到带正负号的增量补偿量。求增量时加补偿量，求基期时减补偿量。",
+                      "formula": "\\[\\begin{aligned}\n\\Delta_{\\text{估}}&\\approx\\frac{\\text{现期}}8\\\\\n\\text{基期}_{\\text{估}}&=\\text{现期}-\\Delta_{\\text{估}}\\\\\n\\Delta_{\\text{补}}&\\approx\\text{基期}_{\\text{估}}\\times(r-t)\\\\\n\\Delta_{\\text{修正}}&\\approx\\Delta_{\\text{估}}+\\Delta_{\\text{补}}\\\\\n\\text{基期}_{\\text{修正}}&\\approx\\text{基期}_{\\text{估}}-\\Delta_{\\text{补}}\n\\end{aligned}\\]\n\\[\\Delta_{\\text{补}}\\approx\\frac{7\\text{现期}}8\\times(15\\%-14.3\\%)\\]",
+                      "example": "15%估成14.3%，先算 \\(\\Delta_{\\text{估}}=\\frac{\\text{现期}}8\\)，再得 \\(\\text{基期}_{\\text{估}}=\\frac{7\\text{现期}}8\\)。因为增长率估小，增量估小、基期估大，故：\n\n求增量：\\(\\displaystyle\\frac{\\text{现期}}8+\\frac{7\\text{现期}}8\\times0.7\\%\\)。\n\n求基期：\\(\\displaystyle\\frac{7\\text{现期}}8-\\frac{7\\text{现期}}8\\times0.7\\%\\)。",
+                      "caution": "估算基期和补偿量均为近似值。两种事后修正只选一种，不重复修正。",
+                      "subitems": [
+                        {
+                          "title": "修正方向",
+                          "table": {
+                            "headers": [
+                              "增长率估算方向",
+                              "求增长量",
+                              "求基期"
+                            ],
+                            "rows": [
+                              [
+                                "估小（r＞t）",
+                                "加补偿量的绝对值",
+                                "减补偿量的绝对值"
+                              ],
+                              [
+                                "估大（r＜t）",
+                                "减补偿量的绝对值",
+                                "加补偿量的绝对值"
+                              ]
+                            ]
+                          }
+                        },
+                        {
+                          "title": "两种事后修正的关系",
+                          "description": "估算增量等于估算基期乘估算增长率，因此两种方式在使用相同增速差且不提前取整时，得到相同的近似补偿量。",
+                          "formula": "\\[\\underbrace{\\Delta_{\\text{估}}\\times\\frac{r-t}{t}}_{\\text{方法一}}\\approx\\underbrace{\\text{基期}_{\\text{估}}\\times(r-t)}_{\\text{方法二}}\\]"
+                        },
+                        {
+                          "title": "例：现期6902，增长率22.1%，求基期",
+                          "description": "将22.1%估为20%，即1/5；为方便计算，增速差2.1个百分点近似取2个百分点。",
+                          "formula": "\\[\\Delta_{\\text{估}}\\approx6902\\div6\\approx1150\\]\n\\[\\text{基期}_{\\text{估}}\\approx6902-1150=5752\\]",
+                          "subitems": [
+                            {
+                              "title": "方法一：修正增量",
+                              "formula": "\\[\\Delta_{\\text{补}}\\approx1150\\times\\frac{2\\%}{20\\%}=115\\]\n\\[\\text{基期}_{\\text{修正}}\\approx6902-(1150+115)=5637\\]"
+                            },
+                            {
+                              "title": "方法二：直接修正基期",
+                              "formula": "\\[\\Delta_{\\text{补}}\\approx5752\\times2\\%\\approx115\\]\n\\[\\text{基期}_{\\text{修正}}\\approx5752-115=5637\\]"
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
                       "title": "方法三｜事前修正",

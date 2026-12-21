@@ -2132,3 +2132,14 @@ assert.ok(easternTradeShare.analysis.quick.includes('排除A、B')&&easternTrade
  assert.ok(DA.explanationHtml(q).includes('data-da-tex'));
  assert.equal(estimation.questionIds.filter(x=>x===q.id).length,1);
 }
+
+ 
+// 份数法事后修正：两种方法均明确增量与基期的反向加减。
+for(const method of partsCorrection.subitems.slice(0,2)){
+ assert.ok(method.formula.includes(String.raw`\Delta_{\text{估}}+\Delta_{\text{补}}`));
+ assert.ok(method.formula.includes(String.raw`\text{基期}_{\text{估}}-\Delta_{\text{补}}`));
+ assert.ok(method.example.includes('求增量')&&method.example.includes('求基期'));
+}
+assert.deepEqual(partsCorrection.subitems[1].subitems[0].table.rows,[['估小（r＞t）','加补偿量的绝对值','减补偿量的绝对值'],['估大（r＜t）','减补偿量的绝对值','加补偿量的绝对值']]);
+assert.equal(6902-1150-115,5637);
+assert.equal(Math.round(5752-5752*.02),5637);
