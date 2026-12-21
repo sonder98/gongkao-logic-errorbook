@@ -326,7 +326,7 @@ async function signedPage(browser,account){
   for(const [id,title] of methodCards){
    cloudRows.set(accounts.a.id+':verbal:'+id,{
     user_id:accounts.a.id,module:'verbal',category:'逻辑填空',question_id:id,
-    markdown:'# '+title+'\\n\\n测试方法卡片正文。\\n\\n[[question:'+seed.first+']]',
+    markdown:['# '+title,'','测试方法卡片正文。','','[[question:'+seed.first+']]'].join(String.fromCharCode(10)),
     question_refs:[{question_id:seed.first,module:'verbal',label:'逻辑填空'}],
     deleted:false,version:1,created_at:createdAt,updated_at:createdAt
    });
@@ -337,8 +337,8 @@ async function signedPage(browser,account){
   const renderedMethods=panel.locator('.pc-card[data-comment-id^="comment-verbal-method-"]');
   assert.equal(await renderedMethods.count(),5,'All five independently stored method cards are visible');
   for(const [id,title] of methodCards){
-   assert.equal(await panel.locator('[data-comment-id='+JSON.stringify(id)+' ] .pc-card-head strong').textContent(),title,'Method card title is visible');
-   assert.equal(await panel.locator('[data-comment-id='+JSON.stringify(id)+' ] .pc-reference-link').count(),1,'Method card reference renders as a clickable question link');
+   assert.equal(await panel.locator('[data-comment-id='+JSON.stringify(id)+'] .pc-card-head strong').textContent(),title,'Method card title is visible');
+   assert.equal(await panel.locator('[data-comment-id='+JSON.stringify(id)+'] .pc-reference-link').count(),1,'Method card reference renders as a clickable question link');
   }
 
   for(const viewport of [{width:1024,height:768},{width:390,height:844}]){
