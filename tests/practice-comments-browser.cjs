@@ -76,7 +76,10 @@ async function signedPage(browser,account){
   await a.page.locator('#practiceCommentsToggle').click();
   const panel=a.page.locator('#practiceCommentsRail');
   await panel.waitFor({state:'visible'});
-  await panel.locator('.pc-head-title strong').getByText(seed.category,{exact:true}).waitFor();
+  await panel.locator('.pc-head-scope strong').getByText(seed.category,{exact:true}).waitFor();
+  assert.equal(await panel.locator('.pc-head-top .pc-status').count(),1,'Sync status stays in the compact header');
+  assert.equal(await panel.locator('.pc-head-main .pc-add-comment').count(),1,'New-comment action stays in the compact header');
+  assert.ok(await panel.locator('.pc-head').evaluate(el=>el.getBoundingClientRect().height<100),'The compact header stays below 100px');
   const openCard=await a.page.locator('#card').boundingBox(),panelBox=await panel.boundingBox();
   assert.ok(panelBox.width>=340&&panelBox.x+panelBox.width<=1441,'Desktop comment rail fits beside the question');
   assert.ok(openCard.width<closedCard.width,'Opening comments narrows the question column');
@@ -133,7 +136,7 @@ async function signedPage(browser,account){
   await search.press('Escape');
   await panel.locator('.pc-editor-reference[data-question-id='+JSON.stringify(seed.third)+']').click();
   assert.equal(await a.page.evaluate(()=>active),seed.third,'Clicking an editor reference jumps to its original question');
-  assert.equal(await panel.locator('.pc-head-title strong').textContent(),seed.category,'Reference navigation keeps the original comment category pinned');
+  assert.equal(await panel.locator('.pc-head-scope strong').textContent(),seed.category,'Reference navigation keeps the original comment category pinned');
   assert.equal(await a.page.evaluate(()=>document.querySelector('.pc-field')===window.__practiceCommentField),true,'Reference navigation preserves the active editor');
   await panel.getByRole('button',{name:'保存评论'}).click();
   await a.page.waitForFunction(()=>document.querySelector('#practiceCommentsRail .pc-status')?.textContent==='已同步');
@@ -265,6 +268,8 @@ async function signedPage(browser,account){
   const editTarget=panel.locator('[data-comment-id='+JSON.stringify(independent.question_id)+']');
   for(const viewport of [{width:1440,height:900},{width:1024,height:768},{width:390,height:844}]){
    await a.page.setViewportSize(viewport);
+   assert.ok(await panel.locator('.pc-head').evaluate(el=>el.getBoundingClientRect().height<100),'The compact header stays below 100px at '+JSON.stringify(viewport));
+   assert.ok(await panel.locator('.pc-head-top .pc-status').isVisible(),'Sync status remains visible at '+JSON.stringify(viewport));
    await editTarget.locator('.pc-card-action').filter({hasText:'编辑'}).click();
    assert.equal(await panel.locator('.pc-list').count(),0,'Editing mode removes the reading list at '+JSON.stringify(viewport));
    assert.ok((await panel.locator('.pc-field').innerText()).includes('方法总结'));

@@ -435,15 +435,21 @@
    if(!opened||!panel)return;
    panel.replaceChildren();
    const head=el('header','pc-head');
+   const top=el('div','pc-head-top');
    const title=el('div','pc-head-title');
-   title.append(el('span','pc-eyebrow','PRACTICE NOTES / 题目评论'),el('strong','',scopeCategory||'题目评论'),el('small','',MODULE_NAMES[scopeModule]||scopeModule));
-   head.append(title,button('×',closePanel,'pc-close'));
-   panel.append(head);
+   title.append(el('span','pc-eyebrow','PRACTICE NOTES / 题目评论'));
    const state=el('div','pc-status',status||(owner==='guest'?'仅保存在本机':''));
-   state.setAttribute('role','status');panel.append(state);
-   const body=el('div','pc-body');panel.append(body);
+   state.setAttribute('role','status');
+   top.append(title,state,button('×',closePanel,'pc-close'));
+   const main=el('div','pc-head-main');
+   const scope=el('div','pc-head-scope');
+   scope.append(el('strong','',scopeCategory||'题目评论'),el('small','',MODULE_NAMES[scopeModule]||scopeModule));
    const add=button('＋ 新建评论',()=>startEditor(),'pc-add-comment');
-   add.hidden=true;body.append(add);
+   add.hidden=true;
+   main.append(scope,add);
+   head.append(top,main);
+   panel.append(head);
+   const body=el('div','pc-body');panel.append(body);
    const switcher=button('切换到当前题目目录',()=>{
     if(editor||!browseQuestion)return;
     loadScope(browseModule,browseCategory,browseQuestions);paintPanel();void sync();
