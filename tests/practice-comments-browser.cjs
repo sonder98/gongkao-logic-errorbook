@@ -84,6 +84,21 @@ async function signedPage(browser,account){
   assert.ok(panelBox.width>=340&&panelBox.x+panelBox.width<=1441,'Desktop comment rail fits beside the question');
   assert.ok(openCard.width<closedCard.width,'Opening comments narrows the question column');
   assert.ok(openCard.x<=closedCard.x+8,'Question card does not drift right when comments open');
+  let previousWide={question:openCard.width,rail:panelBox.width};
+  for(const width of [1920,2560]){
+   await a.page.setViewportSize({width,height:900});
+   const geometry=await a.page.evaluate(()=>{
+    const rect=selector=>document.querySelector(selector).getBoundingClientRect();
+    const shell=rect('#practiceView'),question=rect('#card'),rail=rect('#practiceCommentsRail'),nav=rect('#practiceView > aside');
+    return {shell:shell.width,viewport:document.documentElement.clientWidth,question:question.width,rail:rail.width,
+     overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,
+     fits:nav.right<=question.left+1&&question.right<=rail.left+1&&rail.right<=innerWidth+1};
+   });
+   assert.ok(Math.abs(geometry.shell-geometry.viewport)<20&&geometry.overflow<=1&&geometry.fits,'Wide comment workspace fills viewport without overlap: '+JSON.stringify(geometry));
+   assert.ok(geometry.question>previousWide.question+30&&geometry.rail>previousWide.rail+30,'Question and comment columns both grow: '+JSON.stringify(geometry));
+   previousWide=geometry;
+  }
+  await a.page.setViewportSize({width:1440,height:900});
   await panel.locator('.pc-add-comment').click();
   const field=panel.locator('.pc-field');
   await field.fill('以下两题有共性：');

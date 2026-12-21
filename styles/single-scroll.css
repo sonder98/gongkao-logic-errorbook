@@ -730,7 +730,7 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
   --exam-sidebar-width:clamp(225px,18vw,270px);
   box-sizing:border-box;
   width:100%;
-  max-width:1510px;
+  max-width:none;
   grid-template-columns:var(--exam-sidebar-width) minmax(0,1fr);
   column-gap:24px;
   padding-left:clamp(20px,3.2vw,52px);
@@ -755,8 +755,13 @@ header.academic-topbar{background:var(--exam-warm);box-shadow:none;border-color:
 }
 @media (min-width:1420px){
  #knowledgeView.knowledge-shell{
-  grid-template-columns:var(--exam-sidebar-width) minmax(0,1fr) 190px;
+  grid-template-columns:var(--exam-sidebar-width) minmax(0,1fr) clamp(190px,12vw,260px);
  }
+}
+
+@media(min-width:1511px){
+ #practiceView #card:not(:has(.da-layout)){max-width:clamp(900px,60vw,1500px)}
+ #knowledgeView .maincard{max-width:clamp(840px,56vw,1440px)}
 }
 
 /* Smooth touch question paging: no permanent compositor layer or altered
@@ -1358,7 +1363,7 @@ html.scratch-session-active :is(.kc-entry,.kc-add,.kc-panel,.kc-mark-layer),body
 
 /* Practice comment workspace: a pinned category editor beside the active question. */
 #practiceView>aside.practice-comments-rail[hidden]{display:none!important}
-#practiceView.practice-comments-open.shell{grid-template-columns:225px minmax(0,1fr) minmax(340px,390px);gap:20px}
+#practiceView.practice-comments-open.shell{grid-template-columns:var(--exam-sidebar-width,225px) minmax(0,1fr) clamp(390px,25vw,680px);gap:20px}
 #practiceView.practice-comments-open>main{grid-column:2;min-width:0}
 #practiceView.practice-comments-open>aside.practice-comments-rail{
  grid-column:3;grid-row:1;position:sticky;top:calc(var(--exam-header-height,80px) + 12px);
@@ -1368,6 +1373,9 @@ html.scratch-session-active :is(.kc-entry,.kc-add,.kc-panel,.kc-mark-layer),body
  box-shadow:0 8px 30px rgba(35,55,43,.08);overflow:hidden;z-index:2
 }
 #practiceView.practice-comments-open #card{min-width:0;max-width:100%}
+@media(min-width:1600px){
+ #practiceView.practice-comments-open #card:not(:has(.da-layout)){max-width:clamp(900px,60vw,1500px)}
+}
 .practice-comments-toggle{
  flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;
  padding:0 11px;border:1px solid #d8e3d8;border-radius:999px;background:#f7f8f4;
