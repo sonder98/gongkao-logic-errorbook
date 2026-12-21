@@ -150,4 +150,6 @@ for(const [label,count] of Object.entries(expectedSubcategories))
  assert.equal(logicFill.filter(q=>q.subcategory===label).length,count,label+' subcategory count');
 assert.ok(logicFill.every(q=>Object.hasOwn(expectedSubcategories,q.subcategory)),'Every logic-fill question must belong to one approved subcategory');
 assert.equal(logicFill.filter(q=>q.subcategory==='感情色彩').length,0,'The legacy subcategory label must be migrated');
+const subcategoryOrder=['语境照应与避重','搭配对象与语法','感情色彩与程度','近义词与成语辨析','多空实战策略'];
+assert.ok(script.includes("const preferredOrder=['"+subcategoryOrder.join("','")+"']"),'Verbal subcategories follow the source document order');
 assert.ok(!script.includes('toneIds')&&!script.includes('toneOpen'),'Verbal subcategories must be data-driven');
