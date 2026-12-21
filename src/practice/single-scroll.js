@@ -724,8 +724,11 @@
  function verbalSubcategories(all,category){
   const members=all.filter(q=>q.category===category);
   const labels=[...new Set(members.map(q=>q.subcategory).filter(Boolean))];
-  if(labels.length&&members.some(q=>!q.subcategory))labels.push('未分类');
-  return labels;
+  const preferredOrder=['语境照应与避重','搭配对象与语法','感情色彩与程度','近义词与成语辨析','多空实战策略'];
+  const ordered=preferredOrder.filter(label=>labels.includes(label));
+  for(const label of labels)if(!ordered.includes(label))ordered.push(label);
+  if(labels.length&&members.some(q=>!q.subcategory))ordered.push('未分类');
+  return ordered;
  }
  root.ExamLayout={verbalSubcategories,init,onRender,openLibrary,closeLibrary,cancelLayoutEdit,isDrawerOpen:()=>drawerOpen,jumpToMaterial,scrollToPracticeTarget,navigateDirectoryQuestion,isInitialized:()=>ready,isWide};
 })(window);
