@@ -109,7 +109,8 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.ok(knowledge.width<=840+1);
   // Cross-tab sidebar geometry must be identical at iPad and desktop widths.
   // Switching between study modes should never shift the course rail or reading start.
-  for(const width of [820,1024,1280,1500,1800]){
+  let previousWide=null;
+  for(const width of [820,1024,1280,1500,1920,2560]){
    await page.setViewportSize({width,height:900});
    const measure=async mode=>{
     await page.locator(mode==='knowledge'?'#academicKnowledgeMode':'#academicPracticeMode').click();
@@ -118,8 +119,10 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8000/';
      const aside=root.querySelector(':scope > aside').getBoundingClientRect();
      const main=root.querySelector(':scope > main').getBoundingClientRect();
      const shell=root.getBoundingClientRect();
+     const card=root.querySelector('.maincard').getBoundingClientRect();
      return {asideWidth:aside.width,asideLeft:aside.left,asideRight:aside.right,
-       mainLeft:main.left,shellWidth:shell.width,shellLeft:shell.left};
+       mainLeft:main.left,shellWidth:shell.width,shellLeft:shell.left,cardWidth:card.width,
+       viewport:document.documentElement.clientWidth,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
     });
    };
    const practice=await measure('practice'),knowledgeMode=await measure('knowledge');
@@ -127,6 +130,17 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8000/';
     assert.ok(Math.abs(practice[key]-knowledgeMode[key])<1,
      'Practice and knowledge should share sidebar geometry at '+width+'px, '+key+
      ': '+JSON.stringify({practice,knowledgeMode}));
+   }
+   for(const item of [practice,knowledgeMode]){
+    assert.ok(Math.abs(item.shellWidth-item.viewport)<20,'Workspace fills available window at '+width+': '+JSON.stringify(item));
+    assert.ok(item.overflow<=1,'No horizontal page overflow at '+width);
+   }
+   if(width>=1500){
+    if(previousWide){
+     assert.ok(practice.cardWidth>previousWide.practice.cardWidth+30,'Practice card grows with desktop viewport');
+     assert.ok(knowledgeMode.cardWidth>previousWide.knowledgeMode.cardWidth+30,'Knowledge card grows with desktop viewport');
+    }
+    previousWide={practice,knowledgeMode};
    }
   }
   // A long question must not displace any practice chrome, even at the document end.

@@ -167,7 +167,8 @@ async function syncRegression(browser){
   await panel.locator('.kc-close').click();
   assert.equal(await panel.isVisible(),false);
   await page.setViewportSize({width:1920,height:900});
-  assert.ok(await page.locator('#knowledgeView').evaluate(e=>e.getBoundingClientRect().width<=1510),'Closed comments restore original max width');
+  const closedLayout=await page.locator('#knowledgeView').evaluate(e=>({width:e.getBoundingClientRect().width,viewport:document.documentElement.clientWidth,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth}));
+  assert.ok(Math.abs(closedLayout.width-closedLayout.viewport)<20&&closedLayout.overflow<=1,'Closing comments keeps the adaptive workspace and restores the directory rail');
   await page.setViewportSize({width:1440,height:900});
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>typeof personalReady!=='undefined'&&personalReady);
