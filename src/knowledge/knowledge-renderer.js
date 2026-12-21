@@ -69,6 +69,12 @@
      (example.caption?'<figcaption>'+safe(example.caption)+'</figcaption>':'')+'</figure>';
    }).join('');
   }
+  const isFigureAnchor=value=>isFigure()&&typeof value==='string'&&/^figure-[a-z0-9-]+$/.test(value);
+  function figureReferenceHtml(reference){
+   if(!isFigureAnchor(reference?.anchor)||typeof reference.label!=='string'||!reference.label.trim())return '';
+   return '<a class="kb-figure-reference" data-figure-reference="'+safe(reference.anchor)+'" href="#'+
+    safe(reference.anchor)+'"><span aria-hidden="true">↔ </span>'+safe(reference.label)+'</a>';
+  }
   function structuredKnowledgeDetailsHtml(item){
    return (item.description?structuredKnowledgeDescriptionHtml(item.description):'')+
     (item.list?.items?.length?
@@ -90,7 +96,7 @@
      (ex.note?'<p class="kb-structured-caution">'+rich(ex.note)+'</p>':'')+
      '</section>').join('')+'</div>':'')+
     (item.caution?'<p class="kb-structured-caution">'+rich(item.caution)+'</p>':'')+
-    figureExamplesHtml(item.exampleImages);
+    figureReferenceHtml(item.seeAlso)+figureExamplesHtml(item.exampleImages);
   }
   function structuredKnowledgeTipHtml(tip){
    if(!tip?.points?.length)return '';
@@ -185,7 +191,8 @@
    return '';
   }
   function structuredKnowledgeSubitemHtml(sub, titleTag){
-   return '<section class="kb-structured-subitem"><'+titleTag+'>'+safe(sub.title)+'</'+titleTag+'>'+
+   const anchor=isFigureAnchor(sub.anchor)?' id="'+safe(sub.anchor)+'" tabindex="-1"':'';
+   return '<section class="kb-structured-subitem"><'+titleTag+anchor+'>'+safe(sub.title)+'</'+titleTag+'>'+
     structuredKnowledgeDetailsHtml(sub)+
     (sub.subitems?.length?'<div class="kb-structured-subitems kb-structured-substeps">'+
      sub.subitems.map(step=>structuredKnowledgeSubitemHtml(step,'h6')).join('')+'</div>':'')+

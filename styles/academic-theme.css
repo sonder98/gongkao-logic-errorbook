@@ -164,6 +164,7 @@ header.academic-topbar{height:calc(74px + env(safe-area-inset-top,0px));min-heig
 .kb-figure-example.kb-example-material{width:min(100%,var(--figure-image-width));margin-bottom:20px;padding:0;border:0;border-radius:0;background:none}
 .kb-figure-example img{width:auto;max-width:100%;border-radius:0}
 .kb-figure-example figcaption{width:fit-content;max-width:100%;margin:7px auto 0;color:#626b76;font-size:13px;font-weight:400;line-height:1.6;text-align:start;overflow-wrap:anywhere}
+.kb-figure-reference{display:inline-block;margin-bottom:4px;color:var(--academic-green-dark);font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .kb-structured-item h4,.kb-structured-item h5{font-family:var(--academic-serif);font-size:19px;color:#2c5442;font-weight:650;line-height:1.5;margin:0 0 10px}
 .kb-structured-desc,.kb-structured-subtopic-intro{color:#53695a;font-size:14px;line-height:2}
 .kb-structured-formula,.kb-structured-worked-example .kb-structured-formula{padding:17px 18px;margin:18px 0;border:1px solid #e9ebe3;border-radius:4px;background:#f8f8f3}

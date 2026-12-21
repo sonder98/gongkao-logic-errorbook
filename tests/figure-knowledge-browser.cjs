@@ -83,6 +83,24 @@ const topics=book.sections[0].topics;
     assert.ok(box.x>=0&&box.x+box.width<=width+1,'Properties image fits inside the viewport');
    }
    assert.equal(await properties.last().locator('figcaption').innerText(),'注意第一幅或最后一幅图没有对称轴，有可能是从0开始或到0递减');
+   await page.locator('#knowledgeCard [data-kb-next]').click();
+   assert.equal(await page.locator('#knowledgeCard .kb-heading').innerText(),'【2】数量');
+   const basics=page.locator('#kb-structured-figure-different-pattern-count-basics');
+   assert.deepEqual(await basics.locator('h4').allTextContents(),['强特征','弱特征']);
+   const basicImages=basics.locator('.kb-figure-example img');
+   assert.equal(await basicImages.count(),7);
+   for(const img of await basicImages.all()){
+    await img.scrollIntoViewIfNeeded();
+    await img.evaluate(el=>el.decode());
+    const box=await img.boundingBox();
+    assert.ok(box.x>=0&&box.x+box.width<=width+1,'Count basics image fits inside the viewport');
+   }
+   for(const anchor of ['figure-different-basics-endpoints','figure-different-basics-right-angle']){
+    const hash=new URL(page.url()).hash;
+    await basics.locator('[data-figure-reference="'+anchor+'"]').click();
+    assert.equal(await page.evaluate(()=>document.activeElement.id),anchor);
+    assert.equal(new URL(page.url()).hash,hash,'In-lesson cross-reference preserves the lesson route');
+   }
    assert.deepEqual(errors,[]);
    await context.close();
   }

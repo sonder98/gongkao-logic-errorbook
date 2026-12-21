@@ -301,6 +301,135 @@
               ]
             }
           ]
+        },
+        {
+          "id": "figure-different-pattern-count",
+          "title": "【2】数量",
+          "contentSections": [
+            {
+              "id": "figure-different-pattern-count-basics",
+              "title": "基础",
+              "items": [
+                {
+                  "title": "强特征",
+                  "subitems": [
+                    {
+                      "title": "五角星、日、田、圆相交",
+                      "description": "笔画"
+                    },
+                    {
+                      "title": "直角三角形、十字架、矩形（外框）",
+                      "anchor": "figure-different-basics-right-angle",
+                      "seeAlso": {
+                        "anchor": "figure-different-basics-endpoints",
+                        "label": "多端点"
+                      },
+                      "subitems": [
+                        {
+                          "title": "直角",
+                          "exampleImages": [
+                            {
+                              "src": "assets/figure/different-basics-right-angle-faces.png",
+                              "width": 809,
+                              "height": 355,
+                              "caption": "直角个数=面个数"
+                            },
+                            {
+                              "src": "assets/figure/different-basics-right-angle-strong.png",
+                              "width": 1011,
+                              "height": 394,
+                              "caption": "强特征：三角形；次强特征：直角三角形"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "title": "独立",
+                      "description": "元素"
+                    },
+                    {
+                      "title": "单一线条、都有曲线、多边形",
+                      "description": "线",
+                      "subitems": [
+                        {
+                          "title": "曲线/直线",
+                          "exampleImages": [
+                            {
+                              "src": "assets/figure/different-basics-line-count.png",
+                              "width": 1261,
+                              "height": 599,
+                              "caption": "从⑥入手，出现单一直线和单一曲线，又⑤没有曲线，所以只需要数直线数量"
+                            }
+                          ]
+                        },
+                        {
+                          "title": "横线/竖线"
+                        },
+                        {
+                          "title": "外框/外框"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "title": "弱特征",
+                  "subitems": [
+                    {
+                      "title": "只有面特征",
+                      "subitems": [
+                        {
+                          "title": "1面2笔画3点",
+                          "exampleImages": [
+                            {
+                              "src": "assets/figure/different-basics-weak-features.png",
+                              "width": 1280,
+                              "height": 375,
+                              "caption": "没有强特征，再看弱特征"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "title": "多端点",
+                      "anchor": "figure-different-basics-endpoints",
+                      "seeAlso": {
+                        "anchor": "figure-different-basics-right-angle",
+                        "label": "直角三角形、十字架、矩形（外框）"
+                      },
+                      "subitems": [
+                        {
+                          "title": "1笔画2点",
+                          "exampleImages": [
+                            {
+                              "src": "assets/figure/different-basics-endpoints.png",
+                              "width": 865,
+                              "height": 483,
+                              "caption": "图4强多端点特征，并非所有图形都有曲线，因此不会考曲直相关"
+                            },
+                            {
+                              "src": "assets/figure/different-basics-endpoints-closed-faces.png",
+                              "width": 940,
+                              "height": 448,
+                              "caption": "错选D，考虑到面都是三角形，但第一组并非都是封闭面，所以这样考虑不严谨"
+                            },
+                            {
+                              "src": "assets/figure/different-basics-endpoints-cross.png",
+                              "width": 875,
+                              "height": 356,
+                              "caption": "出现十字架，可能考直角，可能考笔画，还有可能作为多端点考交点"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }

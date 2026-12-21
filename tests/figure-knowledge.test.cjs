@@ -22,8 +22,12 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
  assert.deepEqual(firstChapter.topics.map(topic=>topic.title),['【1】位置','【2】样式（运算）','【3】标记']);
  const different=book.sections.find(section=>section.id==='figure-different-pattern');
  const properties=catalog.findTopic('figure-different-pattern-properties');
+ const count=catalog.findTopic('figure-different-pattern-count');
  assert.equal(catalog.findSectionForTopic(properties.id),different);
+ assert.equal(catalog.findSectionForTopic(count.id),different);
  assert.deepEqual(properties.contentSections.map(section=>section.title),['1/2.2/3曲线','生活化图形','规划、美观']);
+ const basics=count.contentSections.find(section=>section.id==='figure-different-pattern-count-basics');
+ assert.deepEqual(basics.items.map(item=>item.title),['强特征','弱特征']);
  const renderer=createRenderer({safe,rich:safe,isData:()=>false,isFigure:()=>true});
  const imagesFor=node=>{
   const children=[...(node.contentSections||[]),...(node.items||[]),...(node.subitems||[])];
@@ -31,9 +35,15 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
  };
  assert.equal(firstChapter.topics.flatMap(imagesFor).length,8);
  assert.equal(imagesFor(properties).length,6);
+ assert.equal(imagesFor(basics).length,7);
  const images=catalog.topics.flatMap(topic=>imagesFor(topic).map(image=>({image,topic})));
  assert.equal(new Set(images.map(({image})=>image.src)).size,images.length);
  const html=catalog.topics.map(renderer.structuredKnowledgeHtml).join('');
+ const countHtml=renderer.structuredKnowledgeHtml(count);
+ for(const anchor of ['figure-different-basics-right-angle','figure-different-basics-endpoints']){
+  assert.equal((countHtml.match(new RegExp('id="'+anchor+'"','g'))||[]).length,1);
+  assert.ok(countHtml.includes('href="#'+anchor+'"'));
+ }
  assert.equal((html.match(/<figcaption>/g)||[]).length,images.length);
  for(const {image:{src,width,height,caption},topic} of images){
   const png=fs.readFileSync(path.join(__dirname,'..',src));
