@@ -358,7 +358,7 @@ async function signedPage(browser,account){
   });
   assert.ok(scrollAfter.top>0,'A background sync must not return the comment list to its top');
   assert.equal(scrollAfter.anchor,scrollBefore.anchor,'The same comment remains at the top of the reading viewport after sync');
-  assert.ok(Math.abs(scrollAfter.offset-scrollBefore.offset)<=2,'The visible comment keeps its viewport position after sync');
+  assert.ok(Math.abs(scrollAfter.offset-scrollBefore.offset)<=2,'The visible comment keeps its viewport position after sync: '+JSON.stringify({before:scrollBefore,after:scrollAfter}));
 
   for(const viewport of [{width:1024,height:768},{width:390,height:844}]){
    await a.page.setViewportSize(viewport);await a.page.waitForTimeout(100);
