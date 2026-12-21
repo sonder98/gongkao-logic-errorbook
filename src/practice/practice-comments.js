@@ -439,7 +439,7 @@
   function paintPanel(){
    if(!opened||!panel)return;
    const previousList=panel.querySelector('.pc-list');
-   let listPosition=null;
+   let listPosition=null,renderedList=null;
    if(previousList){
     const listRect=previousList.getBoundingClientRect();
     const anchor=[...previousList.querySelectorAll('.pc-card[data-comment-id]')].find(card=>card.getBoundingClientRect().bottom>listRect.top+1);
@@ -474,20 +474,22 @@
     body.append(renderEditor());
    }else{
     const list=el('div','pc-list');
+    renderedList=list;
     const visible=currentRows().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))||a.question_id.localeCompare(b.question_id));
     if(!visible.length)list.append(el('p','pc-empty','暂无评论'));
     for(const row of visible)list.append(renderCard(row));
     body.append(list);
-    if(listPosition){
-     const nextAnchor=[...list.querySelectorAll('.pc-card[data-comment-id]')].find(card=>card.dataset.commentId===listPosition.anchorId);
-     if(nextAnchor){
-      const nextOffset=nextAnchor.getBoundingClientRect().top-list.getBoundingClientRect().top;
-      list.scrollTop=Math.max(0,nextOffset-listPosition.anchorOffset);
-     }else list.scrollTop=listPosition.scrollTop;
-    }
    }
    updateBrowse();
-   renderMath(panel);updateToggle();
+   renderMath(panel);
+   if(listPosition&&renderedList){
+    const nextAnchor=[...renderedList.querySelectorAll('.pc-card[data-comment-id]')].find(card=>card.dataset.commentId===listPosition.anchorId);
+    if(nextAnchor){
+     const nextOffset=nextAnchor.getBoundingClientRect().top-renderedList.getBoundingClientRect().top;
+     renderedList.scrollTop=Math.max(0,nextOffset-listPosition.anchorOffset);
+    }else renderedList.scrollTop=listPosition.scrollTop;
+   }
+   updateToggle();
   }
   function samePayload(a,b){
    return a.markdown===b.markdown&&Boolean(a.deleted)===Boolean(b.deleted)&&JSON.stringify(a.question_refs||[])===JSON.stringify(b.question_refs||[]);
