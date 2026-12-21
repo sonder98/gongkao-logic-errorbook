@@ -113,6 +113,23 @@ const topics=book.sections[0].topics;
     const box=await img.boundingBox();
     assert.ok(box.x>=0&&box.x+box.width<=width+1,'Face details image fits inside the viewport');
    }
+   const lines=page.locator('#kb-structured-subtopic-figure-different-pattern-line-details');
+   assert.equal(await lines.locator('h4').innerText(),'线细化');
+   assert.deepEqual(await lines.locator('h5').allTextContents(),['斜线、相似三角形','贪吃蛇']);
+   const lineImages=lines.locator('img');
+   assert.equal(await lineImages.count(),4);
+   for(const img of await lineImages.all()){
+    await img.scrollIntoViewIfNeeded();
+    await img.evaluate(el=>el.decode());
+    const box=await img.boundingBox();
+    assert.ok(box.x>=0&&box.x+box.width<=width+1,'Line details image fits inside the viewport');
+   }
+   const longCaption=lines.locator('figcaption').last();
+   assert.ok((await longCaption.innerText()).includes('图形较复杂时考虑穿过小球数量'));
+   if(width<800){
+    const wrapped=await longCaption.evaluate(el=>el.getBoundingClientRect().height>parseFloat(getComputedStyle(el).lineHeight));
+    assert.ok(wrapped,'Long line-details caption wraps on mobile');
+   }
    assert.deepEqual(errors,[]);
    await context.close();
   }

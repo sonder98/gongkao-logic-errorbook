@@ -494,6 +494,84 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "id": "figure-different-pattern-line-details",
+                  "title": "线细化",
+                  "items": [
+                    {
+                      "title": "斜线、相似三角形",
+                      "subitems": [
+                        {
+                          "title": "平行线",
+                          "exampleImages": [
+                            {
+                              "src": "assets/figure/different-line-parallel-features.png",
+                              "width": 1636,
+                              "height": 716,
+                              "caption": "平行线强特征：斜线、相似三角形"
+                            },
+                            {
+                              "src": "assets/figure/different-line-parallel-count.png",
+                              "width": 1680,
+                              "height": 860,
+                              "caption": "当平行线数量大于2条时，考察平行线的概率就很低"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "title": "贪吃蛇",
+                      "subitems": [
+                        {
+                          "title": "无小球",
+                          "subitems": [
+                            {
+                              "title": "首尾",
+                              "description": "方向，平行/垂直，之间的线条数",
+                              "exampleImages": [
+                                {
+                                  "src": "assets/figure/different-line-head-tail.png",
+                                  "width": 2251,
+                                  "height": 965,
+                                  "caption": "首尾常考"
+                                }
+                              ]
+                            },
+                            {
+                              "title": "数量",
+                              "description": "直角，平行线"
+                            }
+                          ]
+                        },
+                        {
+                          "title": "有小球",
+                          "subitems": [
+                            {
+                              "title": "内部相同",
+                              "description": "内外分开",
+                              "exampleImages": [
+                                {
+                                  "src": "assets/figure/different-line-balls-inside-outside.png",
+                                  "width": 1740,
+                                  "height": 765,
+                                  "caption": "内外分开是说先看内部一圈是否存在规律；2. 分堆的前提是堆比较少，此时线条一般无交点；3. 图形较复杂时考虑穿过小球数量"
+                                }
+                              ]
+                            },
+                            {
+                              "title": "分2堆显",
+                              "description": "每堆个数"
+                            },
+                            {
+                              "title": "穿过小球数量"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
