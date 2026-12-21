@@ -174,7 +174,7 @@ async function signedPage(browser,account){
   await panel.getByRole('button',{name:'取消',exact:true}).click();
   await published.click();
   assert.equal(await a.page.evaluate(()=>active),seed.third,'Renumbered reference still navigates by its stable ID');
-  assert.equal(await panel.locator('.pc-head-title strong').textContent(),seed.category,'Published reference does not replace the comment workspace');
+  assert.equal(await panel.locator('.pc-head-scope strong').textContent(),seed.category,'Published reference does not replace the comment workspace');
   assert.equal(await panel.locator('.pc-switch-scope').isVisible(),false,'Same-directory reference does not require changing the scope');
   await a.page.evaluate(id=>openPractice(id),seed.outside);
   assert.equal(await panel.locator('.pc-switch-scope').isVisible(),true,'A different browsed category can be switched to explicitly');
@@ -304,8 +304,8 @@ async function signedPage(browser,account){
    await a.page.evaluate(value=>{activateModule(value.module);openPractice(value.id)},item);
    await a.page.locator('#practiceCommentsToggle').click();
    await a.page.locator('#practiceCommentsToggle').click();
-   await panel.locator('.pc-head-title strong').getByText(item.label,{exact:true}).waitFor();
-   assert.equal(await panel.locator('.pc-head-title strong').textContent(),item.label,'Comments group under the module primary directory: '+item.module);
+   await panel.locator('.pc-head-scope strong').getByText(item.label,{exact:true}).waitFor();
+   assert.equal(await panel.locator('.pc-head-scope strong').textContent(),item.label,'Comments group under the module primary directory: '+item.module);
   }
 
   for(const viewport of [{width:1024,height:768},{width:390,height:844}]){
