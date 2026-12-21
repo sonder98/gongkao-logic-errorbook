@@ -313,6 +313,34 @@ async function signedPage(browser,account){
    assert.equal(await panel.locator('.pc-head-scope strong').textContent(),item.label,'Comments group under the module primary directory: '+item.module);
   }
 
+  await a.page.locator('#practiceCommentsToggle').click();
+  await a.page.evaluate(id=>{activateModule('verbal');openPractice(id)},seed.first);
+  const methodCards=[
+   ['comment-verbal-method-01-context','一、语境照应与避重'],
+   ['comment-verbal-method-02-object-grammar','二、搭配对象与语法边界'],
+   ['comment-verbal-method-03-tone-degree','三、感情色彩、文风与程度轻重'],
+   ['comment-verbal-method-04-synonyms-idioms','四、同语素实词与高频成语辨析'],
+   ['comment-verbal-method-05-multi-blank','五、多空实战决策策略']
+  ];
+  const createdAt=new Date().toISOString();
+  for(const [id,title] of methodCards){
+   cloudRows.set(accounts.a.id+':verbal:'+id,{
+    user_id:accounts.a.id,module:'verbal',category:'逻辑填空',question_id:id,
+    markdown:'# '+title+'\\n\\n测试方法卡片正文。\\n\\n[[question:'+seed.first+']]',
+    question_refs:[{question_id:seed.first,module:'verbal',label:'逻辑填空'}],
+    deleted:false,version:1,created_at:createdAt,updated_at:createdAt
+   });
+  }
+  await a.page.locator('#practiceCommentsToggle').click();
+  await a.page.evaluate(()=>ExamPracticeCommentsController.sync());
+  await panel.locator('[data-comment-id="comment-verbal-method-01-context"]').waitFor({state:'visible'});
+  const renderedMethods=panel.locator('.pc-card[data-comment-id^="comment-verbal-method-"]');
+  assert.equal(await renderedMethods.count(),5,'All five independently stored method cards are visible');
+  for(const [id,title] of methodCards){
+   assert.equal(await panel.locator('[data-comment-id='+JSON.stringify(id)+' ] .pc-card-head strong').textContent(),title,'Method card title is visible');
+   assert.equal(await panel.locator('[data-comment-id='+JSON.stringify(id)+' ] .pc-reference-link').count(),1,'Method card reference renders as a clickable question link');
+  }
+
   for(const viewport of [{width:1024,height:768},{width:390,height:844}]){
    await a.page.setViewportSize(viewport);await a.page.waitForTimeout(100);
    const bounds=await panel.boundingBox();
