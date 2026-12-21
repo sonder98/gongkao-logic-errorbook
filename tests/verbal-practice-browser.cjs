@@ -101,30 +101,47 @@ async function testFullBank(page) {
 
 async function testSubcategories(page, mobile=false) {
   const members=questions.filter(q=>q.category==='逻辑填空');
-  const tone=members.filter(q=>q.subcategory==='感情色彩');
-  const other=members.filter(q=>!q.subcategory);
-  assert.equal(tone.length,6);
-  await open(page,questionUrl(tone[0]));
+  const expectedCounts={
+    '语境照应与避重':22,
+    '搭配对象与语法':27,
+    '感情色彩与程度':19,
+    '近义词与成语辨析':21,
+    '多空实战策略':7,
+  };
+  const labels=[...new Set(members.map(q=>q.subcategory))];
+  assert.equal(members.length,96);
+  assert.equal(labels.length,5);
+  assert.deepEqual(Object.fromEntries(labels.map(label=>[label,members.filter(q=>q.subcategory===label).length])),
+    Object.fromEntries(labels.map(label=>[label,expectedCounts[label]])));
+  assert.ok(members.every(q=>Object.hasOwn(expectedCounts,q.subcategory)),'Every logic-fill question must have exactly one approved subcategory');
+  assert.equal(members.filter(q=>q.subcategory==='感情色彩').length,0,'The old subcategory label must be fully migrated');
+  const expectedIds=labels.flatMap(label=>members.filter(q=>q.subcategory===label).map(q=>q.id));
+  const active=members.find(q=>q.subcategory===labels[0]);
+  await open(page,questionUrl(active));
   if(mobile){
     await page.locator('#examMobileLibrary').click();
     await page.locator('#filters [data-cat="逻辑填空"]').click();
     const headings=await page.locator('#questionList [data-verbal-subcategory]').allTextContents();
-    assert.deepEqual(headings,['感情色彩','未分类']);
+    assert.deepEqual(headings,labels);
     const actual=await page.locator('#questionList [data-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.id));
-    assert.deepEqual(actual,[...tone,...other].map(q=>q.id));
-    assert.equal(new Set(actual).size,members.length);
+    assert.deepEqual(actual,expectedIds);
+    assert.equal(new Set(actual).size,96,'Mobile subcategory navigation must contain every question exactly once');
   }else{
     const list=page.locator('#examRelatedList');
-    const toneLeaf=list.locator('[data-category="逻辑填空 / 感情色彩"]');
-    const otherLeaf=list.locator('[data-category="逻辑填空 / 未分类"]');
-    assert.equal(await toneLeaf.getAttribute('aria-expanded'),'true');
-    assert.equal(await otherLeaf.getAttribute('aria-expanded'),'false');
-    assert.deepEqual(await list.locator('[data-question-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.questionId)),tone.map(q=>q.id));
-    await otherLeaf.click();
-    assert.deepEqual(await list.locator('[data-question-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.questionId)),other.map(q=>q.id));
-    await list.locator('[data-question-id="'+other[0].id+'"]').click();
-    assert.equal(await otherLeaf.getAttribute('aria-expanded'),'true');
-    assert.equal(await list.locator('[data-question-id="'+other[0].id+'"] .exam-related-title').textContent(),String(members.indexOf(other[0])+1).padStart(2,'0'));
+    const parent=list.locator('[data-category="逻辑填空"]');
+    assert.equal(await parent.getAttribute('aria-expanded'),'true');
+    const actualLabels=await list.locator('.exam-taxonomy-leaf .exam-category-name').allTextContents();
+    assert.deepEqual(actualLabels,labels);
+    for(const label of labels){
+      const leaf=list.locator('[data-category='+JSON.stringify('逻辑填空 / '+label)+']');
+      if(await leaf.getAttribute('aria-expanded')!=='true')await leaf.click();
+      const expected=members.filter(q=>q.subcategory===label);
+      const actual=await list.locator('[data-question-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.questionId));
+      assert.deepEqual(actual,expected.map(q=>q.id),label+' must display only its own questions in original question order');
+      const first=expected[0];
+      assert.equal(await list.locator('[data-question-id='+JSON.stringify(first.id)+' ] .exam-related-title').textContent(),
+        String(members.findIndex(q=>q.id===first.id)+1).padStart(2,'0'),'Subcategory navigation must preserve original category numbering');
+    }
   }
 }
 async function testRecoveredQuestions(page) {
