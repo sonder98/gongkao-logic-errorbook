@@ -101,6 +101,18 @@ const topics=book.sections[0].topics;
     assert.equal(await page.evaluate(()=>document.activeElement.id),anchor);
     assert.equal(new URL(page.url()).hash,hash,'In-lesson cross-reference preserves the lesson route');
    }
+   const detailsId='figure-different-pattern-count-details';
+   await page.locator('[data-kb-structured-jump="'+detailsId+'"]').click();
+   const faces=page.locator('#kb-structured-subtopic-figure-different-pattern-face-details');
+   assert.equal(await faces.locator('h4').innerText(),'面细化');
+   assert.deepEqual(await faces.locator('h5').allTextContents(),['所有面','大小面','相同面']);
+   assert.deepEqual(await faces.locator('figcaption').allTextContents(),['大小面的各种考法','大小面','相同面的数量、相同面的属性规律']);
+   for(const img of await faces.locator('img').all()){
+    await img.scrollIntoViewIfNeeded();
+    await img.evaluate(el=>el.decode());
+    const box=await img.boundingBox();
+    assert.ok(box.x>=0&&box.x+box.width<=width+1,'Face details image fits inside the viewport');
+   }
    assert.deepEqual(errors,[]);
    await context.close();
   }

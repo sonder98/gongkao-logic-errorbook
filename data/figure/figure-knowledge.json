@@ -428,6 +428,74 @@
                   ]
                 }
               ]
+            },
+            {
+              "id": "figure-different-pattern-count-details",
+              "title": "细化",
+              "subtopics": [
+                {
+                  "id": "figure-different-pattern-face-details",
+                  "title": "面细化",
+                  "items": [
+                    {
+                      "title": "所有面",
+                      "subitems": [
+                        {
+                          "title": "特征：每个面形状一样",
+                          "description": "形状"
+                        },
+                        {
+                          "title": "特征：都有三角形",
+                          "description": "三角形"
+                        },
+                        {
+                          "title": "特征：只有2种形状的面",
+                          "description": "运算"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "大小面",
+                      "subitems": [
+                        {
+                          "title": "特征：明显大面/小面",
+                          "description": "形状、属性、面积",
+                          "exampleImages": [
+                            {
+                              "src": "assets/figure/different-face-sizes-methods.png",
+                              "width": 860,
+                              "height": 511,
+                              "caption": "大小面的各种考法"
+                            },
+                            {
+                              "src": "assets/figure/different-face-sizes.png",
+                              "width": 800,
+                              "height": 379,
+                              "caption": "大小面"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "title": "相同面",
+                      "subitems": [
+                        {
+                          "title": "特征：有一样的面",
+                          "exampleImages": [
+                            {
+                              "src": "assets/figure/different-face-same-faces.png",
+                              "width": 1588,
+                              "height": 526,
+                              "caption": "相同面的数量、相同面的属性规律"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
