@@ -185,6 +185,14 @@ function renderKnowledge(directoryOnly=false){
   const section=$('knowledgeCard').querySelector('#kb-structured-'+button.dataset.kbStructuredJump);
   if(section){releaseReadingRestore();section.scrollIntoView({behavior:'smooth',block:'start'})}
  });
+ $('knowledgeCard').querySelectorAll('[data-figure-reference]').forEach(link=>link.onclick=event=>{
+  const target=document.getElementById(link.dataset.figureReference);
+  if(!target||!$('knowledgeCard').contains(target))return;
+  event.preventDefault();
+  releaseReadingRestore();
+  target.focus({preventScroll:true});
+  target.scrollIntoView({behavior:'instant',block:'center'});
+ });
  $('knowledgeCard').querySelectorAll('[data-open-question]').forEach(button=>button.onclick=()=>openPractice(button.dataset.openQuestion));
  const previousButton=$('knowledgeCard').querySelector('[data-kb-prev]');
  const nextButton=$('knowledgeCard').querySelector('[data-kb-next]');
