@@ -326,7 +326,7 @@ async function signedPage(browser,account){
   for(const [id,title] of methodCards){
    cloudRows.set(accounts.a.id+':verbal:'+id,{
     user_id:accounts.a.id,module:'verbal',category:'逻辑填空',question_id:id,
-    markdown:['# '+title,'','测试方法卡片正文。','','[[question:'+seed.first+']]'].join(String.fromCharCode(10)),
+    markdown:['# '+title,'',...Array.from({length:8},(_,index)=>'测试方法卡片正文，第 '+(index+1)+' 段。'), '', '[[question:'+seed.first+']]'].join(String.fromCharCode(10)),
     question_refs:[{question_id:seed.first,module:'verbal',label:'逻辑填空'}],
     deleted:false,version:1,created_at:createdAt,updated_at:createdAt
    });
@@ -340,6 +340,25 @@ async function signedPage(browser,account){
    assert.equal(await panel.locator('[data-comment-id='+JSON.stringify(id)+'] .pc-card-head strong').textContent(),title,'Method card title is visible');
    assert.equal(await panel.locator('[data-comment-id='+JSON.stringify(id)+'] .pc-reference-link').count(),1,'Method card reference renders as a clickable question link');
   }
+
+  await a.page.setViewportSize({width:1024,height:768});
+  const scrollList=panel.locator('.pc-list');
+  await scrollList.evaluate(el=>el.scrollTop=el.scrollHeight);
+  const scrollBefore=await scrollList.evaluate(el=>{
+   const rect=el.getBoundingClientRect();
+   const anchor=[...el.querySelectorAll('.pc-card[data-comment-id]')].find(card=>card.getBoundingClientRect().bottom>rect.top+1);
+   return {top:el.scrollTop,max:el.scrollHeight-el.clientHeight,anchor:anchor?.dataset.commentId||'',offset:anchor?anchor.getBoundingClientRect().top-rect.top:0};
+  });
+  assert.ok(scrollBefore.max>100&&scrollBefore.top>0,'The method-card list has enough content to scroll');
+  await a.page.evaluate(()=>ExamPracticeCommentsController.sync());
+  const scrollAfter=await scrollList.evaluate(el=>{
+   const rect=el.getBoundingClientRect();
+   const anchor=[...el.querySelectorAll('.pc-card[data-comment-id]')].find(card=>card.getBoundingClientRect().bottom>rect.top+1);
+   return {top:el.scrollTop,anchor:anchor?.dataset.commentId||'',offset:anchor?anchor.getBoundingClientRect().top-rect.top:0};
+  });
+  assert.ok(scrollAfter.top>0,'A background sync must not return the comment list to its top');
+  assert.equal(scrollAfter.anchor,scrollBefore.anchor,'The same comment remains at the top of the reading viewport after sync');
+  assert.ok(Math.abs(scrollAfter.offset-scrollBefore.offset)<=2,'The visible comment keeps its viewport position after sync');
 
   for(const viewport of [{width:1024,height:768},{width:390,height:844}]){
    await a.page.setViewportSize(viewport);await a.page.waitForTimeout(100);
