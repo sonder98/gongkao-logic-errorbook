@@ -2,10 +2,11 @@
 (function(root){
  'use strict';
  function create({ctx,$,document,safe,ExamPractice,DataAnalysis,ExamScratch,ExamKnowledgeSheet,ExamKnowledgeRenderer,devicePosition,knowledgeTopic,flushDeviceReading,releaseReadingRestore,restoreDeviceReading,updateViewHash,openKnowledge,openPractice,practiceQuestionLabel,onRendered=()=>{}}){
-const knowledgeMarkup=ExamKnowledgeRenderer.create({
+const isMathKnowledge=()=>ctx.currentModule==='data'||ctx.currentModule==='quantity';
+ const knowledgeMarkup=ExamKnowledgeRenderer.create({
  safe,
- rich:value=>ctx.currentModule==='data'?DataAnalysis.rich(value):safe(value),
- isData:()=>ctx.currentModule==='data',
+ rich:value=>isMathKnowledge()?DataAnalysis.rich(value):safe(value),
+ isData:isMathKnowledge,
  isFigure:()=>ctx.currentModule==='figure'
 });
 const {listHtml,sectionHtml,knowledgeTablesHtml,structuredKnowledgeHtml,decisionFlowchartHtml,knowledgeExampleVisualHtml}=knowledgeMarkup;
@@ -82,7 +83,10 @@ function renderKnowledge(directoryOnly=false){
  }
  $('knowledgeCount').textContent=allVisible.length+' / '+ctx.knowledgeTopics.length;
  let lastChapter='',navHtml='';
- for(const {section,topics} of groups){
+ if(ctx.currentModule==='quantity'){
+   navHtml='<div class="kb-topic-list">'+allVisible.map(topic=>'<button type="button" class="kb-nav-item '+(ctx.selectedTopic===topic.id?'current':'')+'" data-knowledge-topic="'+safe(topic.id)+'" title="'+safe(topic.title)+'" aria-current="'+(ctx.selectedTopic===topic.id?'true':'false')+'"><span>'+safe(topic.title)+'</span></button>').join('')+'</div>';
+   if(!allVisible.length)navHtml='';
+  }else for(const {section,topics} of groups){
   const flatChapter=ctx.currentModule==='data'||ctx.currentModule==='figure';
   if(!flatChapter&&lastChapter!==section.chapter){
    navHtml+='<div class="kb-chapter">'+safe(section.chapter)+'</div>';
@@ -155,7 +159,7 @@ function renderKnowledge(directoryOnly=false){
   topic.examples.map(ex=>{
    const content=ex.flowchart?decisionFlowchartHtml(ex.flowchart):
     (ex.visual?knowledgeExampleVisualHtml(ex.visual):
-     (ex.body?'<p>'+(ctx.currentModule==='data'?DataAnalysis.rich(ex.body):safe(ex.body))+'</p>':''));
+     (ex.body?'<p>'+(isMathKnowledge()?DataAnalysis.rich(ex.body):safe(ex.body))+'</p>':''));
    return '<div class="kb-example"><strong>'+safe(ex.title)+'</strong>'+content+'</div>';
   }).join('')+'</section>':'';
  const topicIndex=ctx.knowledgeTopics.findIndex(item=>item.id===topic.id);
@@ -171,7 +175,7 @@ function renderKnowledge(directoryOnly=false){
  const relatedHtml=related.length?'<section class="kb-footer"><div class="kb-breadcrumb">配套真题 · '+related.length+' 道</div><div class="kb-related-list">'+
    related.map(q=>'<button type="button" class="kb-related-link" data-open-question="'+safe(q.id)+'"><span>'+safe(practiceQuestionLabel(q))+'</span><span class="kb-related-sub" aria-hidden="true">→</span></button>').join('')+
    '</div></section>':'';
- const summaryHtml=topic.summary==='暂无内容'?'<div class="kb-load-state">暂无内容</div>':topic.summary?.trim()?'<details class="kb-summary-disclosure"><summary>课程概述</summary><p class="kb-summary">'+(ctx.currentModule==='data'?DataAnalysis.rich(topic.summary):safe(topic.summary))+'</p></details>':'';
+ const summaryHtml=topic.summary==='暂无内容'?'<div class="kb-load-state">暂无内容</div>':topic.summary?.trim()?'<details class="kb-summary-disclosure"><summary>课程概述</summary><p class="kb-summary">'+(isMathKnowledge()?DataAnalysis.rich(topic.summary):safe(topic.summary))+'</p></details>':'';
  const figureChapter=ctx.currentModule==='figure'?ctx.knowledgeCatalog.findSectionForTopic(topic.id)?.title:'';
  const chapterHtml=figureChapter?'<p class="kb-breadcrumb">'+safe(figureChapter)+'</p>':'';
  const figureLead=ctx.currentModule==='figure'&&topic.lead?'<p class="kb-structured-intro"><strong>'+safe(topic.lead)+'</strong></p>':'';
@@ -180,7 +184,7 @@ function renderKnowledge(directoryOnly=false){
    sectionHtml('快速识别',topic.recognize)+sectionHtml('结构与核心规则',topic.patterns)+
    knowledgeTablesHtml(topic.tables)+methods+sectionHtml('常见陷阱',topic.pitfalls)+examples)+
   relatedHtml+knowledgeFooterNav;
- if(ctx.currentModule==='data')DataAnalysis.renderMath($('knowledgeCard'));
+ if(isMathKnowledge())DataAnalysis.renderMath($('knowledgeCard'));
  $('knowledgeCard').querySelectorAll('[data-kb-structured-jump]').forEach(button=>button.onclick=()=>{
   const section=$('knowledgeCard').querySelector('#kb-structured-'+button.dataset.kbStructuredJump);
   if(section){releaseReadingRestore();section.scrollIntoView({behavior:'smooth',block:'start'})}

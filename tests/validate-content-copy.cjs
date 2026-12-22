@@ -55,7 +55,7 @@ function walk(file,location,value){
   }
  }
 }
-for(const file of ['data/argument/knowledge.json','data/formal/formal-knowledge.json','data/analysis/data-knowledge.json','data/figure/figure-knowledge.json']){
+for(const file of ['data/argument/knowledge.json','data/formal/formal-knowledge.json','data/analysis/data-knowledge.json','data/figure/figure-knowledge.json','data/quantity/quantity-knowledge.json']){
  const book=json(file);
  for(const section of book.sections||[])for(const topic of section.topics||[]){
   walk(file,topic.id,topic);

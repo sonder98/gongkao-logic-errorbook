@@ -68,6 +68,9 @@ assert.equal(migrated.readingFor('data','data-topic-course-07-fraction-mix').rea
  'Older device-local bookmark format migrates without deleting saved 7.4');
 
 assert.equal(pc.remember('x','practice','test'),false,'Unknown module cannot be persisted');
+assert.equal(pc.remember('quantity','practice','quantity-q01'),false);
+assert.equal(pc.remember('quantity','knowledge','quantity-equation'),true);
+assert.equal(create({storage:desktop}).last().id,'quantity-equation');
 assert.equal(pc.remember('figure','practice','figure-q01'),false,'Figure pilot is knowledge only');
 assert.equal(pc.remember('figure','knowledge','figure-same-pattern-marker'),true);
 assert.equal(create({storage:desktop}).last().id,'figure-same-pattern-marker');

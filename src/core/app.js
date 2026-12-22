@@ -2,10 +2,10 @@
 let QUESTIONS=[];
 let ARGUMENT_QUESTIONS=[],FORMAL_QUESTIONS=[],DATA_QUESTIONS=[],DATA_MATERIALS=[],ARGUMENT_KNOWLEDGE=null,FORMAL_KNOWLEDGE=null,DATA_KNOWLEDGE=null,currentModule='argument';
 let VERBAL_QUESTIONS=[],VERBAL_CATEGORIES=[],verbalLoadFailed=false;
-let FIGURE_KNOWLEDGE=null;
+let FIGURE_KNOWLEDGE=null,QUANTITY_KNOWLEDGE=null;
 let KNOWLEDGE=null,knowledgeTopics=[],selectedTopic=null,knowledgeQuery='',currentView='practice',knowledgeExpanded=new Set(['foundation']);
-const moduleNames={argument:'论证逻辑',formal:'形式逻辑',figure:'图形推理',data:'资料分析',verbal:'言语理解'};
-const moduleTabs={argument:'',formal:'Formal',figure:'Figure',data:'Data',verbal:'Verbal'};
+const moduleNames={argument:'论证逻辑',formal:'形式逻辑',figure:'图形推理',data:'资料分析',verbal:'言语理解',quantity:'数量关系'};
+const moduleTabs={argument:'',formal:'Formal',figure:'Figure',data:'Data',verbal:'Verbal',quantity:'Quantity'};
 let lastKnowledgeModule='argument';
 let lastPracticeModule='argument';
 const moduleStates={
@@ -13,7 +13,8 @@ const moduleStates={
  formal:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
  figure:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
  data:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
- verbal:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null}
+ verbal:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
+ quantity:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null}
 };
 const KEY='gongkao_logic_errorbook_v1';
 const APP_SCHEMA_VERSION=3;
@@ -369,7 +370,7 @@ const knowledgeController=ExamKnowledgeController.create({ctx:{orderedQuestions:
  get user(){return user}},$,document,safe,ExamPractice,DataAnalysis,ExamScratch,ExamKnowledgeSheet,ExamKnowledgeRenderer,devicePosition,knowledgeTopic,flushDeviceReading,releaseReadingRestore,restoreDeviceReading,updateViewHash,openKnowledge,openPractice,practiceQuestionLabel:q=>practiceQuestionLabel(q),onRendered:refreshKnowledgeComments});
 function refreshKnowledgeComments(){
  const card=$('knowledgeCard');
- if(currentView==='knowledge'&&currentModule!=='figure'&&selectedTopic&&card.querySelector('.kb-heading'))knowledgeComments.mount(card,$('academicReadingRail'),currentModule,selectedTopic);
+ if(currentView==='knowledge'&&currentModule!=='figure'&&currentModule!=='quantity'&&selectedTopic&&card.querySelector('.kb-heading'))knowledgeComments.mount(card,$('academicReadingRail'),currentModule,selectedTopic);
  else knowledgeComments.unmount();
 }
 function renderKnowledge(directoryOnly=false){
@@ -426,7 +427,8 @@ function moduleResources(module){
   formal:[FORMAL_QUESTIONS,FORMAL_KNOWLEDGE],
   figure:[[],FIGURE_KNOWLEDGE],
   data:[DATA_QUESTIONS,DATA_KNOWLEDGE],
-  verbal:[VERBAL_QUESTIONS,null]
+  verbal:[VERBAL_QUESTIONS,null],
+  quantity:[[],QUANTITY_KNOWLEDGE]
  }[module];
  return {questions:[...questions,...personalBank.questions(module)],knowledge,topics:knowledge?.sections.flatMap(section=>section.topics)||[]};
 }
@@ -631,13 +633,14 @@ function switchView(view,updateHash=true,restoreReading=true){
  else lastPracticeModule=currentModule;
  $('verbalModuleTab').hidden=currentView==='knowledge';
  $('figureModuleTab').hidden=currentView!=='knowledge'||!FIGURE_KNOWLEDGE;
+ $('quantityModuleTab').hidden=currentView!=='knowledge';
  $('knowledgeDirectoryFab')?.classList.toggle('is-visible',currentView==='knowledge');
  if(currentView==='knowledge'){groupPracticeIds=null;ExamLayout.cancelLayoutEdit?.();ExamLayout.closeLibrary();ExamScratch.close();}
  $('knowledgeView').hidden=currentView!=='knowledge';
  $('practiceView').hidden=currentView!=='practice';
  academicPlaceTabs();
  const selected=moduleTabs[currentModule];
- for(const key of ['Knowledge','Practice','FormalKnowledge','FormalPractice','FigureKnowledge','DataKnowledge','DataPractice','VerbalPractice']){
+ for(const key of ['Knowledge','Practice','FormalKnowledge','FormalPractice','FigureKnowledge','QuantityKnowledge','DataKnowledge','DataPractice','VerbalPractice']){
   $('tab'+key).setAttribute('aria-selected',String(key===selected+(currentView==='knowledge'?'Knowledge':'Practice')));
  }
  $('knowledgeView').setAttribute('aria-labelledby','tab'+moduleTabs[lastKnowledgeModule]+'Knowledge');
@@ -700,9 +703,9 @@ function openPractice(id){
 }
 function parseHashRoute(){
  let route;
- try{route=decodeURIComponent(location.hash.slice(1)).match(/^(?:(formal|figure|data|verbal)\/)?(knowledge|practice)(?:\/(.+))?$/)}
+ try{route=decodeURIComponent(location.hash.slice(1)).match(/^(?:(formal|figure|data|verbal|quantity)\/)?(knowledge|practice)(?:\/(.+))?$/)}
  catch(_){return null}
- if(!route)return null;
+ if(!route||(route[1]==='quantity'&&route[2]!=='knowledge'))return null;
  return {module:route[1]||'argument',view:route[2],id:route[3]||null};
 }
 function initialNavigationIsValid(target){
@@ -741,6 +744,7 @@ function restoreHashView(){
  const {module,view}=route;
  if(module==='verbal'&&view==='knowledge')return false;
  if(module==='figure'&&(view!=='knowledge'||!FIGURE_KNOWLEDGE))return false;
+ if(module==='quantity'&&(view!=='knowledge'||!QUANTITY_KNOWLEDGE))return false;
  if(!route.id){
   if(!devicePositionReady)return false;
   const last=devicePosition.last(),available=last?moduleResources(last.module):null;
@@ -871,12 +875,19 @@ async function loadFigureKnowledge(){
   return null;
  }
 }
+async function loadQuantityKnowledge(){
+ if(QUANTITY_KNOWLEDGE)return QUANTITY_KNOWLEDGE;
+ QUANTITY_KNOWLEDGE=await studyDataLoader.loadQuantityKnowledge();
+ refreshLoadedModule('quantity',false);
+ return QUANTITY_KNOWLEDGE;
+}
 function ensureModuleReady(module,view){
  const pending=moduleLoadTasks.get(module);
  if(pending)return pending.then(()=>ensureModuleReady(module,view));
  const task=(async()=>{
   if(module==='verbal'){if(!VERBAL_CATEGORIES.length)await loadVerbalData();return}
   if(module==='figure'){if(!FIGURE_KNOWLEDGE)await loadFigureKnowledge();return}
+  if(module==='quantity'){if(!QUANTITY_KNOWLEDGE)await loadQuantityKnowledge();return}
   if(module==='argument'){
    if(!ARGUMENT_QUESTIONS.length)await loadArgumentQuestions();
    if(view==='knowledge'&&!ARGUMENT_KNOWLEDGE)await loadKnowledge();
@@ -904,7 +915,8 @@ async function loadRemainingModules(){
  })();
  const independent=Promise.all([
   ensureModuleReady('verbal','practice'),
-  ensureModuleReady('figure','knowledge')
+  ensureModuleReady('figure','knowledge'),
+  ensureModuleReady('quantity','knowledge')
  ]);
  const results=await Promise.allSettled([core,independent]);
  hydrateDevicePosition();
@@ -923,6 +935,7 @@ $('tabPractice').onclick=()=>navigateToModule('argument','practice');
 $('tabFormalKnowledge').onclick=()=>navigateToModule('formal','knowledge');
 $('tabFormalPractice').onclick=()=>navigateToModule('formal','practice');
 $('tabFigureKnowledge').onclick=()=>navigateToModule('figure','knowledge');
+$('tabQuantityKnowledge').onclick=()=>navigateToModule('quantity','knowledge');
 $('tabDataKnowledge').onclick=()=>navigateToModule('data','knowledge');
 $('tabDataPractice').onclick=()=>navigateToModule('data','practice');
 $('tabVerbalPractice').onclick=()=>navigateToModule('verbal','practice');
@@ -1323,8 +1336,9 @@ $('academicKnowledgeMode').onclick=()=>{
  void ensureModuleReady(target,'knowledge').then(()=>{if(currentModule===target)switchView('knowledge')});
 };
 $('academicPracticeMode').onclick=()=>{
- const target=currentModule==='figure'?lastPracticeModule:currentModule;
- if(currentModule==='figure')activateModule(target);
+ const knowledgeOnly=currentModule==='figure'||currentModule==='quantity';
+ const target=knowledgeOnly?lastPracticeModule:currentModule;
+ if(knowledgeOnly)activateModule(target);
  void ensureModuleReady(target,'practice').then(()=>{if(currentModule===target)switchView('practice')});
 };
 $('exportBackup').onclick=()=>downloadBackup();

@@ -141,7 +141,26 @@
    return book;
   }
 
-  return Object.freeze({loadArgumentQuestions,loadArgumentKnowledge,loadFormalData,loadDataAnalysis,loadVerbalData,loadFigureKnowledge});
+  async function loadQuantityKnowledge(){
+   const book=await fetchJson('data/quantity/quantity-knowledge.json');
+   if(!Array.isArray(book?.sections)||!book.sections.length)throw new Error('数量关系章节格式错误');
+   const ids=new Set();
+   const validNode=node=>{
+    if(typeof node?.id!=='string'||!/^quantity-[a-z0-9-]+$/.test(node.id)||ids.has(node.id)||
+       typeof node.title!=='string'||!node.title.trim())return false;
+    ids.add(node.id);
+    return true;
+   };
+   for(const section of book.sections){
+    if(!validNode(section)||!Array.isArray(section.topics)||!section.topics.length)throw new Error('数量关系章节格式错误');
+    for(const topic of section.topics){
+     if(!validNode(topic)||!Array.isArray(topic.contentSections)||!topic.contentSections.every(validNode))throw new Error('数量关系知识点格式错误');
+    }
+   }
+   return book;
+  }
+
+  return Object.freeze({loadArgumentQuestions,loadArgumentKnowledge,loadFormalData,loadDataAnalysis,loadVerbalData,loadFigureKnowledge,loadQuantityKnowledge});
  }
 
  return Object.freeze({create});

@@ -8,10 +8,10 @@
  // Keep the existing key/schema so previously saved devices retain their
  // latest lesson and its reading position without a disruptive migration.
  const KEY='exam_device_reading_position_v1';
- const MODULES=['argument','formal','figure','data','verbal'];
+ const MODULES=['argument','formal','figure','data','verbal','quantity'];
  const VIEWS=['knowledge','practice'];
  const valid=(module,view,id)=>MODULES.includes(module)&&VIEWS.includes(view)&&(module!=='verbal'||view==='practice')&&
-  (module!=='figure'||view==='knowledge')&&
+  ((module!=='figure'&&module!=='quantity')||view==='knowledge')&&
   typeof id==='string'&&id.length>0&&id.length<=256;
  const cleanReading=reading=>{
   if(!reading||typeof reading!=='object')return null;

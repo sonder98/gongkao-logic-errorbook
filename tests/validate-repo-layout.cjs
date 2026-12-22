@@ -9,7 +9,7 @@ const data=[
  'data/argument/questions.json','data/argument/knowledge.json',
  'data/formal/formal-questions.json','data/formal/formal-knowledge.json',
  'data/analysis/data-questions.json','data/analysis/data-knowledge.json','data/analysis/data-materials.json',
- 'data/verbal/verbal-questions.json','data/figure/figure-knowledge.json'
+ 'data/verbal/verbal-questions.json','data/figure/figure-knowledge.json','data/quantity/quantity-knowledge.json'
 ];
 const scripts=[
  'src/core/data-analysis.js','src/core/data-loader.js',
