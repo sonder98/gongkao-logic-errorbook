@@ -458,8 +458,13 @@ assert.ok(steps75[3].keyPoint.includes("选择C（48%）"),"推导及速算路�
 const applications75=flattenedMix.items[4];
 assert.equal(applications75.title,'五、延伸应用','两道应用题统一归属第五部分');
 assert.deepEqual(applications75.subitems.map(s=>s.title),['（一）多个对象的基期排名','（二）累计量拉平求基期环比','（三）拉平增长率求基期差'],'三个应用均为第五部分内的并列小节');
-assert.ok(rendererSource.includes('function structuredKnowledgeSubitemHtml(sub, titleTag)'),'两层子节必须能正常显示');
-assert.ok(rendererSource.includes('sub.subitems.map(step=>structuredKnowledgeSubitemHtml(step'),'每个应用中的计算步骤继续显示');
+const applicationsRenderer=require('../src/knowledge/knowledge-renderer.js').create({safe:String,rich:String,isData:()=>true});
+const applicationsHtml=applicationsRenderer.structuredKnowledgeHtml({contentSections:[{id:'applications-render-test',title:'延伸应用',items:[applications75]}]});
+for(const application of applications75.subitems){
+ assert.ok(applicationsHtml.includes('<h5>'+application.title+'</h5>'),'两层子节必须能正常显示：'+application.title);
+ for(const step of application.subitems||[])assert.ok(applicationsHtml.includes('<h6>'+step.title+'</h6>'),'每个应用中的计算步骤继续显示：'+step.title);
+}
+assert.ok(!applicationsHtml.includes('data-figure-number'),'图形推理编号不得影响资料分析');
 assert.ok(catalogSource.includes('...(sub.subitems||[]).flatMap(step=>'),'各应用内的步骤能被搜索到');
 assert.ok(dataStyleSource.includes('.kb-structured-substeps>.kb-structured-subitem'),'两层内容有独立排版');
 const ranking75=applications75.subitems[0];
