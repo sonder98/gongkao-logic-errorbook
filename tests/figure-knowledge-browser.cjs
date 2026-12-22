@@ -66,10 +66,12 @@ const topics=book.sections[0].topics;
    await page.locator('#tabFigureKnowledge[aria-selected="true"]').waitFor();
    assert.equal(await page.locator('#knowledgeCard .kb-heading').innerText(),topics[2].title);
    await page.locator('#academicPracticeMode').click();
+   await page.locator('#tabPractice[aria-selected="true"]').waitFor();
    assert.equal(await page.locator('#figureModuleTab').isVisible(),false);
    assert.equal(await page.locator('#tabPractice').getAttribute('aria-selected'),'true');
    await page.locator('#academicKnowledgeMode').click();
    await page.locator('#tabFigureKnowledge').click();
+   await page.locator('#tabFigureKnowledge[aria-selected="true"]').waitFor();
    assert.equal(await page.locator('#knowledgeCard .kb-heading').innerText(),topics[2].title);
    await page.locator('#knowledgeCard [data-kb-next]').click();
    assert.equal(await page.locator('#knowledgeCard .kb-breadcrumb').innerText(),'没有一样的图案');
@@ -145,6 +147,32 @@ const topics=book.sections[0].topics;
     const box=await img.boundingBox();
     assert.ok(box.x>=0&&box.x+box.width<=width+1,'Point details image fits inside the viewport');
    }
+   const elements=page.locator('#kb-structured-subtopic-figure-different-pattern-element-details');
+   assert.equal(await elements.locator('h4').innerText(),'元素细化');
+   assert.deepEqual(await elements.locator('h5').allTextContents(),['=2种元素','大于2种元素']);
+   assert.deepEqual(await elements.locator('figcaption').allTextContents(),[
+    '数两种图案的数量','1个向下的箭头=2个向上的箭头','自己的相同元素连线关系',
+    '和相邻比较，有几个元素是相同的','元素种类数','（1）封闭图形数量；（2）包含曲线图形数量；（3）元素种类数、开闭性、元素数量'
+   ]);
+   const checkImages=async(locator,count)=>{
+    const images=await locator.locator('.kb-figure-example img').all();
+    assert.equal(images.length,count);
+    for(const img of images){
+     await img.scrollIntoViewIfNeeded();
+     await img.evaluate(el=>el.decode());
+     const box=await img.boundingBox();
+     assert.ok(box.x>=0&&box.x+box.width<=width+1,'Final chapter image fits inside the viewport');
+    }
+   };
+   await checkImages(elements,6);
+   await page.locator('#knowledgeCard [data-kb-next]').click();
+   assert.equal(await page.locator('#knowledgeCard .kb-heading').innerText(),'【3】图形间位置');
+   assert.match(new URL(page.url()).hash,/figure-different-pattern-relative-position$/);
+   assert.deepEqual(await page.locator('#knowledgeCard .kb-structured-head h3').allTextContents(),['简单：2-4个图案','复杂：共同图案+复杂图案']);
+   assert.deepEqual(await page.locator('#knowledgeCard figcaption').allTextContents(),[
+    '相交线数量','线的长短、线的相对位置关系','1、箭头方向相同；2、图案位置分布都在对角线上'
+   ]);
+   await checkImages(page.locator('#knowledgeCard'),3);
    assert.deepEqual(errors,[]);
    await context.close();
   }
