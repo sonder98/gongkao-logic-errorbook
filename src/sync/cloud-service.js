@@ -233,31 +233,40 @@ async function applyUser(next){
   ctx.pending=new Set(readJSON(pendingKey(),[]));
   ctx.cloudMeta=readJSON(metaKey());
   repository.setItem(lastAccountKey,ctx.user.id);
-  uiAuth();render();
+  uiAuth();refreshRenderedProgress();
   await pullCloud();
  }else{
   ctx.pending=new Set();ctx.cloudMeta={};ctx.state=readJSON(KEY);ctx.guestStartState=clone(ctx.state);
-  uiAuth();render();
+  uiAuth();refreshRenderedProgress();
   setStatus(ctx.db?'未登录 · 本机自动保存，可登录同步':'云端未连接 · 本机自动保存');
  }
 }
-async function setupCloud(){
- ctx.authRestoring=true;renderCloudEntry();
- const saved=readJSON(CFG_KEY);
- const url=(CLOUD_URL||saved.url||'').trim(),key=(CLOUD_PUBLIC_KEY||saved.key||'').trim();
- $('cloudUrl').value=url;$('cloudKey').value=key;
- if(!url||!key){ctx.authRestoring=false;setStatus('未配置 Supabase，当前仅本地保存');renderCloudEntry();return}
- if(!window.supabase||!window.supabase.createClient){ctx.authRestoring=false;setStatus('云端模块未加载，离线记录已保存在本机；联网后请刷新','bad');renderCloudEntry();return}
- try{
-  ctx.db=window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  const {data,error}=await ctx.db.auth.getSession();if(error)throw error;
-  await applyUser(data.session?.user||null);
-  ctx.db.auth.onAuthStateChange((_event,session)=>{
-   const next=session?.user||null;
-   if((next?.id||null)!==(ctx.user?.id||null))setTimeout(()=>{applyUser(next)},0);
-  });
- }catch(e){setSyncStatus('云端登录恢复失败，本机记录仍保留：'+e.message,'bad')}
- finally{ctx.authRestoring=false;renderCloudEntry()}
+let setupPromise=null;
+function setupCloud(){
+ if(setupPromise)return setupPromise;
+ setupPromise=(async()=>{
+  ctx.authRestoring=true;renderCloudEntry();
+  const saved=readJSON(CFG_KEY);
+  const url=(CLOUD_URL||saved.url||'').trim(),key=(CLOUD_PUBLIC_KEY||saved.key||'').trim();
+  $('cloudUrl').value=url;$('cloudKey').value=key;
+  if(!url||!key){ctx.authRestoring=false;setStatus('未配置 Supabase，当前仅本地保存');renderCloudEntry();return}
+  if(navigator.onLine===false){ctx.authRestoring=false;setStatus('当前离线 · 学习记录保存在本机，联网后自动恢复同步');renderCloudEntry();return}
+  try{
+   if(!window.supabase?.createClient)await loadSupabaseWhenOnline();
+   if(!window.supabase?.createClient)throw new Error('Supabase SDK 无法加载');
+   ctx.db=window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+   const {data,error}=await ctx.db.auth.getSession();if(error)throw error;
+   try{performance.mark('exam:cloud-session-ready')}catch(_){}
+   await applyUser(data.session?.user||null);
+   try{performance.mark('exam:cloud-pull-complete')}catch(_){}
+   ctx.db.auth.onAuthStateChange((_event,session)=>{
+    const next=session?.user||null;
+    if((next?.id||null)!==(ctx.user?.id||null))setTimeout(()=>{applyUser(next)},0);
+   });
+  }catch(e){setSyncStatus('云端登录恢复失败，本机记录仍保留：'+e.message,'bad')}
+  finally{ctx.authRestoring=false;renderCloudEntry()}
+ })().finally(()=>{setupPromise=null});
+ return setupPromise;
 }
 function refreshCloudAutomatically(){
  if(!ctx.db||!ctx.user||navigator.onLine===false)return;
@@ -273,6 +282,7 @@ function loadSupabaseWhenOnline(){
  if(sdkRetryPromise)return sdkRetryPromise;
  sdkRetryPromise=new Promise((resolve,reject)=>{
   const script=document.createElement('script');
+  script.async=true;
   script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
   script.onload=resolve;
   script.onerror=()=>reject(new Error('Supabase SDK 无法加载'));
@@ -285,8 +295,7 @@ window.addEventListener('offline',()=>{setStatus('当前离线 · 修改保存�
 window.addEventListener('online',()=>{
  ctx.lastAutoPull=0;if(!ctx.user)setStatus('未登录 · 本机自动保存，可登录同步');renderCloudEntry();
  if(!ctx.db){
-  loadSupabaseWhenOnline().then(()=>setupCloud())
-   .catch(error=>setStatus('网络恢复但云端连接失败，本机记录仍保留：'+error.message,'bad'));
+  setupCloud().catch(error=>setStatus('网络恢复但云端连接失败，本机记录仍保留：'+error.message,'bad'));
  }else if(ctx.user)refreshCloudAutomatically();
  else ctx.db.auth.getSession().then(({data})=>{if(data.session?.user)applyUser(data.session.user)})
   .catch(error=>setStatus('会话恢复失败：'+error.message,'bad'));

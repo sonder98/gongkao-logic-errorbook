@@ -48,7 +48,12 @@ async function setup(browser,{viewport={width:1280,height:900},userAgent,uid=acc
  },{uid,account,other,touch});
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('https://cdn.jsdelivr.net/npm/@supabase/**',r=>r.fulfill({contentType:'application/javascript',body:'window.supabase=window.__fakeSupabase;'}));
- await page.goto(target,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>typeof personalReady!=='undefined'&&personalReady);
+ await page.goto(target,{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>typeof personalReady!=='undefined'&&personalReady);
+ await page.waitForFunction(id=>user&&user.id===id,uid,{timeout:15000});
+ await page.waitForFunction(()=>ARGUMENT_QUESTIONS.length>0&&ARGUMENT_KNOWLEDGE&&
+  FORMAL_QUESTIONS.length>0&&FORMAL_KNOWLEDGE&&DATA_QUESTIONS.length>0&&DATA_KNOWLEDGE&&
+  VERBAL_CATEGORIES.length>0&&FIGURE_KNOWLEDGE,{timeout:30000});
  return {context,page,errors}
 }
 (async()=>{
@@ -58,7 +63,6 @@ async function setup(browser,{viewport={width:1280,height:900},userAgent,uid=acc
   const entry=page.locator('#personalQuestionEntry');
   assert.equal(await entry.isVisible(),true);
   assert.equal(await entry.evaluate(el=>el.nextElementSibling.id),'cloudEntry');
-  const count=Number(await page.locator('#questionCount').textContent());
   await entry.click();await page.locator('#personalQuestionDialog').waitFor({state:'visible'});
   const dialog=page.locator('#personalQuestionDialog'),nativeDialogs=[];page.on('dialog',d=>{nativeDialogs.push(d.type);d.dismiss()});
   assert.equal(await dialog.locator('select').count(),0,'All selectors are custom controls');
@@ -101,6 +105,10 @@ async function setup(browser,{viewport={width:1280,height:900},userAgent,uid=acc
   await page.locator('#pqClose').click();const confirm=page.locator('#pqConfirmDialog');await confirm.waitFor({state:'visible'});
   assert.equal(await confirm.getAttribute('role'),'alertdialog');const confirmBox=await confirm.boundingBox();assert.ok(confirmBox&&confirmBox.x>=0&&confirmBox.y>=0&&confirmBox.x+confirmBox.width<=768&&confirmBox.y+confirmBox.height<=600,'Custom confirmation fits the narrow desktop viewport');
   await page.locator('#pqConfirmCancel').click();assert.equal(await dialog.isVisible(),true,'Cancel keeps the editor open');assert.equal(await page.locator('#pqStem').inputValue(),stem,'Cancel preserves unsaved edits');
+  await page.waitForFunction(()=>Number(document.getElementById('questionCount').textContent)===
+   ARGUMENT_QUESTIONS.length+FORMAL_QUESTIONS.length+DATA_QUESTIONS.length+VERBAL_QUESTIONS.length+
+   personalBank.list().filter(row=>!row.deleted).length,{timeout:15000});
+  const count=Number(await page.locator('#questionCount').textContent());
   await page.locator('#pqSave').click();await page.waitForFunction(()=>document.querySelector('#pqStatus').textContent==='已保存');
   assert.equal(rows.size,1);const row=[...rows.values()][0];assert.equal(row.analysis,'## 手动解析\n保留内容');
   assert.equal(await page.locator('#questionCount').textContent(),String(count+1));

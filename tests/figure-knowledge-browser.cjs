@@ -14,6 +14,7 @@ const topics=book.sections[0].topics;
    page.on('pageerror',error=>errors.push(error.message));
    await page.goto(url+'#figure/knowledge/'+topics[0].id,{waitUntil:'domcontentloaded'});
    await page.locator('#tabFigureKnowledge[aria-selected="true"]').waitFor();
+   await page.waitForFunction(()=>!authRestoring,{timeout:20000});
    assert.equal(await page.locator('#knowledgeCard .kb-breadcrumb').innerText(),book.sections[0].title);
    for(const [index,topic] of topics.entries()){
     const card=page.locator('#knowledgeCard');

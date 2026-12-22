@@ -1,15 +1,105 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
+const questions=require('../data/argument/questions.json');
+const argumentKnowledge=require('../data/argument/knowledge.json');
 const root=(process.env.TEST_URL||'http://127.0.0.1:8000/').split('#')[0];
 const lesson='data-topic-course-07-fraction-mix';
 const section='fraction-mix-flexible-recognition';
-const ready=page=>page.waitForFunction(()=>typeof devicePositionReady!=='undefined'&&devicePositionReady,{timeout:30000});
+const ready=async page=>{
+ try{await page.waitForFunction(()=>typeof devicePositionReady!=='undefined'&&devicePositionReady,{timeout:30000})}
+ catch(error){
+  const state=await page.evaluate(()=>({
+   hash:location.hash,
+   ready:typeof devicePositionReady!=='undefined'&&devicePositionReady,
+   module:typeof currentModule!=='undefined'?currentModule:null,
+   view:typeof currentView!=='undefined'?currentView:null,
+   card:document.getElementById('card')?.innerText?.slice(0,120),
+   knowledge:document.getElementById('knowledgeCard')?.innerText?.slice(0,120),
+   auth:document.getElementById('authStatus')?.innerText
+  }));
+  console.log('Device resume boot diagnostic',state);
+  throw error;
+ }
+};
 const viewState=page=>page.evaluate(()=>({module:currentModule,view:currentView,question:active,
  topic:selectedTopic,reading:devicePosition.bookmark('data','knowledge'),
  last:devicePosition.last(),scroll:window.scrollY}));
-async function open(page,url=root){
+async function openFast(page,url=root){
  await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
  await ready(page);
+}
+async function open(page,url=root){
+ await openFast(page,url);
+ await page.waitForFunction(()=>ARGUMENT_QUESTIONS.length>0&&ARGUMENT_KNOWLEDGE&&
+  FORMAL_QUESTIONS.length>0&&FORMAL_KNOWLEDGE&&DATA_QUESTIONS.length>0&&DATA_KNOWLEDGE&&
+  VERBAL_CATEGORIES.length>0&&FIGURE_KNOWLEDGE,{timeout:30000});
+ await page.waitForFunction(()=>!authRestoring,{timeout:20000});
+}
+async function verifyFastLocalStartup(browser){
+ const context=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
+ const page=await context.newPage(),targetId=lesson,argumentQuestionId=questions[46].id;
+ const argumentTopicId=argumentKnowledge.sections[0].topics[0].id;
+ let sdkDelayed=false,verbalDelayed=false,figureDelayed=false;
+ const errors=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.addInitScript(({id,argumentId,argumentTopic,sectionId})=>{
+  const reading={sectionId,offset:118};
+  const bookmark={version:1,last:{module:'data',view:'knowledge',id},
+   modules:{
+    argument:{readings:{},practice:{id:argumentId,reading:null},knowledge:{id:argumentTopic,reading:null}},
+    data:{readings:{[id]:reading},knowledge:{id,reading}}
+   }};
+  localStorage.setItem('exam_device_reading_position_v1',JSON.stringify(bookmark));
+ },{id:targetId,argumentId:argumentQuestionId,argumentTopic:argumentTopicId,sectionId:section});
+ await page.route('**/data/verbal/**',async route=>{
+  verbalDelayed=true;
+  await new Promise(resolve=>setTimeout(resolve,1800));
+  await route.continue();
+ });
+ await page.route('**/data/figure/**',async route=>{
+  figureDelayed=true;
+  await new Promise(resolve=>setTimeout(resolve,1800));
+  await route.continue();
+ });
+ await page.route('https://cdn.jsdelivr.net/npm/@supabase/**',async route=>{
+  sdkDelayed=true;
+  await new Promise(resolve=>setTimeout(resolve,1800));
+  await route.fulfill({status:200,contentType:'application/javascript',body:
+   'window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null},error:null}),onAuthStateChange:()=>{}}})};window.__cloudSdkLoaded=true;'});
+ });
+ try{
+  await openFast(page);
+  await page.waitForFunction(id=>currentModule==='data'&&currentView==='knowledge'&&selectedTopic===id&&
+   performance.getEntriesByName('exam:bookmark-restored').length>0,targetId);
+  await page.waitForFunction(id=>document.getElementById('kb-structured-'+id)?.getBoundingClientRect().top<100,section);
+  await page.waitForFunction(()=>document.querySelector('script[src*="supabase"]')?.async===true&&!window.__cloudSdkLoaded);
+  const deadline=Date.now()+5000;
+  while((!sdkDelayed||!verbalDelayed||!figureDelayed)&&Date.now()<deadline)
+   await new Promise(resolve=>setTimeout(resolve,25));
+  assert.ok(sdkDelayed,'Supabase SDK request starts asynchronously after local restoration');
+  assert.ok(verbalDelayed&&figureDelayed,'Non-target modules continue loading in the background');
+  const state=await page.evaluate(()=>({module:currentModule,view:currentView,active,topic:selectedTopic,
+   validActive:QUESTIONS.some(q=>q.id===active),argument:ARGUMENT_QUESTIONS.length,
+   formal:FORMAL_QUESTIONS.length,data:DATA_QUESTIONS.length,verbal:VERBAL_QUESTIONS.length,
+   figure:!!FIGURE_KNOWLEDGE,bookmarkMark:performance.getEntriesByName('exam:bookmark-restored').length}));
+  assert.equal(state.module,'data');
+  assert.equal(state.view,'knowledge');
+  assert.equal(state.topic,targetId,'The saved Data Analysis lesson restores before background work finishes');
+  assert.ok(state.validActive,'The current module question selection remains valid');
+  assert.ok(state.argument>0&&state.formal>0&&state.data>0);
+  assert.equal(state.verbal,0,'Verbal remains a non-blocking background module');
+  assert.equal(state.figure,false,'Figure knowledge remains a non-blocking background module');
+  assert.ok(state.bookmarkMark>0);
+  await page.waitForFunction(()=>window.__cloudSdkLoaded&&VERBAL_CATEGORIES.length>0&&FIGURE_KNOWLEDGE,{timeout:20000});
+  const finalState=await page.evaluate(()=>({module:currentModule,view:currentView,topic:selectedTopic,
+   validActive:QUESTIONS.some(q=>q.id===active)}));
+  assert.equal(finalState.module,'data');
+  assert.equal(finalState.view,'knowledge');
+  assert.equal(finalState.topic,targetId,'Background hydration must not replace the active module bookmark');
+  assert.ok(finalState.validActive,'Background hydration must keep the current question in the current module');
+  assert.deepEqual(errors,[],'No JavaScript errors during deferred cloud and module startup');
+ }finally{
+  await context.close();
+ }
 }
 async function scrollInto74(page){
  await page.locator('#kb-structured-'+section).waitFor({state:'attached'});
@@ -26,6 +116,7 @@ async function scrollInto74(page){
 }
 (async()=>{
  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true});
+ await verifyFastLocalStartup(browser);
  const pcContext=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
  const padContext=await browser.newContext({viewport:{width:1024,height:768},hasTouch:true,isMobile:true,serviceWorkers:'block'});
  const pc=await pcContext.newPage(),pad=await padContext.newPage();
@@ -101,6 +192,7 @@ async function scrollInto74(page){
   // both must restore the concrete lesson and its internal 7.4 position.
   await pc.reload({waitUntil:'domcontentloaded'});
   await ready(pc);
+  await pc.waitForFunction(()=>!authRestoring,{timeout:20000});
   await pc.waitForFunction(id=>{
    const node=document.getElementById('kb-structured-'+id);
    if(!node)return false;
@@ -158,6 +250,13 @@ async function scrollInto74(page){
   await pad.waitForFunction(()=>!location.hash.includes('no-such-lesson-404'),null,{timeout:3000});
   assert.equal((await viewState(pad)).topic,lesson);
   assert.ok(locationHashDoesNotContainStale(await pad.evaluate(()=>location.hash)));
+  // A hash without a concrete item is not a deep link and must resume the device's own bookmark.
+  await pad.evaluate(id=>openKnowledge(id,false),lesson);
+  await pad.waitForFunction(id=>currentView==='knowledge'&&currentModule==='data'&&selectedTopic===id,lesson);
+  await open(pad,root+'#knowledge');
+  assert.equal((await viewState(pad)).module,'data');
+  assert.equal((await viewState(pad)).view,'knowledge');
+  assert.equal((await viewState(pad)).topic,lesson,'A bare #knowledge URL must not override the local lesson bookmark');
   // On returning to Practice, the iPad retains its previous question.
   await pad.evaluate(()=>{activateModule('argument');switchView('practice')});
   assert.equal((await viewState(pad)).question,pcQuestion,

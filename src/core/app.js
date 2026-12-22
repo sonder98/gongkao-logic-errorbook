@@ -23,6 +23,13 @@ const CLOUD_PUBLIC_KEY='sb_publishable_hW0iMrbyL6ad3yP90xAilw_jWer4x2U';
 const CFG_KEY='gongkao_cloud_config_v2';
 const devicePosition=ExamDevicePosition.create();
 let devicePositionReady=false,lastRenderedKnowledgeId=null,positionScrollTimer=null,readingRestore=null;
+let initialBootComplete=false,deferredInitialNavigation=null,lastHandledHash=location.hash;
+const moduleLoadTasks=new Map();
+function cancelDeferredInitialNavigation(){deferredInitialNavigation=null}
+window.addEventListener('pointerdown',cancelDeferredInitialNavigation,{capture:true,passive:true});
+window.addEventListener('touchstart',cancelDeferredInitialNavigation,{capture:true,passive:true});
+window.addEventListener('wheel',cancelDeferredInitialNavigation,{capture:true,passive:true});
+window.addEventListener('keydown',cancelDeferredInitialNavigation,{capture:true});
 let pendingModuleNavigation=false;
 const $=id=>document.getElementById(id), letters='ABCDE';
 const studyDataLoader=ExamDataLoader.create({fetchImpl:window.fetch.bind(window),dataAnalysis:DataAnalysis});
@@ -250,10 +257,23 @@ const cloudService=ExamCloudService.create({ctx:{get user(){return user},set use
  get state(){return state},set state(value){state=value},
  get guestStartState(){return guestStartState},set guestStartState(value){guestStartState=value}},$,window,document,navigator,repository:progressRepository,gateway:cloudGateway,KEY,CFG_KEY,CLOUD_URL,CLOUD_PUBLIC_KEY,ExamPractice,ExamCloudSync,readJSON,clone,cloudRecord,hasMeaningfulProgress,userKey,pendingKey,metaKey,guestPendingKey,guestBaselineKey,guestOwnerKey,lastAccountKey,persistUserState,persistNoteDrafts,loadNoteDrafts,setStatus,setSyncStatus,renderCloudEntry,cloudBlocked,uiAuth,refreshRenderedProgress,render});
 const {scheduleSync,queueCloud,pushCloud,pullCloud,promoteGuestChanges,applyUser,setupCloud,refreshCloudAutomatically,loadSupabaseWhenOnline,useLocalConflict,useCloudConflict,installLifecycle}=cloudService;
+function refreshRenderedKnowledge(){
+ // Do not replace the article while its saved anchor is still being applied.
+ if(readingRestore?.pending)return;
+ const reading=currentDeviceReading();
+ renderKnowledge();
+ if(reading)restoreDeviceReading({id:selectedTopic,reading});
+}
 function refreshRenderedProgress(){
- // Do not replace the note editor or interrupt a Pencil stroke during syncing.
+ // Cloud/account refreshes must never pull the reader away from the current page.
  if(document.activeElement?.id==='note')updateNoteControls(active);
- else if(!ExamScratch.isDrawing())render();
+ else if(!ExamScratch.isDrawing()&&currentView==='practice'){
+  const card=$('card'),top=card?.getBoundingClientRect().top;
+  render();
+  const nextTop=$('card')?.getBoundingClientRect().top;
+  if(Number.isFinite(top)&&Number.isFinite(nextTop)&&Math.abs(nextTop-top)>.5)
+   window.scrollBy({top:nextTop-top,behavior:'instant'});
+ }
 }
 $('saveCloudConfig').onclick=()=>{
  const url=$('cloudUrl').value.trim(),key=$('cloudKey').value.trim();
@@ -381,13 +401,24 @@ function activateModule(next){
   $('knowledgeSearch').value=knowledgeQuery;
 }
 // Rebind freshly loaded module resources only if that module is currently selected.
-function refreshLoadedModule(module){
+function refreshLoadedModule(module,questionsChanged=true){
  if(currentModule!==module)return;
  bindModuleResources(module);
- if(!QUESTIONS.some(q=>q.id===active))active=QUESTIONS[0]?.id||null;
- if(!knowledgeTopics.some(topic=>topic.id===selectedTopic))selectedTopic=knowledgeTopics[0]?.id||null;
+ const saved=moduleStates[module],questionBookmark=devicePosition.bookmark(module,'practice');
+ if(!QUESTIONS.some(q=>q.id===active)){
+  const preferred=saved.active||questionBookmark?.id;
+  active=QUESTIONS.some(q=>q.id===preferred)?preferred:QUESTIONS[0]?.id||null;
+ }
+ if(!knowledgeTopics.some(topic=>topic.id===selectedTopic)){
+  const preferred=saved.selectedTopic||devicePosition.bookmark(module,'knowledge')?.id;
+  selectedTopic=knowledgeTopics.some(topic=>topic.id===preferred)?preferred:knowledgeTopics[0]?.id||null;
+ }
  if(selectedTopic&&!knowledgeExpanded.size)expandKnowledgeSectionForTopic(selectedTopic);
- if(currentView==='knowledge')renderKnowledge();else render();
+ if(initialBootComplete){
+  if(currentView==='knowledge'&&KNOWLEDGE)refreshRenderedKnowledge();
+  else if(currentView==='practice'&&questionsChanged)refreshRenderedProgress();
+ }
+ tryRestoreDeferredInitialNavigation();
 }
 function moduleResources(module){
  const [questions,knowledge]={
@@ -415,11 +446,13 @@ function hydrateDevicePosition(){
   if(question&&resources.questions.some(q=>q.id===question.id))saved.active=question.id;
   if(topic&&resources.topics.some(t=>t.id===topic.id))saved.selectedTopic=topic.id;
  }
- const argument=moduleStates.argument;
- if(argument.active&&moduleResources('argument').questions.some(q=>q.id===argument.active))active=argument.active;
- if(argument.selectedTopic&&knowledgeTopics.some(t=>t.id===argument.selectedTopic)){
-  selectedTopic=argument.selectedTopic;
-  expandKnowledgeSectionForTopic(selectedTopic);
+ if(currentModule==='argument'){
+  const argument=moduleStates.argument;
+  if(argument.active&&moduleResources('argument').questions.some(q=>q.id===argument.active))active=argument.active;
+  if(argument.selectedTopic&&knowledgeTopics.some(t=>t.id===argument.selectedTopic)){
+   selectedTopic=argument.selectedTopic;
+   expandKnowledgeSectionForTopic(selectedTopic);
+  }
  }
 }
 function currentDeviceReading(){
@@ -525,8 +558,9 @@ function restoreDeviceReading(bookmark){
 
 function restoreDeviceLastPage(){
  hydrateDevicePosition();
- // Explicit valid URLs have priority over local preferences.
- const explicit=restoreHashView();
+ // A route without a concrete item is not a deep link; resume the device bookmark instead.
+ const route=parseHashRoute();
+ const explicit=route?.id?restoreHashView():false;
  if(!explicit){
   const last=devicePosition.last();
   const resources=last?moduleResources(last.module):null;
@@ -542,17 +576,22 @@ function restoreDeviceLastPage(){
   }else render();
  }
  devicePositionReady=true;
- updateViewHash();
+ if(!deferredInitialNavigation)updateViewHash();
  if(currentView==='knowledge'){
   const saved=devicePosition.bookmark(currentModule,'knowledge');
   if(saved?.id===selectedTopic)restoreDeviceReading(saved);
  }
+ try{performance.mark('exam:bookmark-restored')}catch(_){}
 }
 
 function updateViewHash(){
  const id=currentView==='knowledge'?selectedTopic:active;
+ if(deferredInitialNavigation&&
+    (deferredInitialNavigation.module!==currentModule||deferredInitialNavigation.view!==currentView||deferredInitialNavigation.id!==id))
+  deferredInitialNavigation=null;
  const prefix=currentModule==='argument'?'':currentModule+'/';
  history.replaceState(null,'','#'+prefix+currentView+(id?'/'+encodeURIComponent(id):''));
+ lastHandledHash=location.hash;
  rememberDevicePage();
 }
 // Desktop: live subject selectors live inside the left study library.
@@ -610,7 +649,13 @@ function switchView(view,updateHash=true,restoreReading=true){
  if(savedReading?.id===selectedTopic)restoreDeviceReading(savedReading);
 }
 function openKnowledge(id,scrollToArticle=false,source='button'){
- if(!knowledgeTopic(id))return;
+ if(!knowledgeTopic(id)){
+  const module=currentModule;
+  void ensureModuleReady(module,'knowledge').then(()=>{
+   if(currentModule===module&&knowledgeTopic(id))openKnowledge(id,scrollToArticle,source);
+  }).catch(error=>console.warn('知识体系加载失败',error));
+  return;
+ }
  ExamKnowledgeSheet.close(false);
  // Capture the old lesson before changing selectedTopic or rebuilding its DOM.
  // Otherwise a jump from 7.4 to lesson 5 discards lesson 7's subsection.
@@ -640,22 +685,79 @@ function openKnowledge(id,scrollToArticle=false,source='button'){
 }
 function openPractice(id){
  groupPracticeIds=null;
- if(!QUESTIONS.some(q=>q.id===id))return;
+ if(!QUESTIONS.some(q=>q.id===id)){
+  const module=currentModule;
+  void ensureModuleReady(module,'practice').then(()=>{
+   if(currentModule===module&&QUESTIONS.some(q=>q.id===id))openPractice(id);
+  }).catch(error=>console.warn('习题模块加载失败',error));
+  return;
+ }
  active=id;
  category='全部';wrongOnly=false;reviewOnly=false;importantOnly=false;
   switchView('practice',true,false);
  rememberDevicePage();
  window.scrollTo({top:0,behavior:'smooth'});
 }
-function restoreHashView(){
+function parseHashRoute(){
  let route;
  try{route=decodeURIComponent(location.hash.slice(1)).match(/^(?:(formal|figure|data|verbal)\/)?(knowledge|practice)(?:\/(.+))?$/)}
- catch(_){return false}
+ catch(_){return null}
+ if(!route)return null;
+ return {module:route[1]||'argument',view:route[2],id:route[3]||null};
+}
+function initialNavigationIsValid(target){
+ if(!target?.id)return false;
+ const resources=moduleResources(target.module);
+ return (target.view==='knowledge'?resources.topics:resources.questions).some(item=>item.id===target.id);
+}
+function tryRestoreDeferredInitialNavigation(){
+ const pending=deferredInitialNavigation;
+ if(!pending||!devicePositionReady)return false;
+ if(pending.source==='url'&&location.hash!==pending.hash){deferredInitialNavigation=null;return false}
+ if(pending.source==='device'){
+  const last=devicePosition.last();
+  if(last?.module!==pending.module||last?.view!==pending.view||last?.id!==pending.id){
+   deferredInitialNavigation=null;return false;
+  }
+ }
+ if(!initialNavigationIsValid(pending))return false;
+ deferredInitialNavigation=null;
+ if(currentModule!==pending.module)activateModule(pending.module);
+ if(pending.view==='knowledge'){
+  selectedTopic=pending.id;expandKnowledgeSectionForTopic(pending.id);
+  knowledgeQuery='';$('knowledgeSearch').value='';
+ }else active=pending.id;
+ switchView(pending.view,false,false);
+ if(pending.view==='knowledge'){
+  const saved=devicePosition.readingFor(pending.module,pending.id);
+  if(saved?.reading)restoreDeviceReading(saved);
+ }
+ updateViewHash();
+ return true;
+}
+function restoreHashView(){
+ const route=parseHashRoute();
  if(!route)return false;
- const module=route[1]||'argument',id=route[3],view=route[2];
+ const {module,view}=route;
  if(module==='verbal'&&view==='knowledge')return false;
  if(module==='figure'&&(view!=='knowledge'||!FIGURE_KNOWLEDGE))return false;
- const resources=moduleResources(module);
+ if(!route.id){
+  if(!devicePositionReady)return false;
+  const last=devicePosition.last(),available=last?moduleResources(last.module):null;
+  const validLast=last&&(last.view==='knowledge'?available.topics:available.questions).some(item=>item.id===last.id);
+  if(!validLast)return false;
+  activateModule(last.module);
+  if(last.view==='knowledge'){selectedTopic=last.id;expandKnowledgeSectionForTopic(last.id)}
+  else active=last.id;
+  switchView(last.view,false,false);
+  updateViewHash();
+  if(last.view==='knowledge'){
+   const saved=devicePosition.bookmark(last.module,'knowledge');
+   if(saved?.id===selectedTopic)restoreDeviceReading(saved);
+  }
+  return true;
+ }
+ const id=route.id,resources=moduleResources(module);
  // Ignore stale or unknown IDs. A valid shared URL always wins over the
  // device bookmark, but a broken link must not strand the reader.
  if(id&&!(view==='knowledge'?resources.topics:resources.questions).some(item=>item.id===id)){
@@ -695,10 +797,20 @@ function restoreHashView(){
  }
  return true;
 }
+async function loadArgumentQuestions(){
+ if(ARGUMENT_QUESTIONS.length)return ARGUMENT_QUESTIONS;
+ const data=await studyDataLoader.loadArgumentQuestions();
+ ARGUMENT_QUESTIONS=data;
+ $('questionCount').textContent=data.length;
+ refreshLoadedModule('argument',true);
+ return data;
+}
 async function loadKnowledge(){
+ if(ARGUMENT_KNOWLEDGE)return ARGUMENT_KNOWLEDGE;
  try{
   ARGUMENT_KNOWLEDGE=await studyDataLoader.loadArgumentKnowledge(ARGUMENT_QUESTIONS);
-  refreshLoadedModule('argument');
+  refreshLoadedModule('argument',false);
+  return ARGUMENT_KNOWLEDGE;
  }catch(error){
   console.warn('知识库加载失败',error);
   if(currentModule==='argument'){
@@ -706,16 +818,20 @@ async function loadKnowledge(){
    $('knowledgeCount').textContent='不可用';
    $('knowledgeCard').innerHTML='<div class="kb-load-state">知识体系暂时无法加载，请刷新页面重试。错题练习不受影响。</div>';
   }
+  return null;
  }
 }
 async function loadFormalData(){
+ if(FORMAL_QUESTIONS.length&&FORMAL_KNOWLEDGE)return {questions:FORMAL_QUESTIONS,knowledge:FORMAL_KNOWLEDGE};
  const loaded=await studyDataLoader.loadFormalData(ARGUMENT_QUESTIONS,ARGUMENT_KNOWLEDGE);
  FORMAL_QUESTIONS=loaded.questions;
  FORMAL_KNOWLEDGE=loaded.knowledge;
  $('questionCount').textContent=ARGUMENT_QUESTIONS.length+FORMAL_QUESTIONS.length;
- refreshLoadedModule('formal');
+ refreshLoadedModule('formal',true);
+ return loaded;
 }
 async function loadDataAnalysis(){
+ if(DATA_QUESTIONS.length&&DATA_KNOWLEDGE)return {materials:DATA_MATERIALS,questions:DATA_QUESTIONS,knowledge:DATA_KNOWLEDGE};
  const loaded=await studyDataLoader.loadDataAnalysis({
   argumentQuestions:ARGUMENT_QUESTIONS,
   formalQuestions:FORMAL_QUESTIONS,
@@ -726,9 +842,11 @@ async function loadDataAnalysis(){
  DATA_QUESTIONS=loaded.questions;
  DATA_KNOWLEDGE=loaded.knowledge;
  $('questionCount').textContent=ARGUMENT_QUESTIONS.length+FORMAL_QUESTIONS.length+DATA_QUESTIONS.length;
- refreshLoadedModule('data');
+ refreshLoadedModule('data',true);
+ return loaded;
 }
 async function loadVerbalData(){
+ if(VERBAL_CATEGORIES.length)return {categories:VERBAL_CATEGORIES,questions:VERBAL_QUESTIONS};
  try{
   const {categories,questions}=await studyDataLoader.loadVerbalData();
   VERBAL_CATEGORIES=categories;
@@ -738,24 +856,76 @@ async function loadVerbalData(){
   verbalLoadFailed=true;
   console.warn('言语理解题库加载失败',error);
  }
- refreshLoadedModule('verbal');
+ refreshLoadedModule('verbal',true);
+ return {categories:VERBAL_CATEGORIES,questions:VERBAL_QUESTIONS};
 }
 async function loadFigureKnowledge(){
+ if(FIGURE_KNOWLEDGE)return FIGURE_KNOWLEDGE;
  try{
   FIGURE_KNOWLEDGE=await studyDataLoader.loadFigureKnowledge();
   $('figureModuleTab').hidden=currentView!=='knowledge';
+  refreshLoadedModule('figure',false);
+  return FIGURE_KNOWLEDGE;
  }catch(error){
   console.warn('图形推理知识体系加载失败',error);
+  return null;
  }
 }
-$('tabKnowledge').onclick=()=>{activateModule('argument');switchView('knowledge')};
-$('tabPractice').onclick=()=>{activateModule('argument');switchView('practice')};
-$('tabFormalKnowledge').onclick=()=>{activateModule('formal');switchView('knowledge')};
-$('tabFormalPractice').onclick=()=>{activateModule('formal');switchView('practice')};
-$('tabFigureKnowledge').onclick=()=>{activateModule('figure');switchView('knowledge')};
-$('tabDataKnowledge').onclick=()=>{activateModule('data');switchView('knowledge')};
-$('tabDataPractice').onclick=()=>{activateModule('data');switchView('practice')};
-$('tabVerbalPractice').onclick=()=>{activateModule('verbal');switchView('practice')};
+function ensureModuleReady(module,view){
+ const pending=moduleLoadTasks.get(module);
+ if(pending)return pending.then(()=>ensureModuleReady(module,view));
+ const task=(async()=>{
+  if(module==='verbal'){if(!VERBAL_CATEGORIES.length)await loadVerbalData();return}
+  if(module==='figure'){if(!FIGURE_KNOWLEDGE)await loadFigureKnowledge();return}
+  if(module==='argument'){
+   if(!ARGUMENT_QUESTIONS.length)await loadArgumentQuestions();
+   if(view==='knowledge'&&!ARGUMENT_KNOWLEDGE)await loadKnowledge();
+   return;
+  }
+  if(module==='formal'){
+   await ensureModuleReady('argument','knowledge');
+   if(!FORMAL_QUESTIONS.length||!FORMAL_KNOWLEDGE)await loadFormalData();
+   return;
+  }
+  if(module==='data'){
+   await ensureModuleReady('formal','practice');
+   if(!DATA_QUESTIONS.length||!DATA_KNOWLEDGE)await loadDataAnalysis();
+  }
+ })();
+ const tracked=task.finally(()=>{if(moduleLoadTasks.get(module)===tracked)moduleLoadTasks.delete(module)});
+ moduleLoadTasks.set(module,tracked);
+ return tracked;
+}
+async function loadRemainingModules(){
+ const core=(async()=>{
+  await ensureModuleReady('argument','knowledge');
+  await ensureModuleReady('formal','practice');
+  await ensureModuleReady('data','practice');
+ })();
+ const independent=Promise.all([
+  ensureModuleReady('verbal','practice'),
+  ensureModuleReady('figure','knowledge')
+ ]);
+ const results=await Promise.allSettled([core,independent]);
+ hydrateDevicePosition();
+ updatePersonalCount();
+ tryRestoreDeferredInitialNavigation();
+ for(const result of results)if(result.status==='rejected')console.warn('后台学习模块加载失败',result.reason);
+}
+ function navigateToModule(module,view){
+ void ensureModuleReady(module,view).then(()=>{
+  activateModule(module);
+  switchView(view);
+ }).catch(error=>console.warn('学习模块加载失败',error));
+}
+$('tabKnowledge').onclick=()=>navigateToModule('argument','knowledge');
+$('tabPractice').onclick=()=>navigateToModule('argument','practice');
+$('tabFormalKnowledge').onclick=()=>navigateToModule('formal','knowledge');
+$('tabFormalPractice').onclick=()=>navigateToModule('formal','practice');
+$('tabFigureKnowledge').onclick=()=>navigateToModule('figure','knowledge');
+$('tabDataKnowledge').onclick=()=>navigateToModule('data','knowledge');
+$('tabDataPractice').onclick=()=>navigateToModule('data','practice');
+$('tabVerbalPractice').onclick=()=>navigateToModule('verbal','practice');
 $('knowledgeSearch').oninput=e=>{
  if(ExamKnowledgeSheet.isOpen()){
   knowledgeQuery=e.target.value;
@@ -768,7 +938,19 @@ $('knowledgeSearch').oninput=e=>{
  renderKnowledge();
  if(currentView==='knowledge'&&selectedTopic)updateViewHash();
 };
-window.addEventListener('hashchange',restoreHashView);
+function handleRouteHistory(){
+ if(location.hash===lastHandledHash)return;
+ lastHandledHash=location.hash;
+ restoreHashView();
+}
+window.addEventListener('hashchange',handleRouteHistory);
+window.addEventListener('popstate',handleRouteHistory);
+window.addEventListener('pageshow',event=>{
+ if(!event.persisted||!devicePositionReady)return;
+ const route=parseHashRoute(),currentId=currentView==='knowledge'?selectedTopic:active;
+ const target=route?.id?route:devicePosition.last();
+ if(target&&(target.module!==currentModule||target.view!==currentView||target.id!==currentId))restoreHashView();
+});
 
 let groupPracticeIds=null,groupPracticeScope=null;
 const practiceModel=ExamPracticeViewModel.create({ctx:{get currentModule(){return currentModule},
@@ -1136,12 +1318,14 @@ function downloadBackup(label=''){
  a.href=url;a.download='公考错题记录备份'+suffix+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 $('academicKnowledgeMode').onclick=()=>{
- if(currentModule==='verbal')activateModule(lastKnowledgeModule);
- switchView('knowledge');
+ const target=currentModule==='verbal'?lastKnowledgeModule:currentModule;
+ if(currentModule==='verbal')activateModule(target);
+ void ensureModuleReady(target,'knowledge').then(()=>{if(currentModule===target)switchView('knowledge')});
 };
 $('academicPracticeMode').onclick=()=>{
- if(currentModule==='figure')activateModule(lastPracticeModule);
- switchView('practice');
+ const target=currentModule==='figure'?lastPracticeModule:currentModule;
+ if(currentModule==='figure')activateModule(target);
+ void ensureModuleReady(target,'practice').then(()=>{if(currentModule===target)switchView('practice')});
 };
 $('exportBackup').onclick=()=>downloadBackup();
 $('importBackup').onchange=async e=>{
@@ -1234,10 +1418,14 @@ function updatePersonalCount(){ $('questionCount').textContent=ARGUMENT_QUESTION
 const personalBank=ExamPersonalBank.create({getClient:()=>db,getUser:()=>user,storage:progressRepository,onChange:()=>{
  if(!personalReady)return;
  const prior=active,oldQuestion=QUESTIONS.find(q=>q.id===active);bindModuleResources(currentModule);updatePersonalCount();
+ const restored=tryRestoreDeferredInitialNavigation();
  const nextQuestion=QUESTIONS.find(q=>q.id===active);
  if(oldQuestion?.personalQuestion&&nextQuestion&&JSON.stringify(oldQuestion)!==JSON.stringify(nextQuestion))ExamPractice.leave();
  if(!QUESTIONS.some(q=>q.id===active)){groupPracticeIds=null;ExamPractice.leave();active=QUESTIONS[0]?.id||null}
- if(prior!==active||(!ExamScratch.isDrawing()&&document.activeElement?.id!=='note')){if(currentView==='knowledge')renderKnowledge();else render()}
+ if(!restored&&(prior!==active||(!ExamScratch.isDrawing()&&document.activeElement?.id!=='note'))){
+  if(currentView==='knowledge')refreshRenderedKnowledge();
+  else refreshRenderedProgress();
+ }
 }});
 function personalCategories(module){
  if(module==='verbal')return VERBAL_CATEGORIES.slice();
@@ -1249,7 +1437,13 @@ const personalEditor=ExamPersonalEditor.create({bank:personalBank,getUser:()=>us
 function syncPersonalAccount(){
  if(currentView==='knowledge')refreshKnowledgeComments();
  const changed=personalBank.account();personalEditor.syncDevice();
- if(changed){bindModuleResources(currentModule);if(!QUESTIONS.some(q=>q.id===active))active=QUESTIONS[0]?.id||null;updatePersonalCount()}
+ if(changed){
+  bindModuleResources(currentModule);
+  if(!QUESTIONS.some(q=>q.id===active))active=QUESTIONS[0]?.id||null;
+  updatePersonalCount();
+  const restored=tryRestoreDeferredInitialNavigation();
+  if(!restored&&currentView==='knowledge')refreshRenderedKnowledge();
+ }
  if(personalReady&&user)void personalBank.refresh();
 }
 window.addEventListener('focus',()=>{if(personalReady&&user)void personalBank.refresh()});
@@ -1278,20 +1472,31 @@ async function boot(){
  academicPlaceTabs();
  ExamLayout.init();
  ExamKnowledgeSheet.init();
- const data=await studyDataLoader.loadArgumentQuestions();
- QUESTIONS=data;
- ARGUMENT_QUESTIONS=data;
- active=data[0].id;
- $('questionCount').textContent=data.length;
- render();
- await setupCloud();
- await loadKnowledge();
- await loadFormalData();
- await loadDataAnalysis();
- await loadVerbalData();
- await loadFigureKnowledge();
+ const route=parseHashRoute(),bookmark=devicePosition.last();
+ const preferred=route?.id?{...route,source:'url',hash:location.hash}:
+  bookmark?{...bookmark,source:'device'}:{module:'argument',view:'practice',id:null,source:'default'};
+ let preferredLoaded=false;
+ try{await ensureModuleReady(preferred.module,preferred.view);preferredLoaded=true}
+ catch(error){console.warn('首屏目标模块加载失败，尝试恢复本机默认位置',error)}
+ const preferredValid=preferredLoaded&&initialNavigationIsValid(preferred);
+ if(preferred.source==='url'&&preferred.id&&!preferredValid&&String(preferred.id).includes('-personal-'))
+  deferredInitialNavigation=preferred;
+ let bookmarkValid=false;
+ if(bookmark&&(preferred.source!=='url'||!preferredValid)&&
+    !(preferred.source==='device'&&preferred.id===bookmark.id)){
+  try{await ensureModuleReady(bookmark.module,bookmark.view);bookmarkValid=initialNavigationIsValid(bookmark)}
+  catch(error){console.warn('本机上次位置加载失败',error)}
+ }else if(bookmark&&preferred.source==='device')bookmarkValid=preferredValid;
+ if(preferred.source==='device'&&bookmark&&!preferredValid&&String(bookmark.id).includes('-personal-'))
+  deferredInitialNavigation={...preferred,source:'device'};
+ if(!preferredValid&&!bookmarkValid)await ensureModuleReady('argument','practice');
+ if(ARGUMENT_QUESTIONS.length)bindModuleResources('argument');
  restoreDeviceLastPage();
+ initialBootComplete=true;
  personalReady=true;syncPersonalAccount();updatePersonalCount();
+ try{performance.mark('exam:first-render')}catch(_){}
+ void setupCloud();
+ void loadRemainingModules().catch(error=>console.warn('后台学习模块加载失败',error));
 }
 boot().catch(error=>{
  console.error('题库加载失败',error);

@@ -82,7 +82,7 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
   assert.match(await tally(page),/练习 3 次.*计入正确率 2 次.*答对 1 次.*正确率 50%/);
   assert.equal(await page.locator('#note').inputValue(),'保留旧复盘');
   await page.reload({waitUntil:'domcontentloaded'});
-  await ready(page);
+  await page.waitForFunction(()=>devicePositionReady&&currentView==='practice'&&QUESTIONS.some(q=>q.id===active),{timeout:20000});
   assert.equal(await page.locator('#card .result').count(),0,
     'Page reload must not restore the last submitted outcome');
   assert.equal(await page.locator('#card .choice.chosen').count(),0);

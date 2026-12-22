@@ -219,7 +219,7 @@ flowchart TD
 
 模块只持有注入的 `fetch` 和 `DataAnalysis` API，不访问 DOM、localStorage、Supabase、路由或全局应用状态。它不决定加载时机、不缓存权威数据，也不改写 JSON 文件；资料分析现有运行时分类派生仍由既有 `DataAnalysis` 完成。
 
-`index.html` 保留原有启动顺序：论证题库 → 首屏渲染 → 云同步初始化 → 论证知识树 → 形式逻辑数据 → 资料分析数据 → 恢复设备位置。页面只负责把 loader 返回值写入现有状态并执行原有 UI 刷新。
+`index.html` 仍按经典脚本顺序加载模块，但启动策略改为本地优先：先解析具体 hash 路由或设备书签，只加载恢复该目标所需的最小依赖；完成页面渲染与阅读位置恢复后，再异步启动 Supabase 会话/云端拉取，并在后台补齐其他学习模块。Supabase SDK 不再作为解析阻塞脚本，动态异步加载。数据 JSON 继续使用 `cache: 'no-cache'`，Service Worker 继续 Network First，保证联网时优先读取最新题库；本次不改变云端 schema、进度合并规则或设备本地书签结构。
 
 新增模块级测试覆盖七份资源、`no-cache` 请求、重复 ID、跨模块引用、格式错误和 HTTP 失败；静态校验检查脚本顺序、无 DOM/存储/云端依赖及启动顺序。`sw.js` shell cache 更新为 v43，确保新模块离线可用。
 

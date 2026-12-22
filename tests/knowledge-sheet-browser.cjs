@@ -10,7 +10,7 @@ const {chromium}=require('playwright');
   await page.goto(process.env.TEST_URL||'http://127.0.0.1:8000/');
   await page.waitForFunction(()=>typeof devicePositionReady!=='undefined'&&devicePositionReady);
   await page.evaluate(()=>{activateModule('data');openKnowledge('data-topic-course-07-fraction-mix')});
-  await page.waitForTimeout(400);
+  await page.locator('#knowledgeCard .kb-heading').waitFor({state:'visible',timeout:30000});
   const fab=page.locator('#knowledgeDirectoryFab'),sheet=page.locator('#knowledgeDirectorySheet');
   assert.equal(await page.locator('#knowledgeSidebar').evaluate(e=>getComputedStyle(e).display),'none');
   assert.ok(await fab.isVisible());

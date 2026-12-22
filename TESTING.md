@@ -1,3 +1,12 @@
+## 启动性能与本地优先恢复（2026-12-22）
+
+- [ ] 启动时先恢复设备上次的模块、视图、题目/知识点和知识小节滚动位置；目标模块依赖就绪后即可呈现，不等待 Supabase SDK、云端拉取或其他模块。
+- [ ] 人为延迟 Supabase SDK 与非目标模块资源，确认本地书签仍先恢复；后台会话、云端拉取和其余模块完成后，不覆盖当前题目、知识点、滚动位置或未提交交互。
+- [ ] 直接打开带有效 hash 的浏览器历史记录优先使用 URL；无 ID 的裸 hash、无 hash 使用设备书签；失效 ID 回退到最近有效本地位置。覆盖 hashchange、popstate 与 BFCache pageshow。
+- [ ] 个人题目书签在账号本地题库加载后恢复；用户在等待期间主动导航/操作后，不允许延迟恢复抢走当前页面。
+- [ ] Supabase 离线/SDK 加载失败时，本地学习仍可使用；联网后恢复同步。题库 JSON 继续 no-cache，Service Worker 保持 Network First；新脚本/入口更新后递增 PWA shell 版本。
+- [ ] 执行 node tests/validate-pwa.cjs、node tests/validate-device-position.cjs、tests/device-resume-browser.cjs 及完整 Academic UI browser smoke；真实 iPad/PWA 与账号双设备另行验收。
+
 ## 桌面大屏自适应（2026-12-21）
 
 - [ ] 1500/1920/2560px：知识与习题共享左栏几何，外层随窗口增长，普通正文逐步增宽。
