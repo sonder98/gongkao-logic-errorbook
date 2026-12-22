@@ -70,14 +70,60 @@ async function testFullBank(page) {
     elements.map(element => [element.dataset.category, Number(element.querySelector('.exam-category-count').textContent)]));
   assert.deepEqual(groups, categories.map(category => [category,
     questions.filter(question => question.category === category).length]));
-  const tableQuestion = questions.find(question => question.id === 'verbal-4bf4d6cd00e2b349');
-  if (tableQuestion) {
-    await page.evaluate(id => openPractice(id), tableQuestion.id);
+  const collectTables = blocks => blocks.flatMap(block =>
+    block.type === 'table' ? [block] :
+      block.type === 'list' ? block.items.flatMap(collectTables) : []);
+  const tableQuestions = questions.map(question => ({
+    question,
+    tables: (question.analysis.sections || []).flatMap(section => collectTables(section.blocks || []))
+  })).filter(entry => entry.tables.length);
+  let renderedTableCount = 0;
+  for (const { question, tables } of tableQuestions) {
+    for (const [tableIndex, table] of tables.entries()) {
+      const cells = [...(table.headers || []), ...(table.rows || []).flat()];
+      for (const [cellIndex, cell] of cells.entries()) {
+        assert.ok(typeof cell === 'string' || Array.isArray(cell),
+          question.id + ' table ' + (tableIndex + 1) + ' cell ' + (cellIndex + 1) + ' must be a string or runs array');
+        if (Array.isArray(cell)) {
+          assert.ok(cell.every(run => run && typeof run.text === 'string'),
+            question.id + ' table ' + (tableIndex + 1) + ' cell ' + (cellIndex + 1) + ' has an invalid text run');
+        }
+      }
+    }
+    await page.evaluate(id => openPractice(id), question.id);
     await page.locator('#show').click();
-    assert.equal(await page.locator('.verbal-analysis table tbody tr').count(), 2);
-    assert.equal(await page.locator('.verbal-analysis table thead th').count(), 4);
-    assert.match(await page.locator('.verbal-analysis table strong').first().textContent(), /前半部分/);
+    const renderedTables = page.locator('.verbal-analysis-table table');
+    assert.equal(await renderedTables.count(), tables.length, question.id + ' table count');
+    for (const [tableIndex, table] of tables.entries()) {
+      const rendered = renderedTables.nth(tableIndex);
+      const renderedText = await rendered.innerText();
+      assert.ok(!renderedText.includes('[object Object]'), question.id + ' table ' + (tableIndex + 1) + ' must not stringify objects');
+      for (const cell of [...(table.headers || []), ...(table.rows || []).flat()]) {
+        const expectedText = Array.isArray(cell) ? cell.map(run => run.text).join('') : cell;
+        if (expectedText) assert.ok(renderedText.includes(expectedText),
+          question.id + ' table ' + (tableIndex + 1) + ' is missing cell text: ' + expectedText);
+      }
+    }
+    renderedTableCount += tables.length;
   }
+  assert.ok(renderedTableCount > 0, 'The verbal question bank must exercise structured tables');
+
+  const studioQuestion = questions.find(question => question.id === 'verbal-photography-studios-industry-rise-fall');
+  assert.ok(studioQuestion, 'The photography studios question must remain');
+  const studioTable = collectTables(studioQuestion.analysis.sections.flatMap(section => section.blocks || []))[0];
+  assert.ok(studioTable, 'The photography studios comparison table must remain');
+  const cellText = cell => cell.map(run => run.text).join('');
+  assert.deepEqual(studioTable.headers.map(cellText), [
+    '对比维度', 'B. 如鱼得水（当选）', 'D. 声名鹊起（排除）'
+  ]);
+  assert.deepEqual(studioTable.rows.map(row => row.map(cellText)), [
+    ['白话释义', '如同鱼得到水一般，遇到契合自身发展的环境或条件而得以顺畅发展',
+      '名声迅速大振、知名度大幅提高（核心词根在“声名”，并非单纯“迅速兴起”）'],
+    ['语境对照', '与前文传统照相馆难以适应冲击、日子艰难构成处境反差',
+      '落点在“名气与知名度”，与前文生存经营状态的困难难以构成反义对照'],
+    ['搭配对象', '典故虽源于人物关系，但通常可扩展至企业、行业、业态等经营主体；“数码时代”恰对应“水”',
+      '多用于具体人物、作品或单个品牌，直接与泛指的一类业态“各种影楼和摄影工作室”裸拼不够协调']
+  ]);
   const pending = questions.find(question => question.sourceIncomplete);
   if (pending) {
     await page.evaluate(id => openPractice(id), pending.id);
