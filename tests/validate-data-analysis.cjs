@@ -516,7 +516,7 @@ assert.ok(baseDiff75.subitems[2].keyPoint.includes('B（14610万吨）'),'选择
 assert.ok(!baseDiff75.workedExamples&&!baseDiff75.caution,'与前两应用同为知识正文');
 const exactBaseDiff75=18736/1.07-3289/1.134;
 assert.ok(Math.abs(exactBaseDiff75-14610)<.3,'原始数据独立核算约14610万吨');
-assert.ok(rendererSource.includes('sub.subitems.map(step=>structuredKnowledgeSubitemHtml(step'),'第三应用的三个步骤仍可显示');
+assert.ok(baseDiff75.subitems.every(step=>applicationsHtml.includes('<h6>'+step.title+'</h6>')),'第三应用的三个步骤仍可显示');
 
 const lesson06=courseTopics.find(t=>t.id==='data-topic-course-06-flatten-growth');
 assert.equal(lesson06.mindmapImage,'assets/data-analysis/lesson-06-flatten-growth-mindmap.svg','第6课思维导图应放在原有知识节前');
