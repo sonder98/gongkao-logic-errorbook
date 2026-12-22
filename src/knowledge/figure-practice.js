@@ -25,7 +25,7 @@
    }
    for(const [host,group] of groups){
     const items=byNode.get(host);
-    if(items&&group.section.parentElement===host&&group.questions.length===items.length&&
+    if(items&&host.nextElementSibling===group.section&&group.questions.length===items.length&&
        group.questions.every((q,i)=>q===items[i]))continue;
     group.section.remove();
     groups.delete(host);
@@ -103,7 +103,7 @@
      const dx=finger.clientX-x,dy=finger.clientY-y;
      if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)move(dx<0?1:-1);
     },{passive:true});
-    host.append(section);
+    host.after(section);
    }
    refresh();
   }
