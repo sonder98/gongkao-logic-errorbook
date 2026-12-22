@@ -23,6 +23,11 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
   return {ok:true,json:async()=>drills};
  }});
  assert.equal(await drillLoader.loadFigurePractice(book),drills);
+ assert.deepEqual(drills[0].knowledgeNodeIds,['figure-different-pattern-face-details']);
+ for(const bad of [['figure-different-pattern-lifelike'],['figure-different-pattern-face-details','figure-different-pattern-line-details']]){
+  const invalidPlacement=createLoader({fetchImpl:async()=>({ok:true,json:async()=>[{...drills[0],knowledgeNodeIds:bad}]})});
+  await assert.rejects(invalidPlacement.loadFigurePractice(book),/图形推理练习题目格式错误/);
+ }
  const invalidDrill=createLoader({fetchImpl:async()=>({ok:true,json:async()=>[{...drills[0],knowledgeNodeIds:['unknown']}]})});
  await assert.rejects(invalidDrill.loadFigurePractice(book),/图形推理练习题目格式错误/);
  for(const q of drills){const png=fs.readFileSync(path.join(__dirname,'..',q.image));assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[q.width,q.height])}

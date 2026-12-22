@@ -204,7 +204,7 @@
   }
   function structuredKnowledgeItemHtml(item, nested, number=''){
    const titleTag=nested?'h5':'h4', subTag=nested?'h6':'h5';
-   return '<article class="kb-structured-item"><'+titleTag+figureHeadingAttrs(number,item.title)+'>'+safe(item.title)+'</'+titleTag+'>'+
+   return '<article class="kb-structured-item"'+(isFigureAnchor(item.id)?' id="'+safe(item.id)+'"':'')+'><'+titleTag+figureHeadingAttrs(number,item.title)+'>'+safe(item.title)+'</'+titleTag+'>'+
     structuredKnowledgeDetailsHtml(item)+
     (item.subitems?.length?'<div class="kb-structured-subitems">'+
      item.subitems.map((sub,i)=>structuredKnowledgeSubitemHtml(sub,subTag,childNumber(number,i))).join('')+'</div>':'')+

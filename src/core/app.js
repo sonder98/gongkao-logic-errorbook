@@ -361,6 +361,7 @@ const knowledgeComments=ExamKnowledgeComments.create({getUser:()=>user,getClient
 const knowledgeController=ExamKnowledgeController.create({ctx:{orderedQuestions:()=>orderedQuestions(),get KNOWLEDGE(){return KNOWLEDGE},
  get QUESTIONS(){return QUESTIONS},
  get knowledgeTopics(){return knowledgeTopics},
+ get figurePracticeQuestions(){return FIGURE_PRACTICE},
  get knowledgeCatalog(){return knowledgeCatalog},
  get knowledgeQuery(){return knowledgeQuery},
  get currentModule(){return currentModule},

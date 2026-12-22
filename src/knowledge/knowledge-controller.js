@@ -62,6 +62,19 @@ function renderAcademicReadingRail(topic,position){
   rail.append(related);
  }
 }
+function figureCourseNav(topic){
+ if(ctx.currentModule!=='figure'||ctx.selectedTopic!==topic.id)return '';
+ const practiceIds=new Set((ctx.figurePracticeQuestions||[]).map(q=>q.knowledgeNodeIds[0]));
+ const row=(id,number,title,depth,practice=false)=>'<button type="button" class="kb-figure-nav-row'+(practice?' kb-figure-nav-practice':'')+'" data-figure-nav-target="'+safe(id)+'" data-depth="'+depth+'">'+(number?'<span class="kb-figure-nav-number">'+safe(number)+'</span>':'')+'<span>'+safe(title)+'</span></button>';
+ const drill=(node,depth)=>practiceIds.has(node.id)?row('figure-drill-'+node.id,'',node.title+' · 专项练习',depth,true):'';
+ return '<div class="kb-figure-course-nav">'+(topic.contentSections||[]).map((section,i)=>{
+  const number=String(i+1),items=section.items||[],subtopics=section.subtopics||[];
+  return row('kb-structured-'+section.id,number,section.title,1)+
+   items.map((item,j)=>row(item.id,number+'.'+(j+1),item.title,2)+drill(item,2)).join('')+
+   subtopics.map((sub,j)=>row((sub.legacySection?'kb-structured-':'kb-structured-subtopic-')+sub.id,number+'.'+(items.length+j+1),sub.title,2)+drill(sub,2)).join('')+
+   (!items.length&&!subtopics.length?drill(section,1):'');
+ }).join('')+'</div>';
+}
 function renderKnowledge(directoryOnly=false){
  if(!ctx.KNOWLEDGE){
   $('knowledgeCount').textContent='—';
@@ -104,6 +117,7 @@ function renderKnowledge(directoryOnly=false){
    navHtml+='<div class="kb-topic-list">';
    for(const topic of topics){
     navHtml+='<button type="button" class="kb-nav-item '+(ctx.selectedTopic===topic.id?'current':'')+'" data-knowledge-topic="'+safe(topic.id)+'" title="'+safe(topic.title)+'" aria-current="'+(ctx.selectedTopic===topic.id?'true':'false')+'"><span>'+safe(topic.title)+'</span></button>';
+    navHtml+=figureCourseNav(topic);
    }
    navHtml+='</div>';
   }
@@ -141,6 +155,14 @@ function renderKnowledge(directoryOnly=false){
   }
  });
  nav.querySelectorAll('[data-knowledge-topic]').forEach(button=>button.onclick=()=>openKnowledge(button.dataset.knowledgeTopic));
+ nav.querySelectorAll('[data-figure-nav-target]').forEach(button=>button.onclick=()=>{
+  const id=button.dataset.figureNavTarget;
+  ExamKnowledgeSheet.close(false);
+  const target=document.getElementById(id);
+  if(!target||!$('knowledgeCard').contains(target))return;
+  releaseReadingRestore();
+  target.scrollIntoView({behavior:'instant',block:'start'});
+ });
  if(directoryOnly)return;
  const topic=knowledgeTopic(ctx.selectedTopic);
  if(!topic){

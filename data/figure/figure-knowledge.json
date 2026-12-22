@@ -22,7 +22,8 @@
                       "隐藏线条：内部、外部——高频：三角形、正方形、菱形",
                       "思维：1. 就近原则；2. 找特殊"
                     ]
-                  }
+                  },
+                  "id": "figure-translation-non-grid"
                 },
                 {
                   "title": "宫格类：9/16/25/蜂窝",
@@ -59,7 +60,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "id": "figure-translation-grid"
                 }
               ]
             },
@@ -113,7 +115,8 @@
               "items": [
                 {
                   "title": "有相同，先运算",
-                  "description": "可能图3动"
+                  "description": "可能图3动",
+                  "id": "figure-operation-common-lines"
                 },
                 {
                   "title": "无相同，先旋转",
@@ -122,7 +125,8 @@
                       "13一样，图2动",
                       "23一样，图1动"
                     ]
-                  }
+                  },
+                  "id": "figure-operation-no-common-lines"
                 }
               ]
             }
@@ -144,7 +148,8 @@
               "items": [
                 {
                   "title": "点",
-                  "description": "曲直性、引发的线条数量"
+                  "description": "曲直性、引发的线条数量",
+                  "id": "figure-marker-point"
                 },
                 {
                   "title": "线",
@@ -156,7 +161,8 @@
                       "height": 455,
                       "caption": "黑球标记最长边/最短边"
                     }
-                  ]
+                  ],
+                  "id": "figure-marker-line"
                 },
                 {
                   "title": "角",
@@ -168,7 +174,8 @@
                       "height": 347,
                       "caption": "标记对应的角相加为180"
                     }
-                  ]
+                  ],
+                  "id": "figure-marker-angle"
                 },
                 {
                   "title": "面",
@@ -180,7 +187,8 @@
                       "height": 431,
                       "caption": "小圆作为标记，在大圆的内部还是外部"
                     }
-                  ]
+                  ],
+                  "id": "figure-marker-face"
                 },
                 {
                   "title": "多个标记",
@@ -192,7 +200,8 @@
                       "height": 594,
                       "caption": "标记的面之间是否相连"
                     }
-                  ]
+                  ],
+                  "id": "figure-marker-multiple"
                 }
               ]
             }
@@ -242,7 +251,8 @@
                       "height": 390,
                       "caption": "开闭性，先看是否存在面，然后看是否全封/半封"
                     }
-                  ]
+                  ],
+                  "id": "figure-lifelike-open-closed"
                 }
               ]
             },
@@ -296,7 +306,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "id": "figure-symmetry-axis"
                 }
               ]
             }
@@ -371,7 +382,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "id": "figure-count-strong-features"
                 },
                 {
                   "title": "弱特征",
@@ -425,7 +437,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "id": "figure-count-weak-features"
                 }
               ]
             },
@@ -782,7 +795,8 @@
               "title": "简单：2-4个图案",
               "items": [
                 {
-                  "title": "相离/包含"
+                  "title": "相离/包含",
+                  "id": "figure-position-separate-contain"
                 },
                 {
                   "title": "相交",
@@ -813,7 +827,8 @@
                       "title": "面",
                       "description": "形状、属性、面积"
                     }
-                  ]
+                  ],
+                  "id": "figure-position-intersection"
                 }
               ]
             },
@@ -830,7 +845,8 @@
                       "height": 392,
                       "caption": "1、箭头方向相同；2、图案位置分布都在对角线上"
                     }
-                  ]
+                  ],
+                  "id": "figure-position-complex-relation"
                 }
               ]
             }

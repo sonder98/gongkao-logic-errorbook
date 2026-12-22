@@ -32,8 +32,10 @@
    }
    for(const [host,items] of byNode){
     if(groups.has(host))continue;
-    const section=el('section','figure-drill');section.tabIndex=0;section.setAttribute('aria-label','专项练习');
-    const header=el('div','figure-drill-header'),title=el('strong','','专项练习 · '+items.length+' 题');
+    const section=el('section','figure-drill');section.id='figure-drill-'+items[0].knowledgeNodeIds[0];section.tabIndex=0;
+    const knowledgeTitle=host.querySelector('h3,h4,h5,h6')?.textContent||'';
+    section.setAttribute('aria-label',knowledgeTitle+'专项练习');
+    const header=el('div','figure-drill-header'),title=el('strong','',knowledgeTitle+' · 专项练习 · '+items.length+' 题');
     const controls=el('div','figure-drill-controls'),thumbs=el('div','figure-drill-thumbs'),panel=el('div','figure-drill-panel');
     panel.hidden=true;header.append(title,controls);section.append(header,thumbs,panel);
     let sequence=[],index=0,visit=null,touch=null;

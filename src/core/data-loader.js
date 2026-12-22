@@ -136,6 +136,7 @@
     for(const topic of section.topics){
      if(!validNode(topic)||!Array.isArray(topic.contentSections)||!topic.contentSections.length||
         !topic.contentSections.every(validNode))throw new Error('图形推理知识点格式错误');
+     for(const part of topic.contentSections)if(![...(part.items||[]),...(part.subtopics||[])].every(validNode))throw new Error('图形推理课内二级知识点格式错误');
     }
    }
    return book;
@@ -144,17 +145,14 @@
   async function loadFigurePractice(book){
    const questions=await fetchJson('data/figure/figure-practice.json');
    const nodes=new Set(),ids=new Set();
-   const visit=node=>{
-    if(node.id)nodes.add(node.id);
-    if(node.anchor)nodes.add(node.anchor);
-    for(const key of ['sections','topics','contentSections','subtopics','items','subitems'])
-     for(const child of node[key]||[])visit(child);
-   };
-   visit(book);
+   for(const chapter of book.sections)for(const topic of chapter.topics)for(const section of topic.contentSections){
+    const children=[...(section.items||[]),...(section.subtopics||[])];
+    for(const node of children.length?children:[section])if(node.id)nodes.add(node.id);
+   }
    if(!Array.isArray(questions))throw new Error('图形推理练习格式错误');
    for(const q of questions){
     if(!q||!/^figure-practice-[a-z0-9-]+$/.test(q.id)||ids.has(q.id)||
-     !Array.isArray(q.knowledgeNodeIds)||!q.knowledgeNodeIds.length||new Set(q.knowledgeNodeIds).size!==q.knowledgeNodeIds.length||q.knowledgeNodeIds.some(id=>!nodes.has(id))||
+     !Array.isArray(q.knowledgeNodeIds)||q.knowledgeNodeIds.length!==1||!nodes.has(q.knowledgeNodeIds[0])||
      typeof q.ask!=='string'||!q.ask.trim()||!/^assets\/figure\/[a-z0-9-]+\.(png|webp|jpg)$/.test(q.image)||
      !Number.isInteger(q.width)||q.width<1||!Number.isInteger(q.height)||q.height<1||
      !Array.isArray(q.options)||q.options.length<2||q.options.length>5||q.options.some(s=>typeof s!=='string'||!s.trim())||
