@@ -146,6 +146,12 @@ async function setup(browser,{viewport={width:1280,height:900},userAgent,uid=acc
   await page.waitForFunction(()=>pending.size===0);
   await page.reload();await page.waitForFunction(id=>personalReady&&personalBank.list().some(r=>r.id===id),row.id);
   await page.waitForFunction(id=>layoutFor('中心理解').groups.some(g=>g.ids.includes(id)),row.id);
+  await page.waitForFunction(()=>ARGUMENT_QUESTIONS.length>0&&ARGUMENT_KNOWLEDGE&&
+   FORMAL_QUESTIONS.length>0&&FORMAL_KNOWLEDGE&&DATA_QUESTIONS.length>0&&DATA_KNOWLEDGE&&
+   VERBAL_CATEGORIES.length>0&&FIGURE_KNOWLEDGE,{timeout:30000});
+  await page.waitForFunction(()=>Number(document.getElementById('questionCount').textContent)===
+   ARGUMENT_QUESTIONS.length+FORMAL_QUESTIONS.length+DATA_QUESTIONS.length+VERBAL_QUESTIONS.length+
+   personalBank.list().filter(row=>!row.deleted).length,{timeout:15000});
   assert.deepEqual(await page.evaluate(()=>layoutFor('中心理解').groups[0].ids),[row.id,original]);
   assert.equal(await page.locator('#questionCount').textContent(),String(count+1));
   assert.deepEqual(nativeDialogs,[],'The editor never invokes browser-native confirm/alert dialogs');
