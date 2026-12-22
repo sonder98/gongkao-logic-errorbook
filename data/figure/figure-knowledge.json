@@ -572,6 +572,109 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "id": "figure-different-pattern-point-details",
+                  "title": "点细化",
+                  "subtopics": [
+                    {
+                      "id": "figure-different-pattern-curve-points",
+                      "title": "都有曲线",
+                      "items": [
+                        {
+                          "title": "圆形",
+                          "subitems": [
+                            {
+                              "title": "切点"
+                            },
+                            {
+                              "title": "框点（多边形）",
+                              "subitems": [
+                                {
+                                  "title": "框上点"
+                                },
+                                {
+                                  "title": "框内点",
+                                  "exampleImages": [
+                                    {
+                                      "src": "assets/figure/different-point-circle-frame-intersections.png",
+                                      "width": 781,
+                                      "height": 337,
+                                      "caption": "①给强提示，需要考虑圆框。圆框分框内和框外交点"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "title": "框内面/线",
+                              "exampleImages": [
+                                {
+                                  "src": "assets/figure/different-point-circle-inside.png",
+                                  "width": 929,
+                                  "height": 390,
+                                  "caption": "框点无规律，考虑框内"
+                                }
+                              ]
+                            },
+                            {
+                              "title": "【特殊】圆形相交—笔画—点"
+                            }
+                          ]
+                        },
+                        {
+                          "title": "非圆",
+                          "subitems": [
+                            {
+                              "title": "曲直交点",
+                              "subitems": [
+                                {
+                                  "title": "交点位置",
+                                  "exampleImages": [
+                                    {
+                                      "src": "assets/figure/different-point-curve-line-intersection-position.png",
+                                      "width": 1280,
+                                      "height": 605,
+                                      "caption": "交点位置：都是一曲+4直，模式相同情况下，可以考曲线直线之间的相对位置关系"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "title": "线计算：曲线数/直线数/曲线直线数/曲线对应的圆心角",
+                              "exampleImages": [
+                                {
+                                  "src": "assets/figure/different-point-curve-count.png",
+                                  "width": 726,
+                                  "height": 346,
+                                  "caption": "曲线数量"
+                                },
+                                {
+                                  "src": "assets/figure/different-point-curve-straight-count.png",
+                                  "width": 909,
+                                  "height": 435,
+                                  "caption": "曲直线数量"
+                                },
+                                {
+                                  "src": "assets/figure/different-point-curve-intersection-count.png",
+                                  "width": 1104,
+                                  "height": 425,
+                                  "caption": "曲直交点数是曲线数量的2倍"
+                                },
+                                {
+                                  "src": "assets/figure/different-point-sector-angle.png",
+                                  "width": 1072,
+                                  "height": 505,
+                                  "caption": "扇形的圆心角角度增加"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }

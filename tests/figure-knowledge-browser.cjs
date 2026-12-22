@@ -131,6 +131,20 @@ const topics=book.sections[0].topics;
     const wrapped=await longCaption.evaluate(el=>el.getBoundingClientRect().height>parseFloat(getComputedStyle(el).lineHeight));
     assert.ok(wrapped,'Long line-details caption wraps on mobile');
    }
+   const points=page.locator('#kb-structured-subtopic-figure-different-pattern-point-details');
+   assert.deepEqual(await points.locator('h4').allTextContents(),['点细化','都有曲线']);
+   assert.deepEqual(await points.locator('h5').allTextContents(),['圆形','非圆']);
+   assert.deepEqual(await points.locator('figcaption').allTextContents(),[
+    '①给强提示，需要考虑圆框。圆框分框内和框外交点','框点无规律，考虑框内',
+    '交点位置：都是一曲+4直，模式相同情况下，可以考曲线直线之间的相对位置关系',
+    '曲线数量','曲直线数量','曲直交点数是曲线数量的2倍','扇形的圆心角角度增加'
+   ]);
+   for(const img of await points.locator('img').all()){
+    await img.scrollIntoViewIfNeeded();
+    await img.evaluate(el=>el.decode());
+    const box=await img.boundingBox();
+    assert.ok(box.x>=0&&box.x+box.width<=width+1,'Point details image fits inside the viewport');
+   }
    assert.deepEqual(errors,[]);
    await context.close();
   }
