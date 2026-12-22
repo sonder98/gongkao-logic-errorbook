@@ -35,6 +35,10 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
  const lines=details.subtopics.find(topic=>topic.id==='figure-different-pattern-line-details');
  assert.ok(details.subtopics.indexOf(lines)>details.subtopics.indexOf(faces));
  assert.deepEqual(lines.items.map(item=>item.title),['斜线、相似三角形','贪吃蛇']);
+ const points=details.subtopics.find(topic=>topic.id==='figure-different-pattern-point-details');
+ assert.equal(details.subtopics.indexOf(points),details.subtopics.indexOf(lines)+1);
+ assert.equal(points.subtopics[0].title,'都有曲线');
+ assert.deepEqual(points.subtopics[0].items.map(item=>item.title),['圆形','非圆']);
  const renderer=createRenderer({safe,rich:safe,isData:()=>false,isFigure:()=>true});
  const imagesFor=node=>{
   const children=[...(node.contentSections||[]),...(node.subtopics||[]),...(node.items||[]),...(node.subitems||[])];
@@ -45,6 +49,7 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
  assert.equal(imagesFor(basics).length,7);
  assert.equal(imagesFor(faces).length,3);
  assert.equal(imagesFor(lines).length,4);
+ assert.equal(imagesFor(points).length,7);
  const images=catalog.topics.flatMap(topic=>imagesFor(topic).map(image=>({image,topic})));
  assert.equal(new Set(images.map(({image})=>image.src)).size,images.length);
  const html=catalog.topics.map(renderer.structuredKnowledgeHtml).join('');
