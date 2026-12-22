@@ -1,3 +1,5 @@
+> **2026-12-22 启动性能与本地优先恢复：** 启动先解析具体 URL hash 或设备书签，只加载恢复目标所需依赖；恢复首屏与知识小节阅读位置后，Supabase SDK/会话/云端拉取和其他模块并行后台执行。Supabase SDK 从 HTML 同步脚本改为恢复后动态异步加载；云端用户缓存与同步/冲突保护逻辑不变。hash 无 ID 回退设备书签，失效路由回退有效本地位置，补充 popstate 与 BFCache pageshow 处理；个人题书签在账号本地题库加载后可补恢复。题库 JSON 仍 no-cache、Service Worker 仍 Network First，不得改成 Cache First 或 stale-while-revalidate。PWA v116；浏览器测试人为延迟云 SDK 和非目标模块，验证本地位置先恢复且后台完成不抢走当前页面。
+
 > **2026-12-22 言语理解结构化表格单元格修复：** 第96题 `verbal-photography-studios-industry-rise-fall` 的对比表格正文单元格误存为裸 `{text: ...}` 对象，而 `renderVerbalCell` 只处理字符串或富文本 runs 数组，导致对象被强制转字符串显示为 `[object Object]`。全量递归检查181道言语理解题的44个表格，仅该题的1个表格（9个正文单元格）异常；其余43个表格正常。已按标准 runs 数组修复三行内容，并扩展言语理解浏览器回归：遍历全部表格验证单元格结构、文本呈现及无对象字符串；保留题目ID、题干、选项、答案和其他解析。
 
 > **2026-12-21 论证逻辑新增两道建立／去除联系题：** 依次追加 unknown-high-altitude-songbird-down-feather-classification（答案 A，削弱）和 unknown-smart-streetlights-citywide-energy-saving（答案 C，加强），均归「由因推果-建立／去除联系」。保留用户提供的论证结构、四项辨析、群体上限与个体归属的指标稳定性及局部节能到整体能耗的搭桥方法；仅更新题库、知识关联与校验，不扩写知识正文、不改既有题目和个人记录。论证82→84，分类12→14。

@@ -30,8 +30,18 @@ assert.ok(!/\b(?:QUESTIONS|KNOWLEDGE|currentModule|currentView|state)\s*=/.test(
  'The data loader must not mutate application state');
 assert.ok(sw.includes("'./src/core/data-loader.js'")&&/const CACHE_VERSION = 'v\d+'/.test(sw),
  'The new loader must be included in the new offline shell cache');
-assert.ok(html.includes("await setupCloud();\n await loadKnowledge();\n await loadFormalData();\n await loadDataAnalysis();\n await loadVerbalData();\n await loadFigureKnowledge();\n restoreDeviceLastPage();"),
- 'Startup order must remain unchanged around cloud setup and module data loading');
+const bootStart=html.indexOf('async function boot(){');
+const bootEnd=html.indexOf('boot().catch',bootStart);
+const boot=html.slice(bootStart,bootEnd);
+const restoreIndex=boot.indexOf('restoreDeviceLastPage();');
+const cloudIndex=boot.indexOf('void setupCloud();');
+const remainingIndex=boot.indexOf('void loadRemainingModules()');
+assert.ok(boot.includes('await ensureModuleReady(preferred.module,preferred.view)'),
+ 'Boot must load the selected route/bookmark dependencies first');
+assert.ok(restoreIndex>=0&&cloudIndex>restoreIndex&&remainingIndex>restoreIndex,
+ 'Local restoration must complete before cloud setup and remaining module loads');
+assert.ok(!boot.includes('await setupCloud();'),
+ 'Cloud session and pull must never block the local startup flow');
 assert.doesNotThrow(()=>new Function(loader),'Data loader must parse as a classic browser script');
 
 console.log('Data loader boundaries, script order, app delegation, startup order and PWA cache: OK');
