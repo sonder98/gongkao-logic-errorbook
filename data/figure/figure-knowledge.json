@@ -675,6 +675,162 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "id": "figure-different-pattern-element-details",
+                  "title": "元素细化",
+                  "items": [
+                    {
+                      "title": "=2种元素",
+                      "subitems": [
+                        {
+                          "title": "先运算",
+                          "description": "看两种元素各自的数量变化规律",
+                          "exampleImages": [
+                            {
+                              "src": "assets/figure/different-element-two-elements-count.png",
+                              "width": 793,
+                              "height": 367,
+                              "caption": "数两种图案的数量"
+                            }
+                          ]
+                        },
+                        {
+                          "title": "后换算",
+                          "description": "换算公式：图1+图3=2倍图2（所有图形大小不变）"
+                        },
+                        {
+                          "title": "1种元素，只有两个方向的，也算两种元素",
+                          "description": "依旧可以考虑先运算后换算",
+                          "exampleImages": [
+                            {
+                              "src": "assets/figure/different-element-arrow-conversion.png",
+                              "width": 1136,
+                              "height": 532,
+                              "caption": "1个向下的箭头=2个向上的箭头"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "title": "大于2种元素",
+                      "subitems": [
+                        {
+                          "title": "找相同",
+                          "subitems": [
+                            {
+                              "title": "自己",
+                              "exampleImages": [
+                                {
+                                  "src": "assets/figure/different-element-same-element-lines.png",
+                                  "width": 799,
+                                  "height": 613,
+                                  "caption": "自己的相同元素连线关系"
+                                }
+                              ]
+                            },
+                            {
+                              "title": "邻居",
+                              "exampleImages": [
+                                {
+                                  "src": "assets/figure/different-element-same-element-neighbors.png",
+                                  "width": 956,
+                                  "height": 408,
+                                  "caption": "和相邻比较，有几个元素是相同的"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "title": "无相同",
+                          "subitems": [
+                            {
+                              "title": "属性",
+                              "exampleImages": [
+                                {
+                                  "src": "assets/figure/different-element-element-types.png",
+                                  "width": 1280,
+                                  "height": 561,
+                                  "caption": "元素种类数"
+                                },
+                                {
+                                  "src": "assets/figure/different-element-element-properties.png",
+                                  "width": 1280,
+                                  "height": 326,
+                                  "caption": "（1）封闭图形数量；（2）包含曲线图形数量；（3）元素种类数、开闭性、元素数量"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "figure-different-pattern-relative-position",
+          "title": "【3】图形间位置",
+          "contentSections": [
+            {
+              "id": "figure-different-pattern-simple-position",
+              "title": "简单：2-4个图案",
+              "items": [
+                {
+                  "title": "相离/包含"
+                },
+                {
+                  "title": "相交",
+                  "subitems": [
+                    {
+                      "title": "点",
+                      "description": "切点/交点、曲直性"
+                    },
+                    {
+                      "title": "线",
+                      "description": "数量、长/短、整体/局部、曲线/直线、线的位置",
+                      "exampleImages": [
+                        {
+                          "src": "assets/figure/different-position-intersection-line-count.png",
+                          "width": 1158,
+                          "height": 519,
+                          "caption": "相交线数量"
+                        },
+                        {
+                          "src": "assets/figure/different-position-intersection-line-position.png",
+                          "width": 1201,
+                          "height": 351,
+                          "caption": "线的长短、线的相对位置关系"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "面",
+                      "description": "形状、属性、面积"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "figure-different-pattern-complex-position",
+              "title": "复杂：共同图案+复杂图案",
+              "items": [
+                {
+                  "title": "考虑两者之间位置关系",
+                  "exampleImages": [
+                    {
+                      "src": "assets/figure/different-position-common-pattern-position.png",
+                      "width": 941,
+                      "height": 392,
+                      "caption": "1、箭头方向相同；2、图案位置分布都在对角线上"
+                    }
+                  ]
                 }
               ]
             }
