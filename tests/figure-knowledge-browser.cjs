@@ -165,6 +165,19 @@ const topics=book.sections[0].topics;
    }
    const lines=page.locator('#kb-structured-subtopic-figure-different-pattern-line-details');
    assert.equal(await lines.locator('h4').innerText(),'线细化');
+   for(const [number,title] of [['2.1','面细化'],['2.2','线细化'],['2.2.2','贪吃蛇'],['2.2.2.1','无小球'],['2.2.2.1.1','首尾']]){
+    const heading=page.locator('[data-figure-number="'+number+'"]');
+    assert.equal(await heading.innerText(),title);
+    const layout=await heading.evaluate(el=>{
+     const r=el.getBoundingClientRect(),container=el.parentElement,s=getComputedStyle(container);
+     return {number:getComputedStyle(el,'::before').content,bg:s.backgroundColor,border:s.borderTopWidth,padding:s.paddingLeft,left:r.left,right:r.right,weight:parseInt(getComputedStyle(el).fontWeight)};
+    });
+    assert.equal(layout.number,'"'+number+'"');
+    assert.equal(layout.bg,'rgba(0, 0, 0, 0)','No nested color card');
+    assert.equal(layout.border,'0px');
+    assert.equal(layout.padding,'0px');
+    assert.ok(layout.weight>=700&&layout.left>=0&&layout.right<=width+1);
+   }
    assert.deepEqual(await lines.locator('h5').allTextContents(),['斜线、相似三角形','贪吃蛇']);
    const lineImages=lines.locator('img');
    assert.equal(await lineImages.count(),4);

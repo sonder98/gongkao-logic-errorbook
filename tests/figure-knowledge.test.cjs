@@ -72,6 +72,14 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
  assert.equal(new Set(images.map(({image})=>image.src)).size,images.length);
  const html=catalog.topics.map(renderer.structuredKnowledgeHtml).join('');
  const countHtml=renderer.structuredKnowledgeHtml(count);
+ for(const [number,title] of [['2.1','面细化'],['2.2','线细化'],['2.2.2','贪吃蛇'],['2.2.2.1','无小球'],['2.2.2.1.1','首尾']]){
+  assert.ok(countHtml.includes('data-figure-number="'+number+'"'),'Missing heading '+number);
+  assert.ok(countHtml.includes('aria-label="'+number+' '+title+'"'),'Missing numbered heading '+title);
+ }
+ for(const topic of catalog.topics){
+  const numbers=[...renderer.structuredKnowledgeHtml(topic).matchAll(/data-figure-number="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(numbers).size,numbers.length,'Unique numbers within each figure topic');
+ }
  for(const anchor of ['figure-different-basics-right-angle','figure-different-basics-endpoints']){
   assert.equal((countHtml.match(new RegExp('id="'+anchor+'"','g'))||[]).length,1);
   assert.ok(countHtml.includes('href="#'+anchor+'"'));

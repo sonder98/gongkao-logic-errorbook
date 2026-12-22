@@ -679,3 +679,35 @@ body{
 .figure-drill-feedback p{margin:5px 0}
 .figure-drill-nav{margin-top:12px;gap:5px}
 @media(max-width:480px){.figure-drill-header{padding:10px}.figure-drill-thumbs{padding:10px}.figure-drill-panel{margin:0 10px 10px}.figure-drill-options{grid-template-columns:1fr}.figure-drill-image{padding:3px}}
+
+/* Figure knowledge: numbered document headings, not nested colored cards. */
+.kb-figure-lesson .kb-structured-subtopic,
+.kb-figure-lesson .kb-structured-item,
+.kb-figure-lesson .kb-structured-subitem,
+.kb-figure-lesson .kb-structured-substeps>.kb-structured-subitem{
+ padding:0;border:0;border-radius:0;background:transparent;min-width:0;margin:14px 0 20px;
+}
+.kb-figure-lesson .kb-structured-subitems,
+.kb-figure-lesson .kb-structured-substeps{display:block;gap:0;margin:12px 0 0}
+.kb-figure-lesson .kb-structured-subtopic{margin:24px 0 30px}
+.kb-figure-lesson .kb-structured-subtopic-heading{padding-bottom:10px;border-bottom:1px solid #dce5dc}
+.kb-figure-lesson :is(h4,h5,h6)[data-figure-number]{
+ display:grid;grid-template-columns:max-content minmax(0,1fr);gap:9px;align-items:baseline;
+ color:#274b41;font-family:var(--academic-sans);font-size:15px;font-weight:750;line-height:1.6;
+ margin:0 0 9px;overflow-wrap:anywhere;
+}
+.kb-figure-lesson [data-figure-number]::before{
+ content:attr(data-figure-number);color:var(--academic-rust);font-variant-numeric:tabular-nums;
+ font-size:.88em;font-weight:700;white-space:nowrap;
+}
+.kb-figure-lesson :is(h4,h5,h6)[data-figure-depth="2"]{font-size:21px;font-weight:800;margin-bottom:13px}
+.kb-figure-lesson :is(h4,h5,h6)[data-figure-depth="3"]{font-size:18px;font-weight:750;margin-bottom:10px}
+.kb-figure-lesson :is(h4,h5,h6)[data-figure-depth="4"]{font-size:16px}
+.kb-figure-lesson .kb-structured-desc{text-indent:0;color:#53645a;font-weight:400}
+.kb-figure-lesson .kb-figure-example.kb-example-material{margin-top:12px}
+@media(max-width:800px){
+ .kb-figure-lesson .kb-structured-subtopic{margin:20px 0 25px}
+ .kb-figure-lesson :is(h4,h5,h6)[data-figure-number]{gap:7px}
+ .kb-figure-lesson :is(h4,h5,h6)[data-figure-depth="2"]{font-size:19px}
+ .kb-figure-lesson :is(h4,h5,h6)[data-figure-depth="3"]{font-size:17px}
+}
