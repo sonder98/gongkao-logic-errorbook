@@ -17,6 +17,15 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
  const invalid=createLoader({fetchImpl:async()=>({ok:true,json:async()=>({sections:[{...book.sections[0],topics:[book.sections[0].topics[0],book.sections[0].topics[0]]}]})})});
  await assert.rejects(invalid.loadFigureKnowledge(),/图形推理知识点格式错误/);
 
+ const drills=require('../data/figure/figure-practice.json');
+ const drillLoader=createLoader({fetchImpl:async(file,options)=>{
+  assert.equal(file,'data/figure/figure-practice.json');assert.deepEqual(options,{cache:'no-cache'});
+  return {ok:true,json:async()=>drills};
+ }});
+ assert.equal(await drillLoader.loadFigurePractice(book),drills);
+ const invalidDrill=createLoader({fetchImpl:async()=>({ok:true,json:async()=>[{...drills[0],knowledgeNodeIds:['unknown']}]})});
+ await assert.rejects(invalidDrill.loadFigurePractice(book),/图形推理练习题目格式错误/);
+ for(const q of drills){const png=fs.readFileSync(path.join(__dirname,'..',q.image));assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[q.width,q.height])}
  const catalog=createCatalog(book);
  const firstChapter=book.sections.find(section=>section.id==='figure-same-pattern');
  assert.deepEqual(firstChapter.topics.map(topic=>topic.title),['【1】位置','【2】样式（运算）','【3】标记']);

@@ -141,6 +141,30 @@
    return book;
   }
 
+  async function loadFigurePractice(book){
+   const questions=await fetchJson('data/figure/figure-practice.json');
+   const nodes=new Set(),ids=new Set();
+   const visit=node=>{
+    if(node.id)nodes.add(node.id);
+    if(node.anchor)nodes.add(node.anchor);
+    for(const key of ['sections','topics','contentSections','subtopics','items','subitems'])
+     for(const child of node[key]||[])visit(child);
+   };
+   visit(book);
+   if(!Array.isArray(questions))throw new Error('图形推理练习格式错误');
+   for(const q of questions){
+    if(!q||!/^figure-practice-[a-z0-9-]+$/.test(q.id)||ids.has(q.id)||
+     !Array.isArray(q.knowledgeNodeIds)||!q.knowledgeNodeIds.length||new Set(q.knowledgeNodeIds).size!==q.knowledgeNodeIds.length||q.knowledgeNodeIds.some(id=>!nodes.has(id))||
+     typeof q.ask!=='string'||!q.ask.trim()||!/^assets\/figure\/[a-z0-9-]+\.(png|webp|jpg)$/.test(q.image)||
+     !Number.isInteger(q.width)||q.width<1||!Number.isInteger(q.height)||q.height<1||
+     !Array.isArray(q.options)||q.options.length<2||q.options.length>5||q.options.some(s=>typeof s!=='string'||!s.trim())||
+     typeof q.answer!=='string'||q.answer.length!==1||!'ABCDE'.slice(0,q.options.length).includes(q.answer)||
+     !Array.isArray(q.analysis)||!q.analysis.length||q.analysis.some(s=>typeof s!=='string'||!s.trim()))throw new Error('图形推理练习题目格式错误');
+    ids.add(q.id);
+   }
+   return questions;
+  }
+
   async function loadQuantityKnowledge(){
    const book=await fetchJson('data/quantity/quantity-knowledge.json');
    if(!Array.isArray(book?.sections)||!book.sections.length)throw new Error('数量关系章节格式错误');
@@ -160,7 +184,7 @@
    return book;
   }
 
-  return Object.freeze({loadArgumentQuestions,loadArgumentKnowledge,loadFormalData,loadDataAnalysis,loadVerbalData,loadFigureKnowledge,loadQuantityKnowledge});
+  return Object.freeze({loadArgumentQuestions,loadArgumentKnowledge,loadFormalData,loadDataAnalysis,loadVerbalData,loadFigureKnowledge,loadFigurePractice,loadQuantityKnowledge});
  }
 
  return Object.freeze({create});

@@ -1,0 +1,25 @@
+[
+  {
+    "id": "figure-practice-001",
+    "knowledgeNodeIds": [
+      "figure-different-pattern-lifelike",
+      "figure-different-pattern-face-details"
+    ],
+    "ask": "把下面的六个图形分为两类，使每一类图形都有各自的共同特征或规律，分类正确的一项是：",
+    "image": "assets/figure/practice-001.png",
+    "width": 1045,
+    "height": 247,
+    "options": [
+      "①③⑥，②④⑤",
+      "①②⑤，③④⑥",
+      "①⑤⑥，②③④",
+      "①③⑤，②④⑥"
+    ],
+    "answer": "D",
+    "analysis": [
+      "六幅图形没有一样的图案，具有生活化图形特征，优先观察面。",
+      "①③⑤均存在由四条直线围成的四边形封闭面，②④⑥均不存在这样的面。",
+      "因此选D。"
+    ]
+  }
+]

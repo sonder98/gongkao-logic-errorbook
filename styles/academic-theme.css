@@ -644,3 +644,33 @@ body{
 .kb-summary-disclosure>summary::before{content:'';width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);margin:0 4px}
 .kb-summary-disclosure[open]>summary::before{transform:rotate(45deg)}
 .kb-summary-disclosure>.kb-summary{margin-top:8px}
+
+/* Inline figure practice: independent from the full question-bank layout. */
+.figure-drill{margin:18px 0 24px;padding:14px;border:1px solid #dfe6db;border-radius:8px;background:#fafbf8;min-width:0}
+.figure-drill-header,.figure-drill-bar,.figure-drill-nav,.figure-drill-thumb-label{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.figure-drill-header>strong{color:var(--academic-green-dark);font-size:14px}
+.figure-drill-controls{display:flex;gap:6px;flex-wrap:wrap}
+.figure-drill .btn{font-size:12px;padding:5px 10px;min-height:32px;white-space:nowrap}
+.figure-drill-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px;margin-top:12px}
+.figure-drill-thumb{min-width:0;display:block;padding:8px;border:1px solid #dce3da;border-radius:6px;background:#fff;color:#3b5045;text-align:left;cursor:pointer}
+.figure-drill-thumb img{display:block;width:100%;height:48px;object-fit:contain;background:white}
+.figure-drill-thumb-label{font-size:11px;margin-top:6px;line-height:1.4}
+.figure-drill-status{color:#7a847d}
+.figure-drill-thumb[data-status="已答对"] .figure-drill-status,.is-correct-text{color:#276747}
+.figure-drill-thumb[data-status="错题"] .figure-drill-status,.is-wrong-text{color:#b54d44}
+.figure-drill-panel{margin-top:12px;border-top:1px solid #dfe6db;padding-top:12px;touch-action:pan-y;min-width:0}
+.figure-drill-panel[hidden]{display:none}
+.figure-drill-bar{font-size:12px;color:#647368}
+.figure-drill-stem{margin:10px 0;font-size:14px;line-height:1.65}
+.figure-drill-image{background:#fff;border:1px solid #e4e9e1;border-radius:5px;padding:8px;margin:0 0 10px}
+.figure-drill-image img{width:100%;height:auto;display:block}
+.figure-drill-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.figure-drill-option{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid #dce3da;border-radius:5px;background:#fff;color:#2e4035;cursor:pointer;font:inherit;font-size:14px;text-align:left;min-width:0;overflow-wrap:anywhere}
+.figure-drill-option:hover:not(:disabled),.figure-drill-thumb:hover{border-color:var(--academic-green)}
+.figure-drill-option:disabled{opacity:1;cursor:default}
+.figure-drill-option.is-correct{background:#eaf4ed;border-color:#7aaf88;color:#276747}
+.figure-drill-option.is-wrong{background:#fff0eb;border-color:#d69a8f;color:#b54d44}
+.figure-drill-feedback{border-left:3px solid #9ab3a0;background:#f0f5ef;padding:10px 12px;font-size:14px;line-height:1.7}
+.figure-drill-feedback p{margin:5px 0}
+.figure-drill-nav{margin-top:12px;gap:5px}
+@media(max-width:480px){.figure-drill{padding:10px}.figure-drill-options{grid-template-columns:1fr}.figure-drill-image{padding:3px}}

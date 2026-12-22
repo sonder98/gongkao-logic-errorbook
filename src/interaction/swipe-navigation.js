@@ -186,7 +186,7 @@
   // those subtrees keep native touch handling. Paragraphs and headings swipe.
   const knowledgeIgnore=defaultIgnore+
    ',table,figure,pre,svg,canvas,iframe,.katex-display,'+
-   '.kb-formula-table,.kb-lesson-mindmap,.kb-method-comparison';
+   '.kb-formula-table,.kb-lesson-mindmap,.kb-method-comparison,.figure-drill';
   installSurface({viewId:'knowledgeView',cardId:'#knowledgeCard',getState,
    onNavigate,ignoreSelector:knowledgeIgnore,allowChoice:false});
  }

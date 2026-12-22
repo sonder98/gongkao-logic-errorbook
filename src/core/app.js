@@ -2,7 +2,7 @@
 let QUESTIONS=[];
 let ARGUMENT_QUESTIONS=[],FORMAL_QUESTIONS=[],DATA_QUESTIONS=[],DATA_MATERIALS=[],ARGUMENT_KNOWLEDGE=null,FORMAL_KNOWLEDGE=null,DATA_KNOWLEDGE=null,currentModule='argument';
 let VERBAL_QUESTIONS=[],VERBAL_CATEGORIES=[],verbalLoadFailed=false;
-let FIGURE_KNOWLEDGE=null,QUANTITY_KNOWLEDGE=null;
+let FIGURE_KNOWLEDGE=null,QUANTITY_KNOWLEDGE=null,FIGURE_PRACTICE=[];
 let KNOWLEDGE=null,knowledgeTopics=[],selectedTopic=null,knowledgeQuery='',currentView='practice',knowledgeExpanded=new Set(['foundation']);
 const moduleNames={argument:'论证逻辑',formal:'形式逻辑',figure:'图形推理',data:'资料分析',verbal:'言语理解',quantity:'数量关系'};
 const moduleTabs={argument:'',formal:'Formal',figure:'Figure',data:'Data',verbal:'Verbal',quantity:'Quantity'};
@@ -266,6 +266,7 @@ function refreshRenderedKnowledge(){
  if(reading)restoreDeviceReading({id:selectedTopic,reading});
 }
 function refreshRenderedProgress(){
+ if(currentModule==='figure'&&currentView==='knowledge')figurePractice.refresh();
  // Cloud/account refreshes must never pull the reader away from the current page.
  if(document.activeElement?.id==='note')updateNoteControls(active);
  else if(!ExamScratch.isDrawing()&&currentView==='practice'){
@@ -368,8 +369,19 @@ const knowledgeController=ExamKnowledgeController.create({ctx:{orderedQuestions:
  get selectedTopic(){return selectedTopic},set selectedTopic(value){selectedTopic=value},
  get lastRenderedKnowledgeId(){return lastRenderedKnowledgeId},set lastRenderedKnowledgeId(value){lastRenderedKnowledgeId=value},
  get user(){return user}},$,document,safe,ExamPractice,DataAnalysis,ExamScratch,ExamKnowledgeSheet,ExamKnowledgeRenderer,devicePosition,knowledgeTopic,flushDeviceReading,releaseReadingRestore,restoreDeviceReading,updateViewHash,openKnowledge,openPractice,practiceQuestionLabel:q=>practiceQuestionLabel(q),onRendered:refreshKnowledgeComments});
+const figurePractice=ExamFigurePractice.create({document,getRecord:id=>state[id],onAnswer:(q,letter)=>{
+ const r=record(q.id);
+ ExamPractice.restart(q.id);ExamPractice.select(q.id,letter);
+ const result=ExamPractice.submit(q.id,q.answer,r);ExamPractice.leave();
+ if(!result.accepted)return false;
+ r.wrong=!result.correct;r.review=false;
+ markDirty(q.id);persistUserState();if(user&&pending.size)scheduleSync();return true;
+},onReveal:q=>{
+ const r=record(q.id);r.review=true;markDirty(q.id);persistUserState();if(user&&pending.size)scheduleSync();
+},onConflict:()=>setStatus('此题记录存在同步冲突，请先处理云端记录','bad')});
 function refreshKnowledgeComments(){
  const card=$('knowledgeCard');
+ figurePractice.mount(card,currentView==='knowledge'&&currentModule==='figure'?FIGURE_PRACTICE:[]);
  if(currentView==='knowledge'&&currentModule!=='figure'&&currentModule!=='quantity'&&selectedTopic&&card.querySelector('.kb-heading'))knowledgeComments.mount(card,$('academicReadingRail'),currentModule,selectedTopic);
  else knowledgeComments.unmount();
 }
@@ -866,7 +878,9 @@ async function loadVerbalData(){
 async function loadFigureKnowledge(){
  if(FIGURE_KNOWLEDGE)return FIGURE_KNOWLEDGE;
  try{
-  FIGURE_KNOWLEDGE=await studyDataLoader.loadFigureKnowledge();
+  const book=await studyDataLoader.loadFigureKnowledge();
+  FIGURE_PRACTICE=await studyDataLoader.loadFigurePractice(book).catch(error=>{console.warn('图形推理专项练习加载失败',error);return []});
+  FIGURE_KNOWLEDGE=book;
   $('figureModuleTab').hidden=currentView!=='knowledge';
   refreshLoadedModule('figure',false);
   return FIGURE_KNOWLEDGE;
@@ -1355,7 +1369,7 @@ $('importBackup').onchange=async e=>{
   if(!layoutIds.has(id))layoutIds.set(id,[]);layoutIds.get(id).push(q.id)
  }
  const layouts=Object.keys(items).filter(id=>layoutIds.has(id)&&Array.isArray(items[id]?.personalLayout?.order)&&!state[id]?._syncConflict);
- const ids=Object.keys(items).filter(id=>Object.values(layoutBanks).flat().some(q=>q.id===id)&&items[id]&&typeof items[id]==='object');
+ const ids=Object.keys(items).filter(id=>[...Object.values(layoutBanks).flat(),...FIGURE_PRACTICE].some(q=>q.id===id)&&items[id]&&typeof items[id]==='object');
  if(!ids.length&&!layouts.length)return setStatus('备份中没有当前题库的有效记录','bad');
  if(!confirm('导入 '+ids.length+' 道题的记录及 '+layouts.length+' 个分类的排序？答题记录和普通笔记将按备份更新；已锁定的个人解析保持不变。'+(user?'导入后同步到云端。':'')))return;
  layouts.forEach(id=>{if(!state[id]?._syncConflict){state[id]={personalLayout:ExamPractice.normalizeLayout(layoutIds.get(id),items[id].personalLayout),personalLayoutSavedAt:new Date().toISOString()};markDirty(id)}});
@@ -1367,7 +1381,7 @@ $('importBackup').onchange=async e=>{
 };
 $('reset').onclick=async()=>{
  const moduleName=moduleNames[currentModule];
- const ids=QUESTIONS.map(q=>q.id);
+ const ids=(currentModule==='figure'?FIGURE_PRACTICE:QUESTIONS).map(q=>q.id);
  if(!ids.length){setStatus('当前模块暂无题目记录需要清空','good');return}
  if(!confirm(user?'确定清空此账号「'+moduleName+'」模块的答题记录、复习/重点标记及普通笔记吗？已锁定的个人解析会保留。':'确定清空本地「'+moduleName+'」模块的答题记录、复习/重点标记及普通笔记吗？已锁定的个人解析会保留。'))return;
  downloadBackup('清空前备份');
