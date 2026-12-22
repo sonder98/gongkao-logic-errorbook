@@ -14,7 +14,6 @@
    }
   }
   function mount(card,questions){
-   groups.clear();
    const byNode=new Map();
    for(const q of questions)for(const id of q.knowledgeNodeIds){
     const target=document.getElementById('kb-structured-'+id)||document.getElementById('kb-structured-subtopic-'+id)||document.getElementById(id);
@@ -22,15 +21,23 @@
     // Fine-grained knowledge anchors may be attached to a heading.
     const host=/^H[1-6]$/.test(target.tagName)?target.parentElement:target;
     if(!byNode.has(host))byNode.set(host,[]);
-    byNode.get(host).push(q);
+    if(!byNode.get(host).some(item=>item.id===q.id))byNode.get(host).push(q);
+   }
+   for(const [host,group] of groups){
+    const items=byNode.get(host);
+    if(items&&group.section.parentElement===host&&group.questions.length===items.length&&
+       group.questions.every((q,i)=>q===items[i]))continue;
+    group.section.remove();
+    groups.delete(host);
    }
    for(const [host,items] of byNode){
+    if(groups.has(host))continue;
     const section=el('section','figure-drill');section.tabIndex=0;section.setAttribute('aria-label','专项练习');
     const header=el('div','figure-drill-header'),title=el('strong','','专项练习 · '+items.length+' 题');
     const controls=el('div','figure-drill-controls'),thumbs=el('div','figure-drill-thumbs'),panel=el('div','figure-drill-panel');
     panel.hidden=true;header.append(title,controls);section.append(header,thumbs,panel);
     let sequence=[],index=0,visit=null,touch=null;
-    const group={questions:items,thumbs:[],wrong:null};groups.set(section,group);
+    const group={section,questions:items,thumbs:[],wrong:null};groups.set(host,group);
     function start(list,at=0){sequence=list.slice();index=at;visit=null;paint();panel.focus({preventScroll:true})}
     function move(delta){const next=index+delta;if(next<0||next>=sequence.length)return;index=next;visit=null;paint();panel.focus({preventScroll:true})}
     function answer(letter){
