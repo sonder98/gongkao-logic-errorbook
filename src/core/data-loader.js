@@ -148,6 +148,7 @@
    for(const chapter of book.sections)for(const topic of chapter.topics)for(const section of topic.contentSections){
     const children=[...(section.items||[]),...(section.subtopics||[])];
     for(const node of children.length?children:[section])if(node.id)nodes.add(node.id);
+    if(section.id==='figure-different-pattern-simple-position')nodes.add(section.id);
    }
    if(!Array.isArray(questions))throw new Error('图形推理练习格式错误');
    for(const q of questions){

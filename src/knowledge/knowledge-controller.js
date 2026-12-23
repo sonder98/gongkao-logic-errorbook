@@ -72,7 +72,7 @@ function figureCourseNav(topic){
   return row('kb-structured-'+section.id,number,section.title,1)+
    items.map((item,j)=>row(item.id,number+'.'+(j+1),item.title,2)+drill(item,2)).join('')+
    subtopics.map((sub,j)=>row((sub.legacySection?'kb-structured-':'kb-structured-subtopic-')+sub.id,number+'.'+(items.length+j+1),sub.title,2)+drill(sub,2)).join('')+
-   (!items.length&&!subtopics.length?drill(section,1):'');
+   drill(section,1);
  }).join('')+'</div>';
 }
 function renderKnowledge(directoryOnly=false){

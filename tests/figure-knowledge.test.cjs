@@ -24,6 +24,9 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
  }});
  assert.equal(await drillLoader.loadFigurePractice(book),drills);
  assert.deepEqual(drills[0].knowledgeNodeIds,['figure-different-pattern-face-details']);
+ const outerAngle=drills.find(q=>q.id==='figure-practice-002');
+ assert.deepEqual(outerAngle.knowledgeNodeIds,['figure-different-pattern-simple-position']);
+ assert.equal(outerAngle.answer,'D');
  for(const bad of [['figure-different-pattern-lifelike'],['figure-different-pattern-face-details','figure-different-pattern-line-details']]){
   const invalidPlacement=createLoader({fetchImpl:async()=>({ok:true,json:async()=>[{...drills[0],knowledgeNodeIds:bad}]})});
   await assert.rejects(invalidPlacement.loadFigurePractice(book),/图形推理练习题目格式错误/);

@@ -293,6 +293,25 @@ const topics=book.sections[0].topics;
     '相交线数量','线的长短、线的相对位置关系','1、箭头方向相同；2、图案位置分布都在对角线上'
    ]);
    await checkImages(page.locator('#knowledgeCard'),3);
+   const simple=page.locator('#kb-structured-figure-different-pattern-simple-position');
+   const simpleDrill=page.locator('#kb-structured-figure-different-pattern-simple-position + .figure-drill');
+   await checkDrillLayout(simple,simpleDrill);
+   assert.equal(await page.locator('#knowledgeCard .figure-drill').count(),1);
+   assert.equal(await simpleDrill.getAttribute('id'),'figure-drill-figure-different-pattern-simple-position');
+   assert.equal(await simpleDrill.locator('.figure-drill-thumb').count(),1);
+   assert.equal(await simpleDrill.locator('.figure-drill-thumb img').getAttribute('src'),'assets/figure/practice-002.png');
+   assert.equal(await page.locator('#kb-structured-figure-different-pattern-complex-position .figure-drill').count(),0);
+   if(width<768)await page.locator('#knowledgeDirectoryFab').click();
+   const simpleNav=page.locator('[data-figure-nav-target="figure-drill-figure-different-pattern-simple-position"]');
+   assert.equal(await simpleNav.innerText(),'简单：2-4个图案 · 专项练习');
+   await simpleNav.click();
+   await simpleDrill.locator('.figure-drill-thumb').click();
+   await simpleDrill.locator('.figure-drill-image img').evaluate(el=>el.decode());
+   assert.equal(await simpleDrill.locator('.figure-drill-feedback').count(),0);
+   await simpleDrill.locator('[data-answer="D"]').click();
+   assert.match(await simpleDrill.locator('.figure-drill-feedback').innerText(),/回答正确/);
+   assert.match(await simpleDrill.locator('.figure-drill-feedback').innerText(),/最小内角/);
+   assert.equal(await page.evaluate(()=>state['figure-practice-002'].practiceAttempts),1);
    assert.deepEqual(errors,[]);
    await context.close();
   }
