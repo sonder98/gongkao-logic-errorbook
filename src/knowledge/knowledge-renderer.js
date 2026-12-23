@@ -64,7 +64,7 @@
     if(!/^assets\/figure\/[a-z0-9-]+\.png$/.test(example?.src)||
       !Number.isInteger(example.width)||example.width<1||!Number.isInteger(example.height)||example.height<1)return '';
     return '<figure class="kb-example-material kb-figure-example" style="--figure-image-width:'+example.width+'px"><a href="'+safe(example.src)+
-     '" target="_blank" rel="noopener noreferrer" aria-label="查看原题大图"><img src="'+safe(example.src)+
+     '" target="_blank" rel="noopener noreferrer" data-image-viewer aria-label="查看原题大图"><img src="'+safe(example.src)+
      '" alt="原题图" width="'+example.width+'" height="'+example.height+'" loading="lazy" decoding="async"></a>'+
      (example.caption?'<figcaption>'+safe(example.caption)+'</figcaption>':'')+'</figure>';
    }).join('');
@@ -91,7 +91,7 @@
      '<section class="kb-structured-worked-example"><h5>'+safe(ex.title)+'</h5>'+
      (ex.description?structuredKnowledgeDescriptionHtml(ex.description):'')+
      (ex.materialImage&&/^assets\/data-analysis\/[\w./-]+\.svg$/.test(ex.materialImage)?
-      '<figure class="kb-example-material"><a href="'+safe(ex.materialImage)+'" target="_blank" rel="noopener noreferrer" aria-label="查看例题完整图表"><img src="'+safe(ex.materialImage)+'" alt="'+safe(ex.materialAlt||ex.title)+'" width="1220" height="760" loading="lazy" decoding="async"></a></figure>':'')+
+      '<figure class="kb-example-material"><a href="'+safe(ex.materialImage)+'" target="_blank" rel="noopener noreferrer" data-image-viewer aria-label="查看例题完整图表"><img src="'+safe(ex.materialImage)+'" alt="'+safe(ex.materialAlt||ex.title)+'" width="1220" height="760" loading="lazy" decoding="async"></a></figure>':'')+
      (ex.formula?'<div class="kb-structured-formula">'+rich(ex.formula)+'</div>':'')+
      (ex.note?'<p class="kb-structured-caution">'+rich(ex.note)+'</p>':'')+
      '</section>').join('')+'</div>':'')+

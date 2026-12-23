@@ -47,7 +47,7 @@ function renderVerbalAnalysisBlock(block){
    return '<div class="verbal-analysis-table"><table><thead><tr>'+block.headers.map(cell=>'<th scope="col">'+renderVerbalCell(cell)+'</th>').join('')+
     '</tr></thead><tbody>'+block.rows.map(row=>'<tr>'+row.map(cell=>'<td>'+renderVerbalCell(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   case 'image':
-   return '<figure><a href="'+safe(block.src)+'" target="_blank" rel="noopener"><img src="'+safe(block.src)+
+   return '<figure><a href="'+safe(block.src)+'" target="_blank" rel="noopener" data-image-viewer><img src="'+safe(block.src)+
     '" alt="'+safe(block.alt)+'" loading="lazy" decoding="async"></a></figure>';
   default:
    return '';
@@ -74,7 +74,7 @@ function renderVerbalAnalysisBlock(block){
    // Never substitute rendered HTML into an attribute (e.g. math inside image alt).
    const attributeText=value=>String(value).replace(/\u0000(\d+)\u0000/g,(_m,index)=>literalSources.get(Number(index))??'');
    text=text.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+["'][^"']*["'])?\)/gi,(_m,alt,url)=>
-    hold('<img src="'+safe(attributeText(url))+'" alt="'+safe(attributeText(alt))+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">'));
+    hold('<a href="'+safe(attributeText(url))+'" target="_blank" rel="noopener noreferrer" data-image-viewer><img src="'+safe(attributeText(url))+'" alt="'+safe(attributeText(alt))+'" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>'));
    text=text.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g,(_m,label,url)=>{
     url=attributeText(url);
     if(!/^(https?:\/\/|mailto:)/i.test(url))return hold(safe('['+attributeText(label)+']('+url+')'));

@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
+const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -15,9 +16,16 @@ const scratch = read('src/interaction/scratch-overlay.js');
 const annotations = read('src/interaction/text-annotation.js');
 const scratchCss=read('styles/scratch-overlay.css');
 const academic=read('styles/academic-theme.css');
+const imageViewer=read('src/interaction/image-viewer.js');
 const practice=read('src/practice/practice-session.js');
 const swipe=read('src/interaction/swipe-navigation.js');
 assert.ok(html.includes('src="src/interaction/swipe-navigation.js"'));
+assert.ok(html.includes('src="src/interaction/image-viewer.js"'),'Mobile image viewer must load before app startup');
+assert.ok(html.indexOf('src="src/interaction/image-viewer.js"')<html.indexOf('src="src/core/app.js"'));
+assert.ok(sw.includes("'./src/interaction/image-viewer.js'"),'Mobile image viewer must be cached offline');
+assert.ok(imageViewer.includes("a[data-image-viewer]")&&imageViewer.includes('touchViewport'),'Viewer only intercepts linked images on touch-sized screens');
+assert.doesNotThrow(()=>new vm.Script(imageViewer),'Image viewer module must parse as valid JavaScript');
+assert.equal(typeof require('../src/interaction/image-viewer.js').create,'function');
 assert.ok(sw.includes("'./src/interaction/swipe-navigation.js'"));
 assert.ok(html.includes('src="src/interaction/device-position.js"'));
 assert.ok(html.includes('src="src/knowledge/knowledge-renderer.js"'));
@@ -45,6 +53,9 @@ assert.ok(sw.includes("'./styles/base.css'"));
 assert.ok(sw.includes("'./styles/academic-theme.css'"));
 assert.ok(academic.includes('.academic-topbar'));
 assert.ok(academic.includes('.kb-structured-jump'));
+assert.ok(academic.includes('.image-viewer__stage')&&academic.includes('100dvh'));
+assert.ok(academic.includes('safe-area-inset-top')&&academic.includes('safe-area-inset-bottom'));
+assert.ok(academic.includes('object-fit:contain'),'Preview must show the full image without cropping');
 
 
 // Pinch-lock viewport string is asserted above. Safari may override the lock.

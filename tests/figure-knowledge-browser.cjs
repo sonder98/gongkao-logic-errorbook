@@ -21,13 +21,55 @@ const topics=book.sections[0].topics;
     assert.equal(await card.locator('.kb-heading').innerText(),topic.title);
     const figures=card.locator('figure.kb-figure-example');
     assert.equal(await figures.count(),[4,0,4][index]);
-    for(const figure of await figures.all()){
+    for(const [figureIndex,figure] of (await figures.all()).entries()){
      const img=figure.locator('img');
      await img.scrollIntoViewIfNeeded();
      await img.evaluate(el=>el.decode());
      const box=await img.boundingBox();
      assert.ok(box.x>=0&&box.x+box.width<=width+1,'Original diagram fits inside the viewport');
      assert.equal(await figure.locator('a').getAttribute('href'),await img.getAttribute('src'));
+     const imageLink=figure.locator('a');
+     assert.equal(await imageLink.getAttribute('data-image-viewer'),'');
+     assert.equal(await imageLink.getAttribute('target'),'_blank','Desktop fallback keeps the original new-tab link');
+     if(width<768&&index===0&&figureIndex===0){
+      const scrollBefore=await page.evaluate(()=>window.scrollY);
+      await imageLink.click();
+      const viewer=page.locator('.image-viewer');
+      await viewer.waitFor({state:'visible'});
+      await viewer.locator('.image-viewer__image').evaluate(el=>el.decode());
+      const geometry=await viewer.evaluate(el=>{
+       const stage=el.querySelector('.image-viewer__stage').getBoundingClientRect();
+       const image=el.querySelector('.image-viewer__image').getBoundingClientRect();
+       const close=el.querySelector('.image-viewer__close').getBoundingClientRect();
+       return {stage:{left:stage.left,top:stage.top,right:stage.right,bottom:stage.bottom,width:stage.width,height:stage.height},
+        image:{left:image.left,top:image.top,right:image.right,bottom:image.bottom,width:image.width,height:image.height},
+        centerX:Math.abs((image.left+image.right-stage.left-stage.right)/2),
+        centerY:Math.abs((image.top+image.bottom-stage.top-stage.bottom)/2),
+        close:{top:close.top,bottom:close.bottom}};
+      });
+      assert.ok(geometry.image.width>0&&geometry.image.height>0,'Preview image is loaded');
+      assert.ok(geometry.image.left>=geometry.stage.left-1&&geometry.image.right<=geometry.stage.right+1&&
+       geometry.image.top>=geometry.stage.top-1&&geometry.image.bottom<=geometry.stage.bottom+1,
+       'The entire image fits inside the safe preview stage');
+      assert.ok(geometry.centerX<2&&geometry.centerY<2,'Preview image is centered in the available viewport');
+      assert.ok(geometry.close.top>=0&&geometry.close.bottom<=900,'Close control stays inside the viewport');
+      const stage=viewer.locator('.image-viewer__stage');
+      await stage.dblclick({position:{x:Math.round(geometry.stage.width/2),y:Math.round(geometry.stage.height/2)}});
+      assert.ok(await viewer.locator('.image-viewer__image').evaluate(el=>el.style.transform.includes('scale(2.2)')),
+       'Double-click zooms the image');
+      await stage.dblclick({position:{x:Math.round(geometry.stage.width/2),y:Math.round(geometry.stage.height/2)}});
+      assert.ok(await viewer.locator('.image-viewer__image').evaluate(el=>el.style.transform.includes('scale(1)')),
+       'Second double-click restores fit-to-screen');
+
+      await viewer.locator('.image-viewer__close').click();
+      await viewer.waitFor({state:'hidden'});
+      assert.equal(await page.evaluate(()=>document.body.classList.contains('image-viewer-open')),false);
+      assert.equal(await page.evaluate(()=>window.scrollY),scrollBefore,'Closing restores the original reading position');
+      await figures.nth(1).locator('a').click();
+      await viewer.waitFor({state:'visible'});
+      await page.keyboard.press('Escape');
+      await viewer.waitFor({state:'hidden'});
+     }
      const caption=figure.locator('figcaption');
      const captionStyle=await caption.evaluate(el=>{
       const style=getComputedStyle(el),box=el.getBoundingClientRect();
@@ -145,6 +187,15 @@ const topics=book.sections[0].topics;
    assert.equal(await drill.locator('[data-answer="A"]').isVisible(),true,'Open drill survives refresh');
    assert.equal(await drill.locator('.figure-drill-feedback').count(),0);
    const original=drill.locator('.figure-drill-image img');await original.evaluate(el=>el.decode());
+   const originalLink=drill.locator('.figure-drill-image a');
+   assert.equal(await originalLink.getAttribute('data-image-viewer'),'true','Practice image also uses the mobile viewer');
+   if(width<768){
+    await originalLink.click();
+    const preview=page.locator('.image-viewer');
+    await preview.waitFor({state:'visible'});
+    await page.keyboard.press('Escape');
+    await preview.waitFor({state:'hidden'});
+   }
    const imageBox=await original.boundingBox();assert.ok(imageBox.x>=0&&imageBox.x+imageBox.width<=width+1);
    await drill.locator('[data-answer="A"]').click();
    assert.equal(await drill.locator('.figure-drill-option.is-wrong').count(),1);

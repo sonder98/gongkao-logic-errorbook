@@ -63,7 +63,7 @@
      const close=button('收起',()=>{panel.hidden=true;panel.replaceChildren();visit=null;section.focus({preventScroll:true})});
      bar.append(position,close);
      const stem=el('p','figure-drill-stem',q.ask),frame=el('div','figure-drill-image');
-     const zoom=el('a');zoom.href=q.image;zoom.target='_blank';zoom.rel='noopener noreferrer';zoom.setAttribute('aria-label','查看原题大图');zoom.append(picture(q));frame.append(zoom);
+     const zoom=el('a');zoom.href=q.image;zoom.target='_blank';zoom.rel='noopener noreferrer';zoom.dataset.imageViewer='true';zoom.setAttribute('aria-label','查看原题大图');zoom.append(picture(q));frame.append(zoom);
      const options=el('div','figure-drill-options');
      q.options.forEach((opt,i)=>{
       const letter=letters[i],b=button('',()=>answer(letter),'figure-drill-option');

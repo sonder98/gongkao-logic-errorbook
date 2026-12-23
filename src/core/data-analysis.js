@@ -129,7 +129,7 @@
   function renderBlock(block,materialId){
     if(block.type==='paragraph')return '<p class="da-paragraph">'+rich(block.text)+'</p>';
     if(block.type==='table')return materialTable(block,materialId);
-    if(block.type==='image')return '<figure class="da-figure"><img loading="lazy" decoding="async" src="'+esc(block.src)+'" alt="'+esc(block.alt)+'">'+
+    if(block.type==='image')return '<figure class="da-figure"><a href="'+esc(block.src)+'" target="_blank" rel="noopener noreferrer" data-image-viewer aria-label="查看原图"><img loading="lazy" decoding="async" src="'+esc(block.src)+'" alt="'+esc(block.alt)+'"></a>'+
       (block.caption?'<figcaption>'+rich(block.caption)+'</figcaption>':'')+'</figure>';
     if(block.type==='chart')return renderChart(block);
     return '';
@@ -146,7 +146,7 @@
     const a=q.analysis||{};
     const sections=[['考点识别',a.identify],['数据定位',a.locate],[a.formulaTitle||'公式与计算',a.formula],[a.quickTitle||'考场速解',a.quick],['易错点',a.trap]];
     return '<div class="da-explanation">'+sections.filter(x=>x[1]).map(([name,content])=>
-      '<section class="da-explain-section"><h4>'+esc(name)+'</h4><div>'+rich(content)+'</div>'+(content===a.formula&&analysisImageValid(a.formulaImage)?'<figure class="da-figure da-analysis-image"><img loading="lazy" decoding="async" src="'+esc(a.formulaImage.src)+'" alt="'+esc(a.formulaImage.alt)+'"></figure>':'')+'</section>').join('')+
+      '<section class="da-explain-section"><h4>'+esc(name)+'</h4><div>'+rich(content)+'</div>'+(content===a.formula&&analysisImageValid(a.formulaImage)?'<figure class="da-figure da-analysis-image"><a href="'+esc(a.formulaImage.src)+'" target="_blank" rel="noopener noreferrer" data-image-viewer aria-label="查看公式图表大图"><img loading="lazy" decoding="async" src="'+esc(a.formulaImage.src)+'" alt="'+esc(a.formulaImage.alt)+'"></a></figure>':'')+'</section>').join('')+
       (q.longDivision?'<section class="da-explain-section da-long-division"><h4>竖式除法</h4><pre aria-label="竖式除法步骤">'+esc(q.longDivision)+'</pre></section>':'')+
       (typeof q.rule==='string'&&q.rule.trim()?'<div class="da-rule"><b>可迁移方法：</b>'+rich(q.rule.trim())+'</div>':'')+'</div>';
   }

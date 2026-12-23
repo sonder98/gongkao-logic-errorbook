@@ -92,7 +92,8 @@
 11. `src/knowledge/knowledge-renderer.js`：知识正文结构化 HTML 生成。
 12. `src/knowledge/knowledge-catalog.js`：知识树只读索引、按 ID 查找知识点/所属章节、知识内容搜索匹配。
 13. 新增控制器、练习视图、进度仓储、云端网关和同步服务（见第四阶段）。
-14. `src/core/app.js`：应用状态、加载时机、模块/视图切换、云端网络编排、知识与练习页面组合、事件绑定和启动。
+14. `src/interaction/image-viewer.js`：触摸视口内联图片预览，安全区域适配、缩放与拖动；桌面保留新标签页。
+15. `src/core/app.js`：应用状态、加载时机、模块/视图切换、云端网络编排、知识与练习页面组合、事件绑定和启动。
 
 Service Worker 注册脚本在主应用之前单独执行。
 
@@ -103,6 +104,7 @@ Service Worker 注册脚本在主应用之前单独执行。
 | `src/sync/cloud-sync.js` | 三方进度合并、访客 rebase、锁定个人解析的版本保护 | 数据处理模块；不访问 DOM、Supabase 或 localStorage |
 | `src/practice/practice-session.js` | 本轮选项/解析展开状态、重复练习统计、分类编号和目录顺序 | 以函数参数接收题库/进度；不直接持久化 |
 | `src/interaction/device-position.js` | 每台设备独立的知识阅读锚点与最近页面 | 自己封装设备本地存储；不写账号进度或 Supabase |
+| `src/interaction/image-viewer.js` | 移动端学习图片预览、缩放与拖动 | 事件委托 UI 模块；不拥有学习内容、路由或阅读位置 |
 | `src/core/data-analysis.js` | 资料分析材料、表格、图表、数学公式、解析与数据结构校验 | 通过公开 API 提供渲染和校验；不拥有应用路由 |
 | `src/core/data-loader.js` | 三模块 JSON 网络读取、结构校验、跨模块 ID 关联校验 | 由主页面注入 `fetch` 与 `DataAnalysis`；只返回数据，不拥有应用状态或启动时机 |
 | `src/interaction/scratch-overlay.js` | 唯一全屏手写画布、视口锚定笔迹恢复/撤销/清除 | 自己管理笔迹本地存储；滚动模式只移动底层页面，旧文档坐标笔迹在切换时迁移；不改题库、知识 JSON 或云进度 |
