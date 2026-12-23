@@ -1,6 +1,15 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const book=require('../data/figure/figure-knowledge.json');
+const drills=require('../data/figure/figure-practice.json');
+const drillIdsFor=topic=>{
+ const nodes=new Set();
+ const walk=node=>{if(node.id)nodes.add(node.id);for(const key of ['contentSections','items','subtopics','subitems'])for(const child of node[key]||[])walk(child)};
+ walk(topic);
+ return [...new Set(drills.filter(q=>nodes.has(q.knowledgeNodeIds[0])).map(q=>q.knowledgeNodeIds[0]))];
+};
+const drillQuestions=id=>drills.filter(q=>q.knowledgeNodeIds[0]===id);
+const topicById=id=>book.sections.flatMap(section=>section.topics).find(topic=>topic.id===id);
 const url=process.env.TEST_URL||'http://127.0.0.1:8000/';
 const topics=book.sections[0].topics;
 
@@ -11,6 +20,18 @@ const topics=book.sections[0].topics;
    const context=await browser.newContext({viewport:{width,height:900},isMobile:width<800,hasTouch:width<800,serviceWorkers:'block'});
    const page=await context.newPage();
    const errors=[];
+   const checkTopicDrills=async id=>{
+    const expected=drillIdsFor(topicById(id));
+    const card=page.locator('#knowledgeCard');
+    assert.deepEqual((await card.locator('.figure-drill').evaluateAll(els=>els.map(el=>el.id))).sort(),expected.map(node=>'figure-drill-'+node).sort(),'Exactly one practice per populated knowledge node');
+    for(const node of expected){
+     const group=card.locator('#figure-drill-'+node);
+     const thumbs=group.locator('.figure-drill-thumb img');
+     assert.deepEqual(await thumbs.evaluateAll(els=>els.map(el=>el.getAttribute('src'))),drillQuestions(node).map(q=>q.image),'Every question appears once in its assigned group');
+     for(const img of await thumbs.all()){await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());}
+    }
+   };
+   const thumbFor=(group,id)=>group.locator('.figure-drill-thumb').filter({has:page.locator('img[src="'+drills.find(q=>q.id===id).image+'"]')});
    page.on('pageerror',error=>errors.push(error.message));
    await page.goto(url+'#figure/knowledge/'+topics[0].id,{waitUntil:'domcontentloaded'});
    await page.locator('#tabFigureKnowledge[aria-selected="true"]').waitFor();
@@ -19,6 +40,7 @@ const topics=book.sections[0].topics;
    for(const [index,topic] of topics.entries()){
     const card=page.locator('#knowledgeCard');
     assert.equal(await card.locator('.kb-heading').innerText(),topic.title);
+    await checkTopicDrills(topic.id);
     const figures=card.locator('figure.kb-figure-example');
     assert.equal(await figures.count(),[4,0,4][index]);
     for(const [figureIndex,figure] of (await figures.all()).entries()){
@@ -119,9 +141,9 @@ const topics=book.sections[0].topics;
    await page.locator('#knowledgeCard [data-kb-next]').click();
    assert.equal(await page.locator('#knowledgeCard .kb-breadcrumb').innerText(),'没有一样的图案');
    assert.equal(await page.locator('#knowledgeCard .kb-heading').innerText(),'【1】属性');
-   assert.equal(await page.locator('#knowledgeCard .figure-drill').count(),0,'No duplicate in properties');
+   await checkTopicDrills('figure-different-pattern-properties');
    const checkDrillLayout=async(knowledge,practice)=>{
-    assert.equal(await knowledge.locator('.figure-drill').count(),0,'Practice is outside the knowledge card');
+    assert.equal(await knowledge.locator('.figure-drill[id="'+await practice.getAttribute('id')+'"]').count(),0,'Practice is outside its own knowledge card');
     assert.equal(await practice.count(),1,'One adjacent practice per knowledge node');
     const layout=await practice.evaluate(el=>{
      const r=el.getBoundingClientRect(),k=el.previousElementSibling.getBoundingClientRect();
@@ -145,6 +167,7 @@ const topics=book.sections[0].topics;
    assert.equal(await properties.last().locator('figcaption').innerText(),'注意第一幅或最后一幅图没有对称轴，有可能是从0开始或到0递减');
    await page.locator('#knowledgeCard [data-kb-next]').click();
    assert.equal(await page.locator('#knowledgeCard .kb-heading').innerText(),'【2】数量');
+   await checkTopicDrills('figure-different-pattern-count');
    const basics=page.locator('#kb-structured-figure-different-pattern-count-basics');
    assert.deepEqual(await basics.locator('h4').allTextContents(),['强特征','弱特征']);
    const basicImages=basics.locator('.kb-figure-example img');
@@ -167,7 +190,7 @@ const topics=book.sections[0].topics;
    assert.equal(await faces.locator('h4').innerText(),'面细化');
    const faceDrill=page.locator('#kb-structured-subtopic-figure-different-pattern-face-details + .figure-drill');
    await checkDrillLayout(faces,faceDrill);
-   assert.equal(await page.locator('#knowledgeCard .figure-drill').count(),1);
+   assert.equal(await faceDrill.count(),1);
    assert.equal(await faceDrill.getAttribute('id'),'figure-drill-figure-different-pattern-face-details');
    const navFace=page.locator('[data-figure-nav-target="kb-structured-subtopic-figure-different-pattern-face-details"]');
    const navPractice=page.locator('[data-figure-nav-target="figure-drill-figure-different-pattern-face-details"]');
@@ -176,13 +199,14 @@ const topics=book.sections[0].topics;
    assert.equal(await navPractice.innerText(),'面细化 · 专项练习');
    await navFace.click();
    assert.equal(await page.evaluate(()=>selectedTopic),'figure-different-pattern-count');
-   assert.equal(await page.locator('#knowledgeCard .figure-drill').count(),1);
+   await checkTopicDrills('figure-different-pattern-count');
    if(width<768)await page.locator('#knowledgeDirectoryFab').click();
    await navPractice.click();
    const drill=faceDrill;
    await page.evaluate(()=>{refreshKnowledgeComments();refreshKnowledgeComments()});
    assert.equal(await drill.count(),1,'Repeated account refresh must not append another drill');
-   await drill.locator('.figure-drill-thumb').click();
+   const faceThumb=thumbFor(drill,'figure-practice-001');
+   await faceThumb.click();
    await page.evaluate(()=>{refreshKnowledgeComments();refreshKnowledgeComments()});
    assert.equal(await drill.count(),1);
    assert.equal(await drill.locator('[data-answer="A"]').isVisible(),true,'Open drill survives refresh');
@@ -208,7 +232,7 @@ const topics=book.sections[0].topics;
    await page.evaluate(()=>{refreshKnowledgeComments();refreshRenderedProgress();refreshKnowledgeComments()});
    assert.equal(await drill.count(),1,'Submitting and refreshing must not duplicate the drill');
    assert.match(await drill.locator('.figure-drill-feedback').innerText(),/回答正确/);
-   assert.equal(await drill.locator('.figure-drill-status').innerText(),'已答对');
+   assert.equal(await faceThumb.locator('.figure-drill-status').innerText(),'已答对');
    assert.equal(await page.evaluate(()=>state['figure-practice-001'].practiceAttempts),2,'Refreshes do not add attempts');
    await drill.getByRole('button',{name:'重做本题'}).click();
    await drill.getByRole('button',{name:'没思路，查看解析'}).click();
@@ -217,7 +241,7 @@ const topics=book.sections[0].topics;
 
    assert.deepEqual(await faces.locator('h5').allTextContents(),['所有面','大小面','相同面']);
    assert.deepEqual(await faces.locator('figcaption').allTextContents(),['大小面的各种考法','大小面','相同面的数量、相同面的属性规律']);
-   for(const img of await faces.locator('img').all()){
+   for(const img of await faces.locator('.kb-figure-example img').all()){
     await img.scrollIntoViewIfNeeded();
     await img.evaluate(el=>el.decode());
     const box=await img.boundingBox();
@@ -239,7 +263,7 @@ const topics=book.sections[0].topics;
     assert.ok(layout.weight>=700&&layout.left>=0&&layout.right<=width+1);
    }
    assert.deepEqual(await lines.locator('h5').allTextContents(),['斜线、相似三角形','贪吃蛇']);
-   const lineImages=lines.locator('img');
+   const lineImages=lines.locator('.kb-figure-example img');
    assert.equal(await lineImages.count(),4);
    for(const img of await lineImages.all()){
     await img.scrollIntoViewIfNeeded();
@@ -261,7 +285,7 @@ const topics=book.sections[0].topics;
     '交点位置：都是一曲+4直，模式相同情况下，可以考曲线直线之间的相对位置关系',
     '曲线数量','曲直线数量','曲直交点数是曲线数量的2倍','扇形的圆心角角度增加'
    ]);
-   for(const img of await points.locator('img').all()){
+   for(const img of await points.locator('.kb-figure-example img').all()){
     await img.scrollIntoViewIfNeeded();
     await img.evaluate(el=>el.decode());
     const box=await img.boundingBox();
@@ -287,6 +311,7 @@ const topics=book.sections[0].topics;
    await checkImages(elements,6);
    await page.locator('#knowledgeCard [data-kb-next]').click();
    assert.equal(await page.locator('#knowledgeCard .kb-heading').innerText(),'【3】图形间位置');
+   await checkTopicDrills('figure-different-pattern-relative-position');
    assert.match(new URL(page.url()).hash,/figure-different-pattern-relative-position$/);
    assert.deepEqual(await page.locator('#knowledgeCard .kb-structured-head h3').allTextContents(),['简单：2-4个图案','复杂：共同图案+复杂图案']);
    assert.deepEqual(await page.locator('#knowledgeCard figcaption').allTextContents(),[
@@ -296,16 +321,15 @@ const topics=book.sections[0].topics;
    const simple=page.locator('#kb-structured-figure-different-pattern-simple-position');
    const simpleDrill=page.locator('#kb-structured-figure-different-pattern-simple-position + .figure-drill');
    await checkDrillLayout(simple,simpleDrill);
-   assert.equal(await page.locator('#knowledgeCard .figure-drill').count(),1);
+   assert.equal(await simpleDrill.count(),1);
    assert.equal(await simpleDrill.getAttribute('id'),'figure-drill-figure-different-pattern-simple-position');
-   assert.equal(await simpleDrill.locator('.figure-drill-thumb').count(),1);
-   assert.equal(await simpleDrill.locator('.figure-drill-thumb img').getAttribute('src'),'assets/figure/practice-002.png');
-   assert.equal(await page.locator('#kb-structured-figure-different-pattern-complex-position .figure-drill').count(),0);
+   const simpleThumb=thumbFor(simpleDrill,'figure-practice-002');
+   assert.equal(await simpleThumb.count(),1);
    if(width<768)await page.locator('#knowledgeDirectoryFab').click();
    const simpleNav=page.locator('[data-figure-nav-target="figure-drill-figure-different-pattern-simple-position"]');
    assert.equal(await simpleNav.innerText(),'简单：2-4个图案 · 专项练习');
    await simpleNav.click();
-   await simpleDrill.locator('.figure-drill-thumb').click();
+   await simpleThumb.click();
    await simpleDrill.locator('.figure-drill-image img').evaluate(el=>el.decode());
    assert.equal(await simpleDrill.locator('.figure-drill-feedback').count(),0);
    await simpleDrill.locator('[data-answer="D"]').click();
