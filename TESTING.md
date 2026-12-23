@@ -1,9 +1,9 @@
 ## 移动端图片预览（2026-12-23）
-- [ ] 手机/iPad 触摸视口点击知识例图、思维导图及练习图片时在站内打开预览，不跳转到裸图片页；桌面端保留原新标签页行为。
-- [ ] 横向长图与纵向长图均完整显示，图片在扣除状态栏/安全区域后的可视舞台中水平、垂直居中，不顶边、不裁切；关闭按钮位于安全区域内。
-- [ ] 双指缩放（1–4倍）、拖动查看、双击放大/复原；关闭按钮、Esc、遮罩关闭有效，页面滚动位置与滚动锁定在关闭后正确恢复。
-- [ ] 390px 手机及平板触摸视口无横向溢出；PWA 离线 shell 包含新模块并升级缓存版本。
-- [ ] 运行 `tests/figure-knowledge-browser.cjs`、`tests/validate-pwa.cjs`、`tests/validate-repo-layout.cjs` 及完整静态/Chromium 回归；真实 iPhone Safari/PWA 实机验收另行记录。
+- [x] 390px Chromium 手机视口：知识例图在站内预览，完整图片在安全舞台内居中、不裁切；关闭按钮、Esc、滚动位置恢复有效。
+- [x] 双击放大与再次双击复原；图形推理专项练习图片同样使用站内预览；桌面端保留新标签页行为。
+- [x] 执行 `tests/figure-knowledge-browser.cjs`、`tests/validate-pwa.cjs`、`tests/validate-repo-layout.cjs` 及全部静态/数据校验；相关图形推理浏览器回归通过。
+- [ ] 真实 iPhone Safari/PWA 的安全区域、双指缩放和拖动手势实机验收；Chromium 模拟不能替代实机测试。
+- [ ] 完整 Academic UI 浏览器套件仍有既存的 `device-resume-browser.cjs:172` 阅读位置恢复回归失败（前一主分支提交也存在）；与本次图片预览功能无关，其余本轮浏览器检查通过。
 
 ## 启动性能与本地优先恢复（2026-12-22）
 
