@@ -35,10 +35,7 @@
    if(scrollLock)return;
    const html=documentRef.documentElement,body=documentRef.body;
    const y=windowRef.scrollY||windowRef.pageYOffset||0;
-   scrollLock={y,htmlOverflow:html.style.overflow,body:{
-    position:body.style.position,top:body.style.top,left:body.style.left,
-    right:body.style.right,width:body.style.width,overflow:body.style.overflow
-   }};
+   scrollLock={y,htmlOverflow:html.style.overflow,bodyCssText:body.style.cssText};
    html.classList.add('image-viewer-open');body.classList.add('image-viewer-open');
    html.style.overflow='hidden';
    body.style.position='fixed';body.style.top='-'+y+'px';body.style.left='0';
@@ -49,9 +46,13 @@
    const saved=scrollLock,html=documentRef.documentElement,body=documentRef.body;
    html.classList.remove('image-viewer-open');body.classList.remove('image-viewer-open');
    html.style.overflow=saved.htmlOverflow;
-   Object.assign(body.style,saved.body);
+   body.style.cssText=saved.bodyCssText;
    scrollLock=null;
-   try{windowRef.scrollTo(0,saved.y)}catch(_){}
+   try{
+    windowRef.scrollTo(0,saved.y);
+    html.scrollTop=saved.y;body.scrollTop=saved.y;
+    if(typeof windowRef.requestAnimationFrame==='function')windowRef.requestAnimationFrame(()=>windowRef.scrollTo(0,saved.y));
+   }catch(_){}
   }
   function close(){
    if(!viewer||viewer.hidden)return false;

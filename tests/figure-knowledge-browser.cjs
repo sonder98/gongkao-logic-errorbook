@@ -64,6 +64,7 @@ const topics=book.sections[0].topics;
       await viewer.locator('.image-viewer__close').click();
       await viewer.waitFor({state:'hidden'});
       assert.equal(await page.evaluate(()=>document.body.classList.contains('image-viewer-open')),false);
+      await page.waitForFunction(y=>window.scrollY===y,scrollBefore,{timeout:2000});
       assert.equal(await page.evaluate(()=>window.scrollY),scrollBefore,'Closing restores the original reading position');
       await figures.nth(1).locator('a').click();
       await viewer.waitFor({state:'visible'});
