@@ -63,7 +63,8 @@ async function signedPage(browser,account){
    const category='逻辑填空';
    const questions=QUESTIONS.filter(q=>q.category===category);
    const outside=QUESTIONS.find(q=>q.category==='中心理解');
-   return {category,first:questions[0].id,second:questions[1].id,third:questions[2].id,outside:outside.id,outsideCategory:outside.category};
+   return {category,first:questions[0].id,second:questions[1].id,third:questions[2].id,
+    thirdSubcategory:questions[2].subcategory||'未分类',outside:outside.id,outsideCategory:outside.category};
   });
   assert.ok(seed.category&&seed.first&&seed.second&&seed.third&&seed.outside,'A verbal category with at least three questions is available');
   await a.page.evaluate(seed=>{
@@ -71,7 +72,10 @@ async function signedPage(browser,account){
    state[ExamPractice.layoutKey('verbal',seed.category)]={personalLayout:{order:[seed.third,...ids.filter(id=>id!==seed.third)],groups:[]}};
    openPractice(seed.first);
   },seed);
-  const visibleLabel=async id=>seed.category+' · 第'+await a.page.locator('#questionList .nav-item[data-id='+JSON.stringify(id)+'] .nav-title').textContent()+'题';
+  const visibleLabel=async id=>a.page.evaluate(id=>{
+   const question=QUESTIONS.find(q=>q.id===id),all=orderedQuestions();
+   return ExamPractice.categoryLabel(all,question)+' · 第'+String(ExamPractice.categoryNumber(all,question)).padStart(2,'0')+'题';
+  },id);
   const closedCard=await a.page.locator('#card').boundingBox();
   await a.page.locator('#practiceCommentsToggle').click();
   const panel=a.page.locator('#practiceCommentsRail');
@@ -110,8 +114,8 @@ async function signedPage(browser,account){
   assert.ok((await panel.locator('.pc-picker-result strong').allTextContents()).every(label=>label.startsWith(seed.category+' · ')),'A shared search term cannot match another directory');
   await search.fill(seed.outside);
   assert.equal(await panel.locator('.pc-picker-result').count(),0,'Toolbar search excludes an exact question ID from another directory');
-  await search.fill('第1题');
-  assert.equal(await panel.locator('.pc-picker-result').count(),1,'Number search resolves the visible number');
+  await search.fill(seed.thirdSubcategory+' 第01题');
+  assert.equal(await panel.locator('.pc-picker-result').count(),1,'Number search resolves the visible number within its subcategory');
   assert.equal(await panel.locator('.pc-picker-result strong').textContent(),await visibleLabel(seed.third));
   await panel.locator('.pc-picker-result').first().click();
   assert.equal(await panel.locator('.pc-editor-reference[data-question-id='+JSON.stringify(seed.third)+']').textContent(),await visibleLabel(seed.third),'Inserted reference uses the personal catalog number');
@@ -170,6 +174,15 @@ async function signedPage(browser,account){
   assert.equal(await panel.locator('.pc-card').count(),1,'Reference navigation leaves the category comment visible');
   const published=panel.locator('.pc-reference-link[data-practice-question-ref='+JSON.stringify(seed.third)+']');
   assert.equal(await published.textContent(),await visibleLabel(seed.third));
+  assert.equal(await published.textContent(),seed.category+' · '+seed.thirdSubcategory+' · 第01题');
+  const priorityPrevious=await a.page.evaluate(id=>Object.hasOwn(state,id)?JSON.parse(JSON.stringify(state[id])):null,seed.first);
+  await a.page.evaluate(id=>{state[id]={...(state[id]||{}),personalImportant:true};render()},seed.first);
+  assert.equal(await published.textContent(),await visibleLabel(seed.third),'A stable reference label updates immediately when an important question moves ahead');
+  assert.equal(await published.textContent(),seed.category+' · '+seed.thirdSubcategory+' · 第02题');
+  assert.ok([...cloudRows.values()][0].question_refs.some(ref=>ref.question_id===seed.third),
+   'Priority sorting never changes the stable question ID stored by the comment');
+  await a.page.evaluate(({id,previous})=>{if(previous)state[id]=previous;else delete state[id];render()},{id:seed.first,previous:priorityPrevious});
+  assert.equal(await published.textContent(),seed.category+' · '+seed.thirdSubcategory+' · 第01题');
   const originalMarkdown=[...cloudRows.values()][0].markdown;
   await a.page.evaluate(seed=>{
    const key=ExamPractice.layoutKey('verbal',seed.category);
@@ -179,7 +192,7 @@ async function signedPage(browser,account){
    render();
   },seed);
   assert.equal(await published.textContent(),await visibleLabel(seed.third),'Published reference renumbers immediately after an insertion');
-  assert.equal(await published.textContent(),seed.category+' · 第04题');
+  assert.equal(await published.textContent(),seed.category+' · '+seed.thirdSubcategory+' · 第03题');
   assert.equal([...cloudRows.values()][0].markdown,originalMarkdown,'Renumbering never rewrites stored comment Markdown');
   await a.page.locator('[data-comment-id='+JSON.stringify(commentId)+'] .pc-card-action').filter({hasText:'编辑'}).click();
   const editingRef=panel.locator('.pc-editor-reference[data-question-id='+JSON.stringify(seed.third)+']');
