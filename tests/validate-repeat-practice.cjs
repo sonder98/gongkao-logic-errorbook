@@ -162,15 +162,21 @@ assert.ok(html.includes('rememberDevicePage();'));
 console.log('Category-local numbering, continuous cross-category navigation, filtering and append: OK');
 
 function viewModelFor(module,questions,progress={},state={},filters={}){
+ const mergedState={...state};
+ for(const [id,value] of Object.entries(progress))mergedState[id]={...(mergedState[id]||{}),...value};
  const ctx={currentModule:module,DATA_KNOWLEDGE:null,QUESTIONS:questions,category:'全部',
-  wrongOnly:false,reviewOnly:false,importantOnly:!!filters.importantOnly,active:null,groupPracticeIds:null,state};
- return createPracticeViewModel({ctx,ExamPractice:study,DataAnalysis:{categoryOrder:()=>null},record:id=>progress[id]||{}});
+  wrongOnly:false,reviewOnly:false,importantOnly:!!filters.importantOnly,active:null,groupPracticeIds:null,state:mergedState};
+ return createPracticeViewModel({ctx,ExamPractice:study,DataAnalysis:{categoryOrder:()=>null},record:id=>mergedState[id]||{}});
 }
 const priorityArgument=[
  {id:'arg-a1',category:'A'},{id:'arg-b1',category:'B'},
  {id:'arg-a2',category:'A',important:true},{id:'arg-a3',category:'A'},
  {id:'arg-b2',category:'B'}
 ];
+const untouchedState={};
+const untouchedModel=viewModelFor('argument',priorityArgument,{},untouchedState);
+untouchedModel.orderedQuestions();
+assert.deepEqual(untouchedState,{},'Building the visible catalog must not create empty progress records for every question');
 const argumentProgress={ 'arg-a1':{personalImportant:true},'arg-b2':{personalImportant:true} };
 const argumentState={
  [study.layoutKey('argument','A')]:{personalLayout:{order:['arg-a3','arg-a2','arg-a1'],groups:[]}}

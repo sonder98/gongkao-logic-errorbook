@@ -6,7 +6,7 @@ function practiceCategoryKey(q){return ctx.currentModule==='data'?(q.knowledgeNo
 function practiceCategoryOrder(){return ctx.currentModule==='data'&&ctx.DATA_KNOWLEDGE?DataAnalysis.categoryOrder(ctx.DATA_KNOWLEDGE):null}
 function orderedQuestionsFor(module,questions){
  const base=ExamPractice.personalOrder(questions,module,ctx.state),groups=new Map();
- const isImportant=q=>q.important===true||record(q.id).personalImportant===true;
+ const isImportant=q=>q.important===true||ctx.state?.[q.id]?.personalImportant===true;
  for(const q of base){
   const key=ExamPractice.numberingKey(base,q);
   if(!groups.has(key))groups.set(key,new Map());
@@ -34,7 +34,7 @@ function filtered(){
   (ctx.category==='全部'||practiceCategoryKey(q)===ctx.category)&&
   (!ctx.wrongOnly||record(q.id).wrong)&&
   (!ctx.reviewOnly||record(q.id).review)&&
-  (!ctx.importantOnly||(q.important===true||record(q.id).personalImportant===true))
+  (!ctx.importantOnly||(q.important===true||ctx.state?.[q.id]?.personalImportant===true))
  );
 }
 function practiceQuestionNumber(q){return String(ExamPractice.categoryNumber(orderedQuestions(),q)).padStart(2,'0')}
