@@ -127,15 +127,15 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
     'Subjects must retain independent, synced counters');
   assert.equal(await page.locator('#card .result').count(),0);
   const resume=await page.evaluate(()=>{
-   const ordered=ExamPractice.catalogOrder(QUESTIONS);
-   const target=ordered.find((q,index)=>q.id!==active&&index+1!==ExamPractice.categoryNumber(QUESTIONS,q))||ordered.at(-1);
+   const ordered=ExamPractice.catalogOrder(orderedQuestions());
+   const target=ordered.find((q,index)=>q.id!==active&&index+1!==ExamPractice.categoryNumber(orderedQuestions(),q))||ordered.at(-1);
    const earlier=ordered.find(q=>q.id!==target.id);
-   const position=ExamPractice.catalogPosition(QUESTIONS,target.id),now=Date.now();
+   const position=ExamPractice.catalogPosition(orderedQuestions(),target.id),now=Date.now();
    state[earlier.id]={...(state[earlier.id]||{}),lastSubmittedAt:new Date(now-60000).toISOString()};
    state[target.id]={...(state[target.id]||{}),lastSubmittedAt:new Date(now).toISOString()};
    persistUserState();
    active=ordered[0].id;ExamPractice.leave();render();
-   return {id:target.id,number:position.number,categoryNumber:ExamPractice.categoryNumber(QUESTIONS,target)};
+   return {id:target.id,number:position.number,categoryNumber:ExamPractice.categoryNumber(orderedQuestions(),target)};
   });
   assert.notEqual(resume.number,resume.categoryNumber,
    'The resume link must use the module-wide sequence rather than category-local numbering');
