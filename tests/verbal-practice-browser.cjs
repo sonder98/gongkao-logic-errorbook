@@ -172,6 +172,26 @@ async function testSubcategories(page, mobile=false) {
     const actual=await page.locator('#questionList [data-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.id));
     assert.deepEqual(actual,expectedIds);
     assert.equal(new Set(actual).size,96,'Mobile subcategory navigation must contain every question exactly once');
+    const numbered=await page.evaluate(()=>[...document.querySelectorAll('#questionList [data-id]')].map(button=>{
+      const question=QUESTIONS.find(q=>q.id===button.dataset.id);
+      return {id:question.id,subcategory:question.subcategory||'未分类',number:button.querySelector('.nav-title').textContent};
+    }));
+    for(const label of labels){
+      const expected=members.filter(q=>q.subcategory===label);
+      assert.deepEqual(numbered.filter(item=>item.subcategory===label).map(item=>item.number),
+        expected.map((q,index)=>String(index+1).padStart(2,'0')),label+' mobile numbering must restart at 01');
+    }
+    const priorityLabel=labels[0],priorityTarget=members.filter(q=>q.subcategory===priorityLabel).at(-1);
+    const previous=await page.evaluate(id=>Object.hasOwn(state,id)?JSON.parse(JSON.stringify(state[id])):null,priorityTarget.id);
+    await page.evaluate(id=>{state[id]={...(state[id]||{}),personalImportant:true};render()},priorityTarget.id);
+    const priorityFirst=await page.evaluate(label=>{
+      const button=[...document.querySelectorAll('#questionList [data-id]')].find(item=>{
+        const q=QUESTIONS.find(q=>q.id===item.dataset.id);return (q.subcategory||'未分类')===label;
+      });
+      return {id:button?.dataset.id,number:button?.querySelector('.nav-title')?.textContent};
+    },priorityLabel);
+    assert.deepEqual(priorityFirst,{id:priorityTarget.id,number:'01'},'A personal important question moves to the top of its mobile subcategory');
+    await page.evaluate(({id,previous})=>{if(previous)state[id]=previous;else delete state[id];render()},{id:priorityTarget.id,previous});
   }else{
     const list=page.locator('#examRelatedList');
     const parent=list.locator('[data-category="逻辑填空"]');
@@ -184,10 +204,21 @@ async function testSubcategories(page, mobile=false) {
       const expected=members.filter(q=>q.subcategory===label);
       const actual=await list.locator('[data-question-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.questionId));
       assert.deepEqual(actual,expected.map(q=>q.id),label+' must display only its own questions in original question order');
-      const first=expected[0];
-      assert.equal(await list.locator('[data-question-id='+JSON.stringify(first.id)+' ] .exam-related-title').textContent(),
-        String(members.findIndex(q=>q.id===first.id)+1).padStart(2,'0'),'Subcategory navigation must preserve original category numbering');
+      const numbers=await list.locator('[data-question-id] .exam-related-title').allTextContents();
+      assert.deepEqual(numbers,expected.map((q,index)=>String(index+1).padStart(2,'0')),
+        label+' desktop numbering must restart at 01 and follow visible order');
     }
+    const priorityLabel=labels[0],priorityTarget=members.filter(q=>q.subcategory===priorityLabel).at(-1);
+    const firstOriginal=members.find(q=>q.subcategory===priorityLabel);
+    const previous=await page.evaluate(id=>Object.hasOwn(state,id)?JSON.parse(JSON.stringify(state[id])):null,priorityTarget.id);
+    await page.evaluate(id=>{state[id]={...(state[id]||{}),personalImportant:true};render()},priorityTarget.id);
+    const priorityLeaf=list.locator('[data-category='+JSON.stringify('逻辑填空 / '+priorityLabel)+']');
+    if(await priorityLeaf.getAttribute('aria-expanded')!=='true')await priorityLeaf.click();
+    const priorityIds=await list.locator('[data-question-id]').evaluateAll(nodes=>nodes.map(node=>node.dataset.questionId));
+    assert.equal(priorityIds[0],priorityTarget.id,'A personal important question moves to the top of its desktop subcategory');
+    assert.equal(await list.locator('[data-question-id='+JSON.stringify(priorityTarget.id)+'] .exam-related-title').textContent(),'01');
+    assert.equal(await list.locator('[data-question-id='+JSON.stringify(firstOriginal.id)+'] .exam-related-title').textContent(),'02');
+    await page.evaluate(({id,previous})=>{if(previous)state[id]=previous;else delete state[id];render()},{id:priorityTarget.id,previous});
   }
 }
 async function testRecoveredQuestions(page) {
