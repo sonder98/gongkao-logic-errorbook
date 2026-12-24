@@ -65,7 +65,7 @@
       !Number.isInteger(example.width)||example.width<1||!Number.isInteger(example.height)||example.height<1)return '';
     return '<figure class="kb-example-material kb-figure-example" style="--figure-image-width:'+example.width+'px"><a href="'+safe(example.src)+
      '" target="_blank" rel="noopener noreferrer" data-image-viewer aria-label="查看原题大图"><img src="'+safe(example.src)+
-     '" alt="原题图" width="'+example.width+'" height="'+example.height+'" loading="lazy" decoding="async"></a>'+
+     '" alt="原题图" width="'+example.width+'" height="'+example.height+'" loading="lazy" decoding="async"'+(root.ExamImageVariants?.attributes(example.src,example.width)||'')+'></a>'+
      (example.caption?'<figcaption>'+safe(example.caption)+'</figcaption>':'')+'</figure>';
    }).join('');
   }

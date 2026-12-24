@@ -48,7 +48,7 @@ function renderVerbalAnalysisBlock(block){
     '</tr></thead><tbody>'+block.rows.map(row=>'<tr>'+row.map(cell=>'<td>'+renderVerbalCell(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   case 'image':
    return '<figure><a href="'+safe(block.src)+'" target="_blank" rel="noopener" data-image-viewer><img src="'+safe(block.src)+
-    '" alt="'+safe(block.alt)+'" loading="lazy" decoding="async"></a></figure>';
+    '" alt="'+safe(block.alt)+'" loading="lazy" decoding="async"'+(root.ExamImageVariants?.attributes(block.src)||'')+'></a></figure>';
   default:
    return '';
  }

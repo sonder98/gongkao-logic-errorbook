@@ -10,6 +10,39 @@ const isMathKnowledge=()=>ctx.currentModule==='data'||ctx.currentModule==='quant
  isFigure:()=>ctx.currentModule==='figure'
 });
 const {listHtml,sectionHtml,knowledgeTablesHtml,structuredKnowledgeHtml,decisionFlowchartHtml,knowledgeExampleVisualHtml}=knowledgeMarkup;
+// Let native lazy loading handle the first viewport. Once it is ready, warm
+// only upcoming diagrams in the current lesson, at low priority and one at a time.
+let imageWarmTimer=0,imageWarmAbort=null;
+function scheduleImageWarmup(){
+ if(imageWarmTimer)root.clearTimeout(imageWarmTimer);
+ imageWarmAbort?.abort();
+ const card=$('knowledgeCard'),topicId=ctx.selectedTopic;
+ const controller=new AbortController();imageWarmAbort=controller;
+ const valid=()=>!controller.signal.aborted&&ctx.currentView==='knowledge'&&ctx.selectedTopic===topicId&&!document.hidden;
+ const images=()=>Array.from(card.querySelectorAll('img')).filter(img=>{
+  try {const url=new URL(img.currentSrc||img.src,document.baseURI);return url.origin===root.location.origin&&url.pathname.includes('/assets/');}
+  catch(_){return false;}
+ });
+ root.requestAnimationFrame(()=>root.requestAnimationFrame(()=>{
+  if(!valid())return;
+  const first=images().find(img=>{const r=img.getBoundingClientRect();return r.bottom>0&&r.top<root.innerHeight});
+  if(first){first.fetchPriority='high';first.loading='eager'}
+ }));
+ const connection=root.navigator?.connection;
+ if(!root.navigator?.serviceWorker?.controller||connection?.saveData||/^(?:slow-2g|2g|3g)$/.test(connection?.effectiveType||''))return;
+ imageWarmTimer=root.setTimeout(async()=>{
+  if(!valid())return;
+  const upcoming=images().filter(img=>!img.complete&&img.getBoundingClientRect().top>=root.innerHeight);
+  const limit=connection?.type==='wifi'||connection?.type==='ethernet'?32:4;
+  // Do not preload full original images when a smaller responsive source is
+  // available: activating the existing element preserves srcset selection.
+  for(const img of upcoming.slice(0,limit)){
+   if(!valid())break;
+   img.fetchPriority='low';img.loading='eager';
+   try{await img.decode()}catch(_){}
+  }
+ },1500);
+}
 // Right-hand academic reading guide is derived from the current real lesson, never hard-coded.
 function renderAcademicReadingRail(topic,position){
  const rail=$('academicReadingRail');
@@ -234,6 +267,7 @@ function renderKnowledge(directoryOnly=false){
  ctx.lastRenderedKnowledgeId=topic.id;
  if(ctx.currentView==='knowledge')ExamScratch.mount(topic.id,ctx.user?.id||'guest',{kind:'knowledge',module:ctx.currentModule});
  onRendered();
+ scheduleImageWarmup();
 }
 
  return Object.freeze({renderKnowledge});

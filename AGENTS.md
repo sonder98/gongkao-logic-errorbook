@@ -17,7 +17,7 @@
 
 - 网站启动必须优先恢复本机设备书签，不等待 Supabase SDK、账号会话、云端进度拉取或非目标学习模块。按 URL 深链/本地书签确定目标，只加载目标模块所需依赖；首屏和阅读位置恢复后，云同步及其他模块在后台执行。
 - Supabase SDK 只能在首屏恢复后动态异步加载，不得重新加入阻塞 HTML 解析的同步脚本。账号进度仍使用既有本地账号缓存、Supabase 同步、版本冲突和保护解析流程。
-- 题库 JSON 继续使用 cache: 'no-cache'，Service Worker 保持 Network First；不得为追求启动速度改成 Cache First 或 stale-while-revalidate，以免联网时使用过期题库。静态 shell 更新需递增缓存版本。
+- 题库 JSON 继续使用 cache: 'no-cache'，Service Worker 保持 Network First；不得为追求启动速度改成 Cache First 或 stale-while-revalidate，以免联网时使用过期题库。静态 shell 更新需递增缓存版本。学习图片例外：同源 assets 图片独立持久 Cache First，普通原图路径每日后台重新验证，内容哈希 WebP 不重复请求；不得随 shell 升级清理图片缓存。替换原题图片应采用新文件名或明确版本参数，保留稳定题目 ID。普通小型题图继续直接录入 PNG，不增加手工生成预览步骤。
 - hash 深链优先；无具体 ID 的裸 hash 回退设备书签；失效链接回退最近有效本地位置。覆盖 hashchange、popstate、BFCache pageshow。账号个人题书签可在账号本地题库加载后补恢复，但用户已主动操作时不得延迟抢焦点。
 - 云端会话或拉取完成不得重置当前题目、知识点、滚动位置、笔记编辑或手写状态。启动/云同步变更须跑 PWA、设备位置、云同步与 Chromium 浏览器回归，并核实 Pages 正式部署成功后才可交付。
 

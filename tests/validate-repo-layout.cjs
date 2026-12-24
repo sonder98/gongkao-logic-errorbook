@@ -15,7 +15,7 @@ const scripts=[
  'src/core/data-analysis.js','src/core/data-loader.js',
  'src/interaction/scratch-overlay.js','src/practice/single-scroll.js',
  'src/practice/practice-session.js','src/sync/cloud-sync.js',
- 'src/interaction/swipe-navigation.js','src/interaction/device-position.js','src/interaction/image-viewer.js',
+ 'src/interaction/swipe-navigation.js','src/interaction/device-position.js','src/interaction/image-viewer.js','src/interaction/image-variants.js',
  'src/knowledge/knowledge-sheet.js','src/knowledge/knowledge-renderer.js','src/knowledge/knowledge-catalog.js',
  'src/knowledge/knowledge-controller.js','src/knowledge/knowledge-comments.js',
  'src/practice/practice-view-model.js',

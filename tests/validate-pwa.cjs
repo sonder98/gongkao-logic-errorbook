@@ -155,6 +155,10 @@ assert.ok(!/fetch\(['"](?:\.\/)?data\/(?:argument|formal|analysis|verbal)\//.tes
   'The app entry must delegate JSON requests to src/core/data-loader.js');
 
 assert.match(sw, /async function networkFirst\(request\)/);
+assert.ok(sw.includes("CACHE_PREFIX + 'images-v1'")&&sw.includes('IMAGE_META_CACHE'),'Images retain independent caches across shell updates');
+assert.match(sw,/event\.respondWith\(task\.then\(result => result\.response\)\)/);
+assert.ok(sw.includes('const cached = await cache.match(request)')&&sw.includes('IMAGE_TTL_MS'),'Image reads are cache-first with non-blocking revalidation');
+assert.ok(html.includes('src="src/interaction/image-variants.js"')&&sw.includes('./src/interaction/image-variants.js'));
 assert.match(sw, /const response = await fetch\(request\)/);
 assert.match(sw, /await cache\.put\(request, response\.clone\(\)\)/);
 assert.match(sw, /if \(cached\) return cached/);

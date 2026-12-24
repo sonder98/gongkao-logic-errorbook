@@ -3,10 +3,19 @@
  * still use cache:'no-cache'; this worker only refreshes the offline fallback.
  */
 const CACHE_PREFIX = 'gongkao-pwa-';
-const CACHE_VERSION = 'v128';
+const CACHE_VERSION = 'v129';
 const SHELL_CACHE = CACHE_PREFIX + CACHE_VERSION + '-shell';
 const DATA_CACHE = CACHE_PREFIX + CACHE_VERSION + '-data';
+// Images are independent of release-specific shell and JSON caches.
+const IMAGE_CACHE = CACHE_PREFIX + 'images-v1';
+const IMAGE_META_CACHE = CACHE_PREFIX + 'image-meta-v1';
+const IMAGE_TTL_MS = 24 * 60 * 60 * 1000;
 const APP_BASE = new URL(self.registration.scope);
+const imageRequests = new Map();
+function isStudyImage(url) {
+  return url.origin === APP_BASE.origin && url.pathname.startsWith(APP_BASE.pathname + 'assets/') &&
+    /\.(?:png|jpe?g|webp|avif|gif|svg)$/i.test(url.pathname);
+}
 
 const SHELL_FILES = [
   './',
@@ -22,6 +31,7 @@ const SHELL_FILES = [
   './src/interaction/swipe-navigation.js',
   './src/interaction/device-position.js',
   './src/interaction/image-viewer.js',
+  './src/interaction/image-variants.js',
   './src/knowledge/knowledge-sheet.js',
   './src/knowledge/knowledge-renderer.js',
   './src/knowledge/knowledge-catalog.js',
@@ -92,8 +102,20 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    const keep = new Set([SHELL_CACHE, DATA_CACHE]);
+    const keep = new Set([SHELL_CACHE, DATA_CACHE, IMAGE_CACHE, IMAGE_META_CACHE]);
     const names = await caches.keys();
+    // Adopt previously downloaded images before deleting obsolete shell caches.
+    const images = await caches.open(IMAGE_CACHE);
+    for (const name of names.filter(n => n.startsWith(CACHE_PREFIX) && /-shell$/.test(n) && n !== SHELL_CACHE)) {
+      const old = await caches.open(name);
+      for (const request of await old.keys()) {
+        if (!isStudyImage(new URL(request.url)) || await images.match(request)) continue;
+        const response = await old.match(request);
+        if (response?.ok) {
+          try { await images.put(request, response); } catch (_) { /* quota: keep application available */ }
+        }
+      }
+    }
     await Promise.all(names
       .filter(name => name.startsWith(CACHE_PREFIX) && !keep.has(name))
       .map(name => caches.delete(name)));
@@ -128,6 +150,59 @@ async function networkFirst(request) {
   }
 }
 
+// Return the network body without waiting for the Cache Storage write. Share
+// in-flight requests so lazy loading and idle prefetch never duplicate downloads.
+function downloadImage(request, cache, meta, revalidate = false) {
+  const key = request.url;
+  if (imageRequests.has(key)) return imageRequests.get(key);
+  const task = (async () => {
+    const response = await fetch(request, revalidate ? { cache: 'no-cache' } : undefined);
+    const done = response.ok && response.status === 200
+      ? (async () => {
+          try {
+            await cache.put(request, response.clone());
+            await meta.put(request, new Response(String(Date.now())));
+          } catch (_) { /* image display must not depend on storage quota */ }
+        })()
+      : Promise.resolve();
+    return { response, done };
+  })();
+  imageRequests.set(key, task);
+  task.then(result => result.done, () => {}).finally(() => {
+    if (imageRequests.get(key) === task) imageRequests.delete(key);
+  });
+  return task;
+}
+async function imageFirst(request) {
+  try {
+    const [cache, meta] = await Promise.all([caches.open(IMAGE_CACHE), caches.open(IMAGE_META_CACHE)]);
+    const cached = await cache.match(request);
+    if (cached) {
+      // Content-addressed WebP variants are immutable. For original paths,
+      // revalidate at most once per day without blocking reading.
+      const done = /\.[a-f0-9]{12}\.webp$/i.test(new URL(request.url).pathname) ? Promise.resolve() : (async () => {
+        try {
+          const checked = await meta.match(request);
+          const age = checked ? Date.now() - Number(await checked.text()) : Infinity;
+          if (age >= IMAGE_TTL_MS) {
+            const update = await downloadImage(request, cache, meta, true);
+            await update.done;
+          }
+        } catch (_) { /* offline: cached image stays available */ }
+      })();
+      return { response: cached, done };
+    }
+    const result = await downloadImage(request, cache, meta);
+    return { response: result.response.clone(), done: result.done };
+  } catch (_) {
+    try {
+      return { response: await fetch(request), done: Promise.resolve() };
+    } catch (_) {
+      return { response: new Response('', { status: 503 }), done: Promise.resolve() };
+    }
+  }
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -136,6 +211,12 @@ self.addEventListener('fetch', event => {
   const scopePath = new URL(self.registration.scope).pathname;
   if (url.origin !== self.location.origin || !url.pathname.startsWith(scopePath)) return;
 
+  if (isStudyImage(url) && !request.headers.has('Range')) {
+    const task = imageFirst(request);
+    event.respondWith(task.then(result => result.response));
+    event.waitUntil(task.then(result => result.done).catch(() => {}));
+    return;
+  }
   // Network-first means new questions/notes are fetched from Pages immediately;
   // Cache Storage is only the offline fallback, never the online source of truth.
   event.respondWith(networkFirst(request));
