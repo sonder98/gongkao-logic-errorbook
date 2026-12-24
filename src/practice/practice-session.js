@@ -164,7 +164,10 @@
  const categoryKey=q=>q?.knowledgeNodeId||q?.category||'';
  // Verbal categories with approved subcategories number independently inside each subcategory.
  function hasSubcategoryGroup(all,q){
-  return !!q?.category&&!!(q.subcategory||(all||[]).some(item=>item.category===q.category&&item.subcategory));
+  if(!q?.category)return false;
+  if(q.subcategory)return true;
+  if(!q.id?.startsWith('verbal-'))return false;
+  return (all||[]).some(item=>item.category===q.category&&item.subcategory);
  }
  function numberingKey(all,q){
   if(!q)return '';
