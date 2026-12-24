@@ -176,7 +176,7 @@
  }
  function categoryLabel(all,q){
   if(!q)return '';
-  return hasSubcategoryGroup(all,q)?q.category+' · '+(q.subcategory||'未分类'):(q.category||'');
+  return hasSubcategoryGroup(all,q)?q.category+' · '+(q.subcategory||'未分类'):q.category;
  }
  // Display numbers derive from the supplied full, priority-sorted catalog, never from active filters.
  function categoryNumber(all,q){
