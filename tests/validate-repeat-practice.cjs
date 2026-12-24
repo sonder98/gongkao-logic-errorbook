@@ -179,7 +179,8 @@ const untouchedCtx={currentModule:'argument',DATA_KNOWLEDGE:null,QUESTIONS:prior
 const untouchedModel=createPracticeViewModel({ctx:untouchedCtx,ExamPractice:study,DataAnalysis:{categoryOrder:()=>null}});
 untouchedModel.orderedQuestions();
 untouchedModel.filtered();
-assert.deepEqual(untouchedState,{},'Building and filtering the visible catalog must not create empty progress records for every question');
+untouchedModel.statistics();
+assert.deepEqual(untouchedState,{},'Building, filtering and summarizing the visible catalog must not create empty progress records for every question');
 const argumentProgress={ 'arg-a1':{personalImportant:true},'arg-b2':{personalImportant:true} };
 const argumentState={
  [study.layoutKey('argument','A')]:{personalLayout:{order:['arg-a3','arg-a2','arg-a1'],groups:[]}}
