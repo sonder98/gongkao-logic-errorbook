@@ -50,6 +50,11 @@ const topics=book.sections[0].topics;
      const box=await img.boundingBox();
      assert.ok(box.x>=0&&box.x+box.width<=width+1,'Original diagram fits inside the viewport');
      assert.equal(await figure.locator('a').getAttribute('href'),await img.getAttribute('src'));
+     const selection=await img.evaluate(el=>({source:el.currentSrc,srcset:el.getAttribute('srcset'),naturalWidth:el.naturalWidth}));
+     assert.ok(selection.naturalWidth>0);
+     if(selection.srcset){
+      assert.ok(selection.source.includes('/assets/optimized/')||selection.source.endsWith(await img.getAttribute('src')),'Responsive variant selected without replacing original link');
+     }
      const imageLink=figure.locator('a');
      assert.equal(await imageLink.getAttribute('data-image-viewer'),'');
      assert.equal(await imageLink.getAttribute('target'),'_blank','Desktop fallback keeps the original new-tab link');
