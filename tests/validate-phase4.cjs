@@ -26,7 +26,7 @@ const model=View.create({ctx,ExamPractice,DataAnalysis:{},record:id=>ctx.state[i
 assert.deepEqual(model.filtered().map(q=>q.id),['a','b']);
 ctx.wrongOnly=true;assert.deepEqual(model.filtered().map(q=>q.id),['a']);ctx.wrongOnly=false;
 ctx.importantOnly=true;assert.deepEqual(model.filtered().map(q=>q.id),['a','b'],'Personal and curated important flags both participate in filtering');assert.equal(model.practiceQuestionNumber(q2),'02');ctx.state.a.personalImportant=false;assert.deepEqual(model.filtered().map(q=>q.id),['b'],'Removing the personal flag leaves curated importance intact');ctx.importantOnly=false;
-ctx.searchTerm='two';assert.deepEqual(model.filtered().map(q=>q.id),['a','b'],'Question-bank navigation no longer filters by search text');delete ctx.searchTerm;
+ctx.searchTerm='two';assert.deepEqual(model.filtered().map(q=>q.id),['b','a'],'Question-bank navigation does not filter by search text and still applies important-first ordering');assert.equal(model.practiceQuestionNumber(q2),'01');delete ctx.searchTerm;
 assert.equal(model.latestSubmittedPractice().id,'a');assert.equal(model.statistics().accuracy,'50%');
 assert.equal(model.statistics().need,1);
 ctx.QUESTIONS=[q2];assert.deepEqual(model.filtered().map(q=>q.id),['b'],'View must read live module state');
