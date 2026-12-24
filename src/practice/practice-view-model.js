@@ -6,18 +6,25 @@ function practiceCategoryKey(q){return ctx.currentModule==='data'?(q.knowledgeNo
 function practiceCategoryOrder(){return ctx.currentModule==='data'&&ctx.DATA_KNOWLEDGE?DataAnalysis.categoryOrder(ctx.DATA_KNOWLEDGE):null}
 function orderedQuestionsFor(module,questions){
  const base=ExamPractice.personalOrder(questions,module,ctx.state),groups=new Map();
+ const isImportant=q=>q.important===true||record(q.id).personalImportant===true;
  for(const q of base){
   const key=ExamPractice.numberingKey(base,q);
-  if(!groups.has(key))groups.set(key,[]);
-  groups.get(key).push(q);
+  if(!groups.has(key))groups.set(key,new Map());
+  const layoutKey=ExamPractice.layoutKey(module,q.knowledgeNodeId||q.category||'');
+  const layout=ctx.state?.[layoutKey]?.personalLayout;
+  const group=layout?.groups?.find(item=>item?.ids?.includes(q.id));
+  const blockKey=group?'group:'+group.ids.slice().sort().join('|'):'question:'+q.id;
+  const blocks=groups.get(key);
+  if(!blocks.has(blockKey))blocks.set(blockKey,[]);
+  blocks.get(blockKey).push(q);
  }
- return [...groups.values()].flatMap(items=>{
-  const important=[],regular=[];
-  for(const q of items){
-   if(q.important===true||record(q.id).personalImportant===true)important.push(q);
-   else regular.push(q);
-  }
-  return [...important,...regular];
+ return [...groups.values()].flatMap(blocks=>{
+  const orderedBlocks=[...blocks.values()].map(items=>({items,important:items.some(isImportant)}));
+  orderedBlocks.sort((a,b)=>Number(b.important)-Number(a.important));
+  return orderedBlocks.flatMap(block=>{
+   const important=block.items.filter(isImportant),regular=block.items.filter(q=>!isImportant(q));
+   return [...important,...regular];
+  });
  });
 }
 function orderedQuestions(){return orderedQuestionsFor(ctx.currentModule,ctx.QUESTIONS)}
