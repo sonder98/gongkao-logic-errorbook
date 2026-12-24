@@ -689,7 +689,10 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     const directory=page.locator('#examRelatedList');
     if(moduleTab==='#tabDataPractice'){
      const toggles=directory.locator('.exam-category-toggle');
-     const original=await page.evaluate(isData=>({active,groups:isData?KNOWLEDGE.sections.flatMap(section=>(section.topics||[]).flatMap(topic=>(topic.contentSections||[]).map(leaf=>({category:leaf.id,ids:QUESTIONS.filter(q=>q.knowledgeNodeId===leaf.id).map(q=>q.id)})).filter(group=>group.ids.length))):(currentModule==='formal'?ExamPractice.formalCategoryOrder(QUESTIONS):[...new Set(QUESTIONS.map(q=>q.category))]).map(category=>({category,ids:QUESTIONS.filter(q=>q.category===category).map(q=>q.id)}))}),moduleTab==='#tabDataPractice');
+     const original=await page.evaluate(isData=>{
+      const catalog=orderedQuestions();
+      return {active,groups:isData?KNOWLEDGE.sections.flatMap(section=>(section.topics||[]).flatMap(topic=>(topic.contentSections||[]).map(leaf=>({category:leaf.id,ids:catalog.filter(q=>q.knowledgeNodeId===leaf.id).map(q=>q.id)})).filter(group=>group.ids.length))):(currentModule==='formal'?ExamPractice.formalCategoryOrder(catalog):[...new Set(catalog.map(q=>q.category))]).map(category=>({category,ids:catalog.filter(q=>q.category===category).map(q=>q.id)}))};
+     },moduleTab==='#tabDataPractice');
      assert.deepEqual(await toggles.evaluateAll(els=>els.map(el=>el.dataset.category)),original.groups.map(g=>g.category));
      assert.equal(await directory.locator('[aria-expanded="true"]').count(),1);
      assert.equal(await page.locator('#examMobileLibrary').isVisible(),false);

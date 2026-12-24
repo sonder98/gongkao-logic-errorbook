@@ -130,10 +130,12 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
    const ordered=ExamPractice.catalogOrder(orderedQuestions());
    const target=ordered.find((q,index)=>q.id!==active&&index+1!==ExamPractice.categoryNumber(orderedQuestions(),q))||ordered.at(-1);
    const earlier=ordered.find(q=>q.id!==target.id);
-   const position=ExamPractice.catalogPosition(orderedQuestions(),target.id),now=Date.now();
+   const now=Date.now();
    state[earlier.id]={...(state[earlier.id]||{}),lastSubmittedAt:new Date(now-60000).toISOString()};
    state[target.id]={...(state[target.id]||{}),lastSubmittedAt:new Date(now).toISOString()};
    persistUserState();
+   const position=latestSubmittedPractice();
+   assert.equal(position?.id,target.id,'The newest timestamp must resolve to the intended target');
    active=ordered[0].id;ExamPractice.leave();render();
    return {id:target.id,number:position.number,categoryNumber:ExamPractice.categoryNumber(orderedQuestions(),target)};
   });
