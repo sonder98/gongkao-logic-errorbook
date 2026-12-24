@@ -135,10 +135,11 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
    state[target.id]={...(state[target.id]||{}),lastSubmittedAt:new Date(now).toISOString()};
    persistUserState();
    const position=latestSubmittedPractice();
-   assert.equal(position?.id,target.id,'The newest timestamp must resolve to the intended target');
    active=ordered[0].id;ExamPractice.leave();render();
-   return {id:target.id,number:position.number,categoryNumber:ExamPractice.categoryNumber(orderedQuestions(),target)};
+   return {id:target.id,positionId:position?.id,number:position?.number,
+    categoryNumber:ExamPractice.categoryNumber(orderedQuestions(),target)};
   });
+  assert.equal(resume.positionId,resume.id,'The newest timestamp must resolve to the intended target');
   assert.notEqual(resume.number,resume.categoryNumber,
    'The resume link must use the module-wide sequence rather than category-local numbering');
   const resumeButton=page.locator('#resumeLastPractice');
