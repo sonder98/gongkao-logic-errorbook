@@ -1,7 +1,7 @@
 /* Exam · ExamPracticeViewModel. Explicit dependencies; no duplicate application state. */
 (function(root){
  'use strict';
- function create({ctx,ExamPractice,DataAnalysis,record}){
+ function create({ctx,ExamPractice,DataAnalysis}){
 function practiceCategoryKey(q){return ctx.currentModule==='data'?(q.knowledgeNodeId||''):q.category}
 function practiceCategoryOrder(){return ctx.currentModule==='data'&&ctx.DATA_KNOWLEDGE?DataAnalysis.categoryOrder(ctx.DATA_KNOWLEDGE):null}
 function orderedQuestionsFor(module,questions){
@@ -32,8 +32,8 @@ function filtered(){
  return ExamPractice.catalogOrder(orderedQuestions(),practiceCategoryOrder()).filter(q=>
   (!ctx.groupPracticeIds||ctx.groupPracticeIds.includes(q.id))&&
   (ctx.category==='全部'||practiceCategoryKey(q)===ctx.category)&&
-  (!ctx.wrongOnly||record(q.id).wrong)&&
-  (!ctx.reviewOnly||record(q.id).review)&&
+  (!ctx.wrongOnly||ctx.state?.[q.id]?.wrong)&&
+  (!ctx.reviewOnly||ctx.state?.[q.id]?.review)&&
   (!ctx.importantOnly||(q.important===true||ctx.state?.[q.id]?.personalImportant===true))
  );
 }

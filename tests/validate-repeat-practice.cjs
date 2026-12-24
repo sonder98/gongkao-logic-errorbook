@@ -174,9 +174,12 @@ const priorityArgument=[
  {id:'arg-b2',category:'B'}
 ];
 const untouchedState={};
-const untouchedModel=viewModelFor('argument',priorityArgument,{},untouchedState);
+const untouchedCtx={currentModule:'argument',DATA_KNOWLEDGE:null,QUESTIONS:priorityArgument,category:'全部',
+ wrongOnly:false,reviewOnly:false,importantOnly:false,active:null,groupPracticeIds:null,state:untouchedState};
+const untouchedModel=createPracticeViewModel({ctx:untouchedCtx,ExamPractice:study,DataAnalysis:{categoryOrder:()=>null}});
 untouchedModel.orderedQuestions();
-assert.deepEqual(untouchedState,{},'Building the visible catalog must not create empty progress records for every question');
+untouchedModel.filtered();
+assert.deepEqual(untouchedState,{},'Building and filtering the visible catalog must not create empty progress records for every question');
 const argumentProgress={ 'arg-a1':{personalImportant:true},'arg-b2':{personalImportant:true} };
 const argumentState={
  [study.layoutKey('argument','A')]:{personalLayout:{order:['arg-a3','arg-a2','arg-a1'],groups:[]}}
