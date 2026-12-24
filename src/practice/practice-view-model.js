@@ -4,7 +4,23 @@
  function create({ctx,ExamPractice,DataAnalysis,record}){
 function practiceCategoryKey(q){return ctx.currentModule==='data'?(q.knowledgeNodeId||''):q.category}
 function practiceCategoryOrder(){return ctx.currentModule==='data'&&ctx.DATA_KNOWLEDGE?DataAnalysis.categoryOrder(ctx.DATA_KNOWLEDGE):null}
-function orderedQuestions(){return ExamPractice.personalOrder(ctx.QUESTIONS,ctx.currentModule,ctx.state)}
+function orderedQuestionsFor(module,questions){
+ const base=ExamPractice.personalOrder(questions,module,ctx.state),groups=new Map();
+ for(const q of base){
+  const key=ExamPractice.numberingKey(base,q);
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(q);
+ }
+ return [...groups.values()].flatMap(items=>{
+  const important=[],regular=[];
+  for(const q of items){
+   if(q.important===true||record(q.id).personalImportant===true)important.push(q);
+   else regular.push(q);
+  }
+  return [...important,...regular];
+ });
+}
+function orderedQuestions(){return orderedQuestionsFor(ctx.currentModule,ctx.QUESTIONS)}
 function filtered(){
  return ExamPractice.catalogOrder(orderedQuestions(),practiceCategoryOrder()).filter(q=>
   (!ctx.groupPracticeIds||ctx.groupPracticeIds.includes(q.id))&&
@@ -16,7 +32,10 @@ function filtered(){
 }
 function practiceQuestionNumber(q){return String(ExamPractice.categoryNumber(orderedQuestions(),q)).padStart(2,'0')}
 function hasPracticeTitle(){return ctx.currentModule!=='data'&&ctx.currentModule!=='verbal'}
-function practiceQuestionLabel(q){return q.category+' · 第'+practiceQuestionNumber(q)+'题'+(hasPracticeTitle()?' · '+q.title:'')}
+function practiceQuestionLabel(q){
+ const all=orderedQuestions();
+ return ExamPractice.categoryLabel(all,q)+' · 第'+String(ExamPractice.categoryNumber(all,q)).padStart(2,'0')+'题'+(hasPracticeTitle()?' · '+q.title:'');
+}
 function practiceSequence(){return ExamPractice.sequence(filtered(),ctx.active)}
 function latestSubmittedPractice(){
  const bookmark=ExamPractice.latestSubmittedQuestion(ctx.QUESTIONS,ctx.state);
@@ -32,7 +51,7 @@ function statistics(){
  return {practiced,totals,need,accuracy};
 }
 
- return Object.freeze({orderedQuestions,practiceCategoryKey,practiceCategoryOrder,filtered,practiceQuestionNumber,hasPracticeTitle,practiceQuestionLabel,practiceSequence,latestSubmittedPractice,statistics});
+ return Object.freeze({orderedQuestions,orderedQuestionsFor,practiceCategoryKey,practiceCategoryOrder,filtered,practiceQuestionNumber,hasPracticeTitle,practiceQuestionLabel,practiceSequence,latestSubmittedPractice,statistics});
  }
  const api={create};
  root.ExamPracticeViewModel=api;
