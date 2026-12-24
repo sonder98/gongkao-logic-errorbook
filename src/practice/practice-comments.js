@@ -316,7 +316,7 @@
    picker.append(search,results);
    const paint=()=>{
     results.replaceChildren();
-    const normalize=value=>String(value??'').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g,'');
+    const normalize=value=>String(value??'').normalize('NFKC').toLocaleLowerCase().replace(/[\s·]+/g,'');
     const term=normalize(search.value);
     const number=term.match(/^(?:第)?(\d+)(?:题)?$/u);
     const matched=scopeQuestions.filter(q=>{

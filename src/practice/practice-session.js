@@ -162,13 +162,33 @@
  }
  // Data-analysis categories use stable knowledge-node IDs; other modules retain their existing labels.
  const categoryKey=q=>q?.knowledgeNodeId||q?.category||'';
- // Display numbers derive from the unfiltered source order within each mapped knowledge node.
+ // Verbal categories with approved subcategories number independently inside each subcategory.
+ function hasSubcategoryGroup(all,q){
+  if(!q?.category)return false;
+  if(q.subcategory)return true;
+  if(!q.id?.startsWith('verbal-'))return false;
+  return (all||[]).some(item=>item.category===q.category&&item.subcategory);
+ }
+ function numberingKey(all,q){
+  if(!q)return '';
+  if(q.knowledgeNodeId)return q.knowledgeNodeId;
+  return hasSubcategoryGroup(all,q)?'verbal:'+JSON.stringify([q.category,q.subcategory||'未分类']):categoryKey(q);
+ }
+ function categoryLabel(all,q){
+  if(!q)return '';
+  return hasSubcategoryGroup(all,q)?q.category+' · '+(q.subcategory||'未分类'):q.category;
+ }
+ // Display numbers derive from the supplied full, priority-sorted catalog, never from active filters.
  function categoryNumber(all,q){
   if(!q)return 0;
-  const key=categoryKey(q);
-  return all.filter(item=>categoryKey(item)===key).findIndex(item=>item.id===q.id)+1;
+  const key=numberingKey(all,q);
+  return all.filter(item=>numberingKey(all,item)===key).findIndex(item=>item.id===q.id)+1;
  }
- function categoryTotal(all,q){if(!q)return 0;const key=categoryKey(q);return all.filter(item=>categoryKey(item)===key).length}
+ function categoryTotal(all,q){
+  if(!q)return 0;
+  const key=numberingKey(all,q);
+  return all.filter(item=>numberingKey(all,item)===key).length;
+ }
  // Comprehensive categories follow the confirmed draft-tool routing order.
  const comprehensiveCategories=Object.freeze(['入选名额','分组与排期','一一对应与关系网络','非一一对应匹配','排序推理','宫格推理','其他'].map(label=>'综合推理-'+label));
  function formalCategoryOrder(all){
@@ -254,7 +274,7 @@
  }
  const api={layoutKey,isLayoutKey,normalizeLayout,personalOrder,moveLayout,setLayoutGroup,view,leave,restart,select,toggleAnalysis,submit,totals,submissions,historyEvents,
   getQuestionStatusMeta,cleanLegacy,latestSubmittedQuestion,
-  categoryNumber,categoryTotal,catalogOrder,catalogPosition,sequence,comprehensiveCategories,formalCategoryOrder};
+  categoryNumber,categoryTotal,numberingKey,categoryLabel,catalogOrder,catalogPosition,sequence,comprehensiveCategories,formalCategoryOrder};
  root.ExamPractice=api;
  if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

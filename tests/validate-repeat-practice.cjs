@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict');
 const study=require('../src/practice/practice-session.js');
+const createPracticeViewModel=require('../src/practice/practice-view-model.js').create;
 const legacy={attempts:9,selected:'E',submitted:true,revealed:true,
  wrong:true,review:true,note:'保留原复盘',analysisOverride:'保留个人解析'};
 assert.deepEqual(study.totals(legacy),{attempts:0,correct:0,rate:null},
@@ -159,6 +160,71 @@ assert.ok(html.includes("event.target.closest('[data-resume-question]')"));
 assert.ok(html.includes("card.classList.add('resume-target-pulse')"));
 assert.ok(html.includes('rememberDevicePage();'));
 console.log('Category-local numbering, continuous cross-category navigation, filtering and append: OK');
+
+function viewModelFor(module,questions,progress={},state={},filters={}){
+ const mergedState={...state};
+ for(const [id,value] of Object.entries(progress))mergedState[id]={...(mergedState[id]||{}),...value};
+ const ctx={currentModule:module,DATA_KNOWLEDGE:null,QUESTIONS:questions,category:'全部',
+  wrongOnly:false,reviewOnly:false,importantOnly:!!filters.importantOnly,active:null,groupPracticeIds:null,state:mergedState};
+ return createPracticeViewModel({ctx,ExamPractice:study,DataAnalysis:{categoryOrder:()=>null},record:id=>mergedState[id]||{}});
+}
+const priorityArgument=[
+ {id:'arg-a1',category:'A'},{id:'arg-b1',category:'B'},
+ {id:'arg-a2',category:'A',important:true},{id:'arg-a3',category:'A'},
+ {id:'arg-b2',category:'B'}
+];
+const untouchedState={};
+const untouchedCtx={currentModule:'argument',DATA_KNOWLEDGE:null,QUESTIONS:priorityArgument,category:'全部',
+ wrongOnly:false,reviewOnly:false,importantOnly:false,active:null,groupPracticeIds:null,state:untouchedState};
+const untouchedModel=createPracticeViewModel({ctx:untouchedCtx,ExamPractice:study,DataAnalysis:{categoryOrder:()=>null}});
+untouchedModel.orderedQuestions();
+untouchedModel.filtered();
+untouchedModel.statistics();
+assert.deepEqual(untouchedState,{},'Building, filtering and summarizing the visible catalog must not create empty progress records for every question');
+const argumentProgress={ 'arg-a1':{personalImportant:true},'arg-b2':{personalImportant:true} };
+const argumentState={
+ [study.layoutKey('argument','A')]:{personalLayout:{order:['arg-a3','arg-a2','arg-a1'],groups:[]}}
+};
+const argumentModel=viewModelFor('argument',priorityArgument,argumentProgress,argumentState);
+assert.deepEqual(argumentModel.orderedQuestions().map(q=>q.id),['arg-a2','arg-a1','arg-a3','arg-b2','arg-b1'],
+ 'Curated and personal important flags move to the front inside each category while retaining order within each priority tier');
+const priorityFormal=[
+ {id:'formal-f1',category:'翻译推理'},{id:'formal-f2',category:'矛盾推理'},
+ {id:'formal-f3',category:'翻译推理',important:true},{id:'formal-f4',category:'矛盾推理'}
+];
+const formalModel=viewModelFor('formal',priorityFormal,{'formal-f4':{personalImportant:true}});
+assert.deepEqual(formalModel.orderedQuestions().map(q=>q.id),['formal-f3','formal-f1','formal-f4','formal-f2'],
+ 'Formal questions prioritize important questions independently inside each category');
+const priorityData=[
+ {id:'data-d1',knowledgeNodeId:'node-a'},{id:'data-d2',knowledgeNodeId:'node-b'},
+ {id:'data-d3',knowledgeNodeId:'node-a',important:true},{id:'data-d4',knowledgeNodeId:'node-b'}
+];
+const dataModel=viewModelFor('data',priorityData,{'data-d4':{personalImportant:true}});
+assert.deepEqual(dataModel.orderedQuestions().map(q=>q.id),['data-d3','data-d1','data-d4','data-d2'],
+ 'Data questions prioritize inside their stable knowledge-node groups');
+const priorityVerbal=[
+ {id:'verbal-v1',category:'逻辑填空',subcategory:'语境照应与避重'},
+ {id:'verbal-v2',category:'逻辑填空',subcategory:'搭配对象与语法'},
+ {id:'verbal-v3',category:'逻辑填空',subcategory:'语境照应与避重',important:true},
+ {id:'verbal-v4',category:'逻辑填空',subcategory:'搭配对象与语法'},
+ {id:'verbal-v6',category:'逻辑填空'},
+ {id:'verbal-v5',category:'中心理解'}
+];
+const verbalProgress={'verbal-v4':{personalImportant:true}};
+const verbalModel=viewModelFor('verbal',priorityVerbal,verbalProgress);
+const orderedVerbal=verbalModel.orderedQuestions();
+assert.deepEqual(orderedVerbal.map(q=>q.id),['verbal-v3','verbal-v1','verbal-v4','verbal-v2','verbal-v6','verbal-v5'],
+ 'Verbal questions prioritize independently inside each subcategory, including the unclassified group');
+assert.deepEqual(orderedVerbal.filter(q=>q.category==='逻辑填空').map(q=>study.categoryNumber(orderedVerbal,q)),
+ [1,2,1,2,1],'Each verbal subcategory restarts its dynamic number at 01');
+assert.equal(study.categoryTotal(orderedVerbal,priorityVerbal[2]),2);
+assert.equal(study.categoryLabel(orderedVerbal,priorityVerbal[2]),'逻辑填空 · 语境照应与避重');
+assert.equal(study.categoryLabel(orderedVerbal,priorityVerbal[4]),'逻辑填空 · 未分类');
+const verbalImportantOnly=viewModelFor('verbal',priorityVerbal,verbalProgress,{}, {importantOnly:true});
+assert.deepEqual(verbalImportantOnly.filtered().map(q=>q.id),['verbal-v3','verbal-v4'],
+ 'The important-only filter uses both curated and personal flags without changing full-catalog numbering');
+assert.equal(study.categoryNumber(orderedVerbal,priorityVerbal[2]),1,
+ 'Filtering does not renumber the full catalog');
 
 const personal=study.normalizeLayout(['a','b','c','d','e'],{order:['d','b','a'],groups:[{ids:['d','a'],name:'相似'}]});
 assert.deepEqual(personal.order,['d','a','b','c','e']);

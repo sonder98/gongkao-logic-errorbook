@@ -34,7 +34,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.match(await page.locator('meta[name=viewport]').getAttribute('content'),/maximum-scale=1/);
   assert.equal(await page.locator('#card .scratch-zone').evaluate(el=>getComputedStyle(el).touchAction),'pan-y');
   const boundary=await page.evaluate(()=>{
-   const ordered=ExamPractice.catalogOrder(QUESTIONS);
+   const ordered=ExamPractice.catalogOrder(orderedQuestions());
    for(let i=0;i<ordered.length-1;i++){
     const current=ordered[i],next=ordered[i+1];
     const currentCategorySize=ordered.filter(q=>q.category===current.category).length;

@@ -140,7 +140,10 @@ async function setup(browser,{viewport={width:1280,height:900},userAgent,uid=acc
   assert.equal(await page.evaluate(()=>practiceSequence().length),2);
   await page.locator('.similar-practice-action').click();
   const note=page.locator('#note');
+  assert.equal(await page.evaluate(()=>active),row.id,'The personal question remains active after leaving its similar-question group');
+  await note.evaluate(el=>el.focus());
   await note.evaluate(el=>{const data=new DataTransfer();data.setData('text/plain','# gemini response\n\n保留笔记\n\nPowered by [AI Exporter](https://saveai.net)');el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}))});
+  await page.waitForFunction(()=>document.getElementById('note')?.value==='保留笔记',{timeout:3000});
   assert.equal(await note.inputValue(),'保留笔记');await page.locator('#saveNote').click();
   assert.equal(await page.locator('#notePreview').innerText(),'保留笔记');
   await page.waitForFunction(()=>pending.size===0);

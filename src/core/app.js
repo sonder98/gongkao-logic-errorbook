@@ -993,7 +993,9 @@ const practiceModel=ExamPracticeViewModel.create({ctx:{get currentModule(){retur
 const {orderedQuestions,practiceCategoryKey,practiceCategoryOrder,filtered,practiceQuestionNumber,hasPracticeTitle,practiceQuestionLabel,practiceSequence,latestSubmittedPractice}=practiceModel;
 function layoutFor(key){
  const ids=QUESTIONS.filter(q=>practiceCategoryKey(q)===key).map(q=>q.id);
- return ExamPractice.normalizeLayout(ids,state[ExamPractice.layoutKey(currentModule,key)]?.personalLayout);
+ const layout=ExamPractice.normalizeLayout(ids,state[ExamPractice.layoutKey(currentModule,key)]?.personalLayout);
+ const order=practiceModel.orderedQuestionsFor(currentModule,QUESTIONS).filter(q=>practiceCategoryKey(q)===key).map(q=>q.id);
+ return {...layout,order};
 }
 function layoutOptions(){
  const module=currentModule,scope=user?.id||'guest';
@@ -1139,9 +1141,9 @@ function practiceCommentCategory(question,module){
 }
 const practiceComments=ExamPracticeComments.create({
  getUser:()=>user,getClient:()=>db,
- getQuestions:module=>ExamPractice.personalOrder(module===currentModule?QUESTIONS:moduleResources(module).questions,module,state),
+ getQuestions:module=>practiceModel.orderedQuestionsFor(module,module===currentModule?QUESTIONS:moduleResources(module).questions),
  getCommentCategory:practiceCommentCategory,
- getQuestionLabel:(q,questions)=>q.category+' · 第'+String(ExamPractice.categoryNumber(questions,q)).padStart(2,'0')+'题',
+ getQuestionLabel:(q,questions)=>ExamPractice.categoryLabel(questions,q)+' · 第'+String(ExamPractice.categoryNumber(questions,q)).padStart(2,'0')+'题',
  renderMarkdown:(value,referenceRenderer)=>practiceCard.renderMarkdown(value,true,referenceRenderer),
  renderMath:node=>DataAnalysis.renderMath(node),
  onNavigate:(id,module)=>{if(module!==currentModule)activateModule(module);openPractice(id)}
@@ -1184,7 +1186,7 @@ list.innerHTML=mobileQuestions.length?mobileQuestions.map((q,i)=>{
   const groupHeading=(category==='全部'&&newCategory?'<div class="exam-mobile-category-heading">'+safe(q.category)+'</div>':'')+
    (subcategory&&(newCategory||(previous.subcategory||'未分类')!==subcategory)?'<div class="exam-mobile-category-heading" data-verbal-subcategory="'+safe(subcategory)+'">'+safe(subcategory)+'</div>':'');
   const questionTitle=practiceQuestionNumber(q);
-  return groupHeading+'<button type="button" class="nav-item '+(active===q.id?'active':'')+'" data-id="'+safe(q.id)+'" data-history-count="'+status.total+'" title="'+safe(status.tooltipText)+'" aria-current="'+(active===q.id?'true':'false')+'" aria-label="'+safe(q.category+' · 第'+questionTitle+'题，'+status.tooltipText)+'">'+'<span class="nav-copy"><span class="nav-title">'+safe(questionTitle)+'</span>'+metaRow+'</span>'+reviewFold+'</button>';
+  return groupHeading+'<button type="button" class="nav-item '+(active===q.id?'active':'')+'" data-id="'+safe(q.id)+'" data-history-count="'+status.total+'" title="'+safe(status.tooltipText)+'" aria-current="'+(active===q.id?'true':'false')+'" aria-label="'+safe(ExamPractice.categoryLabel(orderedQuestions(),q)+' · 第'+questionTitle+'题，'+status.tooltipText)+'">'+'<span class="nav-copy"><span class="nav-title">'+safe(questionTitle)+'</span>'+metaRow+'</span>'+reviewFold+'</button>';
 }).join(''):(verbalMode||currentModule==='formal')?'<div class="empty">'+safe(emptyMessage)+'</div>':
  '<div class="empty">'+(!QUESTIONS.length?(currentModule==='data'?'暂无题目':'当前模块暂无题目。'):'未找到符合条件的题目，请调整筛选条件')+'</div>';
 list.scrollTop=oldScroll;

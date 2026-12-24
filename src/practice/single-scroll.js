@@ -479,7 +479,7 @@
    const offsets=[];for(let i=0;i<plain.length;i++)if(!/\s/.test(plain[i]))offsets.push(i);
    const at=offsets[normalizeSearch(original).indexOf(query)]??0,start=Math.max(0,at-20),end=Math.min(original.length,at+Math.max(query.length,35)+30);
    const snippet=(start?'…':'')+original.slice(start,end)+(end<original.length?'…':'');
-   b.append(node('span','question-search-meta',q.category+' · 第 '+number+' 题'),node('span','question-search-snippet',hit.label+'：'+snippet));
+   b.append(node('span','question-search-meta',root.ExamPractice.categoryLabel(directoryData.all,q)+' · 第 '+number+' 题'),node('span','question-search-snippet',hit.label+'：'+snippet));
    b.onclick=()=>{const options=directoryData.options;closeQuestionSearch();options?.searchNavigate(q.id)};searchResults.append(b);
   }
   searchCount.textContent=count+' 道题';if(!count)searchResults.append(node('p','exam-directory-empty','未找到匹配的题目'));
