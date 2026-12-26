@@ -85,7 +85,7 @@
    if(!trail.some(n=>n.key===scope)){scope=tree.key;showAll=false}
    for(const n of trail.slice(0,-1))expanded.add(n.key);
   }
-  host.innerHTML='<div class="kb-mindmap-toolbar"><strong>知识导图</strong><div class="kb-mindmap-search"><input type="search" placeholder="搜索特征、考点" aria-label="搜索导图"><button type="button" data-map-action="next" aria-label="下一个匹配">↓</button><span data-map-count aria-live="polite"></span></div><div class="kb-mindmap-controls"><button type="button" data-map-action="current">当前位置</button><button type="button" data-map-action="full">全部展开</button><button type="button" data-map-action="out" aria-label="缩小">−</button><span data-map-zoom></span><button type="button" data-map-action="in" aria-label="放大">+</button><button type="button" data-figure-overview-close>关闭</button></div></div><div class="kb-mindmap-scopebar"><div class="kb-mindmap-scopes"><button type="button" data-map-action="fit">全览</button><button type="button" data-map-action="same">有一样</button><button type="button" data-map-action="different">没有一样</button><select aria-label="聚焦知识章节" data-map-course><option value="">选择章节</option></select></div><div class="kb-mindmap-trail"><button type="button" data-map-action="back" aria-label="返回上一级">←</button><div data-map-trail></div></div><div class="kb-mindmap-quick" data-map-quick hidden></div></div><div class="kb-mindmap-viewport" tabindex="0" aria-label="思维导图画布，可拖动、缩放"><svg xmlns="http://www.w3.org/2000/svg" class="kb-mindmap-svg" aria-label="图形推理3+3知识导图"><g class="kb-mindmap-world"></g></svg></div><div class="kb-mindmap-footer"><span>＋ 展开全部下级 · − 收起 · 点击考点查看正文 · 拖动 / 缩放画布</span></div>';
+  host.innerHTML='<div class="kb-mindmap-toolbar"><strong>知识导图</strong><div class="kb-mindmap-search"><input type="search" placeholder="搜索特征、考点" aria-label="搜索导图"><button type="button" data-map-action="next" aria-label="下一个匹配">↓</button><span data-map-count aria-live="polite"></span></div><div class="kb-mindmap-controls"><button type="button" data-map-action="current">当前位置</button><button type="button" data-map-action="full">全部展开</button><button type="button" data-map-action="out" aria-label="缩小">−</button><span data-map-zoom></span><button type="button" data-map-action="in" aria-label="放大">+</button><button type="button" data-figure-overview-close>关闭</button></div></div><div class="kb-mindmap-scopebar"><div class="kb-mindmap-scopes"><button type="button" data-map-action="fit">全览</button><button type="button" data-map-action="same">有一样</button><button type="button" data-map-action="different">没有一样</button><button type="button" data-map-action="black-white">黑白块</button><select aria-label="聚焦知识章节" data-map-course><option value="">选择章节</option></select></div><div class="kb-mindmap-trail"><button type="button" data-map-action="back" aria-label="返回上一级">←</button><div data-map-trail></div></div><div class="kb-mindmap-quick" data-map-quick hidden></div></div><div class="kb-mindmap-viewport" tabindex="0" aria-label="思维导图画布，可拖动、缩放"><svg xmlns="http://www.w3.org/2000/svg" class="kb-mindmap-svg" aria-label="图形推理知识导图"><g class="kb-mindmap-world"></g></svg></div><div class="kb-mindmap-footer"><span>＋ 展开全部下级 · − 收起 · 点击考点查看正文 · 拖动 / 缩放画布</span></div>';
   const viewport=host.querySelector('.kb-mindmap-viewport'),svg=host.querySelector('svg'),world=host.querySelector('.kb-mindmap-world');
   const input=host.querySelector('input'),count=host.querySelector('[data-map-count]'),zoomText=host.querySelector('[data-map-zoom]'),course=host.querySelector('[data-map-course]');
   const el=(name,attrs,parent)=>{const n=doc.createElementNS(NS,name);for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,String(v));if(parent)parent.append(n);return n};
@@ -124,8 +124,8 @@
   function point(e){const r=viewport.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
   function syncScope(){
    const trail=fullAncestors(scope),chapter=trail[1],topic=trail[2];
-   host.querySelectorAll('[data-map-action="fit"],[data-map-action="same"],[data-map-action="different"]').forEach(b=>{
-    const active=b.dataset.mapAction==='fit'?scope===tree.key:b.dataset.mapAction==='same'?chapter?.key==='chapter-0':chapter?.key==='chapter-1';
+   host.querySelectorAll('[data-map-action="fit"],[data-map-action="same"],[data-map-action="different"],[data-map-action="black-white"]').forEach(b=>{
+    const active=b.dataset.mapAction==='fit'?scope===tree.key:b.dataset.mapAction==='same'?chapter?.key==='chapter-0':b.dataset.mapAction==='different'?chapter?.key==='chapter-1':chapter?.key==='chapter-2';
     b.setAttribute('aria-pressed',String(active));
    });
    course.replaceChildren(new win.Option('选择章节',''));
@@ -265,7 +265,7 @@
    if(action==='fit')reset();
    if(action==='full'){if(showAll)reset();else{scope=tree.key;showAll=true;render();fit(true)}}
    if(action==='current')locate(selectedKey||tree.key);
-   if(action==='same'||action==='different')focusScope('chapter-'+(action==='same'?0:1));
+   if(action==='same'||action==='different'||action==='black-white')focusScope('chapter-'+(action==='same'?0:action==='different'?1:2));
    if(action==='back'){const p=allByKey.get(scope)?.parent;if(p){if(p.key===tree.key)reset();else focusScope(p.key)}}
    if(action==='in')zoom(1.25);
    if(action==='out')zoom(.8);

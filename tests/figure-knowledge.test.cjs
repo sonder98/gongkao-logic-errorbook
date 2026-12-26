@@ -62,7 +62,23 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
  assert.deepEqual(elements.items.map(item=>item.title),['=2种元素','大于2种元素']);
  assert.deepEqual(different.topics.map(topic=>topic.id),[properties.id,count.id,positions.id]);
  assert.deepEqual(positions.contentSections.map(section=>section.title),['简单：2-4个图案','复杂：共同图案+复杂图案','新趋势：与外框的关系']);
+ const bw=book.sections.find(s=>s.id==='figure-black-white');
+ assert.deepEqual(bw.topics.map(t=>t.title),['弱特征','强特征']);
+ assert.deepEqual(bw.topics[0].contentSections.map(n=>n.id),['figure-bw-equal','figure-bw-unequal']);
+ assert.deepEqual(bw.topics[1].contentSections.map(n=>n.id),['figure-bw-symmetry','figure-bw-area','figure-bw-stroke-perimeter','figure-bw-one-black-many-white','figure-bw-tangram','figure-bw-beads','figure-bw-snake']);
  const renderer=createRenderer({safe,rich:safe,isData:()=>false,isFigure:()=>true});
+ for(const t of bw.topics){
+  const html=renderer.structuredKnowledgeHtml(t);
+  function verify(n){
+   for(const k of ['contentSections','items','subitems'])for(const c of n[k]||[]){
+    const id=k==='contentSections'?'kb-structured-'+c.id:c.id;
+    assert.ok(html.includes('id="'+id+'"'),'Black-white node has body anchor '+id);
+    verify(c);
+   }
+  }
+  verify(t);
+ }
+ assert.ok(catalog.matches(bw.topics[1],bw,'穿过小球个数'));
  const imagesFor=node=>{
   const children=[...(node.contentSections||[]),...(node.subtopics||[]),...(node.items||[]),...(node.subitems||[])];
   return [...(node.exampleImages||[]),...children.flatMap(imagesFor)];

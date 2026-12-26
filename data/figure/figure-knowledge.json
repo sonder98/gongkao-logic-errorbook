@@ -973,6 +973,417 @@
           ]
         }
       ]
+    },
+    {
+      "id": "figure-black-white",
+      "title": "黑白块",
+      "chapter": "黑白块",
+      "topics": [
+        {
+          "id": "figure-black-white-weak",
+          "title": "弱特征",
+          "contentSections": [
+            {
+              "id": "figure-bw-equal",
+              "title": "“个数相等”情况，混淆①",
+              "items": [
+                {
+                  "id": "figure-bw-equal-position",
+                  "title": "位置",
+                  "description": "特征：①个数一样；②内部有规律；③大面积区域",
+                  "subitems": [
+                    {
+                      "id": "figure-bw-equal-position-pattern",
+                      "title": "内部有规律",
+                      "description": "内外分开看"
+                    },
+                    {
+                      "id": "figure-bw-equal-position-no-pattern",
+                      "title": "内部无规律",
+                      "subitems": [
+                        {
+                          "id": "figure-bw-equal-position-normal",
+                          "title": "常规平移",
+                          "description": "上下左右、斜着运动（方向可变）；技巧：①大图案；②数个数"
+                        },
+                        {
+                          "id": "figure-bw-equal-position-unusual",
+                          "title": "非常规平移",
+                          "description": "16宫格拆分2部分"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "figure-bw-equal-neighbor",
+                  "title": "相邻比较",
+                  "description": "特征：图案很像，小黑块不动",
+                  "subitems": [
+                    {
+                      "id": "figure-bw-equal-neighbor-moving",
+                      "title": "动",
+                      "description": "移动、颜色"
+                    },
+                    {
+                      "id": "figure-bw-equal-neighbor-static",
+                      "title": "不动"
+                    }
+                  ]
+                },
+                {
+                  "id": "figure-bw-equal-relation",
+                  "title": "图形关系",
+                  "subitems": [
+                    {
+                      "id": "figure-bw-equal-relation-simple",
+                      "title": "特征①：简单（2～4个）",
+                      "description": "几个之间的距离"
+                    },
+                    {
+                      "id": "figure-bw-equal-relation-complex",
+                      "title": "特征②：共同+复杂",
+                      "description": "与外框关系、共同之间的关系"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "figure-bw-unequal",
+              "title": "“个数不等”情况，混淆②",
+              "items": [
+                {
+                  "id": "figure-bw-unequal-operation",
+                  "title": "黑白运算",
+                  "description": "特征：①两组图、九宫格；②相同区域-验证；③外轮廓、内部特殊"
+                },
+                {
+                  "id": "figure-bw-unequal-parts",
+                  "title": "部分数",
+                  "description": "特征：分堆且堆数较少；关联考点：黑块个数",
+                  "subitems": [
+                    {
+                      "id": "figure-bw-unequal-parts-two",
+                      "title": "=2堆",
+                      "description": "每堆个数的变化"
+                    },
+                    {
+                      "id": "figure-bw-unequal-parts-many",
+                      "title": ">2堆",
+                      "description": "黑色、白色、运算"
+                    }
+                  ]
+                },
+                {
+                  "id": "figure-bw-unequal-count",
+                  "title": "黑块个数",
+                  "description": "单考、复合"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "figure-black-white-strong",
+          "title": "强特征",
+          "contentSections": [
+            {
+              "id": "figure-bw-symmetry",
+              "title": "对称",
+              "description": "特征：黑白块分布规则；关联考点：黑块个数",
+              "items": [
+                {
+                  "id": "figure-bw-symmetry-recognize",
+                  "title": "先识别",
+                  "subitems": [
+                    {
+                      "id": "figure-bw-symmetry-whole",
+                      "title": "整体对称"
+                    },
+                    {
+                      "id": "figure-bw-symmetry-black",
+                      "title": "仅黑色对称",
+                      "description": "与仅白色对称交替出现"
+                    },
+                    {
+                      "id": "figure-bw-symmetry-white",
+                      "title": "仅白色对称",
+                      "description": "与仅黑色对称交替出现"
+                    }
+                  ]
+                },
+                {
+                  "id": "figure-bw-symmetry-detail",
+                  "title": "后细化",
+                  "subitems": [
+                    {
+                      "id": "figure-bw-symmetry-single",
+                      "title": "一条对称轴",
+                      "description": "方向、穿过黑块个数"
+                    },
+                    {
+                      "id": "figure-bw-symmetry-multiple",
+                      "title": "多个规则图形",
+                      "subitems": [
+                        {
+                          "id": "figure-bw-symmetry-one-one",
+                          "title": "1+1→对称轴之间的位置关系",
+                          "description": "平行、垂直、相交"
+                        },
+                        {
+                          "id": "figure-bw-symmetry-many-many",
+                          "title": "N+N→对称轴的识别"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "figure-bw-area",
+              "title": "面积",
+              "description": "特征：①黑块被分割；②有网格",
+              "items": [
+                {
+                  "id": "figure-bw-area-ratio",
+                  "title": "占比",
+                  "description": "1/2、1/3、1/4等"
+                },
+                {
+                  "id": "figure-bw-area-compare",
+                  "title": "比大小",
+                  "description": "黑色面积与白色面积比较"
+                }
+              ]
+            },
+            {
+              "id": "figure-bw-stroke-perimeter",
+              "title": "笔画→周长",
+              "description": "特征：连在一起"
+            },
+            {
+              "id": "figure-bw-one-black-many-white",
+              "title": "“1黑+多白”模型",
+              "description": "巧记：寻找“黑面、白面、外框”之间的关系；复合",
+              "items": [
+                {
+                  "id": "figure-bw-obmw-symmetry",
+                  "title": "对称",
+                  "description": "平行、垂直、相交",
+                  "subitems": [
+                    {
+                      "id": "figure-bw-obmw-symmetry-black",
+                      "title": "①黑面",
+                      "description": "自身对称、与外框的对称轴"
+                    },
+                    {
+                      "id": "figure-bw-obmw-symmetry-white",
+                      "title": "②白面",
+                      "description": "几个白面的对称轴、与外框的对称轴"
+                    },
+                    {
+                      "id": "figure-bw-obmw-symmetry-both",
+                      "title": "③黑面与白面",
+                      "description": "之间对称轴"
+                    }
+                  ]
+                },
+                {
+                  "id": "figure-bw-obmw-shape",
+                  "title": "形状",
+                  "subitems": [
+                    {
+                      "id": "figure-bw-obmw-shape-black",
+                      "title": "①黑面",
+                      "description": "自身形状、与外框形状相似"
+                    },
+                    {
+                      "id": "figure-bw-obmw-shape-white",
+                      "title": "②白面",
+                      "description": "几个相同面、与外框形状相似"
+                    },
+                    {
+                      "id": "figure-bw-obmw-shape-both",
+                      "title": "③黑面与白面",
+                      "description": "几个相同面"
+                    }
+                  ]
+                },
+                {
+                  "id": "figure-bw-obmw-relation",
+                  "title": "图形关系",
+                  "subitems": [
+                    {
+                      "id": "figure-bw-obmw-relation-black",
+                      "title": "①黑面",
+                      "description": "与外框的关系：相交于几条线"
+                    },
+                    {
+                      "id": "figure-bw-obmw-relation-white",
+                      "title": "②白面",
+                      "description": "白面之间的位置关系"
+                    },
+                    {
+                      "id": "figure-bw-obmw-relation-both",
+                      "title": "③黑面与白面",
+                      "description": "相邻几个白面、相交于几条线"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "figure-bw-tangram",
+              "title": "“七巧板”模型",
+              "items": [
+                {
+                  "id": "figure-bw-tangram-position",
+                  "title": "位置",
+                  "description": "特征：图案一样、大面积图案"
+                },
+                {
+                  "id": "figure-bw-tangram-neighbor",
+                  "title": "相邻比较",
+                  "description": "特征：有黑块不动"
+                },
+                {
+                  "id": "figure-bw-tangram-operation",
+                  "title": "黑白运算",
+                  "description": "特征：相同区域"
+                },
+                {
+                  "id": "figure-bw-tangram-symmetry",
+                  "title": "对称性",
+                  "description": "特征：局部对称"
+                },
+                {
+                  "id": "figure-bw-tangram-count",
+                  "title": "数量",
+                  "description": "特征：少，好数",
+                  "subitems": [
+                    {
+                      "id": "figure-bw-tangram-count-white",
+                      "title": "白色→面"
+                    },
+                    {
+                      "id": "figure-bw-tangram-count-black",
+                      "title": "黑色→元素、部分数"
+                    },
+                    {
+                      "id": "figure-bw-tangram-count-intersection",
+                      "title": "黑色→黑块之间的相交点"
+                    }
+                  ]
+                },
+                {
+                  "id": "figure-bw-tangram-relation",
+                  "title": "图形关系",
+                  "description": "共同图案+复杂图案",
+                  "subitems": [
+                    {
+                      "id": "figure-bw-tangram-relation-frame",
+                      "title": "与外框"
+                    },
+                    {
+                      "id": "figure-bw-tangram-relation-between",
+                      "title": "两者之间"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "figure-bw-beads",
+              "title": "“串珠”模型",
+              "description": "先看线条，再看黑球",
+              "items": [
+                {
+                  "id": "figure-bw-beads-position",
+                  "title": "位置",
+                  "description": "特征：①图案一样、大面积图案；②内部相同"
+                },
+                {
+                  "id": "figure-bw-beads-operation",
+                  "title": "加减同异",
+                  "description": "特征：相同位置的线条"
+                },
+                {
+                  "id": "figure-bw-beads-marker",
+                  "title": "标记",
+                  "description": "特征：线条前后无关+相同数量的黑块"
+                },
+                {
+                  "id": "figure-bw-beads-symmetry",
+                  "title": "对称性",
+                  "description": "特征：线条分布规则"
+                },
+                {
+                  "id": "figure-bw-beads-count",
+                  "title": "数量",
+                  "subitems": [
+                    {
+                      "id": "figure-bw-beads-count-strokes",
+                      "title": "笔画数",
+                      "description": "特征：连一起、多端点"
+                    },
+                    {
+                      "id": "figure-bw-beads-count-parts",
+                      "title": "部分数",
+                      "description": "特征：线条断开、明显分堆"
+                    }
+                  ]
+                },
+                {
+                  "id": "figure-bw-beads-relation",
+                  "title": "图形关系",
+                  "description": "特征：2个（黑球、交点、端点）；考法：之间的距离"
+                }
+              ]
+            },
+            {
+              "id": "figure-bw-snake",
+              "title": "【补充】“贪吃蛇”模型",
+              "items": [
+                {
+                  "id": "figure-bw-snake-no-ball",
+                  "title": "无小球",
+                  "subitems": [
+                    {
+                      "id": "figure-bw-snake-no-ball-ends",
+                      "title": "首尾",
+                      "description": "方向、平行/垂直、之间的线条数"
+                    },
+                    {
+                      "id": "figure-bw-snake-no-ball-count",
+                      "title": "数量",
+                      "description": "直角"
+                    }
+                  ]
+                },
+                {
+                  "id": "figure-bw-snake-ball",
+                  "title": "有小球",
+                  "description": "穿过小球个数",
+                  "subitems": [
+                    {
+                      "id": "figure-bw-snake-ball-intersection",
+                      "title": "交点",
+                      "description": "移动、标记的位置"
+                    },
+                    {
+                      "id": "figure-bw-snake-ball-two",
+                      "title": "分2堆",
+                      "description": "每堆个数"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

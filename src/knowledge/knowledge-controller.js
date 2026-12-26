@@ -226,7 +226,7 @@ function openFigureOverview(){
  if(figureOverview.open)return;
  const notes=n=>[n.lead,n.description,n.list?.title,...(n.list?.items||[])].filter(v=>typeof v==='string'&&v.trim());
  const convert=e=>({key:e.target,title:e.title,topic:e.topic,target:e.target,practice:!!e.practice&&e.target.startsWith('figure-drill-')||e.target.startsWith('figure-drill-'),feature:/^特征[：:]|^都有曲线$|^生活化图形$|^规则、美观$|^独立$|^多端点$|^只有面特征$|^单一线条|^五角星|^直角三角形/.test(e.title),notes:e.target.startsWith('figure-drill-')?[]:notes(e.node),children:[...e.children.map(convert),...(e.practice?[{key:e.practice.target,title:'专项练习',topic:e.topic,target:e.practice.target,practice:true,children:[]}]:[])]});
- const tree={key:'root',title:'图推 3+3',children:ctx.KNOWLEDGE.sections.map((section,i)=>({key:'chapter-'+i,title:section.title,children:section.topics.map(topic=>({key:topic.id,title:topic.title,topic:topic.id,notes:notes(topic),children:figureTree(topic).map(convert)}))}))};
+ const tree={key:'root',title:'图形推理',children:ctx.KNOWLEDGE.sections.map((section,i)=>({key:'chapter-'+i,title:section.title,children:section.topics.map(topic=>({key:topic.id,title:topic.title,topic:topic.id,notes:notes(topic),children:figureTree(topic).map(convert)}))}))};
  ExamKnowledgeSheet.close(false);
  figureOverview.showModal();
  figureMap=root.ExamFigureMindmap.mount({host:figureOverview,tree,currentKey:figureActive||ctx.selectedTopic,onNavigate:n=>{
