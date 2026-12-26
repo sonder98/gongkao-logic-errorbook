@@ -43,6 +43,10 @@
   }
   function matches(topic,section,query){
    const term=String(query||'').trim().toLocaleLowerCase();
+   if(term&&topic.id?.startsWith('figure-')){
+    const walk=n=>[n.title,n.description,n.lead,n.list?.title,...(n.list?.items||[]),...(n.exampleImages||[]).map(x=>x.caption),...['contentSections','items','subtopics','subitems'].flatMap(k=>(n[k]||[]).flatMap(walk))];
+    return [section.title,section.chapter,...walk(topic)].some(value=>String(value||'').toLocaleLowerCase().includes(term));
+   }
    return !term||[
     topic.title,topic.summary,topic.lead,section.title,section.chapter,
     ...(topic.recognize||[]),...(topic.patterns||[]),...(topic.strengthen||[]),

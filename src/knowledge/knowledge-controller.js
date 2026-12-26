@@ -95,18 +95,137 @@ function renderAcademicReadingRail(topic,position){
   rail.append(related);
  }
 }
-function figureCourseNav(topic){
- if(ctx.currentModule!=='figure'||ctx.selectedTopic!==topic.id)return '';
- const practiceIds=new Set((ctx.figurePracticeQuestions||[]).map(q=>q.knowledgeNodeIds[0]));
- const row=(id,number,title,depth,practice=false)=>'<button type="button" class="kb-figure-nav-row'+(practice?' kb-figure-nav-practice':'')+'" data-figure-nav-target="'+safe(id)+'" data-depth="'+depth+'">'+(number?'<span class="kb-figure-nav-number">'+safe(number)+'</span>':'')+'<span>'+safe(title)+'</span></button>';
- const drill=(node,depth)=>practiceIds.has(node.id)?row('figure-drill-'+node.id,'',node.title+' · 专项练习',depth,true):'';
- return '<div class="kb-figure-course-nav">'+(topic.contentSections||[]).map((section,i)=>{
-  const number=String(i+1),items=section.items||[],subtopics=section.subtopics||[];
-  return row('kb-structured-'+section.id,number,section.title,1)+
-   items.map((item,j)=>row(item.id,number+'.'+(j+1),item.title,2)+drill(item,2)).join('')+
-   subtopics.map((sub,j)=>row((sub.legacySection?'kb-structured-':'kb-structured-subtopic-')+sub.id,number+'.'+(items.length+j+1),sub.title,2)+drill(sub,2)).join('')+
-   drill(section,1);
- }).join('')+'</div>';
+// A single tree drives the sidebar, overview, search, semantic paths and jumps.
+const figureExpanded=new Map();
+let figureActive='',figureActiveTopic='',figureFrame=0,figureOverview=null,figureJumping=false;
+const figureChildren=n=>[...(n.items||[]),...(n.subtopics||[]),...(n.subitems||[])];
+function figureTree(topic){
+ const practices=new Set((ctx.figurePracticeQuestions||[]).map(q=>q.knowledgeNodeIds[0]));
+ const build=(node,kind,number,parents=[])=>{
+  const id=node.id||node.anchor;
+  const target=kind==='section'?'kb-structured-'+id:kind==='subtopic'?(node.legacySection?'kb-structured-':'kb-structured-subtopic-')+id:id;
+  const entry={id,target,title:node.title,number,parents,topic:topic.id,node,children:[]};
+  const children=figureChildren(node);
+  entry.children=children.filter(c=>c.id||c.anchor).map(c=>build(c,(node.subtopics||[]).includes(c)?'subtopic':'item',number+'.'+(children.indexOf(c)+1),[...parents,entry]));
+  if(practices.has(id))entry.practice={id:'figure-drill-'+id,target:'figure-drill-'+id,title:node.title+' · 专项练习',parents:[...parents,entry],topic:topic.id,node,children:[],practice:true,number:''};
+  return entry;
+ };
+ return (topic.contentSections||[]).map((n,i)=>build(n,'section',String(i+1)));
+}
+function figureEntries(topic){
+ const all=[];
+ const visit=n=>{all.push(n);n.children.forEach(visit);if(n.practice)all.push(n.practice)};
+ figureTree(topic).forEach(visit);return all;
+}
+function figureOpenSet(topic){
+ if(!figureExpanded.has(topic.id))figureExpanded.set(topic.id,new Set((topic.contentSections||[]).map(n=>n.id)));
+ return figureExpanded.get(topic.id);
+}
+function figureOwnMatch(entry,term){
+ const n=entry.node;
+ return [n.title,n.description,n.list?.title,...(n.list?.items||[]),...(n.exampleImages||[]).map(x=>x.caption)].some(x=>String(x||'').toLocaleLowerCase().includes(term));
+}
+function figureCourseNav(topic,overview=false){
+ if(ctx.currentModule!=='figure'||(!overview&&!ctx.knowledgeQuery.trim()&&ctx.selectedTopic!==topic.id))return '';
+ const expanded=figureOpenSet(topic),term=overview?'':ctx.knowledgeQuery.trim().toLocaleLowerCase();
+ const match=n=>!term||figureOwnMatch(n,term)||n.children.some(match);
+ function row(n,depth,practice=false){
+  const number=n.number&&depth<=2?n.number:'';
+  return '<button type="button" class="kb-figure-nav-row'+(practice?' kb-figure-nav-practice':'')+(n.target===figureActive&&topic.id===figureActiveTopic?' is-active':'')+'" data-figure-nav-target="'+safe(n.target)+'" data-figure-nav-topic="'+safe(topic.id)+'" data-depth="'+depth+'"'+(n.target===figureActive&&topic.id===figureActiveTopic?' aria-current="location"':'')+' title="'+safe([...n.parents.map(p=>p.title),n.title].join(' › '))+'">'+(number?'<span class="kb-figure-nav-number">'+safe(number)+'</span>':'')+'<span>'+safe(n.title)+'</span></button>';
+ }
+ function branch(n,depth){
+  if(!match(n))return '';
+  const has=n.children.length>0,open=overview||!!term||expanded.has(n.id);
+  return '<div class="kb-figure-branch"><div class="kb-figure-branch-line">'+(has&&!overview?'<button type="button" class="kb-figure-toggle" data-figure-toggle="'+safe(n.id)+'" data-figure-nav-topic="'+safe(topic.id)+'" aria-expanded="'+open+'" aria-label="'+(open?'收起 ':'展开 ')+safe(n.title)+'">'+(open?'⌄':'›')+'</button>':'<span class="kb-figure-toggle-spacer"></span>')+row(n,depth)+'</div>'+
+   (has&&open?'<div class="kb-figure-children">'+n.children.map(c=>branch(c,depth+1)).join('')+'</div>':'')+
+   (n.practice&&(!term||figureOwnMatch(n,term)||n.children.some(match))?'<div class="kb-figure-practice-line">'+row(n.practice,depth,true)+'</div>':'')+'</div>';
+ }
+ return '<div class="kb-figure-course-nav">'+figureTree(topic).map(n=>branch(n,1)).join('')+'</div>';
+}
+function updateFigurePath(){
+ const bar=$('knowledgeCard').querySelector('.kb-figure-path');if(!bar)return;
+ const topic=knowledgeTopic(ctx.selectedTopic);if(!topic)return;
+ const entry=figureEntries(topic).find(n=>n.target===figureActive);
+ const trail=entry?[...entry.parents,entry]:[];
+ const path=bar.querySelector('.kb-figure-path-items');
+ const chapter=ctx.knowledgeCatalog.findSectionForTopic(topic.id)?.title||'';
+ path.innerHTML='<span>'+safe(chapter)+'</span><span aria-hidden="true">›</span><button type="button" data-figure-path-topic="'+safe(topic.id)+'">'+safe(topic.title.replace(/^【\d+】/,''))+'</button>'+trail.map(n=>'<span aria-hidden="true">›</span><button type="button" data-figure-path-target="'+safe(n.target)+'">'+safe(n.title)+'</button>').join('');
+ path.scrollLeft=path.scrollWidth;
+ path.querySelectorAll('[data-figure-path-target]').forEach(button=>button.onclick=()=>jumpFigureNode(topic.id,button.dataset.figurePathTarget,true));
+ path.querySelector('[data-figure-path-topic]').onclick=()=>{releaseReadingRestore();$('knowledgeCard').scrollIntoView({block:'start',behavior:'instant'})};
+ const practice=entry&&[entry,...entry.parents.slice().reverse()].find(n=>n.practice)?.practice;
+ const drill=bar.querySelector('[data-figure-path-drill]');drill.hidden=!practice;drill.onclick=practice?()=>jumpFigureNode(topic.id,practice.target,true):null;
+ const copy=bar.querySelector('[data-figure-copy]');
+ copy.onclick=async()=>{
+  const url=new URL(root.location.href);url.hash='figure/knowledge/'+encodeURIComponent(topic.id)+(entry?'/'+encodeURIComponent(entry.target):'');
+  try{await root.navigator.clipboard.writeText(url.href);copy.textContent='已复制';root.setTimeout(()=>{copy.textContent='复制链接'},1200)}
+  catch(_){const input=bar.querySelector('input');input.hidden=false;input.value=url.href;input.select()}
+ };
+}
+function setFigureActive(topicId,target,expand=true){
+ const topic=knowledgeTopic(topicId);if(!topic)return;
+ const entry=figureEntries(topic).find(n=>n.target===target);
+ const changed=figureActive!==target||figureActiveTopic!==topicId;
+ figureActive=target;figureActiveTopic=topicId;
+ let opened=false;
+ if(expand&&entry){const set=figureOpenSet(topic);for(const p of entry.parents)if(!set.has(p.id)){set.add(p.id);opened=true}}
+ if(opened&&!ExamKnowledgeSheet.isOpen())renderKnowledge(true);
+ else $('knowledgeNav').querySelectorAll('[data-figure-nav-target]').forEach(b=>{const active=b.dataset.figureNavTarget===target&&b.dataset.figureNavTopic===topicId;b.classList.toggle('is-active',active);if(active)b.setAttribute('aria-current','location');else b.removeAttribute('aria-current')});
+ if(changed||expand)updateFigurePath();
+}
+function jumpFigureNode(topicId,target,writeHash=false){
+ const topic=knowledgeTopic(topicId);
+ if(!topic||!figureEntries(topic).some(n=>n.target===target))return false;
+ figureOverview?.close();ExamKnowledgeSheet.close(false);
+ if(ctx.selectedTopic!==topicId||ctx.knowledgeQuery.trim())openKnowledge(topicId,false,'figure-node');
+ const el=document.getElementById(target);
+ if(!el||!$('knowledgeCard').contains(el))return false;
+ releaseReadingRestore();figureJumping=true;
+ setFigureActive(topicId,target);
+ const header=document.querySelector('header.academic-topbar')?.getBoundingClientRect().height||0;
+ const bar=$('knowledgeCard').querySelector('.kb-figure-path')?.getBoundingClientRect().height||0;
+ const heading=el.querySelector(':scope > .kb-structured-head h3,:scope > h4,:scope > h5,:scope > h6')||el;
+ root.scrollTo({top:Math.max(0,root.scrollY+heading.getBoundingClientRect().top-header-bar-20),behavior:'instant'});
+ if(writeHash)updateViewHash(target);
+ root.requestAnimationFrame(()=>{figureJumping=false});
+ return true;
+}
+function syncFigureReading(){
+ if(figureFrame)return;
+ figureFrame=root.requestAnimationFrame(()=>{
+  figureFrame=0;
+  if(figureJumping||ctx.currentModule!=='figure'||ctx.currentView!=='knowledge'||ExamKnowledgeSheet.isOpen()||figureOverview?.open)return;
+  const topic=knowledgeTopic(ctx.selectedTopic);if(!topic)return;
+  const header=document.querySelector('header.academic-topbar')?.getBoundingClientRect().height||0;
+  const bar=$('knowledgeCard').querySelector('.kb-figure-path')?.getBoundingClientRect().height||0;
+  const threshold=header+bar+34;let active='';
+  for(const entry of figureEntries(topic)){
+   const el=document.getElementById(entry.target);if(!el)continue;
+   const heading=el.querySelector(':scope > .kb-structured-head h3,:scope > h4,:scope > h5,:scope > h6')||el;
+   if(heading.getBoundingClientRect().top<=threshold)active=entry.target;
+  }
+  if(active!==figureActive||figureActiveTopic!==topic.id)setFigureActive(topic.id,active);
+ });
+}
+root.addEventListener('scroll',syncFigureReading,{passive:true});
+function bindFigureNavigation(host){
+ host.querySelectorAll('[data-figure-nav-target]').forEach(button=>button.onclick=()=>jumpFigureNode(button.dataset.figureNavTopic,button.dataset.figureNavTarget,true));
+ host.querySelectorAll('[data-figure-toggle]').forEach(button=>button.onclick=()=>{
+  const topic=knowledgeTopic(button.dataset.figureNavTopic),set=figureOpenSet(topic),id=button.dataset.figureToggle;
+  if(set.has(id))set.delete(id);else set.add(id);
+  const render=()=>renderKnowledge(true);
+  if(ExamKnowledgeSheet.isOpen())ExamKnowledgeSheet.preserveArticle(render);else render();
+ });
+}
+function openFigureOverview(){
+ if(!figureOverview){
+  figureOverview=document.createElement('dialog');figureOverview.className='kb-figure-overview';figureOverview.setAttribute('aria-label','知识导图总览');document.body.append(figureOverview);
+ }
+ figureOverview.innerHTML='<div class="kb-figure-overview-header"><strong>知识导图</strong><button type="button" class="btn" data-figure-overview-close>关闭</button></div><div class="kb-figure-overview-body">'+ctx.KNOWLEDGE.sections.map(section=>'<section class="kb-figure-overview-chapter"><h2>'+safe(section.title)+'</h2><div class="kb-figure-overview-courses">'+section.topics.map(topic=>'<section><h3><button type="button" data-figure-overview-topic="'+safe(topic.id)+'">'+safe(topic.title)+'</button></h3>'+figureCourseNav(topic,true)+'</section>').join('')+'</div></section>').join('')+'</div>';
+ figureOverview.querySelector('[data-figure-overview-close]').onclick=()=>figureOverview.close();
+ figureOverview.querySelectorAll('[data-figure-overview-topic]').forEach(b=>b.onclick=()=>{figureOverview.close();openKnowledge(b.dataset.figureOverviewTopic,true,'figure-node')});
+ bindFigureNavigation(figureOverview);
+ ExamKnowledgeSheet.close(false);figureOverview.showModal();
 }
 function renderKnowledge(directoryOnly=false){
  if(!ctx.KNOWLEDGE){
@@ -122,6 +241,10 @@ function renderKnowledge(directoryOnly=false){
  const groups=ctx.KNOWLEDGE.sections.map(section=>({section,topics:section.topics.filter(topic=>ctx.knowledgeCatalog.matches(topic,section,ctx.knowledgeQuery))}))
   .filter(g=>g.topics.length||(!searching&&ctx.currentModule==='formal'&&!g.section.topics.length));
  const allVisible=groups.flatMap(g=>g.topics);
+ const figure=ctx.currentModule==='figure';
+ const title=$('knowledgeSidebar').querySelector('.kb-aside-top strong');
+ if(title)title.textContent=figure?'知识导图':'知识目录';
+ $('knowledgeSearch').placeholder=figure?'搜索图形特征、考点…':'搜索知识点、规则、关键词…';
  const emptyExpanded=!searching&&ctx.currentModule==='formal'&&ctx.KNOWLEDGE.sections.find(s=>!s.topics.length&&ctx.knowledgeExpanded.has(s.id));
  if(!directoryOnly){
   if(emptyExpanded)ctx.selectedTopic=null;
@@ -160,11 +283,19 @@ function renderKnowledge(directoryOnly=false){
  const sidebar=$('knowledgeSidebar'),sheetContent=$('knowledgeSheetContent');
  const scrollContainer=sheetContent.contains(sidebar)?nav:sidebar;
  const scroll=scrollContainer.scrollTop;
- nav.innerHTML=navHtml||'<div class="kb-nav-empty">没有找到知识点，试试其他关键词。</div>';
+ nav.classList.toggle('kb-figure-directory',figure);
+ nav.innerHTML=(figure?'<button type="button" class="kb-figure-overview-open" data-figure-overview-open>查看完整导图 <span aria-hidden="true">↗</span></button>':'')+(navHtml||'<div class="kb-nav-empty">没有找到知识点，试试其他关键词。</div>');
+ nav.querySelector('[data-figure-overview-open]')?.addEventListener('click',openFigureOverview);
  scrollContainer.scrollTop=scroll;
  nav.querySelectorAll('[data-knowledge-section]').forEach(button=>button.onclick=()=>{
   const id=button.dataset.knowledgeSection;
   const opening=!ctx.knowledgeExpanded.has(id);
+  if(figure){
+   if(opening)ctx.knowledgeExpanded.add(id);else ctx.knowledgeExpanded.delete(id);
+   const render=()=>renderKnowledge(true);
+   if(ExamKnowledgeSheet.isOpen())ExamKnowledgeSheet.preserveArticle(render);else render();
+   return;
+  }
   if(ExamKnowledgeSheet.isOpen()){
    if(opening)ctx.knowledgeExpanded.add(id);else ctx.knowledgeExpanded.delete(id);
    ExamKnowledgeSheet.preserveArticle(()=>renderKnowledge(true));
@@ -188,14 +319,7 @@ function renderKnowledge(directoryOnly=false){
   }
  });
  nav.querySelectorAll('[data-knowledge-topic]').forEach(button=>button.onclick=()=>openKnowledge(button.dataset.knowledgeTopic));
- nav.querySelectorAll('[data-figure-nav-target]').forEach(button=>button.onclick=()=>{
-  const id=button.dataset.figureNavTarget;
-  ExamKnowledgeSheet.close(false);
-  const target=document.getElementById(id);
-  if(!target||!$('knowledgeCard').contains(target))return;
-  releaseReadingRestore();
-  target.scrollIntoView({behavior:'instant',block:'start'});
- });
+ if(figure)bindFigureNavigation(nav);
  if(directoryOnly)return;
  const topic=knowledgeTopic(ctx.selectedTopic);
  if(!topic){
@@ -233,8 +357,10 @@ function renderKnowledge(directoryOnly=false){
  const summaryHtml=topic.summary==='暂无内容'?'<div class="kb-load-state">暂无内容</div>':topic.summary?.trim()?'<details class="kb-summary-disclosure"><summary>课程概述</summary><p class="kb-summary">'+(isMathKnowledge()?DataAnalysis.rich(topic.summary):safe(topic.summary))+'</p></details>':'';
  const figureChapter=ctx.currentModule==='figure'?ctx.knowledgeCatalog.findSectionForTopic(topic.id)?.title:'';
  const chapterHtml=figureChapter?'<p class="kb-breadcrumb">'+safe(figureChapter)+'</p>':'';
+ if(figureActiveTopic!==topic.id){figureActive='';figureActiveTopic=topic.id}
+ const figurePath=figure?'<div class="kb-figure-path"><div class="kb-figure-path-items" aria-label="当前知识路径"></div><div class="kb-figure-path-actions"><button type="button" data-figure-path-drill hidden>练习</button><button type="button" data-figure-copy>复制链接</button></div><input hidden readonly aria-label="知识点链接"></div>':'';
  const figureLead=ctx.currentModule==='figure'&&topic.lead?'<p class="kb-structured-intro"><strong>'+safe(topic.lead)+'</strong></p>':'';
- $('knowledgeCard').innerHTML=chapterHtml+'<h2 class="kb-heading">'+safe(topic.title)+'</h2>'+mindmapHtml+summaryHtml+figureLead+
+ $('knowledgeCard').innerHTML=chapterHtml+'<h2 class="kb-heading">'+safe(topic.title)+'</h2>'+figurePath+mindmapHtml+summaryHtml+figureLead+
   (topic.contentSections?.length?structuredKnowledgeHtml(topic):
    sectionHtml('快速识别',topic.recognize)+sectionHtml('结构与核心规则',topic.patterns)+
    knowledgeTablesHtml(topic.tables)+methods+sectionHtml('常见陷阱',topic.pitfalls)+examples)+
@@ -267,10 +393,11 @@ function renderKnowledge(directoryOnly=false){
  ctx.lastRenderedKnowledgeId=topic.id;
  if(ctx.currentView==='knowledge')ExamScratch.mount(topic.id,ctx.user?.id||'guest',{kind:'knowledge',module:ctx.currentModule});
  onRendered();
+ if(figure){updateFigurePath();syncFigureReading()}
  scheduleImageWarmup();
 }
 
- return Object.freeze({renderKnowledge});
+ return Object.freeze({renderKnowledge,jumpFigureNode});
  }
  const api={create};
  root.ExamKnowledgeController=api;

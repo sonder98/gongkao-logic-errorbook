@@ -9,7 +9,7 @@
         {
           "id": "figure-same-pattern-position",
           "title": "【1】位置",
-          "lead": "完全一样",
+          "lead": "完全一样。部分图案不动 → 相邻比较：动（颜色、移动）/不动。",
           "contentSections": [
             {
               "id": "figure-same-pattern-translation",
@@ -19,7 +19,7 @@
                   "title": "非宫格类",
                   "list": {
                     "items": [
-                      "隐藏线条：内部、外部——高频：三角形、正方形、菱形",
+                      "隐藏外框（线条）：内部、外部——高频：三角形、正方形、菱形",
                       "思维：1. 就近原则；2. 找特殊"
                     ]
                   },
@@ -38,9 +38,11 @@
                               "相邻比较",
                               "有黑块不动；2. 平移没规律"
                             ]
-                          }
+                          },
+                          "anchor": "figure-translation-grid-subitems-1-subitems-1"
                         }
-                      ]
+                      ],
+                      "anchor": "figure-translation-grid-subitems-1"
                     },
                     {
                       "title": "内部无规律",
@@ -52,13 +54,16 @@
                               "上下左右、斜着运动（方向可变）",
                               "技巧：1. 特殊图案（大区域）；2. 数个数"
                             ]
-                          }
+                          },
+                          "anchor": "figure-translation-grid-subitems-2-subitems-1"
                         },
                         {
                           "title": "非常规平移",
-                          "description": "16宫格拆分2部分"
+                          "description": "16宫格拆分2部分",
+                          "anchor": "figure-translation-grid-subitems-2-subitems-2"
                         }
-                      ]
+                      ],
+                      "anchor": "figure-translation-grid-subitems-2"
                     }
                   ],
                   "id": "figure-translation-grid"
@@ -106,12 +111,12 @@
             {
               "id": "figure-same-pattern-black-white",
               "title": "黑白运算",
-              "description": "技巧：相同区域/对比选项"
+              "description": "特征：外轮廓一样，内部个数不一样。技巧：相同区域/对比选项"
             },
             {
               "id": "figure-same-pattern-line-operation",
               "title": "加减同异",
-              "description": "先看图1图2相同线条",
+              "description": "特征：相同位置的线条。先看图1图2相同线条。",
               "items": [
                 {
                   "title": "有相同，先运算",
@@ -127,6 +132,28 @@
                     ]
                   },
                   "id": "figure-operation-no-common-lines"
+                },
+                {
+                  "id": "figure-operation-compare-third",
+                  "title": "位置：与图3对比",
+                  "list": {
+                    "items": [
+                      "图1和图2分别与图3对比",
+                      "两个相同：图3不动",
+                      "两个不同：图3动",
+                      "一个相同，一个不同：13相同，图2动；23相同，图1动"
+                    ]
+                  }
+                },
+                {
+                  "id": "figure-operation-vertical",
+                  "title": "纵向",
+                  "description": "横向不行，考虑纵向"
+                },
+                {
+                  "id": "figure-operation-split",
+                  "title": "拆分",
+                  "description": "2种规律"
                 }
               ]
             }
@@ -135,7 +162,7 @@
         {
           "id": "figure-same-pattern-marker",
           "title": "【3】标记",
-          "lead": "部分一样",
+          "lead": "部分一样。都有小图案标记。",
           "contentSections": [
             {
               "id": "figure-same-pattern-marker-position",
@@ -220,7 +247,7 @@
           "contentSections": [
             {
               "id": "figure-different-pattern-curves",
-              "title": "1/2.2/3曲线",
+              "title": "1/2、2/3曲线",
               "description": "曲直性",
               "exampleImages": [
                 {
@@ -258,15 +285,15 @@
             },
             {
               "id": "figure-different-pattern-symmetry",
-              "title": "规划、美观",
+              "title": "规则、美观",
               "items": [
                 {
                   "title": "对称性",
-                  "description": "先识别\n后细化",
+                  "description": "先识别\n后细化\n也可结合笔画",
                   "subitems": [
                     {
                       "title": "1条对称",
-                      "description": "方向",
+                      "description": "方向；与原图线、面、点的关系",
                       "exampleImages": [
                         {
                           "src": "assets/figure/different-symmetry-strong.png",
@@ -274,7 +301,8 @@
                           "height": 479,
                           "caption": "优先考虑强属性特征"
                         }
-                      ]
+                      ],
+                      "anchor": "figure-symmetry-axis-subitems-1"
                     },
                     {
                       "title": "多条对称",
@@ -292,19 +320,33 @@
                           "height": 460,
                           "caption": "注意第一幅或最后一幅图没有对称轴，有可能是从0开始或到0递减"
                         }
-                      ]
+                      ],
+                      "anchor": "figure-symmetry-axis-subitems-2"
                     },
                     {
                       "title": "多个规则图形",
                       "subitems": [
                         {
                           "title": "挨着",
-                          "description": "平行、垂直、相交"
+                          "description": "平行、垂直、相交",
+                          "anchor": "figure-symmetry-axis-subitems-3-subitems-1"
                         },
                         {
-                          "title": "内外"
+                          "title": "内外",
+                          "anchor": "figure-symmetry-axis-subitems-3-subitems-2"
+                        },
+                        {
+                          "title": "1+1",
+                          "description": "平行、垂直、相交",
+                          "anchor": "figure-symmetry-axis-subitems-3-subitems-3"
+                        },
+                        {
+                          "title": "N+N",
+                          "description": "识别、运算",
+                          "anchor": "figure-symmetry-axis-subitems-3-subitems-4"
                         }
-                      ]
+                      ],
+                      "anchor": "figure-symmetry-axis-subitems-3"
                     }
                   ],
                   "id": "figure-symmetry-axis"
@@ -326,7 +368,8 @@
                   "subitems": [
                     {
                       "title": "五角星、日、田、圆相交",
-                      "description": "笔画"
+                      "description": "笔画",
+                      "anchor": "figure-count-strong-features-subitems-1"
                     },
                     {
                       "title": "直角三角形、十字架、矩形（外框）",
@@ -351,17 +394,19 @@
                               "height": 394,
                               "caption": "强特征：三角形；次强特征：直角三角形"
                             }
-                          ]
+                          ],
+                          "anchor": "figure-different-basics-right-angle-subitems-1"
                         }
                       ]
                     },
                     {
                       "title": "独立",
-                      "description": "元素"
+                      "description": "元素：种类、个数",
+                      "anchor": "figure-count-strong-features-subitems-3"
                     },
                     {
                       "title": "单一线条、都有曲线、多边形",
-                      "description": "线",
+                      "description": "线；两种线运算",
                       "subitems": [
                         {
                           "title": "曲线/直线",
@@ -372,15 +417,19 @@
                               "height": 599,
                               "caption": "从⑥入手，出现单一直线和单一曲线，又⑤没有曲线，所以只需要数直线数量"
                             }
-                          ]
+                          ],
+                          "anchor": "figure-count-strong-features-subitems-4-subitems-1"
                         },
                         {
-                          "title": "横线/竖线"
+                          "title": "横线/竖线",
+                          "anchor": "figure-count-strong-features-subitems-4-subitems-2"
                         },
                         {
-                          "title": "外框/外框"
+                          "title": "多个外框",
+                          "anchor": "figure-count-strong-features-subitems-4-subitems-3"
                         }
-                      ]
+                      ],
+                      "anchor": "figure-count-strong-features-subitems-4"
                     }
                   ],
                   "id": "figure-count-strong-features"
@@ -400,9 +449,11 @@
                               "height": 375,
                               "caption": "没有强特征，再看弱特征"
                             }
-                          ]
+                          ],
+                          "anchor": "figure-count-weak-features-subitems-1-subitems-1"
                         }
-                      ]
+                      ],
+                      "anchor": "figure-count-weak-features-subitems-1"
                     },
                     {
                       "title": "多端点",
@@ -433,7 +484,8 @@
                               "height": 356,
                               "caption": "出现十字架，可能考直角，可能考笔画，还有可能作为多端点考交点"
                             }
-                          ]
+                          ],
+                          "anchor": "figure-different-basics-endpoints-subitems-1"
                         }
                       ]
                     }
@@ -455,17 +507,21 @@
                       "subitems": [
                         {
                           "title": "特征：每个面形状一样",
-                          "description": "形状"
+                          "description": "形状",
+                          "anchor": "figure-different-pattern-face-details-items-1-subitems-1"
                         },
                         {
                           "title": "特征：都有三角形",
-                          "description": "三角形"
+                          "description": "三角形",
+                          "anchor": "figure-different-pattern-face-details-items-1-subitems-2"
                         },
                         {
                           "title": "特征：只有2种形状的面",
-                          "description": "运算"
+                          "description": "运算",
+                          "anchor": "figure-different-pattern-face-details-items-1-subitems-3"
                         }
-                      ]
+                      ],
+                      "id": "figure-different-pattern-face-details-items-1"
                     },
                     {
                       "title": "大小面",
@@ -486,9 +542,11 @@
                               "height": 379,
                               "caption": "大小面"
                             }
-                          ]
+                          ],
+                          "anchor": "figure-different-pattern-face-details-items-2-subitems-1"
                         }
-                      ]
+                      ],
+                      "id": "figure-different-pattern-face-details-items-2"
                     },
                     {
                       "title": "相同面",
@@ -502,9 +560,11 @@
                               "height": 526,
                               "caption": "相同面的数量、相同面的属性规律"
                             }
-                          ]
+                          ],
+                          "anchor": "figure-different-pattern-face-details-items-3-subitems-1"
                         }
-                      ]
+                      ],
+                      "id": "figure-different-pattern-face-details-items-3"
                     }
                   ]
                 },
@@ -530,9 +590,11 @@
                               "height": 860,
                               "caption": "当平行线数量大于2条时，考察平行线的概率就很低"
                             }
-                          ]
+                          ],
+                          "anchor": "figure-different-pattern-line-details-items-1-subitems-1"
                         }
-                      ]
+                      ],
+                      "id": "figure-different-pattern-line-details-items-1"
                     },
                     {
                       "title": "贪吃蛇",
@@ -550,13 +612,16 @@
                                   "height": 965,
                                   "caption": "首尾常考"
                                 }
-                              ]
+                              ],
+                              "anchor": "figure-different-pattern-line-details-items-2-subitems-1-subitems-1"
                             },
                             {
                               "title": "数量",
-                              "description": "直角，平行线"
+                              "description": "直角，平行线",
+                              "anchor": "figure-different-pattern-line-details-items-2-subitems-1-subitems-2"
                             }
-                          ]
+                          ],
+                          "anchor": "figure-different-pattern-line-details-items-2-subitems-1"
                         },
                         {
                           "title": "有小球",
@@ -571,18 +636,23 @@
                                   "height": 765,
                                   "caption": "内外分开是说先看内部一圈是否存在规律；2. 分堆的前提是堆比较少，此时线条一般无交点；3. 图形较复杂时考虑穿过小球数量"
                                 }
-                              ]
+                              ],
+                              "anchor": "figure-different-pattern-line-details-items-2-subitems-2-subitems-1"
                             },
                             {
                               "title": "分2堆显",
-                              "description": "每堆个数"
+                              "description": "每堆个数",
+                              "anchor": "figure-different-pattern-line-details-items-2-subitems-2-subitems-2"
                             },
                             {
-                              "title": "穿过小球数量"
+                              "title": "穿过小球数量",
+                              "anchor": "figure-different-pattern-line-details-items-2-subitems-2-subitems-3"
                             }
-                          ]
+                          ],
+                          "anchor": "figure-different-pattern-line-details-items-2-subitems-2"
                         }
-                      ]
+                      ],
+                      "id": "figure-different-pattern-line-details-items-2"
                     }
                   ]
                 },
@@ -598,13 +668,15 @@
                           "title": "圆形",
                           "subitems": [
                             {
-                              "title": "切点"
+                              "title": "切点",
+                              "anchor": "figure-different-pattern-curve-points-items-1-subitems-1"
                             },
                             {
                               "title": "框点（多边形）",
                               "subitems": [
                                 {
-                                  "title": "框上点"
+                                  "title": "框上点",
+                                  "anchor": "figure-different-pattern-curve-points-items-1-subitems-2-subitems-1"
                                 },
                                 {
                                   "title": "框内点",
@@ -615,9 +687,11 @@
                                       "height": 337,
                                       "caption": "①给强提示，需要考虑圆框。圆框分框内和框外交点"
                                     }
-                                  ]
+                                  ],
+                                  "anchor": "figure-different-pattern-curve-points-items-1-subitems-2-subitems-2"
                                 }
-                              ]
+                              ],
+                              "anchor": "figure-different-pattern-curve-points-items-1-subitems-2"
                             },
                             {
                               "title": "框内面/线",
@@ -628,12 +702,15 @@
                                   "height": 390,
                                   "caption": "框点无规律，考虑框内"
                                 }
-                              ]
+                              ],
+                              "anchor": "figure-different-pattern-curve-points-items-1-subitems-3"
                             },
                             {
-                              "title": "【特殊】圆形相交—笔画—点"
+                              "title": "【特殊】圆形相交—笔画—点",
+                              "anchor": "figure-different-pattern-curve-points-items-1-subitems-4"
                             }
-                          ]
+                          ],
+                          "id": "figure-different-pattern-curve-points-items-1"
                         },
                         {
                           "title": "非圆",
@@ -650,9 +727,11 @@
                                       "height": 605,
                                       "caption": "交点位置：都是一曲+4直，模式相同情况下，可以考曲线直线之间的相对位置关系"
                                     }
-                                  ]
+                                  ],
+                                  "anchor": "figure-point-curve-line-intersections-subitems-1"
                                 }
-                              ]
+                              ],
+                              "anchor": "figure-point-curve-line-intersections"
                             },
                             {
                               "title": "线计算：曲线数/直线数/曲线直线数/曲线对应的圆心角",
@@ -681,9 +760,12 @@
                                   "height": 505,
                                   "caption": "扇形的圆心角角度增加"
                                 }
-                              ]
+                              ],
+                              "anchor": "figure-point-curve-line-calculation"
                             }
-                          ]
+                          ],
+                          "id": "figure-point-non-circle",
+                          "description": "与生活化图形特征同时出现时，优先考虑非圆曲线。先考虑曲直交点，再考虑线计算。"
                         }
                       ]
                     }
@@ -706,11 +788,13 @@
                               "height": 367,
                               "caption": "数两种图案的数量"
                             }
-                          ]
+                          ],
+                          "anchor": "figure-different-pattern-element-details-items-1-subitems-1"
                         },
                         {
                           "title": "后换算",
-                          "description": "换算公式：图1+图3=2倍图2（所有图形大小不变）"
+                          "description": "换算公式：图1+图3=2倍图2（所有图形大小不变）",
+                          "anchor": "figure-different-pattern-element-details-items-1-subitems-2"
                         },
                         {
                           "title": "1种元素，只有两个方向的，也算两种元素",
@@ -722,9 +806,11 @@
                               "height": 532,
                               "caption": "1个向下的箭头=2个向上的箭头"
                             }
-                          ]
+                          ],
+                          "anchor": "figure-different-pattern-element-details-items-1-subitems-3"
                         }
-                      ]
+                      ],
+                      "id": "figure-different-pattern-element-details-items-1"
                     },
                     {
                       "title": "大于2种元素",
@@ -741,7 +827,8 @@
                                   "height": 613,
                                   "caption": "自己的相同元素连线关系"
                                 }
-                              ]
+                              ],
+                              "anchor": "figure-different-pattern-element-details-items-2-subitems-1-subitems-1"
                             },
                             {
                               "title": "邻居",
@@ -752,9 +839,11 @@
                                   "height": 408,
                                   "caption": "和相邻比较，有几个元素是相同的"
                                 }
-                              ]
+                              ],
+                              "anchor": "figure-different-pattern-element-details-items-2-subitems-1-subitems-2"
                             }
-                          ]
+                          ],
+                          "anchor": "figure-different-pattern-element-details-items-2-subitems-1"
                         },
                         {
                           "title": "无相同",
@@ -774,11 +863,14 @@
                                   "height": 326,
                                   "caption": "（1）封闭图形数量；（2）包含曲线图形数量；（3）元素种类数、开闭性、元素数量"
                                 }
-                              ]
+                              ],
+                              "anchor": "figure-different-pattern-element-details-items-2-subitems-2-subitems-1"
                             }
-                          ]
+                          ],
+                          "anchor": "figure-different-pattern-element-details-items-2-subitems-2"
                         }
-                      ]
+                      ],
+                      "id": "figure-different-pattern-element-details-items-2"
                     }
                   ]
                 }
@@ -796,14 +888,26 @@
               "items": [
                 {
                   "title": "相离/包含",
-                  "id": "figure-position-separate-contain"
+                  "id": "figure-position-separate-contain",
+                  "subitems": [
+                    {
+                      "title": "包含",
+                      "anchor": "figure-position-separate-contain-subitems-1"
+                    },
+                    {
+                      "title": "相离",
+                      "description": "之间的距离",
+                      "anchor": "figure-position-separate-contain-subitems-2"
+                    }
+                  ]
                 },
                 {
                   "title": "相交",
                   "subitems": [
                     {
                       "title": "点",
-                      "description": "切点/交点、曲直性"
+                      "description": "切点/交点、曲直性、首尾/中间",
+                      "anchor": "figure-position-intersection-subitems-1"
                     },
                     {
                       "title": "线",
@@ -821,11 +925,13 @@
                           "height": 351,
                           "caption": "线的长短、线的相对位置关系"
                         }
-                      ]
+                      ],
+                      "anchor": "figure-position-intersection-subitems-2"
                     },
                     {
                       "title": "面",
-                      "description": "形状、属性、面积"
+                      "description": "形状、属性、面积",
+                      "anchor": "figure-position-intersection-subitems-3"
                     }
                   ],
                   "id": "figure-position-intersection"
@@ -847,6 +953,20 @@
                     }
                   ],
                   "id": "figure-position-complex-relation"
+                }
+              ]
+            },
+            {
+              "id": "figure-different-pattern-frame-relation",
+              "title": "新趋势：与外框的关系",
+              "items": [
+                {
+                  "id": "figure-position-visible-frame",
+                  "title": "看得见的外框"
+                },
+                {
+                  "id": "figure-position-hidden-frame",
+                  "title": "看不见的外框"
                 }
               ]
             }

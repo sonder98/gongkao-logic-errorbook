@@ -192,10 +192,12 @@
   }
   const childNumber=(parent,index)=>parent?parent+'.'+(index+1):'';
   function figureHeadingAttrs(number,title){
-   return number?' data-figure-number="'+safe(number)+'" data-figure-depth="'+number.split('.').length+'" aria-label="'+safe(number+' '+title)+'"':'';
+   if(!number)return '';
+   const depth=number.split('.').length;
+   return (depth<=2?' data-figure-number="'+safe(number)+'"':'')+' data-figure-depth="'+depth+'" aria-label="'+safe((depth<=2?number+' ':'')+title)+'"';
   }
   function structuredKnowledgeSubitemHtml(sub, titleTag, number=''){
-   const anchor=isFigureAnchor(sub.anchor)?' id="'+safe(sub.anchor)+'" tabindex="-1"':'';
+   const anchor=isFigureAnchor(sub.anchor||sub.id)?' id="'+safe(sub.anchor||sub.id)+'" tabindex="-1"':'';
    return '<section class="kb-structured-subitem"><'+titleTag+anchor+figureHeadingAttrs(number,sub.title)+'>'+safe(sub.title)+'</'+titleTag+'>'+
     structuredKnowledgeDetailsHtml(sub)+
     (sub.subitems?.length?'<div class="kb-structured-subitems kb-structured-substeps">'+

@@ -25,7 +25,7 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
  assert.equal(await drillLoader.loadFigurePractice(book),drills);
  assert.deepEqual(drills[0].knowledgeNodeIds,['figure-different-pattern-face-details']);
  const outerAngle=drills.find(q=>q.id==='figure-practice-002');
- assert.deepEqual(outerAngle.knowledgeNodeIds,['figure-different-pattern-simple-position']);
+ assert.deepEqual(outerAngle.knowledgeNodeIds,['figure-position-visible-frame']);
  assert.equal(outerAngle.answer,'D');
  for(const bad of [['figure-different-pattern-lifelike'],['figure-different-pattern-face-details','figure-different-pattern-line-details']]){
   const invalidPlacement=createLoader({fetchImpl:async()=>({ok:true,json:async()=>[{...drills[0],knowledgeNodeIds:bad}]})});
@@ -42,7 +42,7 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
  const count=catalog.findTopic('figure-different-pattern-count');
  assert.equal(catalog.findSectionForTopic(properties.id),different);
  assert.equal(catalog.findSectionForTopic(count.id),different);
- assert.deepEqual(properties.contentSections.map(section=>section.title),['1/2.2/3曲线','生活化图形','规划、美观']);
+ assert.deepEqual(properties.contentSections.map(section=>section.title),['1/2、2/3曲线','生活化图形','规则、美观']);
  const basics=count.contentSections.find(section=>section.id==='figure-different-pattern-count-basics');
  assert.deepEqual(basics.items.map(item=>item.title),['强特征','弱特征']);
  const details=count.contentSections.find(section=>section.id==='figure-different-pattern-count-details');
@@ -61,7 +61,7 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
  assert.equal(details.subtopics.indexOf(elements),details.subtopics.indexOf(points)+1);
  assert.deepEqual(elements.items.map(item=>item.title),['=2种元素','大于2种元素']);
  assert.deepEqual(different.topics.map(topic=>topic.id),[properties.id,count.id,positions.id]);
- assert.deepEqual(positions.contentSections.map(section=>section.title),['简单：2-4个图案','复杂：共同图案+复杂图案']);
+ assert.deepEqual(positions.contentSections.map(section=>section.title),['简单：2-4个图案','复杂：共同图案+复杂图案','新趋势：与外框的关系']);
  const renderer=createRenderer({safe,rich:safe,isData:()=>false,isFigure:()=>true});
  const imagesFor=node=>{
   const children=[...(node.contentSections||[]),...(node.subtopics||[]),...(node.items||[]),...(node.subitems||[])];
@@ -80,10 +80,17 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
  assert.equal(new Set(images.map(({image})=>image.src)).size,images.length);
  const html=catalog.topics.map(renderer.structuredKnowledgeHtml).join('');
  const countHtml=renderer.structuredKnowledgeHtml(count);
- for(const [number,title] of [['2.1','面细化'],['2.2','线细化'],['2.2.2','贪吃蛇'],['2.2.2.1','无小球'],['2.2.2.1.1','首尾']]){
-  assert.ok(countHtml.includes('data-figure-number="'+number+'"'),'Missing heading '+number);
-  assert.ok(countHtml.includes('aria-label="'+number+' '+title+'"'),'Missing numbered heading '+title);
+ for(const [number,title] of [['2.1','面细化'],['2.2','线细化']]){
+  assert.ok(countHtml.includes('data-figure-number="'+number+'"'));
+  assert.ok(countHtml.includes('aria-label="'+number+' '+title+'"'));
  }
+ for(const title of ['贪吃蛇','无小球','首尾','曲直交点'])assert.ok(countHtml.includes('aria-label="'+title+'"'));
+ assert.doesNotMatch(countHtml,/data-figure-number="\d+\.\d+\./);
+ assert.ok(countHtml.includes('id="figure-point-curve-line-intersections"'));
+ const nodeIds=new Set();
+ const checkAnchors=node=>{const id=node.id||node.anchor;assert.ok(id,'All figure nodes have stable anchors');assert.ok(!nodeIds.has(id),'Unique anchor '+id);nodeIds.add(id);for(const k of ['contentSections','items','subtopics','subitems'])for(const child of node[k]||[])checkAnchors(child)};
+ for(const topic of catalog.topics)checkAnchors(topic);
+ for(const q of drills)assert.ok(nodeIds.has(q.knowledgeNodeIds[0]));
  for(const topic of catalog.topics){
   const numbers=[...renderer.structuredKnowledgeHtml(topic).matchAll(/data-figure-number="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(new Set(numbers).size,numbers.length,'Unique numbers within each figure topic');

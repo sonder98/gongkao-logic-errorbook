@@ -254,14 +254,14 @@ const topics=book.sections[0].topics;
    }
    const lines=page.locator('#kb-structured-subtopic-figure-different-pattern-line-details');
    assert.equal(await lines.locator('h4').innerText(),'线细化');
-   for(const [number,title] of [['2.1','面细化'],['2.2','线细化'],['2.2.2','贪吃蛇'],['2.2.2.1','无小球'],['2.2.2.1.1','首尾']]){
-    const heading=page.locator('[data-figure-number="'+number+'"]');
+   for(const [number,title] of [['2.1','面细化'],['2.2','线细化'],['','贪吃蛇'],['','无小球'],['','首尾']]){
+    const heading=number?page.locator('[data-figure-number="'+number+'"]'):page.locator('#knowledgeCard [data-figure-depth][aria-label="'+title+'"]');
     assert.equal(await heading.innerText(),title);
     const layout=await heading.evaluate(el=>{
      const r=el.getBoundingClientRect(),container=el.parentElement,s=getComputedStyle(container);
      return {number:getComputedStyle(el,'::before').content,bg:s.backgroundColor,border:s.borderTopWidth,padding:s.paddingLeft,left:r.left,right:r.right,weight:parseInt(getComputedStyle(el).fontWeight)};
     });
-    assert.equal(layout.number,'"'+number+'"');
+    assert.equal(layout.number,number?'"'+number+'"':'none');
     assert.equal(layout.bg,'rgba(0, 0, 0, 0)','No nested color card');
     assert.equal(layout.border,'0px');
     assert.equal(layout.padding,'0px');
@@ -318,21 +318,21 @@ const topics=book.sections[0].topics;
    assert.equal(await page.locator('#knowledgeCard .kb-heading').innerText(),'【3】图形间位置');
    await checkTopicDrills('figure-different-pattern-relative-position');
    assert.match(new URL(page.url()).hash,/figure-different-pattern-relative-position$/);
-   assert.deepEqual(await page.locator('#knowledgeCard .kb-structured-head h3').allTextContents(),['简单：2-4个图案','复杂：共同图案+复杂图案']);
+   assert.deepEqual(await page.locator('#knowledgeCard .kb-structured-head h3').allTextContents(),['简单：2-4个图案','复杂：共同图案+复杂图案','新趋势：与外框的关系']);
    assert.deepEqual(await page.locator('#knowledgeCard figcaption').allTextContents(),[
     '相交线数量','线的长短、线的相对位置关系','1、箭头方向相同；2、图案位置分布都在对角线上'
    ]);
    await checkImages(page.locator('#knowledgeCard'),3);
-   const simple=page.locator('#kb-structured-figure-different-pattern-simple-position');
-   const simpleDrill=page.locator('#kb-structured-figure-different-pattern-simple-position + .figure-drill');
+   const simple=page.locator('#figure-position-visible-frame');
+   const simpleDrill=page.locator('#figure-position-visible-frame + .figure-drill');
    await checkDrillLayout(simple,simpleDrill);
    assert.equal(await simpleDrill.count(),1);
-   assert.equal(await simpleDrill.getAttribute('id'),'figure-drill-figure-different-pattern-simple-position');
+   assert.equal(await simpleDrill.getAttribute('id'),'figure-drill-figure-position-visible-frame');
    const simpleThumb=thumbFor(simpleDrill,'figure-practice-002');
    assert.equal(await simpleThumb.count(),1);
    if(width<768)await page.locator('#knowledgeDirectoryFab').click();
-   const simpleNav=page.locator('[data-figure-nav-target="figure-drill-figure-different-pattern-simple-position"]');
-   assert.equal(await simpleNav.innerText(),'简单：2-4个图案 · 专项练习');
+   const simpleNav=page.locator('[data-figure-nav-target="figure-drill-figure-position-visible-frame"]');
+   assert.equal(await simpleNav.innerText(),'看得见的外框 · 专项练习');
    await simpleNav.click();
    await simpleThumb.click();
    await simpleDrill.locator('.figure-drill-image img').evaluate(el=>el.decode());
@@ -341,6 +341,23 @@ const topics=book.sections[0].topics;
    assert.match(await simpleDrill.locator('.figure-drill-feedback').innerText(),/回答正确/);
    assert.match(await simpleDrill.locator('.figure-drill-feedback').innerText(),/最小内角/);
    assert.equal(await page.evaluate(()=>state['figure-practice-002'].practiceAttempts),1);
+   // A deep semantic anchor is shareable and independent of the device bookmark.
+   await page.goto(url+'#figure/knowledge/figure-different-pattern-count/figure-point-curve-line-intersections',{waitUntil:'domcontentloaded'});
+   await page.locator('#figure-point-curve-line-intersections').waitFor();
+   await page.waitForFunction(()=>document.querySelector('.kb-figure-path-items')?.textContent.includes('曲直交点'));
+   assert.match(new URL(page.url()).hash,/figure-point-curve-line-intersections$/);
+   if(width<768)await page.locator('#knowledgeDirectoryFab').click();
+   await page.locator('#knowledgeSearch').fill('曲直交点');
+   const deep=page.locator('#knowledgeNav [data-figure-nav-target="figure-point-curve-line-intersections"]');
+   await deep.click();
+   assert.match(new URL(page.url()).hash,/figure-point-curve-line-intersections$/);
+   if(width<768)await page.locator('#knowledgeDirectoryFab').click();
+   await page.locator('[data-figure-overview-open]').click();
+   await page.locator('.kb-figure-overview[open]').waitFor();
+   await page.locator('.kb-figure-overview [data-figure-nav-target="figure-marker-point"]').click();
+   assert.match(new URL(page.url()).hash,/figure-same-pattern-marker\/figure-marker-point$/);
+   assert.equal(await page.locator('#figure-marker-point').count(),1);
+   await checkTopicDrills('figure-same-pattern-marker');
    assert.deepEqual(errors,[]);
    await context.close();
   }

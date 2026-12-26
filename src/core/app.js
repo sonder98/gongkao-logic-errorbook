@@ -591,21 +591,21 @@ function restoreDeviceLastPage(){
   }else render();
  }
  devicePositionReady=true;
- if(!deferredInitialNavigation)updateViewHash();
- if(currentView==='knowledge'){
+ if(!deferredInitialNavigation)updateViewHash(explicit&&route?.anchor?route.anchor:'');
+ if(currentView==='knowledge'&&!(explicit&&route?.anchor)){
   const saved=devicePosition.bookmark(currentModule,'knowledge');
   if(saved?.id===selectedTopic)restoreDeviceReading(saved);
  }
  try{performance.mark('exam:bookmark-restored')}catch(_){}
 }
 
-function updateViewHash(){
+function updateViewHash(figureTarget=''){
  const id=currentView==='knowledge'?selectedTopic:active;
  if(deferredInitialNavigation&&
     (deferredInitialNavigation.module!==currentModule||deferredInitialNavigation.view!==currentView||deferredInitialNavigation.id!==id))
   deferredInitialNavigation=null;
  const prefix=currentModule==='argument'?'':currentModule+'/';
- history.replaceState(null,'','#'+prefix+currentView+(id?'/'+encodeURIComponent(id):''));
+ history.replaceState(null,'','#'+prefix+currentView+(id?'/'+encodeURIComponent(id):'')+(currentModule==='figure'&&currentView==='knowledge'&&typeof figureTarget==='string'&&figureTarget?'/'+encodeURIComponent(figureTarget):''));
  lastHandledHash=location.hash;
  rememberDevicePage();
 }
@@ -686,6 +686,7 @@ function openKnowledge(id,scrollToArticle=false,source='button'){
  switchView('knowledge',true,false);
  // Returning from a different lesson (or clicking the current lesson again)
  // resumes that lesson's own last section. New lessons still start at the top.
+ if(source==='figure-node')return;
  if(savedReading?.reading){
   restoreDeviceReading(savedReading);
  }else if(source==='swipe'){
@@ -719,7 +720,8 @@ function parseHashRoute(){
  try{route=decodeURIComponent(location.hash.slice(1)).match(/^(?:(formal|figure|data|verbal|quantity)\/)?(knowledge|practice)(?:\/(.+))?$/)}
  catch(_){return null}
  if(!route||(route[1]==='quantity'&&route[2]!=='knowledge'))return null;
- return {module:route[1]||'argument',view:route[2],id:route[3]||null};
+ const [id,anchor]=route[1]==='figure'&&route[2]==='knowledge'?(route[3]||'').split('/'): [route[3]];
+ return {module:route[1]||'argument',view:route[2],id:id||null,...(anchor?{anchor}:{})};
 }
 function initialNavigationIsValid(target){
  if(!target?.id)return false;
@@ -806,6 +808,10 @@ function restoreHashView(){
  }else{
   if(id)active=id;
   switchView('practice',false,false);
+ }
+ if(module==='figure'&&view==='knowledge'&&route.anchor&&knowledgeController.jumpFigureNode(id,route.anchor,false)){
+  if(devicePositionReady)rememberDevicePage();
+  return true;
  }
  if(devicePositionReady){
   rememberDevicePage();
@@ -955,6 +961,9 @@ $('tabDataKnowledge').onclick=()=>navigateToModule('data','knowledge');
 $('tabDataPractice').onclick=()=>navigateToModule('data','practice');
 $('tabVerbalPractice').onclick=()=>navigateToModule('verbal','practice');
 $('knowledgeSearch').oninput=e=>{
+ if(currentModule==='figure'){
+  knowledgeQuery=e.target.value;renderKnowledge(true);return;
+ }
  if(ExamKnowledgeSheet.isOpen()){
   knowledgeQuery=e.target.value;
   renderKnowledge(true);
