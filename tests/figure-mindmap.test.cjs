@@ -45,7 +45,7 @@ assert.deepEqual(shortcuts.map(n=>n.title),['强特征','弱特征','面细化',
 const point=shortcuts.find(n=>n.title==='点细化');
 const focused=layout(project(point,openBranch(point,new Set())));
 assert.ok(focused.nodes.some(n=>n.title==='曲直交点'));
-assert.ok(focused.nodes.some(n=>n.title==='线计算'));
+assert.ok(focused.nodes.some(n=>n.key==='figure-point-curve-line-calculation'));
 assert.equal(focused.nodes.length,layout(point).nodes.length);
 const categoryOpen=defaultOpen(tree);openBranch(tree.children[1],categoryOpen);
 assert.equal(layout(project(tree,categoryOpen)).nodes.length,9,'Category focus does not open all courses');
