@@ -150,12 +150,12 @@ async function testSubcategories(page, mobile=false) {
   const expectedCounts={
     '语境照应与避重':22,
     '搭配对象与语法':27,
-    '感情色彩与程度':19,
+    '感情色彩与程度':20,
     '近义词与成语辨析':21,
     '多空实战策略':7,
   };
   const labels=Object.keys(expectedCounts);
-  assert.equal(members.length,96);
+  assert.equal(members.length,97);
   assert.equal(labels.length,5);
   assert.deepEqual(Object.fromEntries(labels.map(label=>[label,members.filter(q=>q.subcategory===label).length])),
     Object.fromEntries(labels.map(label=>[label,expectedCounts[label]])));
@@ -171,7 +171,7 @@ async function testSubcategories(page, mobile=false) {
     assert.deepEqual(headings,labels);
     const actual=await page.locator('#questionList [data-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.id));
     assert.deepEqual(actual,expectedIds);
-    assert.equal(new Set(actual).size,96,'Mobile subcategory navigation must contain every question exactly once');
+    assert.equal(new Set(actual).size,97,'Mobile subcategory navigation must contain every question exactly once');
     const numbered=await page.evaluate(()=>[...document.querySelectorAll('#questionList [data-id]')].map(button=>{
       const question=QUESTIONS.find(q=>q.id===button.dataset.id);
       return {id:question.id,subcategory:question.subcategory||'未分类',number:button.querySelector('.nav-title').textContent};
