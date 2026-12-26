@@ -360,7 +360,7 @@ function renderKnowledge(directoryOnly=false){
  if(figureActiveTopic!==topic.id){figureActive='';figureActiveTopic=topic.id}
  const figurePath=figure?'<div class="kb-figure-path"><div class="kb-figure-path-items" aria-label="当前知识路径"></div><div class="kb-figure-path-actions"><button type="button" data-figure-path-drill hidden>练习</button><button type="button" data-figure-copy>复制链接</button></div><input hidden readonly aria-label="知识点链接"></div>':'';
  const figureLead=ctx.currentModule==='figure'&&topic.lead?'<p class="kb-structured-intro"><strong>'+safe(topic.lead)+'</strong></p>':'';
- $('knowledgeCard').innerHTML=chapterHtml+'<h2 class="kb-heading">'+safe(topic.title)+'</h2>'+figurePath+mindmapHtml+summaryHtml+figureLead+
+ $('knowledgeCard').innerHTML=chapterHtml+'<h2 class="kb-heading">'+safe(topic.title)+'</h2>'+mindmapHtml+summaryHtml+figurePath+figureLead+
   (topic.contentSections?.length?structuredKnowledgeHtml(topic):
    sectionHtml('快速识别',topic.recognize)+sectionHtml('结构与核心规则',topic.patterns)+
    knowledgeTablesHtml(topic.tables)+methods+sectionHtml('常见陷阱',topic.pitfalls)+examples)+
