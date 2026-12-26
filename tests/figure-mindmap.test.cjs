@@ -50,3 +50,11 @@ assert.equal(focused.nodes.length,layout(point).nodes.length);
 const categoryOpen=defaultOpen(tree);openBranch(tree.children[1],categoryOpen);
 assert.equal(layout(project(tree,categoryOpen)).nodes.length,9,'Category focus does not open all courses');
 console.log('Figure mindmap: one-action course and detail expansion, six quantity shortcuts OK');
+
+assert.equal(overview.nodes.filter(n=>n.controls).length,6,'Only the six courses have controls in the overview');
+assert.equal(layout(project(tree,new Set())).nodes.length,9,'Framework nodes always stay open');
+for(const n of layout(project(tree,deepOpen,true)).nodes){
+ assert.equal(n.width-n.labelWidth,n.controls?32:0,'Reserve space for only one branch control');
+ if(n.key==='root'||n.key.startsWith('chapter-'))assert.equal(n.controls,false);
+}
+console.log('Figure mindmap: no redundant framework controls, one toggle per branch');

@@ -5,18 +5,19 @@
  const VIEW_KEY='exam-figure-mindmap-view-v1';
  const defaultOpen=tree=>new Set([tree.key,...(tree.children||[]).map(n=>n.key)]);
  const QUANTITY='figure-different-pattern-count';
+ const isFramework=node=>node.key==='root'||node.key.startsWith('chapter-');
  const expandSubtree=(node,expanded)=>{expanded.add(node.key);for(const child of node.children||[])expandSubtree(child,expanded);return expanded};
  const quantityShortcuts=node=>(node?.children||[]).flatMap(group=>group.children||[]).filter(n=>!n.practice);
  function openBranch(node,expanded){
-  if(node.key==='root'||node.key.startsWith('chapter-')){
+  if(isFramework(node)){
    expanded.add(node.key);
    for(const child of node.children||[])if(child.key.startsWith('chapter-'))expanded.add(child.key);
   }else expandSubtree(node,expanded);
   return expanded;
  }
  function project(tree,expanded,showAll=false,depth=0){
-  const children=tree.children||[],open=showAll||expanded.has(tree.key);
-  return {...tree,hasChildren:children.length>0,expanded:open,controls:children.length>0,notes:showAll||open||depth>=3?tree.notes:[],children:open?children.map(n=>project(n,expanded,showAll,depth+1)):[]};
+  const children=tree.children||[],open=isFramework(tree)||showAll||expanded.has(tree.key);
+  return {...tree,hasChildren:children.length>0,expanded:open,controls:children.length>0&&!isFramework(tree),notes:showAll||open||depth>=3?tree.notes:[],children:open?children.map(n=>project(n,expanded,showAll,depth+1)):[]};
  }
  const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
  const measure=(s,size)=>Array.from(s).reduce((sum,c)=>sum+(/[^\x00-\xff]/.test(c)?size:size*.62),0);
@@ -39,7 +40,7 @@
    const title=wrap(source.title,size,depth<3?210:238);
    const notes=(source.notes||[]).flatMap(n=>wrap(n,12,256));
    const labelWidth=Math.max(34,...title.map(s=>measure(s,size)),...notes.map(s=>measure(s,12)))+18;
-   const width=labelWidth+(source.controls?64:0);
+   const width=labelWidth+(source.controls?32:0);
    const height=Math.max(32,title.length*(size+5)+notes.length*17+(notes.length?5:0)+10);
    const n={...source,depth,parent,size,titleLines:title,noteLines:notes,width,labelWidth,height,children:[]};
    nodes.push(n);
@@ -73,7 +74,6 @@
   let expanded=defaultOpen(tree),scope=tree.key,graph,byKey=new Map(),showAll=false;
   let selectedKey=currentKey,readingKey=currentKey,matchIndex=-1,matches=[];
   let w=1,h=1,scale=1,x=0,y=0,fitScale=1,disposed=false;
-  let pendingClick=0;
   const pointers=new Map();
   let drag=null,pinch=null,suppressUntil=0;
   let saved;
@@ -85,13 +85,13 @@
    if(!trail.some(n=>n.key===scope)){scope=tree.key;showAll=false}
    for(const n of trail.slice(0,-1))expanded.add(n.key);
   }
-  host.innerHTML='<div class="kb-mindmap-toolbar"><strong>知识导图</strong><div class="kb-mindmap-search"><input type="search" placeholder="搜索特征、考点" aria-label="搜索导图"><button type="button" data-map-action="next" aria-label="下一个匹配">↓</button><span data-map-count aria-live="polite"></span></div><div class="kb-mindmap-controls"><button type="button" data-map-action="current">当前位置</button><button type="button" data-map-action="full">全部展开</button><button type="button" data-map-action="out" aria-label="缩小">−</button><span data-map-zoom></span><button type="button" data-map-action="in" aria-label="放大">+</button><button type="button" data-figure-overview-close>关闭</button></div></div><div class="kb-mindmap-scopebar"><div class="kb-mindmap-scopes"><button type="button" data-map-action="fit">全览</button><button type="button" data-map-action="same">有一样</button><button type="button" data-map-action="different">没有一样</button><select aria-label="聚焦知识章节" data-map-course><option value="">选择章节</option></select></div><div class="kb-mindmap-trail"><button type="button" data-map-action="back" aria-label="返回上一级">←</button><div data-map-trail></div></div><div class="kb-mindmap-quick" data-map-quick hidden></div></div><div class="kb-mindmap-viewport" tabindex="0" aria-label="思维导图画布，可拖动、缩放"><svg xmlns="http://www.w3.org/2000/svg" class="kb-mindmap-svg" aria-label="图形推理3+3知识导图"><g class="kb-mindmap-world"></g></svg></div><div class="kb-mindmap-footer"><span>＋ 展开全部下级 ／ − 收起 · ↗ 聚焦并展开 · 点击文字定位正文 · 拖动 / 缩放画布</span></div>';
+  host.innerHTML='<div class="kb-mindmap-toolbar"><strong>知识导图</strong><div class="kb-mindmap-search"><input type="search" placeholder="搜索特征、考点" aria-label="搜索导图"><button type="button" data-map-action="next" aria-label="下一个匹配">↓</button><span data-map-count aria-live="polite"></span></div><div class="kb-mindmap-controls"><button type="button" data-map-action="current">当前位置</button><button type="button" data-map-action="full">全部展开</button><button type="button" data-map-action="out" aria-label="缩小">−</button><span data-map-zoom></span><button type="button" data-map-action="in" aria-label="放大">+</button><button type="button" data-figure-overview-close>关闭</button></div></div><div class="kb-mindmap-scopebar"><div class="kb-mindmap-scopes"><button type="button" data-map-action="fit">全览</button><button type="button" data-map-action="same">有一样</button><button type="button" data-map-action="different">没有一样</button><select aria-label="聚焦知识章节" data-map-course><option value="">选择章节</option></select></div><div class="kb-mindmap-trail"><button type="button" data-map-action="back" aria-label="返回上一级">←</button><div data-map-trail></div></div><div class="kb-mindmap-quick" data-map-quick hidden></div></div><div class="kb-mindmap-viewport" tabindex="0" aria-label="思维导图画布，可拖动、缩放"><svg xmlns="http://www.w3.org/2000/svg" class="kb-mindmap-svg" aria-label="图形推理3+3知识导图"><g class="kb-mindmap-world"></g></svg></div><div class="kb-mindmap-footer"><span>＋ 展开全部下级 · − 收起 · 点击考点查看正文 · 拖动 / 缩放画布</span></div>';
   const viewport=host.querySelector('.kb-mindmap-viewport'),svg=host.querySelector('svg'),world=host.querySelector('.kb-mindmap-world');
   const input=host.querySelector('input'),count=host.querySelector('[data-map-count]'),zoomText=host.querySelector('[data-map-zoom]'),course=host.querySelector('[data-map-course]');
   const el=(name,attrs,parent)=>{const n=doc.createElementNS(NS,name);for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,String(v));if(parent)parent.append(n);return n};
   function save(){
    if(disposed)return;
-   try{win.localStorage.setItem(VIEW_KEY,JSON.stringify({scope,expanded:[...expanded],showAll,scale,cx:(w/2-x)/scale,cy:(h/2-y)/scale,readingKey}))}catch(_){}
+   try{win.localStorage.setItem(VIEW_KEY,JSON.stringify({layoutVersion:2,scope,expanded:[...expanded],showAll,scale,cx:(w/2-x)/scale,cy:(h/2-y)/scale,readingKey}))}catch(_){}
   }
   function paint(){
    world.setAttribute('transform','translate('+x+' '+y+') scale('+scale+')');
@@ -172,7 +172,7 @@
    const matchKeys=new Set(matches.map(n=>n.key));
    for(const n of graph.nodes){
     const wrapper=el('g',{transform:'translate('+n.x+' '+n.y+')'},labels);
-    const group=el('g',{'class':'kb-mindmap-node'+(n.practice?' is-practice':'')+(n.feature?' is-feature':'')+(n.depth<3?' is-major':'')+(ancestors.has(n.key)?' is-current-path':'')+(n.key===selectedKey?' is-current':'')+(matchKeys.has(n.key)?' is-match':'')+(matches[matchIndex]?.key===n.key?' is-match-current':''),tabindex:0,role:'button','aria-label':n.title,'data-map-key':n.key},wrapper);
+    const group=el('g',{'class':'kb-mindmap-node'+(n.practice?' is-practice':'')+(n.feature?' is-feature':'')+(n.depth<3?' is-major':'')+(ancestors.has(n.key)?' is-current-path':'')+(n.key===selectedKey?' is-current':'')+(matchKeys.has(n.key)?' is-match':'')+(matches[matchIndex]?.key===n.key?' is-match-current':'')+(isFramework(n)?' is-framework':''),'aria-label':n.title,'data-map-key':n.key,...(!isFramework(n)?{tabindex:0,role:'button'}:{})},wrapper);
     if(n.target){group.setAttribute('data-figure-nav-target',n.target);group.setAttribute('data-figure-nav-topic',n.topic)}
     el('rect',{class:'kb-mindmap-hit',width:n.labelWidth,height:n.height,rx:5},group);
     let ty=5+n.size;
@@ -184,15 +184,10 @@
     }
     const tip=el('title',{},group);tip.textContent=[n.title,...(n.notes||[])].join('\n');
     elements.set(n.key,group);
-    if(n.hasChildren){
-     const button=(action,dx,label,symbol)=>{
-      const g=el('g',{class:'kb-mindmap-node-control',transform:'translate('+dx+' '+(n.height/2-14)+')',role:'button',tabindex:0,'aria-label':label,'data-map-control':action,'data-map-node':n.key},wrapper);
-      if(action==='toggle')g.setAttribute('aria-expanded',String(n.expanded));
-      el('rect',{width:28,height:28,rx:5},g);
-      el('text',{x:14,y:19,'text-anchor':'middle','font-size':17,'aria-hidden':'true'},g).textContent=symbol;
-     };
-     button('toggle',n.labelWidth+3,(n.expanded?'收起 ':'展开全部下级 ')+n.title,n.expanded?'−':'+');
-     button('focus',n.labelWidth+34,'聚焦并展开 '+n.title,'↗');
+    if(n.controls){
+     const g=el('g',{class:'kb-mindmap-node-control'+(n.expanded?' is-expanded':''),transform:'translate('+(n.labelWidth+2)+' '+(n.height/2-14)+')',role:'button',tabindex:0,'aria-label':(n.expanded?'收起 ':'展开全部下级 ')+n.title,'data-map-control':'toggle','data-map-node':n.key,'aria-expanded':String(n.expanded)},wrapper);
+     el('rect',{width:28,height:28,rx:6},g);
+     el('text',{x:14,y:19,'text-anchor':'middle','font-size':17,'aria-hidden':'true'},g).textContent=n.expanded?'−':'+';
     }
    }
    size();syncScope();
@@ -210,19 +205,38 @@
    render();fit();
   }
   function toggle(key){
-   if(!allByKey.get(key)?.children.length)return;
+   const node=allByKey.get(key);
+   if(!node?.children.length||isFramework(node))return;
    if(showAll){for(const n of full.nodes)if(n.children.length)expanded.add(n.key);showAll=false}
-   if(expanded.has(key)){
+   const opening=!expanded.has(key);
+   if(!opening){
     expanded.delete(key);
     const drop=n=>{for(const c of n.children){expanded.delete(c.key);drop(c)}};
     drop(allByKey.get(key));
-   }else openBranch(allByKey.get(key),expanded);
+   }else openBranch(node,expanded);
    render(key);
+   if(opening){
+    const n=byKey.get(key),bounds=n.bounds,margin=18;
+    const left=bounds.left*scale+x,right=bounds.right*scale+x;
+    const top=bounds.top*scale+y,bottom=bounds.bottom*scale+y;
+    // Keep the current scale; only pan when newly revealed content is clipped.
+    if(right-left<=w-2*margin){
+     if(right>w-margin)x-=right-(w-margin);
+     else if(left<margin)x+=margin-left;
+    }else if(right>w-margin){
+     const firstChild=Math.min(...n.children.map(c=>c.x));
+     x=margin-scale*((firstChild-n.x)*scale>w-2*margin?firstChild:n.x);
+    }
+    if(bottom-top<=h-2*margin){
+     if(bottom>h-margin)y-=bottom-(h-margin);
+     else if(top<margin)y+=margin-top;
+    }else if(top<margin||bottom>h-margin)y=margin-bounds.top*scale;
+    paint();
+   }
   }
   function activate(n){
    if(!n)return;
-   if(n.topic){readingKey=n.key;save();onNavigate(n);return}
-   focusScope(n.key);
+   if(n.topic){readingKey=n.key;save();onNavigate(n)}
   }
   function locate(key){
    if(!allByKey.has(key))return;
@@ -294,28 +308,16 @@
    pinch=null;viewport.classList.remove('is-dragging');
   }
   viewport.addEventListener('pointerup',end);viewport.addEventListener('pointercancel',end);viewport.addEventListener('lostpointercapture',end);
-  function runControl(control){
-   if(control.dataset.mapControl==='toggle')toggle(control.dataset.mapNode);
-   else focusScope(control.dataset.mapNode);
-  }
+  function runControl(control){toggle(control.dataset.mapNode)}
   viewport.addEventListener('click',e=>{
    if(Date.now()<suppressUntil)return;
    const control=e.target.closest('[data-map-control]');
    if(control){runControl(control);return}
    const key=e.target.closest('[data-map-key]')?.dataset.mapKey;
-   if(!key)return;
-   const n=byKey.get(key);if(!n)return;
-   // Separate branch controls work on touch; desktop double click also focuses.
-   if(n.hasChildren&&n.topic&&e.detail>0){
-    win.clearTimeout(pendingClick);
-    if(e.detail===1)pendingClick=win.setTimeout(()=>activate(n),260);
-   }else activate(n);
+   if(key)activate(byKey.get(key));
   });
   viewport.addEventListener('dblclick',e=>{
-   if(e.target.closest('[data-map-control]'))return;
-   const key=e.target.closest('[data-map-key]')?.dataset.mapKey;
-   if(key){win.clearTimeout(pendingClick);if(allByKey.get(key)?.children.length)focusScope(key)}
-   else{const p=point(e);zoom(1.5,p.x,p.y)}
+   if(!e.target.closest('[data-map-key],[data-map-control]')){const p=point(e);zoom(1.5,p.x,p.y)}
   });
   viewport.addEventListener('keydown',e=>{
    const control=e.target.closest('[data-map-control]');
@@ -344,13 +346,13 @@
    if(saved.readingKey!==currentKey&&allByKey.has(currentKey)){showAll=false;locate(currentKey)}
    else{
     render();
-    if([saved.scale,saved.cx,saved.cy].every(Number.isFinite)&&saved.scale>0){
+    if(saved.layoutVersion===2&&[saved.scale,saved.cx,saved.cy].every(Number.isFinite)&&saved.scale>0){
      scale=clamp(saved.scale,.02,3);x=w/2-saved.cx*scale;y=h/2-saved.cy*scale;paint();
     }else fit(showAll);
    }
   }
   if(win.ResizeObserver){resizeObserver=new win.ResizeObserver(resize);resizeObserver.observe(viewport)}
-  return {destroy(){save();disposed=true;win.clearTimeout(pendingClick);resizeObserver?.disconnect()},focus:locate};
+  return {destroy(){save();disposed=true;resizeObserver?.disconnect()},focus:locate};
  }
  const api={layout,project,defaultOpen,expandSubtree,openBranch,quantityShortcuts,mount};
  root.ExamFigureMindmap=api;
