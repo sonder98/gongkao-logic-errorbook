@@ -139,13 +139,13 @@ assert.ok(css.includes('.pc-list{display:flex;flex:1'),'Practice comment list sc
 const verbalData=JSON.parse(read('data/verbal/verbal-questions.json'));
 const logicFill=verbalData.questions.filter(q=>q.category==='逻辑填空');
 const expectedSubcategories={
- '语境照应与避重':22,
+ '语境照应与避重':23,
  '搭配对象与语法':27,
  '感情色彩与程度':20,
  '近义词与成语辨析':21,
  '多空实战策略':7
 };
-assert.equal(logicFill.length,97);
+assert.equal(logicFill.length,98);
 for(const [label,count] of Object.entries(expectedSubcategories))
  assert.equal(logicFill.filter(q=>q.subcategory===label).length,count,label+' subcategory count');
 assert.ok(logicFill.every(q=>Object.hasOwn(expectedSubcategories,q.subcategory)),'Every logic-fill question must belong to one approved subcategory');
