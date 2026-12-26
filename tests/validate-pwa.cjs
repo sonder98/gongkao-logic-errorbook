@@ -174,3 +174,5 @@ assert.match(app,/window\.addEventListener\('pageshow'/,'BFCache restoration is 
 assert.match(app,/exam:bookmark-restored/,'Local restoration exposes a startup performance mark');
 
 console.log('PWA manifest, async cloud startup, local resume and network-first data loading: OK');
+
+assert.ok(html.includes('src="src/knowledge/figure-mindmap.js"')&&sw.includes('./src/knowledge/figure-mindmap.js'),'Vector mind map is included offline');

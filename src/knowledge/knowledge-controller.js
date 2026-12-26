@@ -217,15 +217,26 @@ function bindFigureNavigation(host){
   if(ExamKnowledgeSheet.isOpen())ExamKnowledgeSheet.preserveArticle(render);else render();
  });
 }
+let figureMap=null;
 function openFigureOverview(){
  if(!figureOverview){
   figureOverview=document.createElement('dialog');figureOverview.className='kb-figure-overview';figureOverview.setAttribute('aria-label','知识导图总览');document.body.append(figureOverview);
+  figureOverview.addEventListener('close',()=>{figureMap?.destroy();figureMap=null});
  }
- figureOverview.innerHTML='<div class="kb-figure-overview-header"><strong>知识导图</strong><button type="button" class="btn" data-figure-overview-close>关闭</button></div><div class="kb-figure-overview-body">'+ctx.KNOWLEDGE.sections.map(section=>'<section class="kb-figure-overview-chapter"><h2>'+safe(section.title)+'</h2><div class="kb-figure-overview-courses">'+section.topics.map(topic=>'<section><h3><button type="button" data-figure-overview-topic="'+safe(topic.id)+'">'+safe(topic.title)+'</button></h3>'+figureCourseNav(topic,true)+'</section>').join('')+'</div></section>').join('')+'</div>';
+ if(figureOverview.open)return;
+ const notes=n=>[n.lead,n.description,n.list?.title,...(n.list?.items||[])].filter(v=>typeof v==='string'&&v.trim());
+ const convert=e=>({key:e.target,title:e.title,topic:e.topic,target:e.target,practice:!!e.practice&&e.target.startsWith('figure-drill-')||e.target.startsWith('figure-drill-'),feature:/^特征[：:]|^都有曲线$|^生活化图形$|^规则、美观$|^独立$|^多端点$|^只有面特征$|^单一线条|^五角星|^直角三角形/.test(e.title),notes:e.target.startsWith('figure-drill-')?[]:notes(e.node),children:[...e.children.map(convert),...(e.practice?[{key:e.practice.target,title:'专项练习',topic:e.topic,target:e.practice.target,practice:true,children:[]}]:[])]});
+ const tree={key:'root',title:'图推 3+3',children:ctx.KNOWLEDGE.sections.map((section,i)=>({key:'chapter-'+i,title:section.title,children:section.topics.map(topic=>({key:topic.id,title:topic.title,topic:topic.id,notes:notes(topic),children:figureTree(topic).map(convert)}))}))};
+ ExamKnowledgeSheet.close(false);
+ figureOverview.showModal();
+ figureMap=root.ExamFigureMindmap.mount({host:figureOverview,tree,currentKey:figureActive||ctx.selectedTopic,onNavigate:n=>{
+  if(n.target){jumpFigureNode(n.topic,n.target,true);return}
+  figureOverview.close();
+  openKnowledge(n.topic,true,'figure-node');
+  $('knowledgeCard').scrollIntoView({block:'start',behavior:'instant'});
+  setFigureActive(n.topic,'');
+ }});
  figureOverview.querySelector('[data-figure-overview-close]').onclick=()=>figureOverview.close();
- figureOverview.querySelectorAll('[data-figure-overview-topic]').forEach(b=>b.onclick=()=>{figureOverview.close();openKnowledge(b.dataset.figureOverviewTopic,true,'figure-node')});
- bindFigureNavigation(figureOverview);
- ExamKnowledgeSheet.close(false);figureOverview.showModal();
 }
 function renderKnowledge(directoryOnly=false){
  if(!ctx.KNOWLEDGE){
@@ -284,7 +295,7 @@ function renderKnowledge(directoryOnly=false){
  const scrollContainer=sheetContent.contains(sidebar)?nav:sidebar;
  const scroll=scrollContainer.scrollTop;
  nav.classList.toggle('kb-figure-directory',figure);
- nav.innerHTML=(figure?'<button type="button" class="kb-figure-overview-open" data-figure-overview-open>查看完整导图 <span aria-hidden="true">↗</span></button>':'')+(navHtml||'<div class="kb-nav-empty">没有找到知识点，试试其他关键词。</div>');
+ nav.innerHTML=(figure?'<button type="button" class="kb-figure-overview-open" data-figure-overview-open>打开思维导图 <span aria-hidden="true">↗</span></button>':'')+(navHtml||'<div class="kb-nav-empty">没有找到知识点，试试其他关键词。</div>');
  nav.querySelector('[data-figure-overview-open]')?.addEventListener('click',openFigureOverview);
  scrollContainer.scrollTop=scroll;
  nav.querySelectorAll('[data-knowledge-section]').forEach(button=>button.onclick=()=>{
