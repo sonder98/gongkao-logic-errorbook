@@ -4,9 +4,19 @@
  const NS='http://www.w3.org/2000/svg';
  const VIEW_KEY='exam-figure-mindmap-view-v1';
  const defaultOpen=tree=>new Set([tree.key,...(tree.children||[]).map(n=>n.key)]);
+ const QUANTITY='figure-different-pattern-count';
+ const expandSubtree=(node,expanded)=>{expanded.add(node.key);for(const child of node.children||[])expandSubtree(child,expanded);return expanded};
+ const quantityShortcuts=node=>(node?.children||[]).flatMap(group=>group.children||[]).filter(n=>!n.practice);
+ function openBranch(node,expanded){
+  if(node.key==='root'||node.key.startsWith('chapter-')){
+   expanded.add(node.key);
+   for(const child of node.children||[])if(child.key.startsWith('chapter-'))expanded.add(child.key);
+  }else expandSubtree(node,expanded);
+  return expanded;
+ }
  function project(tree,expanded,showAll=false,depth=0){
   const children=tree.children||[],open=showAll||expanded.has(tree.key);
-  return {...tree,hasChildren:children.length>0,expanded:open,controls:children.length>0,notes:showAll||open&&depth>0||depth>=3?tree.notes:[],children:open?children.map(n=>project(n,expanded,showAll,depth+1)):[]};
+  return {...tree,hasChildren:children.length>0,expanded:open,controls:children.length>0,notes:showAll||open||depth>=3?tree.notes:[],children:open?children.map(n=>project(n,expanded,showAll,depth+1)):[]};
  }
  const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
  const measure=(s,size)=>Array.from(s).reduce((sum,c)=>sum+(/[^\x00-\xff]/.test(c)?size:size*.62),0);
@@ -75,7 +85,7 @@
    if(!trail.some(n=>n.key===scope)){scope=tree.key;showAll=false}
    for(const n of trail.slice(0,-1))expanded.add(n.key);
   }
-  host.innerHTML='<div class="kb-mindmap-toolbar"><strong>知识导图</strong><div class="kb-mindmap-search"><input type="search" placeholder="搜索特征、考点" aria-label="搜索导图"><button type="button" data-map-action="next" aria-label="下一个匹配">↓</button><span data-map-count aria-live="polite"></span></div><div class="kb-mindmap-controls"><button type="button" data-map-action="current">当前位置</button><button type="button" data-map-action="full">全部展开</button><button type="button" data-map-action="out" aria-label="缩小">−</button><span data-map-zoom></span><button type="button" data-map-action="in" aria-label="放大">+</button><button type="button" data-figure-overview-close>关闭</button></div></div><div class="kb-mindmap-scopebar"><div class="kb-mindmap-scopes"><button type="button" data-map-action="fit">全览</button><button type="button" data-map-action="same">有一样</button><button type="button" data-map-action="different">没有一样</button><select aria-label="聚焦知识章节" data-map-course><option value="">选择章节</option></select></div><div class="kb-mindmap-trail"><button type="button" data-map-action="back" aria-label="返回上一级">←</button><div data-map-trail></div></div></div><div class="kb-mindmap-viewport" tabindex="0" aria-label="思维导图画布，可拖动、缩放"><svg xmlns="http://www.w3.org/2000/svg" class="kb-mindmap-svg" aria-label="图形推理3+3知识导图"><g class="kb-mindmap-world"></g></svg></div><div class="kb-mindmap-footer"><span>＋／− 展开收起 · ↗ 聚焦分支 · 点击文字定位正文 · 拖动 / 缩放画布</span></div>';
+  host.innerHTML='<div class="kb-mindmap-toolbar"><strong>知识导图</strong><div class="kb-mindmap-search"><input type="search" placeholder="搜索特征、考点" aria-label="搜索导图"><button type="button" data-map-action="next" aria-label="下一个匹配">↓</button><span data-map-count aria-live="polite"></span></div><div class="kb-mindmap-controls"><button type="button" data-map-action="current">当前位置</button><button type="button" data-map-action="full">全部展开</button><button type="button" data-map-action="out" aria-label="缩小">−</button><span data-map-zoom></span><button type="button" data-map-action="in" aria-label="放大">+</button><button type="button" data-figure-overview-close>关闭</button></div></div><div class="kb-mindmap-scopebar"><div class="kb-mindmap-scopes"><button type="button" data-map-action="fit">全览</button><button type="button" data-map-action="same">有一样</button><button type="button" data-map-action="different">没有一样</button><select aria-label="聚焦知识章节" data-map-course><option value="">选择章节</option></select></div><div class="kb-mindmap-trail"><button type="button" data-map-action="back" aria-label="返回上一级">←</button><div data-map-trail></div></div><div class="kb-mindmap-quick" data-map-quick hidden></div></div><div class="kb-mindmap-viewport" tabindex="0" aria-label="思维导图画布，可拖动、缩放"><svg xmlns="http://www.w3.org/2000/svg" class="kb-mindmap-svg" aria-label="图形推理3+3知识导图"><g class="kb-mindmap-world"></g></svg></div><div class="kb-mindmap-footer"><span>＋ 展开全部下级 ／ − 收起 · ↗ 聚焦并展开 · 点击文字定位正文 · 拖动 / 缩放画布</span></div>';
   const viewport=host.querySelector('.kb-mindmap-viewport'),svg=host.querySelector('svg'),world=host.querySelector('.kb-mindmap-world');
   const input=host.querySelector('input'),count=host.querySelector('[data-map-count]'),zoomText=host.querySelector('[data-map-zoom]'),course=host.querySelector('[data-map-course]');
   const el=(name,attrs,parent)=>{const n=doc.createElementNS(NS,name);for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,String(v));if(parent)parent.append(n);return n};
@@ -121,7 +131,22 @@
    course.replaceChildren(new win.Option('选择章节',''));
    const chapters=chapter?[chapter]:full.nodes[0].children;
    for(const c of chapters)for(const t of c.children)course.add(new win.Option(t.title,t.key));
-   course.value=topic?.key||'';
+   const quantity=allByKey.get(QUANTITY),shortcuts=quantityShortcuts(quantity);
+   if(chapters.some(c=>c.key==='chapter-1')&&shortcuts.length){
+    const group=doc.createElement('optgroup');group.label='数量 · 快速定位';
+    for(const n of shortcuts)group.append(new win.Option(n.title,n.key));
+    course.append(group);
+   }
+   course.value=shortcuts.some(n=>n.key===scope)?scope:topic?.key||'';
+   const quick=host.querySelector('[data-map-quick]');
+   quick.replaceChildren();quick.hidden=topic?.key!==QUANTITY;
+   if(!quick.hidden){
+    const label=doc.createElement('span');label.textContent='快速聚焦';quick.append(label);
+    for(const n of shortcuts){
+     const btn=doc.createElement('button');btn.type='button';btn.textContent=n.title;btn.dataset.mapScope=n.key;
+     btn.setAttribute('aria-pressed',String(trail.some(p=>p.key===n.key)));quick.append(btn);
+    }
+   }
    const path=host.querySelector('[data-map-trail]');path.replaceChildren();
    for(const [i,n] of trail.entries()){
     if(i){const sep=doc.createElement('span');sep.textContent='›';path.append(sep)}
@@ -166,8 +191,8 @@
       el('rect',{width:28,height:28,rx:5},g);
       el('text',{x:14,y:19,'text-anchor':'middle','font-size':17,'aria-hidden':'true'},g).textContent=symbol;
      };
-     button('toggle',n.labelWidth+3,(n.expanded?'收起 ':'展开 ')+n.title,n.expanded?'−':'+');
-     button('focus',n.labelWidth+34,'聚焦 '+n.title,'↗');
+     button('toggle',n.labelWidth+3,(n.expanded?'收起 ':'展开全部下级 ')+n.title,n.expanded?'−':'+');
+     button('focus',n.labelWidth+34,'聚焦并展开 '+n.title,'↗');
     }
    }
    size();syncScope();
@@ -181,8 +206,7 @@
   }
   function focusScope(key){
    const n=allByKey.get(key);if(!n)return;
-   scope=key;showAll=false;expanded.add(key);
-   for(const c of n.children)if(c.children.length)expanded.add(c.key);
+   scope=key;showAll=false;openBranch(n,expanded);
    render();fit();
   }
   function toggle(key){
@@ -192,7 +216,7 @@
     expanded.delete(key);
     const drop=n=>{for(const c of n.children){expanded.delete(c.key);drop(c)}};
     drop(allByKey.get(key));
-   }else expanded.add(key);
+   }else openBranch(allByKey.get(key),expanded);
    render(key);
   }
   function activate(n){
@@ -328,7 +352,7 @@
   if(win.ResizeObserver){resizeObserver=new win.ResizeObserver(resize);resizeObserver.observe(viewport)}
   return {destroy(){save();disposed=true;win.clearTimeout(pendingClick);resizeObserver?.disconnect()},focus:locate};
  }
- const api={layout,project,defaultOpen,mount};
+ const api={layout,project,defaultOpen,expandSubtree,openBranch,quantityShortcuts,mount};
  root.ExamFigureMindmap=api;
  if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

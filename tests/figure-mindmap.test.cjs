@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const {layout,project,defaultOpen}=require('../src/knowledge/figure-mindmap.js');
+const {layout,project,defaultOpen,openBranch,quantityShortcuts}=require('../src/knowledge/figure-mindmap.js');
 const book=require('../data/figure/figure-knowledge.json');
 const drills=require('../data/figure/figure-practice.json');
 const visit=n=>({key:n.id||n.anchor,title:n.title,notes:[n.description,n.lead,...(n.list?.items||[])].filter(Boolean),children:[...['contentSections','items','subtopics','subitems'].flatMap(k=>(n[k]||[]).map(visit)),...drills.filter(q=>q.knowledgeNodeIds[0]===(n.id||n.anchor)).slice(0,1).map(()=>({key:'practice-'+(n.id||n.anchor),title:'专项练习',children:[]}))]});
@@ -34,3 +34,19 @@ assert.ok(branch.nodes[0].hasChildren);
 assert.equal(layout(project(tree,expanded,true)).nodes.length,graph.nodes.length);
 assert.equal(layout(project(tree,defaultOpen(tree))).nodes.length,9);
 console.log('Figure mindmap: compact initial layout, branch scope and full expansion OK');
+
+const deepOpen=defaultOpen(tree);
+openBranch(quantity,deepOpen);
+const wholeQuantity=layout(project(quantity,deepOpen));
+assert.equal(wholeQuantity.nodes.length,layout(quantity).nodes.length,'One operation expands every descendant of a course');
+assert.ok(wholeQuantity.nodes.some(n=>n.title==='曲直交点'));
+const shortcuts=quantityShortcuts(quantity);
+assert.deepEqual(shortcuts.map(n=>n.title),['强特征','弱特征','面细化','线细化','点细化','元素细化']);
+const point=shortcuts.find(n=>n.title==='点细化');
+const focused=layout(project(point,openBranch(point,new Set())));
+assert.ok(focused.nodes.some(n=>n.title==='曲直交点'));
+assert.ok(focused.nodes.some(n=>n.title==='线计算'));
+assert.equal(focused.nodes.length,layout(point).nodes.length);
+const categoryOpen=defaultOpen(tree);openBranch(tree.children[1],categoryOpen);
+assert.equal(layout(project(tree,categoryOpen)).nodes.length,9,'Category focus does not open all courses');
+console.log('Figure mindmap: one-action course and detail expansion, six quantity shortcuts OK');

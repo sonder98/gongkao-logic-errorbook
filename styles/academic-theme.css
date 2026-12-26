@@ -756,6 +756,10 @@ body{
 .kb-mindmap-scopebar button[aria-pressed="true"]{background:#355f52;border-color:#355f52;color:#fff}
 .kb-mindmap-scopebar button:disabled{opacity:.35;cursor:default}
 .kb-mindmap-scopes select{max-width:170px;min-height:34px;border:1px solid #d6dfd5;border-radius:5px;background:#fff;color:#315d43;font:inherit;font-size:12px;padding:4px 7px}
+.kb-mindmap-quick{display:flex;align-items:center;gap:5px;flex-basis:100%;min-width:0;flex-wrap:wrap}
+.kb-mindmap-quick[hidden]{display:none}
+.kb-mindmap-quick>span{font-size:12px;color:#59695e;margin-right:3px}
+.kb-mindmap-quick button{min-height:30px;padding:4px 9px}
 .kb-mindmap-trail{display:flex;align-items:center;gap:5px;flex:1;min-width:0}
 .kb-mindmap-trail [data-map-trail]{display:flex;align-items:center;gap:3px;white-space:nowrap;overflow-x:auto;min-width:0;scrollbar-width:thin}
 .kb-mindmap-trail [data-map-trail] button{border:0;background:transparent;padding:3px 5px}
