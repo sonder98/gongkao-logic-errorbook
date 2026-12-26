@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const {layout}=require('../src/knowledge/figure-mindmap.js');
+const {layout,project,defaultOpen}=require('../src/knowledge/figure-mindmap.js');
 const book=require('../data/figure/figure-knowledge.json');
 const drills=require('../data/figure/figure-practice.json');
 const visit=n=>({key:n.id||n.anchor,title:n.title,notes:[n.description,n.lead,...(n.list?.items||[])].filter(Boolean),children:[...['contentSections','items','subtopics','subitems'].flatMap(k=>(n[k]||[]).map(visit)),...drills.filter(q=>q.knowledgeNodeIds[0]===(n.id||n.anchor)).slice(0,1).map(()=>({key:'practice-'+(n.id||n.anchor),title:'专项练习',children:[]}))]});
@@ -18,3 +18,19 @@ for(let i=0;i<graph.nodes.length;i++)for(const b of graph.nodes.slice(i+1)){
  assert.ok(a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y,'Overlapping labels: '+a.title+' / '+b.title);
 }
 console.log('Figure mindmap: '+graph.nodes.length+' unique nodes, '+graph.edges.length+' vector edges; no label overlap; practice groups retained');
+
+const tree={key:'root',title:'图推3+3',children:book.sections.map((s,i)=>({key:'chapter-'+i,title:s.title,children:s.topics.map(visit)}))};
+const expanded=defaultOpen(tree);
+const overview=layout(project(tree,expanded));
+assert.equal(overview.nodes.length,9,'Default only root, categories and six courses');
+assert.equal(overview.edges.length,8);
+const quantity=tree.children[1].children.find(n=>n.key==='figure-different-pattern-count');
+assert.ok(quantity);
+expanded.add(quantity.key);
+const branch=layout(project(quantity,expanded));
+assert.equal(branch.nodes.length,1+quantity.children.length);
+assert.ok(branch.nodes.every(n=>n.depth<=1));
+assert.ok(branch.nodes[0].hasChildren);
+assert.equal(layout(project(tree,expanded,true)).nodes.length,graph.nodes.length);
+assert.equal(layout(project(tree,defaultOpen(tree))).nodes.length,9);
+console.log('Figure mindmap: compact initial layout, branch scope and full expansion OK');
