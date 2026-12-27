@@ -437,12 +437,12 @@
     ],
     "answer": "D",
     "analysis": {
-      "identify": "根据分子、分母的增长率是否好算来选择计算路径。本题产量与面积的同比增长率均容易粗估，因此先求两者的增长率，再求平均数增长率。",
+      "identify": "分式增长率。增长量相对于现期量较小，容易通过乘个位数估算增长率，因此先分别估算分子、分母的增长率，再计算单位面积产量增长率。",
       "locate": "产量534.3万吨，较2015年减少26.0万吨；播种面积3376.1千公顷，较2015年减少420.5千公顷。",
       "formulaTitle": "步骤一 · 估算产量和播种面积增长率",
       "formula": "\\[\n\\begin{aligned}\nr_{\\text{产量}}\n&=\\frac{-26.0}{534.3+26.0}\\\\\n&\\approx-\\frac{26}{560}\\approx-5\\%\\\\[6pt]\nr_{\\text{面积}}\n&=\\frac{-420.5}{3376.1+420.5}\\\\\n&\\approx-\\frac{420}{3800}\\approx-11\\%\n\\end{aligned}\n\\]",
       "quickTitle": "步骤二 · 计算平均数增长率",
-      "quick": "\\[\n\\begin{aligned}\nr_{\\text{单位面积}}\n&=\\frac{r_{\\text{产量}}-r_{\\text{面积}}}{1+r_{\\text{面积}}}\\\\\n&\\approx\\frac{-5\\%+11\\%}{1-11\\%}\\\\\n&=\\frac{6\\%}{0.89}\\\\\n&\\approx6.7\\%\n\\end{aligned}\n\\]\n最接近D（上升7.2%），选D。",
+      "quick": "\\[\n\\begin{aligned}\nr_{\\text{单位面积}}\n&=\\frac{r_{\\text{产量}}-r_{\\text{面积}}}{1+r_{\\text{面积}}}\\\\\n&\\approx\\frac{-5\\%+11\\%}{1-11\\%}\\\\\n&=\\frac{6\\%}{0.89}\\\\\n&\\approx6.7\\%\n\\end{aligned}\n\\]\n最接近D（上升7.2%），选D。\n分子约为6%，分母约为0.9，因此结果大于6%，直接选D，无需精算。",
       "trap": ""
     },
     "knowledgeNodeId": "growth-rate-decomposition"
