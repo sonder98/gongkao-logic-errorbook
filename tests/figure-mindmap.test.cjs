@@ -51,11 +51,11 @@ const categoryOpen=defaultOpen(tree);openBranch(tree.children[1],categoryOpen);
 assert.equal(layout(project(tree,categoryOpen)).nodes.length,12,'Category focus does not open all courses');
 console.log('Figure mindmap: one-action course and detail expansion, six quantity shortcuts OK');
 
-assert.equal(overview.nodes.filter(n=>n.controls).length,8,'Only the eight courses have controls in the overview');
-assert.equal(layout(project(tree,new Set())).nodes.length,12,'Framework nodes always stay open');
+assert.equal(overview.nodes.filter(n=>n.controls).length,9,'Eight course toggles and one black-white branch toggle');
+assert.equal(layout(project(tree,new Set())).nodes.length,10,'Original framework stays open; black-white may be collapsed');
 for(const n of layout(project(tree,deepOpen,true)).nodes){
  assert.equal(n.width-n.labelWidth,n.controls?32:0,'Reserve space for only one branch control');
- if(n.key==='root'||n.key.startsWith('chapter-'))assert.equal(n.controls,false);
+ if(n.key==='root'||n.key==='chapter-0'||n.key==='chapter-1')assert.equal(n.controls,false);
 }
 console.log('Figure mindmap: no redundant framework controls, one toggle per branch');
 
@@ -69,3 +69,15 @@ const strongView=layout(project(strongBW,openBranch(strongBW,new Set())));
 assert.ok(strongView.nodes.some(n=>n.key==='figure-bw-obmw-relation-both'));
 assert.ok(strongView.nodes.some(n=>n.key==='figure-bw-snake-ball-two'));
 console.log('Black-white diagram: independent branch and complete model expansion OK');
+
+const collapsedBW=defaultOpen(tree);
+collapsedBW.delete(bw.key);
+const collapsedOverview=layout(project(tree,collapsedBW));
+assert.equal(collapsedOverview.nodes.length,10);
+assert.equal(collapsedOverview.nodes.find(n=>n.key===bw.key).controls,true);
+assert.equal(collapsedOverview.nodes.find(n=>n.key===bw.key).expanded,false);
+assert.ok(!collapsedOverview.nodes.some(n=>n.key==='figure-black-white-weak'||n.key==='figure-black-white-strong'));
+openBranch(bw,collapsedBW);
+assert.equal(layout(project(tree,collapsedBW)).nodes.length,12,'Toolbar category focus can reopen the black-white overview');
+assert.equal(layout(project(tree,defaultOpen(tree))).nodes.length,12,'Collapse all restores all eight third-level courses');
+console.log('Black-white branch collapse and compact global reset OK');
