@@ -1148,6 +1148,19 @@
                         {
                           "id": "figure-bw-symmetry-many-many",
                           "title": "N+N→对称轴的识别"
+                        },
+                        {
+                          "id": "figure-bw-symmetry-position",
+                          "title": "延伸考法：按位置判断对称方式",
+                          "description": "两堆黑块的对称方式不同，可以按黑块个数的多少区分，也可以看两堆黑块分别位于哪一侧。",
+                          "exampleImages": [
+                            {
+                              "src": "assets/figure/bw-symmetry-position-five.png",
+                              "width": 132,
+                              "height": 204,
+                              "caption": "以图⑤中间一列白圆为分界，左侧的 6 个黑圆组成中心对称图形，右侧的 5 个黑圆组成轴对称图形。"
+                            }
+                          ]
                         }
                       ]
                     }
