@@ -1242,7 +1242,27 @@
                     {
                       "id": "figure-bw-obmw-relation-both",
                       "title": "③黑面与白面",
-                      "description": "相邻几个白面、相交于几条线"
+                      "description": "相邻几个白面、相交于几条线",
+                      "exampleImages": [
+                        {
+                          "src": "assets/figure/one-black-many-white-1.png",
+                          "width": 535,
+                          "height": 276,
+                          "caption": "例题一　黑面有几条边，就与几个白面共边。前五幅图的黑面边数与相邻白面数均依次为 3、4、5、4、4。B 的黑面有 6 条边，与 6 个白面相邻，选 B。"
+                        },
+                        {
+                          "src": "assets/figure/one-black-many-white-2.png",
+                          "width": 555,
+                          "height": 264,
+                          "caption": "例题二　前五幅图中，黑面各有 4 条边接触白面，分别对应 4 个不同的白面。沿同一直线的边计作一条。A 中有两条边接触同一个白面，B 中黑面的左边同时接触两个白面，C 中右下方的白面与黑面没有公共边。D 的 4 条边与 4 个白面一一对应，选 D。"
+                        },
+                        {
+                          "src": "assets/figure/one-black-many-white-3.png",
+                          "width": 389,
+                          "height": 297,
+                          "caption": "例题三　用白面总数减去灰面边数。①至⑥的白面数依次为 4、3、4、5、4、4，灰面边数依次为 3、4、3、4、5、5。①③④的差均为 1，②⑤⑥的差均为 −1，因此分为①③④和②⑤⑥两组。"
+                        }
+                      ]
                     }
                   ]
                 }
