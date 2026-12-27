@@ -1071,7 +1071,15 @@
                     {
                       "id": "figure-bw-unequal-parts-many",
                       "title": ">2堆",
-                      "description": "黑色、白色、运算"
+                      "description": "黑色、白色、运算\n随着考试难度提升，可进一步关注黑色部分数与白色部分数之间的运算关系。",
+                      "exampleImages": [
+                        {
+                          "src": "assets/figure/black-white-parts-2023-national.png",
+                          "width": 1471,
+                          "height": 750,
+                          "caption": "例题（2023 国考）。①④⑥的黑色部分数为 1，白色部分数为 3。②③⑤的黑色部分数为 3，白色部分数为 1。选 B。思路引申可用白色部分数减黑色部分数，①④⑥的差为 2，②③⑤的差为 −2。"
+                        }
+                      ]
                     }
                   ]
                 },
