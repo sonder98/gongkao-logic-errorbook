@@ -1150,6 +1150,19 @@
                           "title": "N+N→对称轴的识别"
                         },
                         {
+                          "id": "figure-bw-symmetry-count",
+                          "title": "按黑块个数判断对称方式",
+                          "description": "每幅图中的黑圆都分成两堆，且各自排列规则。先识别两堆的对称方式，再比较黑圆个数，看较少的一堆具有哪种对称性。",
+                          "exampleImages": [
+                            {
+                              "src": "assets/figure/bw-symmetry-count-chongqing-2025.png",
+                              "width": 1192,
+                              "height": 522,
+                              "caption": "例题（2025 重庆事业单位）。①②⑤中，较少的一堆分别有 3、4、5 个黑圆，均呈轴对称。③④⑥中，较少的一堆分别有 4、5、4 个黑圆，均呈中心对称。因此选 A。"
+                            }
+                          ]
+                        },
+                        {
                           "id": "figure-bw-symmetry-position",
                           "title": "延伸考法：按位置判断对称方式",
                           "description": "两堆黑块的对称方式不同，可以按黑块个数的多少区分，也可以看两堆黑块分别位于哪一侧。",
