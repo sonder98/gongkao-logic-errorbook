@@ -69,6 +69,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   await page.locator('#examMobileFilterButton').click();
   assert.equal(await page.locator('#examFilterSheet').isVisible(),true,'筛选 opens a bottom sheet');
   assert.equal(await page.locator('#practiceView').getAttribute('inert')!==null,true,'The page behind the filter sheet is inert');
+  assert.equal(await page.locator('#examFilterResume').isVisible(),false,'Continue-last appears only after at least one accepted submission');
   assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).overflowY),'hidden','The filter sheet locks background scrolling');
   await page.locator('#examFilterSheet [data-filter-key="comments"]').click();
   await page.locator('#examFilterConfirm').count().then(async count=>{
