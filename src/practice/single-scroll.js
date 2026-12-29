@@ -155,7 +155,7 @@ function createFilterSheet(){
  const reset=node('button','exam-filter-reset','重置');reset.type='button';reset.onclick=()=>{
   filterDraft={reviewOnly:false,wrongOnly:false,importantOnly:false,commentOnly:false};paintFilterSheet();
  };
- const confirm=node('button','exam-filter-confirm','确定筛选');confirm.type='button';confirm.onclick=()=>closeFilterSheet(true);
+ const confirm=node('button','exam-filter-confirm','确定筛选');confirm.type='button';confirm.id='examFilterConfirm';confirm.onclick=()=>closeFilterSheet(true);
  footer.append(reset,confirm);filterSheet.append(head,summary,content,footer);
  document.body.append(filterBackdrop,filterSheet);
  filterBackdrop.onclick=()=>closeFilterSheet(false);
