@@ -134,6 +134,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
      await page.locator('#scratchDone').click();
     }
     await page.evaluate(()=>switchView('practice'));
+    await page.locator('#card .stem').waitFor({state:'visible',timeout:10000});
     assert.equal(await page.locator('#scratchOverlay').isVisible(),false,
      'Leaving knowledge closes drawing shield');
     assert.equal(await page.locator('#openKnowledgeScratch').isVisible(),false);
