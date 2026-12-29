@@ -11,7 +11,8 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8000/';
    const errors=[];
    page.on('pageerror',error=>errors.push(error.message));
    await page.goto(url+'#quantity/knowledge/'+topics[0].id,{waitUntil:'domcontentloaded'});
-   await page.locator('#tabQuantityKnowledge[aria-selected="true"]').waitFor();
+   const subjectTab=width<800?'#mobileSubjectTabs [data-module="quantity"]':'#tabQuantityKnowledge[aria-selected="true"]';
+   await page.locator(subjectTab).waitFor({state:'visible'});
    assert.deepEqual(await page.locator('#knowledgeNav [data-knowledge-topic]').allTextContents(),topics.map(t=>t.title));
    for(let i=0;i<topics.length;i++){
     assert.equal(await page.locator('#knowledgeCard .kb-heading').innerText(),topics[i].title);
@@ -19,14 +20,19 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8000/';
     if(i<topics.length-1)await page.locator('#knowledgeCard [data-kb-next]').click();
    }
    await page.goto(url,{waitUntil:'domcontentloaded'});
-   await page.locator('#tabQuantityKnowledge[aria-selected="true"]').waitFor();
+   await page.locator(subjectTab).waitFor({state:'visible'});
    assert.equal(await page.locator('#knowledgeCard .kb-heading').innerText(),topics.at(-1).title);
    await page.locator('#academicPracticeMode').click();
-   await page.locator('#tabPractice[aria-selected="true"]').waitFor();
-   assert.equal(await page.locator('#quantityModuleTab').isVisible(),false);
+   if(width>=768){
+    await page.locator('#tabPractice[aria-selected="true"]').waitFor();
+    assert.equal(await page.locator('#quantityModuleTab').isVisible(),false);
+   }else{
+    await page.locator('#academicPracticeMode[aria-pressed="true"]').waitFor();
+   }
    await page.locator('#academicKnowledgeMode').click();
-   await page.locator('#tabQuantityKnowledge').click();
-   await page.locator('#tabQuantityKnowledge[aria-selected="true"]').waitFor();
+   if(width<800)await page.locator('#mobileSubjectTabs [data-module="quantity"]').click();
+   else await page.locator('#tabQuantityKnowledge').click();
+   await page.locator(subjectTab).waitFor({state:'visible'});
    assert.equal(await page.locator('#knowledgeCard .kb-heading').innerText(),topics.at(-1).title);
    assert.deepEqual(errors,[]);
    await context.close();
