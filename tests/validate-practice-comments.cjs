@@ -22,6 +22,7 @@ assert.ok(css.includes('height:calc(100dvh - var(--exam-header-height,80px) - 24
 assert.ok(css.includes('#practiceView.practice-comments-open.shell')&&css.includes('.pc-editor-reference')&&css.includes('.pc-picker-host'));
 assert.ok(source.includes('[[question:')&&source.includes("search.type='search'")&&source.includes("practice_comments"));
 assert.ok(source.includes('question_refs')&&source.includes('version')&&source.includes('dirty'));
+assert.ok(source.includes('async function questionIdsWithComments')&&source.includes('questionIdsWithComments'),'Comment filter exposes referenced question IDs from local and cloud comments');
 assert.match(migration,/primary key\s*\(user_id,module,question_id\)/i);
 assert.match(migration,/enable row level security/i);
 assert.match(migration,/grant select,insert,update on public\.practice_comments to authenticated/i);

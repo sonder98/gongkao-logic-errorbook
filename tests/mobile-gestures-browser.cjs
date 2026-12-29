@@ -49,11 +49,15 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.equal(first,boundary.from);
   const actionLayout=await page.evaluate(()=>{
    const row=document.querySelector('.practice-actions').getBoundingClientRect();
-   const nav=document.querySelector('.practice-inline-nav').getBoundingClientRect();
-   return {rowRight:row.right,navRight:nav.right,navTop:nav.top};
+   const submit=document.querySelector('#submit').getBoundingClientRect();
+   const nav=document.querySelector('.practice-inline-nav');
+   const labels=[...document.querySelectorAll('.practice-action-controls .practice-action-label')]
+    .filter(el=>getComputedStyle(el.parentElement).display!=='none').map(el=>el.textContent.trim());
+   return {rowRight:row.right,submitRight:submit.right,navDisplay:getComputedStyle(nav).display,labels};
   });
-  assert.ok(actionLayout.navRight>=actionLayout.rowRight-2,
-   'Mobile previous/next controls remain right-aligned in the answer action area');
+  assert.equal(actionLayout.navDisplay,'none','Mobile removes previous/next controls in favor of swipe navigation');
+  assert.ok(actionLayout.submitRight>=actionLayout.rowRight-2,'The submit action stays at the right edge of the inline action row');
+  assert.ok(['看笔记','收藏','重点','草稿','提交'].every(label=>actionLayout.labels.includes(label)),'The mobile action row exposes note, bookmark, important, scratch and submit actions');
   await gesture({dx:-125,dy:8,selector:'#card .choice .letter'});
   const duringSwipe=await page.locator('#card').evaluate(el=>({active:el.classList.contains('exam-swipe-moving'),transform:el.style.transform}));
   assert.ok(duringSwipe.active&&duringSwipe.transform.includes('translate3d'),'Answer-card swipe gives immediate visual feedback');
@@ -95,7 +99,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
    el.dispatchEvent(e);return e.defaultPrevented;
   });
   assert.equal(pinchPrevented,true,'Practice-view WebKit pinch gesture is requested to be blocked');
-  await page.locator('#openScratch').click();
+  await page.locator('#examMobileScratch').click();
   const openId=await id();
   await gesture({dx:-140,dy:3});
   assert.equal(await id(),openId,'Pencil overlay blocks swipe page navigation');

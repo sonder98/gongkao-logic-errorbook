@@ -261,11 +261,11 @@ async function testMobile(page) {
   assert.equal(await page.locator('#tabVerbalPractice').getAttribute('aria-selected'), 'true');
   assert.equal(await page.locator('#card .stem').textContent(), firstFive[2].stem);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-  assert.ok(await page.locator('#verbalModuleTab').evaluate(group => {
-    const {left,right} = group.getBoundingClientRect();
-    const bar = group.parentElement.getBoundingClientRect();
-    return left >= bar.left - 1 && right <= bar.right + 1;
-  }), 'The selected verbal module is fully visible in the mobile tab bar');
+  assert.ok(await page.locator('#mobileSubjectTabs [data-module="verbal"]').evaluate(button => {
+    const {left,right} = button.getBoundingClientRect();
+    const bar = button.parentElement.getBoundingClientRect();
+    return left >= bar.left - 1 && right <= bar.right + 1 && button.classList.contains('is-active');
+  }), 'The selected verbal module is fully visible in the compact mobile subject tabs');
   await page.locator('#examMobileLibrary').click();
   assert.deepEqual(await page.locator('#filters [data-cat]').allTextContents(), ['全部', ...categories]);
   await page.locator(`#questionList [data-id="${firstFive[0].id}"]`).click();
