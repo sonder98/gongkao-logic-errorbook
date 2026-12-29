@@ -7,7 +7,7 @@
  'use strict';
  const defaultIgnore='a,button,input,textarea,select,summary,[contenteditable],'+
   '.da-table-scroll,.da-chart-scroll,.da-figure,.da-option-image,'+
-  '.exam-library-drawer,.scratch-overlay,.scratch-toolbar,.scratch-fab,'+
+  '.exam-library-drawer,.exam-filter-sheet,.exam-filter-backdrop,.mobile-subject-tabs,.scratch-overlay,.scratch-toolbar,.scratch-fab,'+
   '.exam-extra-settings,.kb-table-scroll';
  const MOTION='cubic-bezier(.2,0,0,1)';
  function create({getState,onNavigate,isTouchDevice,viewportWidth,

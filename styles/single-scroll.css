@@ -1663,3 +1663,13 @@ html.scratch-session-active :is(.kc-entry,.kc-add,.kc-panel,.kc-mark-layer),body
  .exam-filter-reset{flex:1;border:1px solid #DDE6DE;background:#FFFFFF;color:#59695E}
  .exam-filter-confirm{flex:2;border:1px solid #1D3A2B;background:#1D3A2B;color:#FFFFFF}
 }
+
+@media(min-width:768px){
+ .exam-mobile-toolbar{display:contents}
+ #practiceView .exam-mobile-library,.exam-mobile-metrics{display:none!important}
+ #practiceView #card #mobileNoteToggle,
+ #practiceView #card #examMobileScratch{display:none!important}
+ #practiceView #card .personal-note-panel{display:contents}
+ #practiceView #card .personal-note-head{display:contents}
+ #practiceView #card .mobile-analysis-toggle{display:none!important}
+}

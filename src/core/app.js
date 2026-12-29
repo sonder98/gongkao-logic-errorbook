@@ -421,6 +421,7 @@ function activateModule(next){
 function refreshLoadedModule(module,questionsChanged=true){
  if(currentModule!==module)return;
  bindModuleResources(module);
+ updateMobileSubjectTabs();
  const saved=moduleStates[module],questionBookmark=devicePosition.bookmark(module,'practice');
  if(!QUESTIONS.some(q=>q.id===active)){
   const preferred=saved.active||questionBookmark?.id;
@@ -1263,7 +1264,7 @@ const dataMode=currentModule==='data';
 const previousMaterialScroll=$('card').querySelector('.da-material-body')?.scrollTop||0;
 const material=dataMode?DATA_MATERIALS.find(m=>m.id===q.materialId):null;
 const notePreview=noteViewModes.has(q.id)?noteViewModes.get(q.id):!!noteText(q.id,r).trim();
-const noteOpen=notePanelOpen.has(q.id)||visit.submitted;
+const noteOpen=!window.matchMedia('(max-width:767px)').matches||notePanelOpen.has(q.id)||visit.submitted;
 const {html:cardHtml,hasPersonalAnalysis}=practiceCard.render({q,r,position,visit,accuracyHistory,submissionCount:ExamPractice.submissions(r),dataMode,verbalMode,hasTitle,material,user,sequence,ix,letters,noteText,notePreview,noteOpen});
 $('card').innerHTML=cardHtml;
  const relatedGroup=layoutFor(practiceCategoryKey(q)).groups.find(g=>g.ids.includes(q.id));
