@@ -235,7 +235,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   const mobileScroll=await clickAtScroll(page.locator('.personal-layout-grid [data-layout-id="'+mobilePreviewId+'"]'),'.exam-drawer-content');
   assert.equal(await page.evaluate(()=>active),mobilePreviewId,'Mobile group editor also previews the selected question');
   assert.equal(await page.locator('#examLibraryDrawer').isVisible(),false,'Mobile drawer temporarily closes so the question can be read');
-  assert.equal(await page.locator('#examMobileLibrary').innerText(),'☷ 继续编辑题组','Mobile entry explains how to return to the preserved editor');
+  assert.equal(await page.locator('#examMobileLibraryPath').innerText(),'继续编辑题组','Mobile entry explains how to return to the preserved editor');
   const mobilePreviewText=await page.evaluate(id=>{const q=QUESTIONS.find(item=>item.id===id);return String(q?.stem||q?.ask||'').trim()},mobilePreviewId);
   assert.ok(mobilePreviewText&&(await page.locator('#card').innerText()).includes(mobilePreviewText.slice(0,Math.min(24,mobilePreviewText.length))),
     'Mobile question content is visible after preview');
