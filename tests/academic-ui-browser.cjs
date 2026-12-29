@@ -832,7 +832,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     .evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
   assert.ok(navFont>=14,'Mobile question catalog title must remain readable');
   const nextInCategory=await page.evaluate(()=>QUESTIONS.filter(q=>q.category===QUESTIONS.find(x=>x.id===active).category)[1].id);
-  assert.equal(await page.locator('#next').evaluate(el=>getComputedStyle(el).display),'none','Phone removes the previous/next buttons');
+  assert.equal(await page.locator('.practice-inline-nav').evaluate(el=>getComputedStyle(el).display),'none','Phone removes the previous/next controls');
   await page.evaluate(id=>openPractice(id),nextInCategory);
   assert.equal(await page.evaluate(()=>active),nextInCategory);
   await page.waitForFunction(()=>{
