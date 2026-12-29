@@ -454,7 +454,7 @@
    const top=el('div','pc-head-top');
    const title=el('div','pc-head-title');
    title.append(el('span','pc-eyebrow','PRACTICE NOTES / 题目评论'));
-   const state=el('div','pc-status',status||(owner==='guest'?'仅保存在本机':''));
+   const state=el('div','pc-status',status||(owner==='guest'?'仅保存在本机':'云端同步'));
    state.setAttribute('role','status');
    top.append(title,state,button('×',closePanel,'pc-close'));
    const main=el('div','pc-head-main');

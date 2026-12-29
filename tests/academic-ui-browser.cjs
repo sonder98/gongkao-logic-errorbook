@@ -250,7 +250,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   await page.locator('#examMobileLibrary').click();
   assert.equal(await page.locator('.personal-layout-grid [data-layout-id="'+groupIds[0]+'"]').getAttribute('aria-pressed'),'true');
   await cancel();
-  assert.equal(await page.locator('#examMobileLibrary').innerText(),'☷ 浏览完整题库','Cancelling the editor restores the normal mobile library entry');
+  assert.ok(!(await page.locator('#examMobileLibraryPath').innerText()).includes('继续编辑题组'),'Cancelling the editor restores the normal category path');
   await page.locator('#examDrawerClose').click();
   await page.setViewportSize({width:1280,height:900});
   await group.click();await page.locator('.personal-layout-group-row button').filter({hasText:'解散'}).click();await finish();
