@@ -623,8 +623,8 @@ function updateMobileSubjectTabs(){
   button.setAttribute('aria-pressed',String(active));
  }
 }
-// Desktop: live subject selectors live inside the left study library.
- // Mobile: keep the same selectors visible in the top horizontal course bar.
+// Legacy module/mode buttons remain the desktop Study Library navigation.
+// Phones use the independent compact subject row authored in index.html.
 function academicPlaceTabs(){
  const tabs=document.querySelector('.site-tabs');
  if(!tabs)return;
@@ -634,6 +634,7 @@ function academicPlaceTabs(){
   if(host&&tabs.parentElement!==host)host.prepend(tabs);
  }else{
   if(tabs.nextElementSibling!==practice||tabs.parentElement!==document.body)document.body.insertBefore(tabs,practice);
+  if(window.matchMedia('(max-width:767px)').matches)return;
   const selectedTab=$('tab'+moduleTabs[currentModule]+(currentView==='knowledge'?'Knowledge':'Practice'));
   const group=selectedTab?.closest('.module-group');
   if(group){
