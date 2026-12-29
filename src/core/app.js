@@ -10,11 +10,11 @@ let lastKnowledgeModule='argument';
 let lastPracticeModule='argument';
 const moduleStates={
  argument:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,commentOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(['foundation']),lastNavActive:null},
- formal:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
- figure:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
- data:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
- verbal:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
- quantity:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null}
+ formal:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,commentOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
+ figure:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,commentOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
+ data:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,commentOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
+ verbal:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,commentOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null},
+ quantity:{active:null,selectedTopic:null,category:'全部',wrongOnly:false,reviewOnly:false,importantOnly:false,commentOnly:false,knowledgeQuery:'',knowledgeExpanded:new Set(),lastNavActive:null}
 };
 const KEY='gongkao_logic_errorbook_v1';
 const APP_SCHEMA_VERSION=3;
@@ -1036,7 +1036,7 @@ function layoutOptions(){
   },
   preview(id){
    if(currentModule!==module||(user?.id||'guest')!==scope||!QUESTIONS.some(q=>q.id===id))return false;
-   if(!filtered().some(q=>q.id===id)){category='全部';wrongOnly=false;reviewOnly=false;importantOnly=false;groupPracticeIds=null}
+   if(!filtered().some(q=>q.id===id)){category='全部';wrongOnly=false;reviewOnly=false;importantOnly=false;commentOnly=false;groupPracticeIds=null}
    navigatePracticeQuestion(id,'group-editor');
    if(!ExamLayout.isWide()&&ExamLayout.isDrawerOpen())ExamLayout.closeLibrary(true);
    return true;
@@ -1519,7 +1519,7 @@ $('reset').onclick=async()=>{
  ExamScratch.clearQuestions(ids,user?.id||'guest');
  persistNoteDrafts();
  persistUserState();
- category='全部';wrongOnly=false;reviewOnly=false;importantOnly=false;active=QUESTIONS[0]?.id||null;render();
+ category='全部';wrongOnly=false;reviewOnly=false;importantOnly=false;commentOnly=false;active=QUESTIONS[0]?.id||null;render();
  if(user&&protectedIds.length)await pushCloud();
  setStatus('已清空「'+moduleName+'」模块的学习记录，保留 '+protectedIds.length+' 条已锁定解析','good');
 };
