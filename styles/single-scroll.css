@@ -1637,7 +1637,7 @@ html.scratch-session-active :is(.kc-entry,.kc-add,.kc-panel,.kc-mark-layer),body
  .exam-filter-backdrop{position:fixed;inset:0;z-index:90;background:rgba(18,34,24,.28);touch-action:none}
  .exam-filter-sheet{
   position:fixed;inset:auto 0 0;z-index:91;display:flex;flex-direction:column;
-  width:100%;max-height:78dvh;min-height:310px;overflow:hidden;
+  width:100%;max-height:62dvh;min-height:310px;overflow:hidden;
   padding:0 0 calc(12px + env(safe-area-inset-bottom,0px));
   border-radius:18px 18px 0 0;background:#FFFFFF;
   box-shadow:0 -12px 40px rgba(24,42,30,.18);color:#222222;

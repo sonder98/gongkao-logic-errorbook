@@ -76,12 +76,14 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   });
   await page.locator('.exam-filter-confirm').click();
   assert.equal(await page.evaluate(()=>ExamMobileFilterController.getState().commentOnly),true,'Comment filter applies on confirmation');
+  assert.equal(await page.locator('#examMobileFilterButton').evaluate(el=>el.classList.contains('has-active')),true,'Active filters show the green dot beside 筛选');
   assert.deepEqual(await page.evaluate(()=>filtered().map(item=>item.id)),[q.id],'Comment filter resolves referenced question IDs');
 
   await page.locator('#examMobileFilterButton').click();
   await page.locator('.exam-filter-reset').click();
   await page.locator('.exam-filter-confirm').click();
   assert.equal(await page.evaluate(()=>ExamMobileFilterController.getState().commentOnly),false,'Reset clears the comment filter');
+  assert.equal(await page.locator('#examMobileFilterButton').evaluate(el=>el.classList.contains('has-active')),false,'Reset clears the active-filter dot');
   await page.locator('#card .choice').first().click();
   await page.locator('#submit').click();
   assert.equal(await page.locator('#personalNotePanel').isVisible(),true,'Submitting an answer expands the analysis/note area');
