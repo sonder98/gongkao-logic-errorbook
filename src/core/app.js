@@ -731,12 +731,27 @@ function openPractice(id){
  rememberDevicePage();
  window.scrollTo({top:0,behavior:'smooth'});
 }
+// Keep bookmarks from the former black-and-white chapter working.
+const movedSnakeTargets=new Map([
+ ['kb-structured-figure-bw-snake','figure-different-pattern-line-details-items-2'],
+ ['figure-bw-snake','figure-different-pattern-line-details-items-2'],
+ ['figure-bw-snake-no-ball','figure-different-pattern-line-details-items-2-subitems-1'],
+ ['figure-bw-snake-no-ball-ends','figure-different-pattern-line-details-items-2-subitems-1-subitems-1'],
+ ['figure-bw-snake-no-ball-count','figure-different-pattern-line-details-items-2-subitems-1-subitems-2'],
+ ['figure-bw-snake-ball','figure-different-pattern-line-details-items-2-subitems-2'],
+ ['figure-bw-snake-ball-intersection','figure-bw-snake-ball-intersection'],
+ ['figure-bw-snake-ball-two','figure-different-pattern-line-details-items-2-subitems-2-subitems-2']
+]);
 function parseHashRoute(){
  let route;
  try{route=decodeURIComponent(location.hash.slice(1)).match(/^(?:(formal|figure|data|verbal|quantity)\/)?(knowledge|practice)(?:\/(.+))?$/)}
  catch(_){return null}
  if(!route||(route[1]==='quantity'&&route[2]!=='knowledge'))return null;
  const [id,anchor]=route[1]==='figure'&&route[2]==='knowledge'?(route[3]||'').split('/'): [route[3]];
+ if(route[1]==='figure'&&route[2]==='knowledge'&&
+    (id==='figure-black-white-strong'||id==='figure-different-pattern-count')&&movedSnakeTargets.has(anchor)){
+  return {module:'figure',view:'knowledge',id:'figure-different-pattern-count',anchor:movedSnakeTargets.get(anchor)};
+ }
  return {module:route[1]||'argument',view:route[2],id:id||null,...(anchor?{anchor}:{})};
 }
 function initialNavigationIsValid(target){
