@@ -137,9 +137,10 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     assert.equal(await page.locator('#scratchOverlay').isVisible(),false,
      'Leaving knowledge closes drawing shield');
     assert.equal(await page.locator('#openKnowledgeScratch').isVisible(),false);
-    assert.equal(await page.locator('#openScratch').isVisible(),true,
-     'Original practice Pencil entry remains available');
-    await page.locator('#openScratch').click();
+    const practiceScratch=device.name==='phone'?'#examMobileScratch':'#openScratch';
+    assert.equal(await page.locator(practiceScratch).isVisible(),true,
+     'The practice Pencil entry remains available in each responsive layout');
+    await page.locator(practiceScratch).click();
     await pen('pen',305);
     const practiceId=await page.evaluate(()=>active);
     assert.equal((await readInk())['exam_scratch_v1:guest:'+practiceId].length,1,
