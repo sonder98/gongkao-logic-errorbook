@@ -1178,7 +1178,7 @@ const practiceComments=ExamPracticeComments.create({
 window.ExamPracticeCommentsController=practiceComments;
 function loadCommentedQuestionIds(module=currentModule,refresh=false){
  const key=(user?.id||'guest')+'|'+module;
- if(refresh){commentedQuestionIdsByModule.delete(key);commentQuestionLoadTasks.delete(key)}
+ if(refresh)commentedQuestionIdsByModule.delete(key);
  if(commentedQuestionIdsByModule.has(key))return Promise.resolve(commentedQuestionIdsByModule.get(key));
  if(commentQuestionLoadTasks.has(key))return commentQuestionLoadTasks.get(key);
  const task=practiceComments.questionIdsWithComments(module).then(ids=>{
