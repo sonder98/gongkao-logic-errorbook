@@ -57,10 +57,11 @@ function updateMobileToolbar(question,all,module){
  if($('examMobileAccuracy'))$('examMobileAccuracy').textContent=compact(accuracyValue);
  if($('examFilterSummaryProgress'))$('examFilterSummaryProgress').textContent=compact(progressValue);
  if($('examFilterSummaryAccuracy'))$('examFilterSummaryAccuracy').textContent=compact(accuracyValue);
- const resume=$('resumeLastPractice'),resumeButton=$('examFilterResume');
+ const resume=$('resumeLastPractice'),resumeHost=$('practiceResume'),resumeButton=$('examFilterResume');
+ const resumeAvailable=!!resume&&!resume.hidden&&!!resumeHost&&!resumeHost.hidden;
  if(resumeButton){
-  resumeButton.hidden=!resume;
-  if(resume){const label=resume.querySelector('span')?.textContent?.trim()||'最近一次';resumeButton.textContent='继续上次（'+label+'） →'}
+  resumeButton.hidden=!resumeAvailable;
+  if(resumeAvailable){const label=resume.querySelector('span')?.textContent?.trim()||'最近一次';resumeButton.textContent='继续上次（'+label+'） →'}
  }
  const active=Object.values(root.ExamMobileFilterController?.getState?.()||{}).some(Boolean);
  const filter=$('examMobileFilterButton');
@@ -77,10 +78,11 @@ function paintFilterSheet(){
   button.textContent=key==='comments'&&filterCommentLoading?'评论 · 读取中':({review:'待复习',wrong:'错题',important:'重点',comments:'评论'}[key]);
   button.disabled=key==='comments'&&filterCommentLoading;
  }
- const resume=$('resumeLastPractice'),resumeButton=$('examFilterResume');
+ const resume=$('resumeLastPractice'),resumeHost=$('practiceResume'),resumeButton=$('examFilterResume');
+ const resumeAvailable=!!resume&&!resume.hidden&&!!resumeHost&&!resumeHost.hidden;
  if(resumeButton){
-  resumeButton.hidden=!resume;
-  if(resume){const label=resume.querySelector('span')?.textContent?.trim()||'最近一次';resumeButton.textContent='继续上次（'+label+'） →'}
+  resumeButton.hidden=!resumeAvailable;
+  if(resumeAvailable){const label=resume.querySelector('span')?.textContent?.trim()||'最近一次';resumeButton.textContent='继续上次（'+label+'） →'}
  }
 }
 function closeFilterSheet(apply=false){
