@@ -892,7 +892,15 @@
                   "subitems": [
                     {
                       "title": "包含",
-                      "anchor": "figure-position-separate-contain-subitems-1"
+                      "anchor": "figure-position-separate-contain-subitems-1",
+                      "exampleImages": [
+                        {
+                          "src": "assets/figure/position-contain-2025.png",
+                          "width": 1174,
+                          "height": 439,
+                          "caption": "第17题（2025 事业单位联考）。圆框上的点数、圆内交点数和圆内线条数都没有明显规律。每个圆内都有两个由直线围成的封闭多边形，观察它们的连接方式。前五幅图依次为线连、点连、线连、点连、线连，问号处应为点连。C 中两个三角形只共用一个顶点，选 C。"
+                        }
+                      ]
                     },
                     {
                       "title": "相离",
@@ -1413,7 +1421,15 @@
                     {
                       "id": "figure-bw-snake-no-ball-ends",
                       "title": "首尾",
-                      "description": "方向、平行/垂直、之间的线条数"
+                      "description": "方向、平行/垂直、之间的线条数",
+                      "exampleImages": [
+                        {
+                          "src": "assets/figure/snake-ends-2024-jiangsu.png",
+                          "width": 1044,
+                          "height": 463,
+                          "caption": "第19题（2024 江苏事业单位）。方框内的交点数依次为 1、2、3、4，问号处应为 5，排除 A。折线首尾两段所在的直线相互垂直，排除 C。再看直角的朝向，前四幅图依次为正放、斜放、正放、斜放。问号处应为正放，即一段水平、一段竖直，选 D。"
+                        }
+                      ]
                     },
                     {
                       "id": "figure-bw-snake-no-ball-count",
