@@ -863,7 +863,7 @@ html.image-viewer-open,body.image-viewer-open{overflow:hidden!important;overscro
  .academic-topbar #cloudEntry{width:36px;height:36px;min-width:36px;min-height:36px}
  body>.site-tabs{display:none!important}
  .mobile-subject-tabs{
-  display:flex;align-items:center;gap:5px;max-width:100%;width:100%;
+  position:static!important;display:flex;align-items:center;gap:5px;max-width:100%;width:100%;
   margin:0;padding:5px max(12px,env(safe-area-inset-left,0px)) 7px;
   overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
   touch-action:pan-x;scrollbar-width:none;-webkit-overflow-scrolling:touch;
