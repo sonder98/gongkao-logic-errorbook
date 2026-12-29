@@ -669,7 +669,15 @@
                           "subitems": [
                             {
                               "title": "切点",
-                              "anchor": "figure-different-pattern-curve-points-items-1-subitems-1"
+                              "anchor": "figure-different-pattern-curve-points-items-1-subitems-1",
+                              "exampleImages": [
+                                {
+                                  "src": "assets/figure/line-tangent-circles-zhejiang-2023.png",
+                                  "width": 1186,
+                                  "height": 457,
+                                  "caption": "第4题（2023 浙江）。观察直线与几个圆相切。①②⑤中，直线只与一个圆相切。③④⑥中，直线同时与两个圆相切。④⑥中两个切点重合，仍按两个相切的圆计数。因此选 A。"
+                                }
+                              ]
                             },
                             {
                               "title": "框点（多边形）",
