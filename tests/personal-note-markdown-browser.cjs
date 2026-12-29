@@ -101,6 +101,8 @@ const base=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.equal(await page.locator('#note').isVisible(),false,'Saved non-empty notes default to preview');
   assert.equal(await page.locator('#notePreview h1').innerText(),'正式解析标题');
   await page.setViewportSize({width:390,height:844});
+  await page.locator('#mobileNoteToggle').click();
+  assert.equal(await page.locator('#personalNotePanel').isVisible(),true,'Mobile note panel opens on demand');
   const mobile=await page.evaluate(()=>{
    const preview=document.querySelector('#notePreview');
    const table=preview.querySelector('.verbal-analysis-table');
@@ -113,7 +115,7 @@ const base=process.env.TEST_URL||'http://127.0.0.1:8000/';
 
   const nativeDialogs=[];
   page.on('dialog',dialog=>{nativeDialogs.push(dialog.type);dialog.dismiss()});
-  await page.locator('#show').click();
+  await page.locator('#personalNotePanel .mobile-analysis-toggle').click();
   await page.locator('#replaceAnalysis').waitFor({state:'visible'});
   const replacementDialog=page.locator('.note-replacement-confirm-dialog');
   const replacementBackdrop=page.locator('.note-replacement-confirm-backdrop');

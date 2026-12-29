@@ -454,7 +454,7 @@
    const top=el('div','pc-head-top');
    const title=el('div','pc-head-title');
    title.append(el('span','pc-eyebrow','PRACTICE NOTES / 题目评论'));
-   const state=el('div','pc-status',status||(owner==='guest'?'仅保存在本机':''));
+   const state=el('div','pc-status',status||(owner==='guest'?'仅保存在本机':'云端同步'));
    state.setAttribute('role','status');
    top.append(title,state,button('×',closePanel,'pc-close'));
    const main=el('div','pc-head-main');
@@ -588,6 +588,42 @@
    const ref=event.target.closest('.pc-editor-reference');
    if(ref&&(event.key==='Enter'||event.key===' ')){event.preventDefault();onNavigateFromReference(ref)}
   });
+  async function questionIdsWithComments(module){
+   const questions=getQuestions(module)||[],questionIds=new Set(questions.map(q=>q.id)),ids=new Set();
+   const collect=rows=>{
+    for(const row of rows||[]){
+     if(!row||row.deleted)continue;
+     if(questionIds.has(row.question_id))ids.add(row.question_id);
+     for(const ref of Array.isArray(row.question_refs)?row.question_refs:[]){
+      if(ref&&(!ref.module||ref.module===module)&&questionIds.has(ref.question_id))ids.add(ref.question_id);
+     }
+    }
+   };
+   // Read every locally cached category, including older categories that may
+   // no longer appear in the current question list.
+   for(let i=0;i<storage.length;i++){
+    const storageKey=storage.key(i);
+    if(!storageKey?.startsWith(PREFIX))continue;
+    try{
+     const [scopeOwner,scopeModule]=JSON.parse(storageKey.slice(PREFIX.length));
+     if(scopeOwner===owner&&scopeModule===module)collect(readScope(storageKey));
+    }catch{}
+   }
+   const uid=getUser()?.id,client=getClient();
+   if(uid&&client&&w.navigator.onLine!==false){
+    try{
+     for(let offset=0;;offset+=500){
+      const result=await client.from('practice_comments').select('question_id,question_refs,deleted')
+       .eq('user_id',uid).eq('module',module).eq('deleted',false).range(offset,offset+499);
+      if(result.error)throw result.error;
+      if(!Array.isArray(result.data))break;
+      collect(result.data);
+      if(result.data.length<500)break;
+     }
+    }catch{/* Local comments remain usable if the remote index is unavailable. */}
+   }
+   return [...ids];
+  }
   function onRender(question,questions,module){
    const nextOwner=getUser()?.id||'guest';
    if(nextOwner!==owner){
@@ -621,7 +657,7 @@
   });
   w.setInterval(()=>{if(!d.hidden)void sync()},30000);
   d.addEventListener('exam:scratch-open',closePanel);
-  return {onRender,toggle,close,sync,isOpen:()=>opened};
+  return {onRender,toggle,close,sync,isOpen:()=>opened,questionIdsWithComments};
  }
  root.ExamPracticeComments={create};
 })(typeof window==='undefined'?globalThis:window);

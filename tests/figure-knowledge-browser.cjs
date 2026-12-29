@@ -34,7 +34,13 @@ const topics=book.sections[0].topics;
    const thumbFor=(group,id)=>group.locator('.figure-drill-thumb').filter({has:page.locator('img[src="'+drills.find(q=>q.id===id).image+'"]')});
    page.on('pageerror',error=>errors.push(error.message));
    await page.goto(url+'#figure/knowledge/'+topics[0].id,{waitUntil:'domcontentloaded'});
-   await page.locator('#tabFigureKnowledge[aria-selected="true"]').waitFor();
+   if(width<800){
+    const mobileFigureTab=page.locator('#mobileSubjectTabs [data-module="figure"]');
+    await mobileFigureTab.waitFor({state:'visible',timeout:20000});
+    await page.waitForFunction(()=>document.querySelector('#mobileSubjectTabs [data-module="figure"]')?.getAttribute('aria-pressed')==='true');
+   }else{
+    await page.locator('#tabFigureKnowledge[aria-selected="true"]').waitFor({state:'visible'});
+   }
    await page.waitForFunction(()=>!authRestoring,{timeout:20000});
    assert.equal(await page.locator('#knowledgeCard .kb-breadcrumb').innerText(),book.sections[0].title);
    for(const [index,topic] of topics.entries()){
@@ -133,15 +139,29 @@ const topics=book.sections[0].topics;
     await page.screenshot({path:process.env.FIGURE_SCREENSHOT+'-'+width+'.png'});
    }
    await page.goto(url,{waitUntil:'domcontentloaded'});
-   await page.locator('#tabFigureKnowledge[aria-selected="true"]').waitFor();
+   if(width<800){
+    const mobileFigureTab=page.locator('#mobileSubjectTabs [data-module="figure"]');
+    await mobileFigureTab.waitFor({state:'visible',timeout:20000});
+    await page.waitForFunction(()=>document.querySelector('#mobileSubjectTabs [data-module="figure"]')?.getAttribute('aria-pressed')==='true');
+   }else{
+    await page.locator('#tabFigureKnowledge[aria-selected="true"]').waitFor({state:'visible'});
+   }
    assert.equal(await page.locator('#knowledgeCard .kb-heading').innerText(),topics[2].title);
    await page.locator('#academicPracticeMode').click();
-   await page.locator('#tabPractice[aria-selected="true"]').waitFor();
-   assert.equal(await page.locator('#figureModuleTab').isVisible(),false);
-   assert.equal(await page.locator('#tabPractice').getAttribute('aria-selected'),'true');
-   await page.locator('#academicKnowledgeMode').click();
-   await page.locator('#tabFigureKnowledge').click();
-   await page.locator('#tabFigureKnowledge[aria-selected="true"]').waitFor();
+   if(width<800){
+    await page.locator('#card').waitFor({state:'visible'});
+    assert.equal(await page.locator('#figureModuleTab').isVisible(),false);
+    await page.locator('#academicKnowledgeMode').click();
+    await page.locator('#mobileSubjectTabs [data-module="figure"]').click();
+    await page.waitForFunction(()=>document.querySelector('#mobileSubjectTabs [data-module="figure"]')?.getAttribute('aria-pressed')==='true');
+   }else{
+    await page.locator('#tabPractice[aria-selected="true"]').waitFor({state:'visible'});
+    assert.equal(await page.locator('#figureModuleTab').isVisible(),false);
+    assert.equal(await page.locator('#tabPractice').getAttribute('aria-selected'),'true');
+    await page.locator('#academicKnowledgeMode').click();
+    await page.locator('#tabFigureKnowledge').click();
+    await page.locator('#tabFigureKnowledge[aria-selected="true"]').waitFor({state:'visible'});
+   }
    assert.equal(await page.locator('#knowledgeCard .kb-heading').innerText(),topics[2].title);
    await page.locator('#knowledgeCard [data-kb-next]').click();
    assert.equal(await page.locator('#knowledgeCard .kb-breadcrumb').innerText(),'没有一样的图案');
@@ -320,9 +340,10 @@ const topics=book.sections[0].topics;
    assert.match(new URL(page.url()).hash,/figure-different-pattern-relative-position$/);
    assert.deepEqual(await page.locator('#knowledgeCard .kb-structured-head h3').allTextContents(),['简单：2-4个图案','复杂：共同图案+复杂图案','新趋势：与外框的关系']);
    assert.deepEqual(await page.locator('#knowledgeCard figcaption').allTextContents(),[
+    '第17题（2025 事业单位联考）。圆框上的点数、圆内交点数和圆内线条数都没有明显规律。每个圆内都有两个由直线围成的封闭多边形，观察它们的连接方式。前五幅图依次为线连、点连、线连、点连、线连，问号处应为点连。C 中两个三角形只共用一个顶点，选 C。',
     '相交线数量','线的长短、线的相对位置关系','1、箭头方向相同；2、图案位置分布都在对角线上'
    ]);
-   await checkImages(page.locator('#knowledgeCard'),3);
+   await checkImages(page.locator('#knowledgeCard'),4);
    const simple=page.locator('#figure-position-visible-frame');
    const simpleDrill=page.locator('#figure-position-visible-frame + .figure-drill');
    await checkDrillLayout(simple,simpleDrill);

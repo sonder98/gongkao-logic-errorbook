@@ -235,7 +235,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   const mobileScroll=await clickAtScroll(page.locator('.personal-layout-grid [data-layout-id="'+mobilePreviewId+'"]'),'.exam-drawer-content');
   assert.equal(await page.evaluate(()=>active),mobilePreviewId,'Mobile group editor also previews the selected question');
   assert.equal(await page.locator('#examLibraryDrawer').isVisible(),false,'Mobile drawer temporarily closes so the question can be read');
-  assert.equal(await page.locator('#examMobileLibrary').innerText(),'☷ 继续编辑题组','Mobile entry explains how to return to the preserved editor');
+  assert.equal(await page.locator('#examMobileLibraryPath').innerText(),'继续编辑题组','Mobile entry explains how to return to the preserved editor');
   const mobilePreviewText=await page.evaluate(id=>{const q=QUESTIONS.find(item=>item.id===id);return String(q?.stem||q?.ask||'').trim()},mobilePreviewId);
   assert.ok(mobilePreviewText&&(await page.locator('#card').innerText()).includes(mobilePreviewText.slice(0,Math.min(24,mobilePreviewText.length))),
     'Mobile question content is visible after preview');
@@ -250,7 +250,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   await page.locator('#examMobileLibrary').click();
   assert.equal(await page.locator('.personal-layout-grid [data-layout-id="'+groupIds[0]+'"]').getAttribute('aria-pressed'),'true');
   await cancel();
-  assert.equal(await page.locator('#examMobileLibrary').innerText(),'☷ 浏览完整题库','Cancelling the editor restores the normal mobile library entry');
+  assert.ok(!(await page.locator('#examMobileLibraryPath').innerText()).includes('继续编辑题组'),'Cancelling the editor restores the normal category path');
   await page.locator('#examDrawerClose').click();
   await page.setViewportSize({width:1280,height:900});
   await group.click();await page.locator('.personal-layout-group-row button').filter({hasText:'解散'}).click();await finish();
@@ -655,8 +655,8 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     assert.equal(await actionRow.locator('#next').count(),1,'Next navigation is in the answer action row');
     const stateControlMetrics=await page.evaluate(()=>{
       const group=document.querySelector('.practice-action-controls');
-      const controls=[...group.querySelectorAll('.practice-icon-button')];
-      const measure=el=>{const rect=el.getBoundingClientRect(),style=getComputedStyle(el);return {width:rect.width,height:rect.height,radius:style.borderRadius,fontSize:style.fontSize,border:style.borderTopWidth,text:el.textContent.trim(),svg:el.querySelector('svg')!==null}};
+      const controls=[...group.querySelectorAll('.practice-icon-button')].filter(el=>getComputedStyle(el).display!=='none');
+      const measure=el=>{const rect=el.getBoundingClientRect(),style=getComputedStyle(el);return {width:rect.width,height:rect.height,radius:style.borderRadius,fontSize:style.fontSize,border:style.borderTopWidth,text:el.querySelector('.practice-action-label')?.getClientRects().length?'visible':'',svg:el.querySelector('svg')!==null}};
       return {count:controls.length,wrap:getComputedStyle(group).flexWrap,controls:controls.map(measure),
         names:controls.map(el=>el.getAttribute('aria-label')||el.querySelector('input')?.getAttribute('aria-label')),
         titles:controls.map(el=>el.getAttribute('title'))};
@@ -776,13 +776,14 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     'Phone type hierarchy should also emphasize the actual stem: '+JSON.stringify(mobileType));
   const mobileStateControls=await page.evaluate(()=>{
    const group=document.querySelector('.practice-action-controls');
-   const controls=[...group.querySelectorAll('.practice-icon-button')];
+   const controls=[...group.querySelectorAll('.practice-icon-button')].filter(el=>getComputedStyle(el).display!=='none');
    return {count:controls.length,groupHeight:group.getBoundingClientRect().height,
-    dimensions:controls.map(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}))};
+    dimensions:controls.map(el=>({id:el.id,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}))};
   });
-  assert.equal(mobileStateControls.count,4,'Phone keeps all four action icons');
-  assert.equal(mobileStateControls.groupHeight,44,'Phone keeps the four action icons on one line');
-  assert.ok(mobileStateControls.dimensions.every(x=>x.width===44&&x.height===44),'Phone icon hit areas remain 44px');
+  assert.equal(mobileStateControls.count,5,'Phone exposes four labeled actions and the submit button');
+  assert.equal(mobileStateControls.groupHeight,50,'Phone actions remain on one in-flow row');
+  assert.ok(mobileStateControls.dimensions.filter(x=>x.id!=='submit').every(x=>x.width===42&&x.height===50),'Phone action targets include icon labels and 42×50px hit areas');
+  assert.deepEqual(mobileStateControls.dimensions.find(x=>x.id==='submit')&&{width:mobileStateControls.dimensions.find(x=>x.id==='submit').width,height:mobileStateControls.dimensions.find(x=>x.id==='submit').height},{width:78,height:42});
   await page.waitForFunction(()=>document.querySelector('.site-tabs')?.parentElement===document.body);
   assert.equal(await page.locator('header.academic-topbar #authPanel').count(),1);
   assert.equal(await page.locator('#practiceView #authPanel').count(),0);
@@ -831,18 +832,21 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
     .evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
   assert.ok(navFont>=14,'Mobile question catalog title must remain readable');
   const nextInCategory=await page.evaluate(()=>QUESTIONS.filter(q=>q.category===QUESTIONS.find(x=>x.id===active).category)[1].id);
-  await page.locator('#next').click();
+  assert.equal(await page.locator('.practice-inline-nav').evaluate(el=>getComputedStyle(el).display),'none','Phone removes the previous/next controls');
+  await page.evaluate(id=>openPractice(id),nextInCategory);
   assert.equal(await page.evaluate(()=>active),nextInCategory);
   await page.waitForFunction(()=>{
    const top=document.getElementById('card').getBoundingClientRect().top;
    const header=document.querySelector('header.academic-topbar').getBoundingClientRect().height;
-   return top>=header+2&&top<=header+32;
+   const tabs=document.querySelector('#mobileSubjectTabs').getBoundingClientRect().height;
+   const toolbar=document.querySelector('.exam-practice-bar').getBoundingClientRect().height;
+   return top>=header+tabs+toolbar-2&&top<=header+tabs+toolbar+30;
   });
   const dims=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
   assert.ok(dims.page<=dims.viewport+1,'Mobile horizontal overflow '+JSON.stringify(dims));
   await page.setViewportSize({width:320,height:720});
   const narrowActionGroup=await page.locator('.practice-action-controls').boundingBox();
-  assert.equal(narrowActionGroup.height,44,'320px phone still keeps all four action icons on one line');
+  assert.equal(narrowActionGroup.height,50,'320px phone keeps the labeled action row on one line');
   const narrow=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
   assert.ok(narrow.page<=narrow.viewport+1,'320px viewport must not overflow after typography enlargement '+JSON.stringify(narrow));
   if(await page.locator('#card .da-table-scroll').count()){

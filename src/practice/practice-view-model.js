@@ -34,7 +34,8 @@ function filtered(){
   (ctx.category==='全部'||practiceCategoryKey(q)===ctx.category)&&
   (!ctx.wrongOnly||ctx.state?.[q.id]?.wrong)&&
   (!ctx.reviewOnly||ctx.state?.[q.id]?.review)&&
-  (!ctx.importantOnly||(q.important===true||ctx.state?.[q.id]?.personalImportant===true))
+  (!ctx.importantOnly||(q.important===true||ctx.state?.[q.id]?.personalImportant===true))&&
+  (!ctx.commentOnly||ctx.commentQuestionIds?.has(q.id))
  );
 }
 function practiceQuestionNumber(q){return String(ExamPractice.categoryNumber(orderedQuestions(),q)).padStart(2,'0')}

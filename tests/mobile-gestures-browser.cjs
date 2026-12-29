@@ -6,6 +6,10 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
  const context=await browser.newContext({viewport:{width:390,height:844},
    isMobile:true,hasTouch:true,deviceScaleFactor:2,serviceWorkers:'block'});
  const page=await context.newPage();
+ await page.addInitScript(()=>{
+  Object.defineProperty(navigator,'userAgent',{get:()=> 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'});
+  Object.defineProperty(navigator,'maxTouchPoints',{get:()=>5});
+ });
  const errors=[];
  page.on('pageerror',error=>errors.push(error.message));
  const id=()=>page.evaluate(()=>active);
@@ -49,11 +53,15 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   assert.equal(first,boundary.from);
   const actionLayout=await page.evaluate(()=>{
    const row=document.querySelector('.practice-actions').getBoundingClientRect();
-   const nav=document.querySelector('.practice-inline-nav').getBoundingClientRect();
-   return {rowRight:row.right,navRight:nav.right,navTop:nav.top};
+   const submit=document.querySelector('#submit').getBoundingClientRect();
+   const nav=document.querySelector('.practice-inline-nav');
+   const labels=[...document.querySelectorAll('.practice-action-controls .practice-action-label')]
+    .filter(el=>getComputedStyle(el.parentElement).display!=='none').map(el=>el.textContent.trim());
+   return {rowRight:row.right,submitRight:submit.right,navDisplay:getComputedStyle(nav).display,labels};
   });
-  assert.ok(actionLayout.navRight>=actionLayout.rowRight-2,
-   'Mobile previous/next controls remain right-aligned in the answer action area');
+  assert.equal(actionLayout.navDisplay,'none','Mobile removes previous/next controls in favor of swipe navigation');
+  assert.ok(actionLayout.submitRight>=actionLayout.rowRight-2,'The submit action stays at the right edge of the inline action row');
+  assert.ok(['看笔记','收藏','重点','草稿','提交'].every(label=>actionLayout.labels.includes(label)),'The mobile action row exposes note, bookmark, important, scratch and submit actions');
   await gesture({dx:-125,dy:8,selector:'#card .choice .letter'});
   const duringSwipe=await page.locator('#card').evaluate(el=>({active:el.classList.contains('exam-swipe-moving'),transform:el.style.transform}));
   assert.ok(duringSwipe.active&&duringSwipe.transform.includes('translate3d'),'Answer-card swipe gives immediate visual feedback');
@@ -95,11 +103,11 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
    el.dispatchEvent(e);return e.defaultPrevented;
   });
   assert.equal(pinchPrevented,true,'Practice-view WebKit pinch gesture is requested to be blocked');
-  await page.locator('#openScratch').click();
+  await page.locator('#examMobileScratch').click();
   const openId=await id();
   await gesture({dx:-140,dy:3});
   assert.equal(await id(),openId,'Pencil overlay blocks swipe page navigation');
-  await page.locator('#openScratch').click();
+  await page.locator('#scratchDone').click();
   await page.locator('#examMobileLibrary').click();
   await gesture({dx:-130,dy:0});
   assert.equal(await id(),openId,'Full question bank drawer blocks swipe navigation');
@@ -123,10 +131,10 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   // The status bar overlays the full-bleed iOS PWA. Simulate a nonzero
   // safe-area inset (desktop mobile emulation exposes zero by default).
   await page.setViewportSize({width:390,height:844});
-  for(const moduleTab of ['#tabPractice','#tabFormalPractice','#tabDataPractice']){
-   await page.locator(moduleTab).click();
+  for(const moduleTab of ['argument','formal','data']){
+   await page.locator('#mobileSubjectTabs [data-module="'+moduleTab+'"]').click();
    await page.locator('#card .choice').first().waitFor({state:'visible'});
-   if(moduleTab==='#tabDataPractice'){
+   if(moduleTab==='data'){
     const order=await page.evaluate(()=>{
      const m=document.querySelector('#card .da-material-column').getBoundingClientRect();
      const q=document.querySelector('#card .da-question-column').getBoundingClientRect();

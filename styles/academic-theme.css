@@ -841,3 +841,41 @@ html.image-viewer-open,body.image-viewer-open{overflow:hidden!important;overscro
  margin:0;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.12);
  color:rgba(255,255,255,.78);font-size:12px;line-height:1.4;white-space:nowrap;pointer-events:none;
 }
+
+
+/* Mobile Workspace header: compact segmented mode switch and a single subject row.
+   The legacy module/mode tabs remain the desktop navigation only. */
+@media(max-width:767px){
+ header.academic-topbar{
+  position:relative!important;top:auto!important;
+  height:calc(58px + env(safe-area-inset-top,0px));
+  min-height:calc(58px + env(safe-area-inset-top,0px));
+  padding:calc(5px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-left,0px)) 5px;
+  gap:6px;z-index:50;
+ }
+ .academic-brand{flex:0 0 auto;gap:5px;min-width:0}
+ .academic-brand-mark{width:25px;height:25px;font-size:15px}
+ .academic-brand-name{font-size:15px;letter-spacing:.35px}
+ .academic-view-switch{flex:1 1 auto;min-width:0;max-width:158px;padding:2px;gap:1px;border-radius:9px}
+ .academic-mode{flex:1 1 0;min-width:0;min-height:34px;padding:5px 5px;font-size:10px;white-space:nowrap;border-radius:7px}
+ .academic-top-meta{display:flex;flex:0 0 36px;gap:0;justify-content:flex-end}
+ .academic-top-count,.personal-question-entry{display:none!important}
+ .academic-topbar #cloudEntry{width:36px;height:36px;min-width:36px;min-height:36px}
+ body>.site-tabs{display:none!important}
+ .mobile-subject-tabs{
+  position:static!important;display:flex;align-items:center;gap:5px;max-width:100%;width:100%;
+  margin:0;padding:5px max(12px,env(safe-area-inset-left,0px)) 7px;
+  overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+  touch-action:pan-x;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  background:#F6F8F5;border-bottom:1px solid #E5EAE5;
+ }
+ .mobile-subject-tabs::-webkit-scrollbar{display:none}
+ .mobile-subject-tab{
+  flex:0 0 auto;min-height:36px;padding:7px 12px;border:0;border-radius:8px;
+  background:transparent;color:#617066;font:650 12px/1 var(--academic-sans);
+  white-space:nowrap;cursor:pointer;
+ }
+ .mobile-subject-tab.is-active{background:#E8EFEA;color:#1D3A2B;font-weight:800}
+ .mobile-subject-tab:focus-visible{outline:2px solid #8EAD97;outline-offset:2px}
+}
+@media(min-width:768px){.mobile-subject-tabs{display:none!important}}

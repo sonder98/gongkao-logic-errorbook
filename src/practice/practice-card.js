@@ -208,7 +208,7 @@ function renderVerbalAnalysisBlock(block){
   return '<div class="verbal-analysis markdown-analysis markdown-content">'+out+'</div>';
  }
 
- function render({q,r,position,visit,accuracyHistory,submissionCount,dataMode,verbalMode,hasTitle,material,user,sequence,ix,letters,noteText,notePreview=false}){
+ function render({q,r,position,visit,accuracyHistory,submissionCount,dataMode,verbalMode,hasTitle,material,user,sequence,ix,letters,noteText,notePreview=false,noteOpen=false}){
 
 
 const analysisExpanded=visit.expanded;
@@ -241,18 +241,24 @@ ${dataMode&&q.optionImage?`<figure class="da-option-image"><img src="${safe(q.op
 </div>
  <div class="actions row practice-actions">
    <div class="practice-action-controls" role="group" aria-label="题目操作">
-    <button id="submit" type="button" class="btn primary practice-icon-button practice-submit-icon" aria-label="提交答案" title="提交答案" ${(!answerKnown||!visit.selected||visit.submitted)?'disabled':''}>
-     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16.5 9"/></svg>
+    <button id="submit" type="button" class="btn primary practice-icon-button practice-submit-icon" aria-label="${visit.submitted?'已提交':'提交答案'}" title="${visit.submitted?'已提交':'提交答案'}" ${(!answerKnown||!visit.selected||visit.submitted)?'disabled':''}>
+     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16.5 9"/></svg><span class="practice-action-label">${visit.submitted?'已提交':'提交'}</span>
     </button>
     <button id="show" type="button" class="btn practice-icon-button practice-analysis-icon" aria-expanded="${analysisExpanded}" aria-label="${analysisExpanded?'收起解析':'查看解析'}" title="${analysisExpanded?'收起解析':'查看解析'}">
      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7.5c-2-1.4-5-2-8-1.8v13.1c3-.2 6 .4 8 1.8m0-13.1c2-1.4 5-2 8-1.8v13.1c-3-.2-6 .4-8 1.8M12 7.5v13.1"/></svg>
     </button>
-    <label class="practice-icon-button practice-review-toggle${r.review?' is-active':''}" title="加入待复习">
-     <input type="checkbox" id="review" aria-label="加入待复习" ${r.review?'checked':''}>
-     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 4.5A1.5 1.5 0 0 1 8 3h8a1.5 1.5 0 0 1 1.5 1.5V21L12 17.3 6.5 21z" fill="${r.review?'currentColor':'none'}"/></svg>
+    <button id="mobileNoteToggle" type="button" class="btn practice-icon-button practice-note-toggle" aria-expanded="${noteOpen}" aria-label="${noteOpen?'收起个人复盘笔记':'查看个人复盘笔记'}" title="${noteOpen?'收起笔记':'看笔记'}">
+     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21zM4 5.5v15.2M8 7h8M8 11h8"/></svg><span class="practice-action-label">${noteOpen?'收起':'看笔记'}</span>
+    </button>
+    <label class="practice-icon-button practice-review-toggle${r.review?' is-active':''}" title="收藏 · 加入待复习">
+     <input type="checkbox" id="review" aria-label="收藏（加入待复习）" ${r.review?'checked':''}>
+     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 4.5A1.5 1.5 0 0 1 8 3h8a1.5 1.5 0 0 1 1.5 1.5V21L12 17.3 6.5 21z" fill="${r.review?'currentColor':'none'}"/></svg><span class="practice-action-label">收藏</span>
     </label>
     <button type="button" id="importantToggle" class="btn practice-icon-button practice-important-toggle${isImportant?' is-active':''}" aria-label="${curatedImportant?'题库重点':r.personalImportant===true?'取消重点标记':'标记重点'}" title="${curatedImportant?'题库重点':r.personalImportant===true?'取消重点标记':'标记重点'}" aria-pressed="${isImportant}" ${curatedImportant?'disabled':''}>
-     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="${isImportant?'currentColor':'none'}"/></svg>
+     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="${isImportant?'currentColor':'none'}"/></svg><span class="practice-action-label">重点</span>
+    </button>
+    <button type="button" id="examMobileScratch" class="btn practice-icon-button practice-mobile-scratch scratch-fab" aria-expanded="false" aria-controls="scratchOverlay" aria-label="打开透明草稿，在当前题目上书写" title="草稿">
+     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 20 4.5-1 10.8-10.8a2.1 2.1 0 0 0-3-3L5.5 16zM14.8 6.2l3 3"/></svg><span class="practice-action-label">草稿</span>
     </button>
    </div>
    <nav class="practice-inline-nav" aria-label="练习题目导航"><button type="button" id="prev" class="practice-nav-icon" aria-label="上一题" title="上一题" ${ix===0?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button><span class="pill" aria-label="当前分类题号">${position}</span><button type="button" id="next" class="practice-nav-icon" aria-label="下一题" title="下一题" ${ix===sequence.length-1?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button></nav>
@@ -261,9 +267,12 @@ ${dataMode&&q.optionImage?`<figure class="da-option-image"><img src="${safe(q.op
  ${!answerKnown&&!analysisExpanded?`<p class="muted verbal-answer-status">${answerPending}</p>`:''}
  ${analysisExpanded?`<section class="result ${visit.submitted?(visit.correct?'good':'bad'):''}"><h3>${resultTitle}</h3>${analysisContent}<div class="result-analysis-actions"><button type="button" class="btn" id="replaceAnalysis" ${!noteText(q.id,r).trim()?'disabled':''}>${hasPersonalAnalysis?'用新笔记覆盖解析':'笔记替换解析'}</button><button id="retry" class="btn" type="button">重做本题</button></div></section>`:''}
  ${r._syncConflict?`<section class="sync-conflict"><h3>这道题在另一台设备也被修改过</h3><p>为了避免静默覆盖，请选择保留当前本机版本，或采用云端版本。</p><div class="actions"><button id="keepLocal" class="btn primary">保留本机并覆盖云端</button><button id="useCloud" class="btn">采用云端版本</button></div></section>`:''}
- <p class="label">个人复盘笔记</p><textarea id="note" class="note" maxlength="20000" placeholder="记录：我当时为什么会选错？下次怎么避免？" ${notePreview?'hidden':''}>${safe(cleanAnalysis(noteText(q.id,r)))}</textarea>
- <div id="notePreview" class="note-markdown-preview" role="region" aria-label="个人复盘笔记预览" ${notePreview?'':'hidden'}>${notePreview?(cleanAnalysis(noteText(q.id,r)).trim()?renderMarkdown(noteText(q.id,r),true):'<p class="note-preview-empty">暂无笔记内容</p>'):''}</div>
- <div class="note-toolbar"><span id="noteStatus" class="muted note-status" role="status" aria-live="polite"></span><button type="button" id="toggleNoteMode" class="btn" aria-pressed="${notePreview}">${notePreview?'编辑':'预览'}</button><button type="button" id="saveNote" class="btn primary">${user?'保存并同步':'保存笔记'}</button></div>
+ <section class="personal-note-panel" id="personalNotePanel" ${noteOpen?'':'hidden'}>
+  <div class="personal-note-head"><p class="label">个人复盘笔记</p><button type="button" class="mobile-analysis-toggle" data-practice-action="analysis" aria-expanded="${analysisExpanded}">${analysisExpanded?'收起解析':'查看解析'}</button></div>
+  <textarea id="note" class="note" maxlength="20000" placeholder="记录：我当时为什么会选错？下次怎么避免？" ${notePreview?'hidden':''}>${safe(cleanAnalysis(noteText(q.id,r)))}</textarea>
+  <div id="notePreview" class="note-markdown-preview" role="region" aria-label="个人复盘笔记预览" ${notePreview?'':'hidden'}>${notePreview?(cleanAnalysis(noteText(q.id,r)).trim()?renderMarkdown(noteText(q.id,r),true):'<p class="note-preview-empty">暂无笔记内容</p>'):''}</div>
+  <div class="note-toolbar"><span id="noteStatus" class="muted note-status" role="status" aria-live="polite"></span><button type="button" id="toggleNoteMode" class="btn" aria-pressed="${notePreview}">${notePreview?'编辑':'预览'}</button><button type="button" id="saveNote" class="btn primary">${user?'保存并同步':'保存笔记'}</button></div>
+ </section>
 ${q.image?`<button class="outline" id="toggleImage">查看 / 隐藏原题截图</button><img class="shot" id="shot" alt="题目原始截图">`:``}
 ${dataEnd}`;
 

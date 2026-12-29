@@ -158,17 +158,24 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8000/';
     await page.waitForTimeout(80);
     const result=await page.evaluate(()=>{
      const rect=s=>document.querySelector(s)?.getBoundingClientRect();
-     const h=rect('header.academic-topbar'),bar=rect('.exam-practice-bar'),tabs=rect('.site-tabs');
+     const h=rect('header.academic-topbar'),bar=rect('.exam-practice-bar');
+     const mobile=innerWidth<=767,tabs=rect(mobile?'.mobile-subject-tabs':'.site-tabs');
      const side=rect('#practiceView>aside');
      const point=bar&&document.elementFromPoint(bar.left+bar.width/2,bar.top+bar.height/2);
-     return {y:scrollY,headerTop:h.top,headerBottom:h.bottom,barTop:bar.top,barBottom:bar.bottom,tabsTop:tabs.top,tabsBottom:tabs.bottom,sideTop:side.top,sideBottom:side.bottom,barHit:!!point?.closest('.exam-practice-bar')};
+     return {y:scrollY,mobile,headerTop:h.top,headerBottom:h.bottom,barTop:bar.top,barBottom:bar.bottom,tabsTop:tabs.top,tabsBottom:tabs.bottom,sideTop:side.top,sideBottom:side.bottom,barHit:!!point?.closest('.exam-practice-bar'),headerPosition:getComputedStyle(document.querySelector('header.academic-topbar')).position,barPosition:getComputedStyle(document.querySelector('.exam-practice-bar')).position,tabsPosition:getComputedStyle(document.querySelector(mobile?'.mobile-subject-tabs':'.site-tabs')).position};
     });
-    assert.ok(result.y>500&&Math.abs(result.headerTop)<2&&result.barTop>=result.headerBottom-1&&result.barBottom<900&&result.barHit,
-     'Header and practice bar must stay visible and clickable at '+width+': '+JSON.stringify(result));
-    assert.ok(result.tabsTop>=result.headerBottom-1&&result.tabsBottom<900,
-     'Subject switcher stays in viewport at '+width+': '+JSON.stringify(result));
-    if(width>=768)assert.ok(result.sideTop>=result.headerBottom-1&&result.sideBottom<=901,'Sidebar stays in viewport '+JSON.stringify(result));
-    if(width<=800)assert.ok(result.barTop>=result.tabsBottom-1,'Practice bar must not overlap mobile subjects');
+    if(width>=768){
+     assert.ok(result.y>500&&Math.abs(result.headerTop)<2&&result.barTop>=result.headerBottom-1&&result.barBottom<900&&result.barHit,
+      'Tablet/desktop header and practice bar preserve their existing sticky layout at '+width+': '+JSON.stringify(result));
+     assert.ok(result.tabsTop>=result.headerBottom-1&&result.tabsBottom<900,
+      'Tablet/desktop subject switcher stays in viewport at '+width+': '+JSON.stringify(result));
+     assert.ok(result.sideTop>=result.headerBottom-1&&result.sideBottom<=901,'Tablet/desktop sidebar stays in viewport '+JSON.stringify(result));
+    }else{
+     assert.ok(result.y>500&&result.headerPosition==='relative'&&result.barPosition==='static'&&result.tabsPosition==='static',
+      'Phone header, subject tabs and practice bar remain in natural document flow: '+JSON.stringify(result));
+     assert.ok(result.headerBottom<0&&result.tabsBottom<0&&result.barBottom<0&&!result.barHit,
+      'Phone navigation and toolbar scroll away instead of covering long-form reading: '+JSON.stringify(result));
+    }
    }
    await page.evaluate(()=>{
     document.querySelector('#stickyTestSpacer')?.remove();

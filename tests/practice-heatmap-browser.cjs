@@ -2,10 +2,10 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const base=process.env.TEST_URL||'http://127.0.0.1:8000/';
 const modules=[
- {tab:'tabPractice',name:'argument'},
- {tab:'tabFormalPractice',name:'formal'},
- {tab:'tabDataPractice',name:'data'},
- {tab:'tabVerbalPractice',name:'verbal'}
+ {tab:'tabPractice',mobile:'argument',name:'argument'},
+ {tab:'tabFormalPractice',mobile:'formal',name:'formal'},
+ {tab:'tabDataPractice',mobile:'data',name:'data'},
+ {tab:'tabVerbalPractice',mobile:'verbal',name:'verbal'}
 ];
 (async()=>{
  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true});
@@ -133,7 +133,7 @@ const modules=[
   }
   await page.setViewportSize({width:390,height:844});
   for(const module of modules){
-   await page.locator('#'+module.tab).click();
+   await page.locator('#mobileSubjectTabs [data-module="'+module.mobile+'"]').click();
    await page.waitForFunction(name=>currentModule===name,module.name);
    await page.locator('#examMobileLibrary').click();
    assert.equal(await page.locator('#examLibraryDrawer').isVisible(),true,module.name+' mobile question drawer opens');
