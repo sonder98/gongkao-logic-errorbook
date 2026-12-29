@@ -1562,9 +1562,9 @@ html.scratch-session-active :is(.kc-entry,.kc-add,.kc-panel,.kc-mark-layer),body
  #practiceView #card .qtop{margin:0 0 7px;padding-bottom:6px}
  #practiceView #card .qtop .subtle{margin-left:auto;color:#7B8A80!important;font-size:11px!important}
  #practiceView #card .stem{font-size:16px;line-height:1.7;color:#222222}
- #practiceView #card .ask{font-size:16px;line-height:1.6;margin:10px 0 11px;color:#1D3A2B}
+ #practiceView #card .ask{font-size:17px;line-height:1.6;margin:10px 0 11px;color:#1D3A2B}
  #practiceView #card .choices{gap:7px}
- #practiceView #card .choice{min-height:46px;padding:9px 10px;font-size:15px;line-height:1.55;border-radius:8px}
+ #practiceView #card .choice{min-height:48px;padding:9px 10px;font-size:16px;line-height:1.55;border-radius:8px}
  #practiceView #card .choice.correct{background:#EBF7EE;border-color:#9FCBAA}
  #practiceView #card .practice-actions{
   display:flex;align-items:center;justify-content:stretch;flex-wrap:nowrap;

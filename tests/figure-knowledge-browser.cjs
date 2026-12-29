@@ -34,7 +34,13 @@ const topics=book.sections[0].topics;
    const thumbFor=(group,id)=>group.locator('.figure-drill-thumb').filter({has:page.locator('img[src="'+drills.find(q=>q.id===id).image+'"]')});
    page.on('pageerror',error=>errors.push(error.message));
    await page.goto(url+'#figure/knowledge/'+topics[0].id,{waitUntil:'domcontentloaded'});
-   await page.locator('#tabFigureKnowledge[aria-selected="true"]').waitFor();
+   if(width<800){
+    const mobileFigureTab=page.locator('#mobileSubjectTabs [data-module="figure"]');
+    await mobileFigureTab.waitFor({state:'visible',timeout:20000});
+    await page.waitForFunction(()=>document.querySelector('#mobileSubjectTabs [data-module="figure"]')?.getAttribute('aria-pressed')==='true');
+   }else{
+    await page.locator('#tabFigureKnowledge[aria-selected="true"]').waitFor({state:'visible'});
+   }
    await page.waitForFunction(()=>!authRestoring,{timeout:20000});
    assert.equal(await page.locator('#knowledgeCard .kb-breadcrumb').innerText(),book.sections[0].title);
    for(const [index,topic] of topics.entries()){
