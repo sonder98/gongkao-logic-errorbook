@@ -128,10 +128,10 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   // The status bar overlays the full-bleed iOS PWA. Simulate a nonzero
   // safe-area inset (desktop mobile emulation exposes zero by default).
   await page.setViewportSize({width:390,height:844});
-  for(const moduleTab of ['#tabPractice','#tabFormalPractice','#tabDataPractice']){
-   await page.locator(moduleTab).click();
+  for(const moduleTab of ['argument','formal','data']){
+   await page.locator('#mobileSubjectTabs [data-module="'+moduleTab+'"]').click();
    await page.locator('#card .choice').first().waitFor({state:'visible'});
-   if(moduleTab==='#tabDataPractice'){
+   if(moduleTab==='data'){
     const order=await page.evaluate(()=>{
      const m=document.querySelector('#card .da-material-column').getBoundingClientRect();
      const q=document.querySelector('#card .da-question-column').getBoundingClientRect();
