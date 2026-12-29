@@ -104,7 +104,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   const openId=await id();
   await gesture({dx:-140,dy:3});
   assert.equal(await id(),openId,'Pencil overlay blocks swipe page navigation');
-  await page.locator('#examMobileScratch').click();
+  await page.locator('#scratchDone').click();
   await page.locator('#examMobileLibrary').click();
   await gesture({dx:-130,dy:0});
   assert.equal(await id(),openId,'Full question bank drawer blocks swipe navigation');
