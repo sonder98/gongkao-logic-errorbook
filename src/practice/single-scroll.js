@@ -341,7 +341,7 @@ function createFilterSheet(){
   $('practiceView').inert=false;
   $('knowledgeView').inert=false;
   if(preserveGroupEdit&&edit?.mode==='group'){$('examMobileLibrary')?.focus({preventScroll:true});updateMobileLibraryLabel()}
-  else if(lastFocused?.isConnected)lastFocused.focus({preventScroll:true});
+  else {updateMobileLibraryLabel();if(lastFocused?.isConnected)lastFocused.focus({preventScroll:true});}
  }
  function buildLogicDirectory(module,knowledge,filtered,all,categories){
   const byCategory=new Map();
@@ -721,7 +721,13 @@ function createFilterSheet(){
    }
   });
  }
- function updateMobileLibraryLabel(){const button=$('examMobileLibrary');if(button){const path=$('examMobileLibraryPath');if(path&&edit?.mode==='group')path.textContent='继续编辑题组';}}
+ function updateMobileLibraryLabel(){
+  const button=$('examMobileLibrary'),path=$('examMobileLibraryPath');
+  if(!button||!path)return;
+  if(edit?.mode==='group'){path.textContent='继续编辑题组';return}
+  if(directoryData){updateMobileToolbar(directoryData.question,directoryData.all,directoryData.module);return}
+  path.textContent='浏览完整题库';
+ }
  function cancelLayoutEdit(){
   edit=null;editor?.remove();editor=null;
   $('examRelatedList')?.classList.remove('layout-edit-hidden');

@@ -1501,8 +1501,9 @@ html.scratch-session-active :is(.kc-entry,.kc-add,.kc-panel,.kc-mark-layer),body
   display:block;width:100%;max-width:100%;margin:0;
   padding:0 12px calc(28px + env(safe-area-inset-bottom,0px));gap:0;
  }
- #practiceView>aside{display:none!important}
+ #practiceView>aside:not(#practiceCommentsRail){display:none!important}
  #practiceView>main{display:block;width:100%;min-width:0;margin:0;padding:0}
+ #practiceView #card .scratch-zone{touch-action:pan-y!important}
  #practiceView>main .exam-practice-bar{
   position:static!important;top:auto!important;z-index:auto!important;
   display:block;min-height:0;height:auto;margin:0 0 8px;padding:5px 7px;
