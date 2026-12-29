@@ -48,7 +48,7 @@ const topics=book.sections[0].topics;
     assert.equal(await card.locator('.kb-heading').innerText(),topic.title);
     await checkTopicDrills(topic.id);
     const figures=card.locator('figure.kb-figure-example');
-    assert.equal(await figures.count(),[4,0,4][index]);
+    assert.equal(await figures.count(),[4,0,5][index]);
     for(const [figureIndex,figure] of (await figures.all()).entries()){
      const img=figure.locator('img');
      await img.scrollIntoViewIfNeeded();
@@ -289,14 +289,14 @@ const topics=book.sections[0].topics;
    }
    assert.deepEqual(await lines.locator('h5').allTextContents(),['斜线、相似三角形','贪吃蛇']);
    const lineImages=lines.locator('.kb-figure-example img');
-   assert.equal(await lineImages.count(),4);
+   assert.equal(await lineImages.count(),6);
    for(const img of await lineImages.all()){
     await img.scrollIntoViewIfNeeded();
     await img.evaluate(el=>el.decode());
     const box=await img.boundingBox();
     assert.ok(box.x>=0&&box.x+box.width<=width+1,'Line details image fits inside the viewport');
    }
-   const longCaption=lines.locator('figcaption').last();
+   const longCaption=lines.locator('figcaption').filter({hasText:'图形较复杂时考虑穿过小球数量'});
    assert.ok((await longCaption.innerText()).includes('图形较复杂时考虑穿过小球数量'));
    if(width<800){
     const wrapped=await longCaption.evaluate(el=>el.getBoundingClientRect().height>parseFloat(getComputedStyle(el).lineHeight));
@@ -306,6 +306,7 @@ const topics=book.sections[0].topics;
    assert.deepEqual(await points.locator('h4').allTextContents(),['点细化','都有曲线']);
    assert.deepEqual(await points.locator('h5').allTextContents(),['圆形','非圆']);
    assert.deepEqual(await points.locator('figcaption').allTextContents(),[
+    '第4题（2023 浙江）。观察直线与几个圆相切。①②⑤中，直线只与一个圆相切。③④⑥中，直线同时与两个圆相切。④⑥中两个切点重合，仍按两个相切的圆计数。因此选 A。',
     '①给强提示，需要考虑圆框。圆框分框内和框外交点','框点无规律，考虑框内',
     '交点位置：都是一曲+4直，模式相同情况下，可以考曲线直线之间的相对位置关系',
     '曲线数量','曲直线数量','曲直交点数是曲线数量的2倍','扇形的圆心角角度增加'
@@ -389,7 +390,7 @@ const topics=book.sections[0].topics;
    assert.equal(await map.locator('[data-map-key="figure-black-white-strong"]').count(),0);
    assert.equal(await bwToggle.getAttribute('aria-expanded'),'false');
    await bwToggle.focus();await bwToggle.press('Enter');
-   assert.equal(await map.locator('[data-figure-nav-target="figure-bw-snake-ball-two"]').count(),1,'One expand reveals the black-white descendants');
+   assert.equal(await map.locator('[data-figure-nav-target="figure-bw-beads-relation"]').count(),1,'One expand reveals the black-white descendants');
    await bwToggle.focus();await bwToggle.press('Enter');
    assert.equal(await map.locator('.kb-mindmap-node').count(),10);
    await map.locator('[data-map-action="collapse"]').click();
@@ -397,7 +398,7 @@ const topics=book.sections[0].topics;
    await map.locator('[data-map-action="black-white"]').click();
    assert.equal(await map.locator('.kb-mindmap-node').count(),3,'Black-white has its own scope');
    await map.locator('[data-map-course]').selectOption('figure-black-white-strong');
-   assert.equal(await map.locator('[data-figure-nav-target="figure-bw-snake-ball-two"]').count(),1);
+   assert.equal(await map.locator('[data-figure-nav-target="figure-bw-beads-relation"]').count(),1);
    await map.locator('[data-map-action="fit"]').click();
    assert.ok(parseInt(await map.locator('[data-map-zoom]').innerText(),10)>=85,'Readable overview');
    const quantityKey='figure-different-pattern-count';

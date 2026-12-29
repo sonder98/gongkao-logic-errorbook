@@ -619,6 +619,12 @@
                                   "width": 2251,
                                   "height": 965,
                                   "caption": "首尾常考"
+                                },
+                                {
+                                  "src": "assets/figure/snake-ends-2024-jiangsu.png",
+                                  "width": 1044,
+                                  "height": 463,
+                                  "caption": "第19题（2024 江苏事业单位）。方框内的交点数依次为 1、2、3、4，问号处应为 5，排除 A。折线首尾两段所在的直线相互垂直，排除 C。再看直角的朝向，前四幅图依次为正放、斜放、正放、斜放。问号处应为正放，即一段水平、一段竖直，选 D。"
                                 }
                               ],
                               "anchor": "figure-different-pattern-line-details-items-2-subitems-1-subitems-1"
@@ -648,13 +654,26 @@
                               "anchor": "figure-different-pattern-line-details-items-2-subitems-2-subitems-1"
                             },
                             {
-                              "title": "分2堆显",
+                              "title": "分2堆",
                               "description": "每堆个数",
                               "anchor": "figure-different-pattern-line-details-items-2-subitems-2-subitems-2"
                             },
                             {
                               "title": "穿过小球数量",
                               "anchor": "figure-different-pattern-line-details-items-2-subitems-2-subitems-3"
+                            },
+                            {
+                              "id": "figure-bw-snake-ball-intersection",
+                              "title": "交点",
+                              "description": "移动、标记的位置",
+                              "exampleImages": [
+                                {
+                                  "src": "assets/figure/snake-crossing-2026.png",
+                                  "width": 1201,
+                                  "height": 574,
+                                  "caption": "第20题（2026 国考）。每条折线都只有一个自身交点。把交点看作标记，观察它与小球的位置关系。①④⑤的交点位于小球之间的空隙，②③⑥的交点位于小球内部，因此选 A。"
+                                }
+                              ]
                             }
                           ],
                           "anchor": "figure-different-pattern-line-details-items-2-subitems-2"
@@ -1423,53 +1442,6 @@
                   "id": "figure-bw-beads-relation",
                   "title": "图形关系",
                   "description": "特征：2个（黑球、交点、端点）；考法：之间的距离"
-                }
-              ]
-            },
-            {
-              "id": "figure-bw-snake",
-              "title": "【补充】“贪吃蛇”模型",
-              "items": [
-                {
-                  "id": "figure-bw-snake-no-ball",
-                  "title": "无小球",
-                  "subitems": [
-                    {
-                      "id": "figure-bw-snake-no-ball-ends",
-                      "title": "首尾",
-                      "description": "方向、平行/垂直、之间的线条数",
-                      "exampleImages": [
-                        {
-                          "src": "assets/figure/snake-ends-2024-jiangsu.png",
-                          "width": 1044,
-                          "height": 463,
-                          "caption": "第19题（2024 江苏事业单位）。方框内的交点数依次为 1、2、3、4，问号处应为 5，排除 A。折线首尾两段所在的直线相互垂直，排除 C。再看直角的朝向，前四幅图依次为正放、斜放、正放、斜放。问号处应为正放，即一段水平、一段竖直，选 D。"
-                        }
-                      ]
-                    },
-                    {
-                      "id": "figure-bw-snake-no-ball-count",
-                      "title": "数量",
-                      "description": "直角"
-                    }
-                  ]
-                },
-                {
-                  "id": "figure-bw-snake-ball",
-                  "title": "有小球",
-                  "description": "穿过小球个数",
-                  "subitems": [
-                    {
-                      "id": "figure-bw-snake-ball-intersection",
-                      "title": "交点",
-                      "description": "移动、标记的位置"
-                    },
-                    {
-                      "id": "figure-bw-snake-ball-two",
-                      "title": "分2堆",
-                      "description": "每堆个数"
-                    }
-                  ]
                 }
               ]
             }

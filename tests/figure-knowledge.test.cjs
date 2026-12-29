@@ -65,7 +65,7 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
  const bw=book.sections.find(s=>s.id==='figure-black-white');
  assert.deepEqual(bw.topics.map(t=>t.title),['弱特征','强特征']);
  assert.deepEqual(bw.topics[0].contentSections.map(n=>n.id),['figure-bw-equal','figure-bw-unequal']);
- assert.deepEqual(bw.topics[1].contentSections.map(n=>n.id),['figure-bw-symmetry','figure-bw-area','figure-bw-stroke-perimeter','figure-bw-one-black-many-white','figure-bw-tangram','figure-bw-beads','figure-bw-snake']);
+ assert.deepEqual(bw.topics[1].contentSections.map(n=>n.id),['figure-bw-symmetry','figure-bw-area','figure-bw-stroke-perimeter','figure-bw-one-black-many-white','figure-bw-tangram','figure-bw-beads' ]);
  const renderer=createRenderer({safe,rich:safe,isData:()=>false,isFigure:()=>true});
  for(const t of bw.topics){
   const html=renderer.structuredKnowledgeHtml(t);
@@ -78,7 +78,8 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
   }
   verify(t);
  }
- assert.ok(catalog.matches(bw.topics[1],bw,'穿过小球个数'));
+ assert.ok(catalog.matches(count,different,'穿过小球数量'));
+ assert.ok(!catalog.matches(bw.topics[1],bw,'贪吃蛇'));
  const imagesFor=node=>{
   const children=[...(node.contentSections||[]),...(node.subtopics||[]),...(node.items||[]),...(node.subitems||[])];
   return [...(node.exampleImages||[]),...children.flatMap(imagesFor)];
@@ -87,11 +88,11 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
  assert.equal(imagesFor(properties).length,6);
  assert.equal(imagesFor(basics).length,7);
  assert.equal(imagesFor(faces).length,3);
- assert.equal(imagesFor(lines).length,4);
+ assert.equal(imagesFor(lines).length,6);
  assert.equal(imagesFor(points).length,8);
  assert.equal(imagesFor(elements).length,6);
  assert.equal(imagesFor(positions).length,4);
- assert.equal(different.topics.flatMap(imagesFor).length,38);
+ assert.equal(different.topics.flatMap(imagesFor).length,40);
  const images=catalog.topics.flatMap(topic=>imagesFor(topic).map(image=>({image,topic})));
  assert.equal(new Set(images.map(({image})=>image.src)).size,images.length);
  const html=catalog.topics.map(renderer.structuredKnowledgeHtml).join('');

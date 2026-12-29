@@ -173,7 +173,23 @@ function setFigureActive(topicId,target,expand=true){
  else $('knowledgeNav').querySelectorAll('[data-figure-nav-target]').forEach(b=>{const active=b.dataset.figureNavTarget===target&&b.dataset.figureNavTopic===topicId;b.classList.toggle('is-active',active);if(active)b.setAttribute('aria-current','location');else b.removeAttribute('aria-current')});
  if(changed||expand)updateFigurePath();
 }
+// Keep bookmarks from the former black-and-white chapter working.
+const movedSnakeTargets=new Map([
+ ['kb-structured-figure-bw-snake','figure-different-pattern-line-details-items-2'],
+ ['figure-bw-snake','figure-different-pattern-line-details-items-2'],
+ ['figure-bw-snake-no-ball','figure-different-pattern-line-details-items-2-subitems-1'],
+ ['figure-bw-snake-no-ball-ends','figure-different-pattern-line-details-items-2-subitems-1-subitems-1'],
+ ['figure-bw-snake-no-ball-count','figure-different-pattern-line-details-items-2-subitems-1-subitems-2'],
+ ['figure-bw-snake-ball','figure-different-pattern-line-details-items-2-subitems-2'],
+ ['figure-bw-snake-ball-intersection','figure-bw-snake-ball-intersection'],
+ ['figure-bw-snake-ball-two','figure-different-pattern-line-details-items-2-subitems-2-subitems-2']
+]);
 function jumpFigureNode(topicId,target,writeHash=false){
+ if(topicId==='figure-black-white-strong'&&movedSnakeTargets.has(target)){
+  topicId='figure-different-pattern-count';
+  target=movedSnakeTargets.get(target);
+  writeHash=true;
+ }
  const topic=knowledgeTopic(topicId);
  if(!topic||!figureEntries(topic).some(n=>n.target===target))return false;
  figureOverview?.close();ExamKnowledgeSheet.close(false);

@@ -67,7 +67,9 @@ assert.equal(bwView.nodes.length,3);
 const strongBW=bw.children[1];
 const strongView=layout(project(strongBW,openBranch(strongBW,new Set())));
 assert.ok(strongView.nodes.some(n=>n.key==='figure-bw-obmw-relation-both'));
-assert.ok(strongView.nodes.some(n=>n.key==='figure-bw-snake-ball-two'));
+assert.ok(!strongView.nodes.some(n=>n.title.includes('贪吃蛇')));
+assert.equal(graph.nodes.filter(n=>n.title.includes('贪吃蛇')).length,1);
+assert.ok(graph.nodes.some(n=>n.key==='figure-bw-snake-ball-intersection'));
 console.log('Black-white diagram: independent branch and complete model expansion OK');
 
 const collapsedBW=defaultOpen(tree);
