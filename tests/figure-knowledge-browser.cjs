@@ -139,15 +139,29 @@ const topics=book.sections[0].topics;
     await page.screenshot({path:process.env.FIGURE_SCREENSHOT+'-'+width+'.png'});
    }
    await page.goto(url,{waitUntil:'domcontentloaded'});
-   await page.locator('#tabFigureKnowledge[aria-selected="true"]').waitFor();
+   if(width<800){
+    const mobileFigureTab=page.locator('#mobileSubjectTabs [data-module="figure"]');
+    await mobileFigureTab.waitFor({state:'visible',timeout:20000});
+    await page.waitForFunction(()=>document.querySelector('#mobileSubjectTabs [data-module="figure"]')?.getAttribute('aria-pressed')==='true');
+   }else{
+    await page.locator('#tabFigureKnowledge[aria-selected="true"]').waitFor({state:'visible'});
+   }
    assert.equal(await page.locator('#knowledgeCard .kb-heading').innerText(),topics[2].title);
    await page.locator('#academicPracticeMode').click();
-   await page.locator('#tabPractice[aria-selected="true"]').waitFor();
-   assert.equal(await page.locator('#figureModuleTab').isVisible(),false);
-   assert.equal(await page.locator('#tabPractice').getAttribute('aria-selected'),'true');
-   await page.locator('#academicKnowledgeMode').click();
-   await page.locator('#tabFigureKnowledge').click();
-   await page.locator('#tabFigureKnowledge[aria-selected="true"]').waitFor();
+   if(width<800){
+    await page.locator('#card').waitFor({state:'visible'});
+    assert.equal(await page.locator('#figureModuleTab').isVisible(),false);
+    await page.locator('#academicKnowledgeMode').click();
+    await page.locator('#mobileSubjectTabs [data-module="figure"]').click();
+    await page.waitForFunction(()=>document.querySelector('#mobileSubjectTabs [data-module="figure"]')?.getAttribute('aria-pressed')==='true');
+   }else{
+    await page.locator('#tabPractice[aria-selected="true"]').waitFor({state:'visible'});
+    assert.equal(await page.locator('#figureModuleTab').isVisible(),false);
+    assert.equal(await page.locator('#tabPractice').getAttribute('aria-selected'),'true');
+    await page.locator('#academicKnowledgeMode').click();
+    await page.locator('#tabFigureKnowledge').click();
+    await page.locator('#tabFigureKnowledge[aria-selected="true"]').waitFor({state:'visible'});
+   }
    assert.equal(await page.locator('#knowledgeCard .kb-heading').innerText(),topics[2].title);
    await page.locator('#knowledgeCard [data-kb-next]').click();
    assert.equal(await page.locator('#knowledgeCard .kb-breadcrumb').innerText(),'没有一样的图案');
