@@ -691,3 +691,18 @@ node tests/smoke.cjs        # 需要 Playwright 与浏览器环境
 
 ### 大型学习图片资源优化
 保留原始 PNG 和稳定题目 ID；超过 30KB 的新增或修订教材图可运行 `python scripts/generate-image-variants.py`（Pillow 11.3.0），或手动运行 Generate optimized study images 工作流生成审核分支，再合并 `assets/optimized/` 与 `src/interaction/image-variants.js`。生成器验证无损全分辨率副本像素完全一致；仅宽图生成等比例 1200px 预览。映射随 shell 变更递增 PWA 版本。普通小题图直接沿用 PNG，不必运行生成器。未生成变体时原图正常加载。不得用缩略图替换放大原图。
+
+
+## Workspace 手机端刷题 UI 改版（2026-12-29，覆盖手机端旧操作区规则）
+
+- **范围严格限定 ≤767px 手机端**；≥768px 的桌面/平板布局、旧模块导航、原图标操作区、题号上一题/下一题和知识笔记布局保持原样。新建的手机专属导航与控件在桌面端必须隐藏。
+- 手机顶栏保留 WORKSPACE 品牌、知识体系/习题练习分段切换器、云同步状态入口；隐藏题目总数和个人录题快捷入口。顶栏与科目栏均随页面自然滚动，不吸顶。
+- 手机科目栏使用独立单行横向滚动 Tab：论证逻辑、形式逻辑、资料分析、言语理解；图形推理、数量关系在资源可用时作为后续 Tab 提供，不能丢失现有模块入口。横向滚动使用 pan-x，touchstart/touchmove 不得冒泡触发题目切换。
+- 手机题库/状态工具栏合并为一行：左侧当前模块/分类路径与当前分类题号入口，右侧已练题数、正确率、筛选及可用的评论入口。完整题库仍使用既有全屏抽屉、分类胶囊、搜索/排序与题号网格。
+- 手机题目卡片左右外边距 12px；题干、A–D 选项与行内操作区不得互相遮挡。操作区固定在选项之后、解析/笔记之前，随文档自然滚动，不吸底。手机隐藏上一题/下一题按钮，继续使用原有左右滑动切题；PC 端导航按钮保留。
+- 手机操作区按顺序提供「看笔记、收藏、重点、草稿」线性图标+小字标签，以及右侧深绿色「提交」按钮。收藏继续复用原有待复习记录语义，不新增独立收藏字段；重点继续使用原有全局/个人重点逻辑。草稿入口调用原有 #openScratch 与 scratch-overlay.js，不得另建笔迹存储或改变手写同步边界。手机不显示旧右下角草稿 FAB。
+- 手机个人复盘笔记默认折叠；点击「看笔记」原位展开。提交答案后自动展开题目解析和个人笔记区域。笔记 Markdown、编辑/预览、保存、锁定解析覆盖与云同步语义不变。桌面笔记仍默认展开，旧操作区仍保留「查看解析」。
+- 手机「筛选」使用底部半屏抽屉，展示已练进度/正确率、待复习、错题、重点、评论筛选、继续上次、重置与确定。待复习/错题保持互斥，重点/评论可叠加；评论筛选按稳定 question ID 的评论引用关系过滤，读取本地缓存并在可用时查询云端。筛选是临时 UI 状态，不改题库或云端进度结构。
+- 打开筛选抽屉或完整题库时，锁定底层页面滚动与左右切题；抽屉内部独立滚动，关闭后恢复页面操作与焦点。
+- 新组件遵循手机配色：主色 #1D3A2B、浅绿 #E8EFEA、背景 #F6F8F5、成功态 #EBF7EE、正文 #222222；沿用现有线性 SVG 图标，不替换为实心图标或新增图标库。
+- 本次 PWA shell 缓存版本 v138。运行 node tests/validate-single-scroll.cjs、node tests/validate-practice-comments.cjs、tests/mobile-practice-ui-browser.cjs、tests/mobile-gestures-browser.cjs、tests/phone-scratch-browser.cjs、tests/verbal-practice-browser.cjs、tests/academic-ui-browser.cjs、tests/pwa-layout-browser.cjs 及全套 Academic UI workflow。必须核验 ≥768px 桌面布局无回归；合并 main、Pages 部署成功和线上资源核验后才能交付。
