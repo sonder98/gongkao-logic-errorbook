@@ -1013,7 +1013,7 @@ const practiceModel=ExamPracticeViewModel.create({ctx:{get currentModule(){retur
  get reviewOnly(){return reviewOnly},
  get importantOnly(){return importantOnly},
  get commentOnly(){return commentOnly},
- get commentQuestionIds(){return commentedQuestionIdsByModule.get(currentModule)||new Set()},
+ get commentQuestionIds(){return commentedQuestionIdsByModule.get((user?.id||'guest')+'|'+currentModule)||new Set()},
  get active(){return active},
  get groupPracticeIds(){return groupPracticeIds},get state(){return state}},ExamPractice,DataAnalysis,record});
 const {orderedQuestions,practiceCategoryKey,practiceCategoryOrder,filtered,practiceQuestionNumber,hasPracticeTitle,practiceQuestionLabel,practiceSequence,latestSubmittedPractice}=practiceModel;
@@ -1176,18 +1176,19 @@ const practiceComments=ExamPracticeComments.create({
 });
 window.ExamPracticeCommentsController=practiceComments;
 function loadCommentedQuestionIds(module=currentModule){
- if(commentedQuestionIdsByModule.has(module))return Promise.resolve(commentedQuestionIdsByModule.get(module));
- if(commentQuestionLoadTasks.has(module))return commentQuestionLoadTasks.get(module);
+ const key=(user?.id||'guest')+'|'+module;
+ if(commentedQuestionIdsByModule.has(key))return Promise.resolve(commentedQuestionIdsByModule.get(key));
+ if(commentQuestionLoadTasks.has(key))return commentQuestionLoadTasks.get(key);
  const task=practiceComments.questionIdsWithComments(module).then(ids=>{
-  const result=new Set(ids);commentedQuestionIdsByModule.set(module,result);
+  const result=new Set(ids);commentedQuestionIdsByModule.set(key,result);
   if(module===currentModule&&commentOnly&&currentView==='practice')render();
   return result;
  }).catch(()=>{
-  const result=new Set();commentedQuestionIdsByModule.set(module,result);
+  const result=new Set();commentedQuestionIdsByModule.set(key,result);
   if(module===currentModule&&commentOnly&&currentView==='practice')render();
   return result;
- }).finally(()=>commentQuestionLoadTasks.delete(module));
- commentQuestionLoadTasks.set(module,task);return task;
+ }).finally(()=>commentQuestionLoadTasks.delete(key));
+ commentQuestionLoadTasks.set(key,task);return task;
 }
 window.ExamMobileFilterController={
  getState:()=>({reviewOnly,wrongOnly,importantOnly,commentOnly}),
@@ -1198,7 +1199,7 @@ window.ExamMobileFilterController={
   wrongOnly=reviewOnly?false:Boolean(next?.wrongOnly);
   importantOnly=Boolean(next?.importantOnly);
   commentOnly=Boolean(next?.commentOnly);
-  if(commentOnly&&!commentedQuestionIdsByModule.has(currentModule))void loadCommentedQuestionIds(currentModule);
+  if(commentOnly&&!commentedQuestionIdsByModule.has((user?.id||'guest')+'|'+currentModule))void loadCommentedQuestionIds(currentModule);
   render();if(currentView==='practice')updateViewHash();
  }
 };
@@ -1264,7 +1265,7 @@ const dataMode=currentModule==='data';
 const previousMaterialScroll=$('card').querySelector('.da-material-body')?.scrollTop||0;
 const material=dataMode?DATA_MATERIALS.find(m=>m.id===q.materialId):null;
 const notePreview=noteViewModes.has(q.id)?noteViewModes.get(q.id):!!noteText(q.id,r).trim();
-const noteOpen=!window.matchMedia('(max-width:767px)').matches||notePanelOpen.has(q.id)||visit.submitted;
+const noteOpen=!window.matchMedia('(max-width:767px)').matches||notePanelOpen.has(q.id);
 const {html:cardHtml,hasPersonalAnalysis}=practiceCard.render({q,r,position,visit,accuracyHistory,submissionCount:ExamPractice.submissions(r),dataMode,verbalMode,hasTitle,material,user,sequence,ix,letters,noteText,notePreview,noteOpen});
 $('card').innerHTML=cardHtml;
  const relatedGroup=layoutFor(practiceCategoryKey(q)).groups.find(g=>g.ids.includes(q.id));
