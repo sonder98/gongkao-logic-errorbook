@@ -115,7 +115,7 @@ body.exam-drawer-open{overflow:hidden!important}
  #practiceView #card .da-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 @media(max-width:800px){
- #practiceView.shell{padding:12px 11px 42px}
+ #practiceView.shell{padding:12px 12px 42px}
  #practiceView #card .da-layout{display:flex;flex-direction:column;gap:16px}
  #practiceView #card .da-material-column,#practiceView #card .da-question-column{width:100%;padding:20px 18px}
  #practiceView #card .da-material-body{max-height:none!important}
