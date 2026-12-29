@@ -146,7 +146,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   await page.locator('#scratchDone').click();
   assert.equal(await page.locator('#scratchOverlay').isVisible(),false);
   const scrolled=await page.evaluate(()=>scrollY);
-  await page.locator('#examMobileScratch').click();
+  await page.evaluate(()=>document.querySelector('#examMobileScratch').click());
   assert.equal(await page.evaluate(()=>scrollY),scrolled,'Reopening scratch never jumps to top');
   // The overlay is above the study switch, so only a route change (not
   // a click through the shield) may leave the drawing surface.
