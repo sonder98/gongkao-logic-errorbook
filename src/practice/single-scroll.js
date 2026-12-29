@@ -329,7 +329,8 @@ function createFilterSheet(){
   });
  }
  function closeLibrary(preserveGroupEdit=false){
-  if(!drawerOpen)return;
+  if(filterOpen){closeFilterSheet(false);return}
+   if(!drawerOpen)return;
   closeQuestionSearch();
   if(preserveGroupEdit&&edit?.mode==='group')edit.drawerScrollTop=$('examLibraryDrawer').querySelector('.exam-drawer-content').scrollTop;
   else cancelLayoutEdit();
