@@ -83,7 +83,7 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
   const children=[...(node.contentSections||[]),...(node.subtopics||[]),...(node.items||[]),...(node.subitems||[])];
   return [...(node.exampleImages||[]),...children.flatMap(imagesFor)];
  };
- assert.equal(firstChapter.topics.flatMap(imagesFor).length,8);
+ assert.equal(firstChapter.topics.flatMap(imagesFor).length,9);
  assert.equal(imagesFor(properties).length,6);
  assert.equal(imagesFor(basics).length,7);
  assert.equal(imagesFor(faces).length,3);

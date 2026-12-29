@@ -167,7 +167,15 @@
             {
               "id": "figure-same-pattern-marker-position",
               "title": "位置",
-              "description": "上、下、左、右、内、外"
+              "description": "上、下、左、右、内、外",
+              "exampleImages": [
+                {
+                  "src": "assets/figure/marker-star-inside-outside-2025.png",
+                  "width": 1216,
+                  "height": 439,
+                  "caption": "第16题（2025 事业单位联考）。以五角星为界，分别数内外的小圆。前五幅图中，内部小圆数依次为 5、4、3、2、2，外部小圆数依次为 2、2、2、2、3。用内部个数减去外部个数，差依次为 3、2、1、0、−1，每次减少 1，问号处应为 −2。B 项内有 3 个、外有 5 个，3 − 5 = −2，选 B。"
+                }
+              ]
             },
             {
               "id": "figure-same-pattern-marker-shapes",
