@@ -323,7 +323,7 @@ const topics=book.sections[0].topics;
     '第17题（2025 事业单位联考）。圆框上的点数、圆内交点数和圆内线条数都没有明显规律。每个圆内都有两个由直线围成的封闭多边形，观察它们的连接方式。前五幅图依次为线连、点连、线连、点连、线连，问号处应为点连。C 中两个三角形只共用一个顶点，选 C。',
     '相交线数量','线的长短、线的相对位置关系','1、箭头方向相同；2、图案位置分布都在对角线上'
    ]);
-   await checkImages(page.locator('#knowledgeCard'),3);
+   await checkImages(page.locator('#knowledgeCard'),4);
    const simple=page.locator('#figure-position-visible-frame');
    const simpleDrill=page.locator('#figure-position-visible-frame + .figure-drill');
    await checkDrillLayout(simple,simpleDrill);
