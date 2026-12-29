@@ -112,6 +112,8 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   const desktopState=await desktopPage.evaluate(()=>({
    mobileTabs:getComputedStyle(document.querySelector('#mobileSubjectTabs')).display,
    legacyTabs:getComputedStyle(document.querySelector('.site-tabs')).display,
+   libraryEntry:getComputedStyle(document.querySelector('#examMobileLibrary')).display,
+   mobileMetrics:getComputedStyle(document.querySelector('.exam-mobile-metrics')).display,
    noteToggle:getComputedStyle(document.querySelector('#mobileNoteToggle')).display,
    mobileScratch:getComputedStyle(document.querySelector('#examMobileScratch')).display,
    inlineNav:getComputedStyle(document.querySelector('.practice-inline-nav')).display,
@@ -120,6 +122,8 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   }));
   assert.equal(desktopState.mobileTabs,'none','Mobile-only subject tabs do not appear on desktop');
   assert.notEqual(desktopState.legacyTabs,'none','Existing desktop module navigation remains visible');
+  assert.equal(desktopState.libraryEntry,'none','Compact mobile library entry does not alter the desktop toolbar');
+  assert.equal(desktopState.mobileMetrics,'none','Compact mobile metrics and filter do not alter the desktop toolbar');
   assert.equal(desktopState.noteToggle,'none','Mobile note action does not alter the desktop action row');
   assert.equal(desktopState.mobileScratch,'none','Mobile scratch action does not alter the desktop action row');
   assert.notEqual(desktopState.inlineNav,'none','Desktop previous/next controls remain visible');
