@@ -1203,7 +1203,7 @@ window.ExamMobileFilterController={
   render();if(currentView==='practice')updateViewHash();
  }
 };
-function render(){if(groupPracticeScope!==(user?.id||'guest')){groupPracticeIds=null;groupPracticeScope=user?.id||'guest'}if(ExamLayout.isWide())category='全部';if(commentOnly&&!commentedQuestionIdsByModule.has(currentModule))void loadCommentedQuestionIds(currentModule);const f=filtered();if(!f.some(q=>q.id===active)&&f.length)active=f[0].id;
+function render(){if(groupPracticeScope!==(user?.id||'guest')){groupPracticeIds=null;groupPracticeScope=user?.id||'guest'}if(ExamLayout.isWide())category='全部';if(commentOnly&&!commentedQuestionIdsByModule.has((user?.id||'guest')+'|'+currentModule))void loadCommentedQuestionIds(currentModule);const f=filtered();if(!f.some(q=>q.id===active)&&f.length)active=f[0].id;
 const verbalMode=currentModule==='verbal',hasTitle=hasPracticeTitle();
 const unfilteredDirectory=category==='全部'&&!wrongOnly&&!reviewOnly&&!importantOnly&&!commentOnly;
 const directoryCategories=verbalMode&&!wrongOnly&&!reviewOnly&&!importantOnly&&!commentOnly?VERBAL_CATEGORIES:
