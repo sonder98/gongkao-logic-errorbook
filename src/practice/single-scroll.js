@@ -212,7 +212,7 @@ function createFilterSheet(){
   const subt=node('p','exam-page-caption','');
   introBox.append(brow,title,subt);
   const mobileButton=node('button','exam-mobile-library');
-  mobileButton.type='button';mobileButton.id='examMobileLibrary';
+  mobileButton.type='button';mobileButton.id='examMobileLibrary';mobileButton.setAttribute('aria-label','浏览完整题库');
   const mobilePath=node('span','exam-mobile-library-path');mobilePath.id='examMobileLibraryPath';
   const mobileProgress=node('span','exam-mobile-library-progress');mobileProgress.id='examMobileLibraryProgress';
   mobileButton.append(mobilePath,mobileProgress);

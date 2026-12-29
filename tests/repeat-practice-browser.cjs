@@ -162,17 +162,15 @@ const correctLetter=page=>page.evaluate(()=>QUESTIONS.find(q=>q.id===active).ans
    'Clicking the resume action for the already-open question still gives visible feedback');
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>{active=QUESTIONS[0].id;ExamPractice.leave();render()});
-  const mobileResume=await page.locator('#resumeLastPractice').evaluate(button=>({
-   text:button.innerText,statsHeight:document.querySelector('#stats').getBoundingClientRect().height,
-   right:button.getBoundingClientRect().right,statsRight:document.querySelector('#stats').getBoundingClientRect().right,
-   scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth
+  await page.locator('#examMobileFilterButton').click();
+  const mobileResume=await page.locator('#examFilterResume').evaluate(button=>({
+   text:button.innerText,visible:!button.hidden,scrollWidth:document.documentElement.scrollWidth,
+   clientWidth:document.documentElement.clientWidth
   }));
-  assert.match(mobileResume.text,/第\d+题/);
-  assert.ok(mobileResume.statsHeight>=36&&mobileResume.statsHeight<100,
-   'Mobile stats may grow to fit the resume action without taking over the page');
-  assert.ok(mobileResume.right<=mobileResume.statsRight+1,'Mobile resume link stays inside the stats strip');
+  assert.match(mobileResume.text,/继续上次（第\d+题）/);
+  assert.equal(mobileResume.visible,true,'Mobile resume action is placed inside the filter sheet');
   assert.ok(mobileResume.scrollWidth<=mobileResume.clientWidth+1,'Resume action causes no mobile horizontal overflow');
-  await page.locator('#resumeLastPractice').click();
+  await page.locator('#examFilterResume').click();
   await page.waitForFunction(id=>active===id,resume.id);
   await page.setViewportSize({width:1280,height:900});
   await page.evaluate(()=>{

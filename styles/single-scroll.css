@@ -1673,3 +1673,5 @@ html.scratch-session-active :is(.kc-entry,.kc-add,.kc-panel,.kc-mark-layer),body
  #practiceView #card .personal-note-head{display:contents}
  #practiceView #card .mobile-analysis-toggle{display:none!important}
 }
+
+@media(min-width:768px){#practiceView #card .practice-action-label{display:none!important}}
