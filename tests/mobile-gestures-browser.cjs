@@ -26,6 +26,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   return {prevented};
  },{dx,dy,selector,pinch});
  try{
+  await page.addInitScript(()=>{Object.defineProperty(navigator,'userAgent',{get:()=> 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36'});Object.defineProperty(navigator,'maxTouchPoints',{get:()=>5})});
   await page.goto(target,{waitUntil:'domcontentloaded',timeout:30000});
   await page.locator('#card .stem').waitFor({state:'visible',timeout:20000});
   await page.waitForFunction(()=>typeof devicePositionReady!=='undefined'&&devicePositionReady);
@@ -103,7 +104,7 @@ const target=process.env.TEST_URL||'http://127.0.0.1:8000/';
   const openId=await id();
   await gesture({dx:-140,dy:3});
   assert.equal(await id(),openId,'Pencil overlay blocks swipe page navigation');
-  await page.locator('#openScratch').click();
+  await page.locator('#examMobileScratch').click();
   await page.locator('#examMobileLibrary').click();
   await gesture({dx:-130,dy:0});
   assert.equal(await id(),openId,'Full question bank drawer blocks swipe navigation');
